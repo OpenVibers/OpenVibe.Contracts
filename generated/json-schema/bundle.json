@@ -83847,7 +83847,8 @@
                   "sim",
                   "relay",
                   "phone",
-                  "plugin"
+                  "plugin",
+                  "stage"
                 ]
               },
               "plugin": {
