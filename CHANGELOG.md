@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.458.0 - 2026-12-03
+
+- **A robot with no hardware: `stage`** (`bot.robot-profile@1` `mapping.driver`): a stream's stage (OpenVibe.Bot's
+  `stream.stage`, 12-03, Maticus's Shrimp Quest over his tank stream) has no device, no Link and no plugin; it is only the
+  games and elements drawn over a stream. Its profile named `relay` until now because the list had no driver for
+  "nothing to drive".
+
 ## 0.457.0 - 2026-11-28
 
 - **A failed job says why** (`platform.job-frame@1` `job_exit.detail`, `bot.job-dispatch-result@1` `fault_detail`, both
