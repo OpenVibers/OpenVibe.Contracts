@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.459.0 - 2026-12-08
+
+- **Help answers the security questions** (`manifests/services/network.json` `site.faq`): how to reset a password, how
+  to turn on two-factor sign-in, and what to do after losing an authenticator. OpenVibe.Help builds its articles from
+  these FAQs; a search for "password" found none and showed unrelated clips and listings (the config agent's walk,
+  12-08). Two-factor is open to everyone since 12-08 (Network's mfa_enrollment).
+
 ## 0.458.0 - 2026-12-03
 
 - **A robot with no hardware: `stage`** (`bot.robot-profile@1` `mapping.driver`): a stream's stage (OpenVibe.Bot's

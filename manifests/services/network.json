@@ -44,6 +44,18 @@
       {
         "question": "Can I link my other accounts?",
         "answer": "Yes. Link platforms like Twitch, YouTube or Kick to your OpenVibe account, and unlink them whenever you like."
+      },
+      {
+        "question": "How do I reset my password?",
+        "answer": "On the sign-in page press Forgot password (openvibe.network/forgot-password), enter your email, and follow the link we send you. If you sign in with a linked account such as Google or Discord, you can use that instead."
+      },
+      {
+        "question": "How do I turn on two-factor sign-in?",
+        "answer": "Open Security in your account (openvibe.my) and add an authenticator app. You get ten recovery codes when you turn it on: keep them somewhere safe, away from your phone."
+      },
+      {
+        "question": "What if I lose my authenticator?",
+        "answer": "Sign in with your password and one of your recovery codes (each works once), then set up a new authenticator under Security in your account."
       }
     ],
     "neighbourhood": "talk"
