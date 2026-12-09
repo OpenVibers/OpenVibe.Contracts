@@ -50,12 +50,24 @@
         "answer": "On the sign-in page press Forgot password (openvibe.network/forgot-password), enter your email, and follow the link we send you. If you sign in with a linked account such as Google or Discord, you can use that instead."
       },
       {
-        "question": "How do I turn on two-factor sign-in?",
-        "answer": "Open Security in your account (openvibe.my) and add an authenticator app. You get ten recovery codes when you turn it on: keep them somewhere safe, away from your phone."
+        "question": "How do I turn on two-factor sign-in (2FA)?",
+        "answer": "Open Security in your account (openvibe.my) and add an authenticator app. You get ten recovery codes when you turn it on: keep them somewhere safe, away from your phone. Two-factor is also called 2FA or MFA."
       },
       {
         "question": "What if I lose my authenticator?",
         "answer": "Sign in with your password and one of your recovery codes (each works once), then set up a new authenticator under Security in your account."
+      },
+      {
+        "question": "What are Vibes?",
+        "answer": "Vibes are your money on OpenVibe: 1.00 Vibes is $1. They pay for tips and cheers, memberships, items in apps, and AI past the free allowance (what a call does not cost comes back to your Vibes). See them and get more in your wallet (openvibe.network/wallet). Vibes you buy are spent on OpenVibe; Vibes creators receive can be cashed out."
+      },
+      {
+        "question": "Can I get a refund?",
+        "answer": "Tips, subscriptions and Vibes purchases are voluntary and final, except where the law requires a refund. If you think a charge is wrong, write to Contact@OpenVibe.Network before disputing it with your bank, and we will look at it. The full terms are at billing.openvibe.network/policy."
+      },
+      {
+        "question": "What do the Plus and Pro memberships give?",
+        "answer": "Plus is $4.99 a month: 100 GB of storage, restreaming to 5 places, $2.50 of AI each month, and a short name with a second email address. Pro is $10 a month: 250 GB, restreaming everywhere, $6 of AI each month and up to 10 email addresses. The AI credit is spent before your Vibes and does not carry over. Join or cancel in your wallet (openvibe.network/wallet); a cancelled membership lasts to the end of its month."
       }
     ],
     "neighbourhood": "talk"
