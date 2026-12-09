@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.460.0 - 2026-12-09
+
+- **Help answers money and membership questions, and finds 2FA** (`manifests/services/network.json` `site.faq`): what
+  Vibes are (1.00 Vibes is $1, D13: they also pay for AI past the free allowance), refunds (quoted from Billing's policy),
+  what Plus and Pro give (only what is live), and the two-factor answer names 2FA and MFA. Codex's Help check of 12-09
+  found 2FA, refund, Vibes and membership searches answered nothing useful.
+
 ## 0.459.0 - 2026-12-08
 
 - **Help answers the security questions** (`manifests/services/network.json` `site.faq`): how to reset a password, how
