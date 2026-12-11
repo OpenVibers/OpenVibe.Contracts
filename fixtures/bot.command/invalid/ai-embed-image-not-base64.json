@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "seq": 96,
+  "ts": 1759600000000,
+  "type": "command",
+  "id": "op-99",
+  "kind": "ai",
+  "value": {
+    "model": "clip-vit-b-32",
+    "input": [
+      {
+        "image": "not base64!"
+      }
+    ]
+  }
+}

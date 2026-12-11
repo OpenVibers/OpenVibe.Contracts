@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "seq": 96,
+  "ts": 1759600000000,
+  "type": "command",
+  "id": "op-96",
+  "kind": "ai",
+  "value": {
+    "model": "clip-vit-b-32",
+    "input": [
+      "a red car",
+      {
+        "image": "data:image/png;base64,iVBORw0KGgo="
+      },
+      {
+        "text": "a dog"
+      }
+    ]
+  }
+}

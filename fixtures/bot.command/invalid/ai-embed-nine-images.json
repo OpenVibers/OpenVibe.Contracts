@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "seq": 96,
+  "ts": 1759600000000,
+  "type": "command",
+  "id": "op-97",
+  "kind": "ai",
+  "value": {
+    "model": "clip-vit-b-32",
+    "input": [
+      {
+        "image": "iVBORw0KGgo="
+      },
+      {
+        "image": "iVBORw0KGgo="
+      },
+      {
+        "image": "iVBORw0KGgo="
+      },
+      {
+        "image": "iVBORw0KGgo="
+      },
+      {
+        "image": "iVBORw0KGgo="
+      },
+      {
+        "image": "iVBORw0KGgo="
+      },
+      {
+        "image": "iVBORw0KGgo="
+      },
+      {
+        "image": "iVBORw0KGgo="
+      },
+      {
+        "image": "iVBORw0KGgo="
+      }
+    ]
+  }
+}

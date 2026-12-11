@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.461.0 - 2026-12-11
+
+- **An `ai` embedding may carry images** (`contracts/bot/command.v1.json`, plan 3.3b): an `input` item may also be
+  `{text}` or `{image: base64}` (a data URL is fine, at most 2 MB decoded, at most 8 images per command) for a model that
+  embeds images, such as CLIP. Private Find runs CLIP on the shared node (OpenVibe.Vision #300's CLIP server, Link ai
+  plugin 0.6.0 #229), never on production. Plain texts are unchanged.
+
 ## 0.460.0 - 2026-12-09
 
 - **Help answers money and membership questions, and finds 2FA** (`manifests/services/network.json` `site.faq`): what
