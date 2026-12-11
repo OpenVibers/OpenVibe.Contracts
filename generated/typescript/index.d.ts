@@ -175801,6 +175801,10 @@ export type BillingCreditHoldCreateRequest = {
    */
   service?: string;
   /**
+   * The OpenVibe service a person's yes paid for (OpenVibe.AI spend consents: codes, actor, chat, ...), shown on their wallet line beside the model. Optional; display only, never a price or a limit.
+   */
+  for_service?: string;
+  /**
    * D10. A sandbox caller's hold draws on that person's sandbox credit for the project (account kind usd_credit_sandbox, owner subject:project), never on real Credits, and a real hold never draws on sandbox credit. Sandbox grants (billing.credit-sandbox-grant-request@1) land in that sandbox account. Optional; defaults to false.
    */
   sandbox?: boolean;

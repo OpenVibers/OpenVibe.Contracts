@@ -83,6 +83,11 @@
       "pattern": "^[a-z][a-z0-9-]{0,39}$",
       "description": "Which metered service spends the credit (D9): ai, run, ... Defaults to ai."
     },
+    "for_service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,39}$",
+      "description": "The OpenVibe service a person's yes paid for (OpenVibe.AI spend consents: codes, actor, chat, ...), shown on their wallet line beside the model. Optional; display only, never a price or a limit."
+    },
     "sandbox": {
       "type": "boolean",
       "default": false,
