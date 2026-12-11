@@ -86848,11 +86848,53 @@
                           "minItems": 1,
                           "maxItems": 64,
                           "items": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 8192
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 8192
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "text"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 8192
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "image"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "image": {
+                                    "type": "string",
+                                    "minLength": 4,
+                                    "maxLength": 2796300,
+                                    "pattern": "^(data:image/[a-zA-Z0-9.+-]+;base64,)?[A-Za-z0-9+/=]+$",
+                                    "description": "an image, base64 (a data URL is fine), at most 2 MB decoded"
+                                  }
+                                }
+                              }
+                            ]
                           },
-                          "description": "the texts to embed"
+                          "contains": {
+                            "type": "object",
+                            "required": [
+                              "image"
+                            ]
+                          },
+                          "minContains": 0,
+                          "maxContains": 8,
+                          "description": "the texts to embed; for a model that embeds images (CLIP, ai plugin 0.6.0, contracts 0.461.0) also {text} or {image: base64}, at most 8 images"
                         }
                       }
                     }
