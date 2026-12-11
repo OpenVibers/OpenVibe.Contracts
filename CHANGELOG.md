@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.462.0 - 2026-12-11
+
+- **A hold may say which service a person's yes paid for** (`contracts/billing/credit-hold-create-request.v1.json`):
+  optional `for_service` (a lowercase service name: codes, actor, chat, ...). OpenVibe.AI sends it when a person's spend
+  consent pays for a run, and Billing shows it on the wallet line beside the model ("Codes · claude-sonnet-5-5 · 3
+  requests"). Display only; `service` stays the metered service (ai, run).
+
 ## 0.461.0 - 2026-12-11
 
 - **An `ai` embedding may carry images** (`contracts/bot/command.v1.json`, plan 3.3b): an `input` item may also be
