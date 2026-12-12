@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.463.0 - 2026-12-12
+
+- **Space deploys in pieces** (`manifests/capabilities/space.deploy.create.json`): Cloudflare in front of openvibe.space
+  refuses a request body over 100 MB (PowerChat's 125 MiB preview never arrived). `space.deploy.create` now also guards
+  `GET/DELETE /api/v1/uploads/:id`, `PUT /api/v1/uploads/:id/files/:sha256[/parts/:n]`, `POST /api/v1/uploads/:id/files`
+  and `POST /api/v1/uploads/:id/finish`: a JSON file list first, then only the files the project does not store, each
+  request at most 64 MiB, then finish publishes it like a single upload.
+
 ## 0.462.0 - 2026-12-11
 
 - **A hold may say which service a person's yes paid for** (`contracts/billing/credit-hold-create-request.v1.json`):
