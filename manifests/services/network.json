@@ -38,6 +38,14 @@
         "answer": "No. One OpenVibe account signs you in everywhere, with the same themes, notifications and history."
       },
       {
+        "question": "Does OpenVibe use my computer or my internet connection?",
+        "answer": "Only for what you are doing, like any website: a page plays its video, shows chat and runs in your tab. It does not compute for other people, mine anything, or pass anyone's traffic through your connection, and a page never installs anything. Sharing a computer is only possible with OpenVibe Link, a separate app you install yourself, and every kind of sharing is its own switch that starts off; each says what it shares and can be switched off at any time. The whole story is at openvibe.network/how-it-works."
+      },
+      {
+        "question": "Who runs and pays for OpenVibe?",
+        "answer": "OpenVibe is an independent, open-source project; all of its code is public at github.com/OpenVibers. It began as one developer's passion project and is still paid for out of pocket, built for the love of making things and for the people who use it rather than for growth. The plan is for it to become both a small company (an LLC) and a nonprofit, charitable side. Your information is not for sale: we do not sell or rent personal information, share it for advertising, or run advertising trackers."
+      },
+      {
         "question": "Can I download or delete my data?",
         "answer": "Yes. Export everything OpenVibe holds about you from your account settings, or delete your account; every OpenVibe service takes part."
       },
