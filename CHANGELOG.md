@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.464.0 - 2026-12-12
+
+- **Network's FAQ says plainly what OpenVibe does with your computer, and who runs it** (`manifests/services/network.json`,
+  plan 10n; openvibe.help shows each site's FAQ verbatim): "Does OpenVibe use my computer or my internet connection?"
+  (only for what you are doing; sharing only with OpenVibe Link, each kind its own switch that starts off; the page
+  openvibe.network/how-it-works) and "Who runs and pays for OpenVibe?" (an open-source passion project paid out of
+  pocket, an LLC and a nonprofit side planned, information never for sale), in the words of the How OpenVibe works page.
+
 ## 0.463.0 - 2026-12-12
 
 - **Space deploys in pieces** (`manifests/capabilities/space.deploy.create.json`): Cloudflare in front of openvibe.space
