@@ -5,7 +5,7 @@
   "status": "active",
   "visibility": "public",
   "sensitive": true,
-  "description": "Upload an immutable static deploy (tar/tar.gz or multipart files; validated for path traversal, links, special and hidden files, server-side code, file types and quotas; never executed), list deploys and their upload logs, activate a deploy and roll a site back to any earlier ready deploy (one atomic pointer switch). Also judged by the acting principal's project role (deployer or above); an app principal added to a project as deployer can deploy from CI. A site with a Git source also accepts a CI-built deploy at /sites/:id/source/deploys naming the ref and full commit_sha; it is always a preview and records that commit as immutable provenance.",
+  "description": "Upload an immutable static deploy (tar/tar.gz or multipart files; validated for path traversal, links, special and hidden files, server-side code, file types and quotas; never executed), list deploys and their upload logs, activate a deploy and roll a site back to any earlier ready deploy (one atomic pointer switch). Also judged by the acting principal's project role (deployer or above); an app principal added to a project as deployer can deploy from CI. A site with a Git source also accepts a CI-built deploy at /sites/:id/source/deploys naming the ref and full commit_sha; it is always a preview and records that commit as immutable provenance. A deploy of any size may also be sent in pieces: POST /sites/:id/deploys with a JSON file list ({ files: [{ path, sha256, size }] }) answers 201 when the project already stores every file, else 202 with an upload naming the files it lacks; each arrives whole (up to part_bytes) or in numbered parts (each request at most 64 MiB), small ones may come together as multipart, and POST /uploads/:id/finish publishes it exactly as a single upload would.",
   "permissions": [
     "host:deploy"
   ],
@@ -25,7 +25,13 @@
     "GET /api/v1/deploys/:id",
     "GET /api/v1/deploys/:id/log",
     "POST /api/v1/deploys/:id/activate",
-    "POST /api/v1/sites/:id/rollback"
+    "POST /api/v1/sites/:id/rollback",
+    "GET /api/v1/uploads/:id",
+    "PUT /api/v1/uploads/:id/files/:sha256",
+    "PUT /api/v1/uploads/:id/files/:sha256/parts/:n",
+    "POST /api/v1/uploads/:id/files",
+    "POST /api/v1/uploads/:id/finish",
+    "DELETE /api/v1/uploads/:id"
   ],
   "inputSchema": "space.deploy-create-request@1",
   "outputSchema": "space.deploy-create-result@1"
