@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.465.0 - 2026-12-15
+
+- **A search result can say who made it and how many saw it** (`search/fabric-result.v1`; the owner on openvibe.video's
+  "Elsewhere on OpenVibe" cards: "add views + user details"): a result's optional `author` ({ name, avatar? }) and
+  `views` (a whole number), filled by OpenVibe.Search from the document's `facets.author` and `facets.views` when its
+  owner sends them (Live sends `facets.author` for recordings and clips since Live #1375). Shared's related cards draw
+  both (openvibe-shared 4.440.0).
+
 ## 0.464.0 - 2026-12-12
 
 - **Network's FAQ says plainly what OpenVibe does with your computer, and who runs it** (`manifests/services/network.json`,

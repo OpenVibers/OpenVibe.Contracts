@@ -77,6 +77,39 @@
             ],
             "maxLength": 2048
           },
+          "author": {
+            "description": "Who made it, by name, when the owner sent it (the document's facets.author; 0.465.0). Optional.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "avatar": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 2048
+              }
+            }
+          },
+          "views": {
+            "description": "How many saw it, when the owner sent it (the document's facets.views; 0.465.0). Optional.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "published_at": {
             "type": [
               "string",
