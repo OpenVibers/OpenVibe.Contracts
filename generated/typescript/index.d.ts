@@ -7667,6 +7667,17 @@ export interface SearchFabricResult {
     snippet?: string | null;
     site?: string | null;
     image?: string | null;
+    /**
+     * Who made it, by name, when the owner sent it (the document's facets.author; 0.465.0). Optional.
+     */
+    author?: {
+      name: string;
+      avatar?: string | null;
+    } | null;
+    /**
+     * How many saw it, when the owner sent it (the document's facets.views; 0.465.0). Optional.
+     */
+    views?: number | null;
     published_at?: string | null;
     /**
      * When a web page was read (by the provider or the open index).
