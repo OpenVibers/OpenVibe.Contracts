@@ -4,7 +4,7 @@
     "openvibe-contracts": ">=0.13.0 <1.0.0"
   },
   "id": "openre",
-  "name": "OpenRestream",
+  "name": "OpenRe.Stream",
   "status": "alpha",
   "repository": "OpenVibers/OpenRestream",
   "domains": [
@@ -20,7 +20,7 @@
     "publicSite": "service"
   },
   "site": {
-    "name": "OpenRestream",
+    "name": "OpenRe.Stream",
     "icon": "stream",
     "tagline": "Go live once, stream everywhere",
     "what": "Open restreaming: one stream to Twitch, YouTube, Kick and any RTMP or SRT server at once, with OpenVibe Live on by default.",
@@ -28,7 +28,7 @@
     "position": 19,
     "tld": "stream",
     "accent": "#ef4444",
-    "description": "OpenRestream is an open restreaming platform. Send one stream from OBS or any RTMP encoder and it goes to Twitch, YouTube, Kick and any RTMP, RTMPS or SRT destination at the same time, each with its own health, logs and retries. Your OpenVibe Live channel is on by default, so every stream also shows on openvibe.live with its chat, clips and VODs; switch it off for any stream. It is free and open source, with no follower minimum. No OBS? Go live from your browser on OpenVibe.Live.",
+    "description": "OpenRe.Stream is an open restreaming platform. Send one stream from OBS or any RTMP encoder and it goes to Twitch, YouTube, Kick and any RTMP, RTMPS or SRT destination at the same time, each with its own health, logs and retries. Your OpenVibe Live channel is on by default, so every stream also shows on openvibe.live with its chat, clips and VODs; switch it off for any stream. It is free and open source, with no follower minimum. No OBS? Go live from your browser on OpenVibe.Live.",
     "pillars": [
       {
         "title": "Stream once, go everywhere",
@@ -49,7 +49,7 @@
     ],
     "faq": [
       {
-        "question": "What is OpenRestream?",
+        "question": "What is OpenRe.Stream?",
         "answer": "An open restreaming platform at openre.stream: you send one stream from OBS or any RTMP encoder, and it forwards it to every platform you add, plus your OpenVibe Live channel by default."
       },
       {
@@ -101,7 +101,7 @@
       }
     },
     "relationships": {
-      "plannedRepo": "OpenRestream",
+      "plannedRepo": "OpenRe.Stream",
       "meanwhile": [
         {
           "label": "Go live from your browser",
