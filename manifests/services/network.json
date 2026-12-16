@@ -195,7 +195,8 @@
     "tools.usage.recorded",
     "trade.alert.triggered",
     "trade.moderation.action",
-    "wiki.moderation.action"
+    "wiki.moderation.action",
+    "views.milestone"
   ],
   "namespacesOwned": [
     "identity.*",

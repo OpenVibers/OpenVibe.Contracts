@@ -179292,6 +179292,38 @@ export interface MediaViewedPayload {
   concurrent?: number | null;
 }
 
+/** views.milestone@1.0.0 (owner: media) */
+/**
+ * views.milestone v1 (OpenVibe.Media server/views/unified.js, POST /api/v1/views). A creator's item passed a milestone in real people: 10, 100, 1,000 or 10,000 distinct people (the real count, never bots or impressions). One event per item and milestone, ever. ref names the item in its owner's id space and its creator (required: a milestone is only announced when the item has one); people is the item's people total when it crossed the threshold; milestone the threshold it crossed. No viewer is named, and no IP address, user agent or raw anonymous session id is in the payload. Events are outbox rows written with the count in the same transaction and relayed to OpenVibe.Events; subject { type: <kind>, id: <id> }, visibility internal, actor service:media.
+ */
+export interface ViewsMilestonePayload {
+  ref: {
+    service: string;
+    kind: string;
+    id: string;
+    /**
+     * The site the views happened on, or null when it is the owning service.
+     */
+    site?: string | null;
+    /**
+     * The creator's canonical subject or channel username; the milestone is only announced when the item has one.
+     */
+    creator: string;
+  };
+  /**
+   * The item's distinct real people total when it crossed the milestone.
+   */
+  people: number;
+  /**
+   * The people threshold the item crossed.
+   */
+  milestone: 10 | 100 | 1000 | 10000;
+  /**
+   * When Media counted the person who crossed the milestone.
+   */
+  occurred_at: string;
+}
+
 /** live.setup.task_completed@1.0.0 (owner: live) */
 /**
  * live.setup.task_completed v1 (OpenVibe.Live server/streaming/setup-progress.js): a streamer finished one of the tasks of Live's go-live setup hub for the first time (their first stream slot, first custom emote, first follower, ...). Live records each task once per person (live_setup_tasks) and writes this event to its outbox in the same transaction, when it next works out the person's progress. OpenVibe.Quest turns each task into a quest (owner Q16: Live's setup steps become quests). Envelope: subject { type: user, id: usr_... } the streamer, actor the same person, visibility internal. Never carries what the person made, only which task it was.

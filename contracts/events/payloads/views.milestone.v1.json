@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/views.milestone.v1.json",
+  "title": "ViewsMilestonePayload",
+  "description": "views.milestone v1 (OpenVibe.Media server/views/unified.js, POST /api/v1/views). A creator's item passed a milestone in real people: 10, 100, 1,000 or 10,000 distinct people (the real count, never bots or impressions). One event per item and milestone, ever. ref names the item in its owner's id space and its creator (required: a milestone is only announced when the item has one); people is the item's people total when it crossed the threshold; milestone the threshold it crossed. No viewer is named, and no IP address, user agent or raw anonymous session id is in the payload. Events are outbox rows written with the count in the same transaction and relayed to OpenVibe.Events; subject { type: <kind>, id: <id> }, visibility internal, actor service:media.",
+  "type": "object",
+  "required": ["ref", "people", "milestone", "occurred_at"],
+  "additionalProperties": false,
+  "properties": {
+    "ref": {
+      "type": "object",
+      "required": ["service", "kind", "id", "creator"],
+      "additionalProperties": false,
+      "properties": {
+        "service": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$" },
+        "kind": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "site": { "type": ["string", "null"], "maxLength": 40, "description": "The site the views happened on, or null when it is the owning service." },
+        "creator": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The creator's canonical subject or channel username; the milestone is only announced when the item has one." }
+      }
+    },
+    "people": { "type": "integer", "minimum": 10, "description": "The item's distinct real people total when it crossed the milestone." },
+    "milestone": { "type": "integer", "enum": [10, 100, 1000, 10000], "description": "The people threshold the item crossed." },
+    "occurred_at": { "type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$", "description": "When Media counted the person who crossed the milestone." }
+  }
+}
