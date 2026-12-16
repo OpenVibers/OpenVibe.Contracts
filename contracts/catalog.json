@@ -3060,6 +3060,16 @@
       "adr": "ADR-004"
     },
     {
+      "id": "views.milestone",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/views.milestone.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "active",
+      "adr": "ADR-004"
+    },
+    {
       "id": "live.setup.task_completed",
       "version": "1.0.0",
       "owner": "live",

@@ -481,7 +481,8 @@ for (const id of ['events.event.publish', 'events.event.read', 'events.subscript
         ok(c && c.owner === 'media' && c.status === 'active', `${id} is an active Media payload contract`);
         ok(services.get('media').eventsProduced.includes(id), `the media manifest produces ${id}`);
     }
-    for (const t of services.get('media').eventsProduced) ok(t.startsWith('media.'), `media produces ${t} inside media.*`);
+    // views.milestone is the view store's event: Media produces it from server/views/unified.js for the views namespace.
+    for (const t of services.get('media').eventsProduced) ok(t.startsWith('media.') || t === 'views.milestone', `media produces ${t} inside media.*`);
     const warn = contracts.schema('media.provider.capacity_warning');
     ok(JSON.stringify(warn.properties.classes.items.enum) === JSON.stringify(warn.properties.previous_classes.items.enum), 'capacity_warning names the same class set before and after the loss');
     const replica = contracts.schema('media.replica.ready');
@@ -1092,6 +1093,7 @@ sub(path.join(ROOT, 'scripts/generate.js'), '--check');
 sub(path.join(ROOT, 'scripts/compat.js'));
 sub(path.join(__dirname, 'changelog-history.test.js'));
 sub(path.join(__dirname, 'exchange-c2.test.js'));
+sub(path.join(__dirname, 'views-milestone.test.js'));
 {
     // A $ref with sibling keywords (SubjectRef1 & co.) or to a $defs entry (Tld, Service...) makes
     // json-schema-to-typescript emit a type name it never declares; every name used as a type must be declared.

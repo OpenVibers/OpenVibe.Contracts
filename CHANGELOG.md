@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.467.0 - 2026-12-16
+
+- **`views.milestone@1`** (the owner, 12-16: real view counts for creators): OpenVibe.Media's event when an item's real
+  `people` total crosses 10, 100, 1,000 or 10,000 for the first time (once per item and milestone, ever; only items with
+  a creator; no viewer is named). `{ ref: { service, kind, id, site?, creator }, people, milestone, occurred_at }`.
+  Media produces it, Network consumes it (a notification to the creator). From OpenVibe.Contracts #523.
+
 ## 0.466.0 - 2026-12-16
 
 - **openre.stream is OpenRe.Stream** (the owner: "improve all openre.stream branding and labeling across all sites, and
