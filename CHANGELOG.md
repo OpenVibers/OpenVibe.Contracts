@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.466.0 - 2026-12-16
+
+- **openre.stream is OpenRe.Stream** (the owner: "improve all openre.stream branding and labeling across all sites, and
+  capitalize/format it like this: OpenRe.Stream"): the `openre` service manifest's name, its site name, description and
+  answers say OpenRe.Stream (was OpenRestream). The repository keeps its name (OpenVibers/OpenRestream). Every page
+  that lists the network's sites from this manifest (Network's directory, the sites menus, llms.txt) follows with the
+  pin. openvibe-shared 4.453.0 renames the navbar, footer and app manifest to match.
+
 ## 0.465.0 - 2026-12-15
 
 - **A search result can say who made it and how many saw it** (`search/fabric-result.v1`; the owner on openvibe.video's

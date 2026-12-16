@@ -192,7 +192,7 @@
     },
     {
       "service": "openre",
-      "name": "OpenRestream",
+      "name": "OpenRe.Stream",
       "origin": "https://openre.stream",
       "operations": 25,
       "capabilities": 9
