@@ -608,6 +608,45 @@
     }
    }
   },
+  "/api/v1/views": {
+   "post": {
+    "operationId": "post_api_v1_views",
+    "summary": "Record a view in Media's view store for a person the caller acted for (an event's subject), e.g.",
+    "description": "**media.views.record** (internal): Record a view in Media's view store for a person the caller acted for (an event's subject), e.g. a Community reply counted as a chat (engaged). Internal first-party service-to-service capability only — never an app's or a person's token; without this capability a subject is ignored.",
+    "tags": [
+     "media.views"
+    ],
+    "x-openvibe-capabilities": [
+     "media.views.record"
+    ],
+    "x-openvibe-visibility": [
+     "internal"
+    ],
+    "x-openvibe-quota-class": "media-views-record",
+    "security": [
+     {
+      "openvibeToken": [
+       "media.views.record"
+      ]
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success"
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v2/{app}/objects": {
    "get": {
     "operationId": "get_api_v2_app_objects",

@@ -166,8 +166,8 @@
       "service": "media",
       "name": "OpenVibe.Media",
       "origin": "https://openvibe.media",
-      "operations": 30,
-      "capabilities": 15
+      "operations": 31,
+      "capabilities": 16
     },
     {
       "service": "media-hub",
