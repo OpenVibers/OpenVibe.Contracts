@@ -1,0 +1,19 @@
+{
+  "id": "events.agents.work",
+  "version": "1.0",
+  "owner": "events",
+  "status": "active",
+  "visibility": "internal",
+  "description": "The agent task bridge's worker tools (MCP at POST /mcp/agents: claim_tasks, get_task, report_progress, submit_result). Held as a service token by a first-party worker (svc:<name>), or presented by a person's OAuth access token carrying the agents.tasks scope from Network; a claim belongs to that worker alone, payloads come back only to a live claim, and submit_result needs the exact revision. Never grantable to developer apps.",
+  "permissions": [
+    "events:write"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "events-agents-work",
+  "events": [],
+  "implementedBy": [
+    "POST /mcp/agents"
+  ]
+}

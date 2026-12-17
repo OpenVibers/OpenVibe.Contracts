@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.469.0 - 2026-12-17
+
+- **Agent task bridge** (agent plan section 19, the owner's ChatGPT dot pulls work itself):
+  - **`agents.task.completed@1`**: OpenVibe.Events publishes it once when a claimed task's
+    `submit_result` is accepted over MCP. It carries ids, kind, revision, the outcome
+    (`completed` | `unverified` | `blocked`), the worker, run evidence (model, effort, run_ref)
+    and the completion time — never the task payload or the result body. Internal; Events produces it.
+  - **`events.agents.work`** (internal): the bridge's worker tools at `POST /mcp/agents`
+    (claim_tasks at most 6 active leases, get_task, report_progress, submit_result by exact
+    revision). Held by a first-party service token, or by the dot's Network OAuth token with the
+    `agents.tasks` scope.
+  - **`events.agents.enqueue`** (internal): the orchestrator side — enqueue tasks and read results
+    over `/internal/agent-tasks`, first-party service tokens only.
+  Both capabilities are recorded in `capability-schema-gaps.json` (the MCP tools have no REST
+  input/output schema). Additive only.
+
 ## 0.468.0 - 2026-12-16
 
 - Manifest: Quest consumes views.milestone (#526).

@@ -27,10 +27,13 @@
     "events.delivery.admin",
     "events.app.publish",
     "events.app.read",
-    "events.app.subscribe"
+    "events.app.subscribe",
+    "events.agents.work",
+    "events.agents.enqueue"
   ],
   "eventsProduced": [
-    "events.usage.recorded"
+    "events.usage.recorded",
+    "agents.task.completed"
   ],
   "eventsConsumed": [],
   "namespacesOwned": [],

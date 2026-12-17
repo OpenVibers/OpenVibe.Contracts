@@ -3030,6 +3030,15 @@
       "adr": "ADR-014"
     },
     {
+      "id": "agents.task.completed",
+      "version": "1.0.0",
+      "owner": "events",
+      "schema": "events/payloads/agents.task.completed.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "media.usage.recorded",
       "version": "1.0.0",
       "owner": "media",
