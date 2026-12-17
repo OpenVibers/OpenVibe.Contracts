@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/media/timeline.v1.json",
   "title": "MediaTimeline",
-  "description": "One access-filtered revision of a stream timeline. Sorted non-overlapping [from,to) UTC media ranges have one or more interchangeable sources for the entire span. Gaps describe known missing spans, never future time; live_edge_at is the upper boundary of verified available media or null. Read the timeline standard for cross-field rules.",
+  "description": "One access-filtered revision of a Media object timeline. Every range uses half-open integer millisecond object offsets; verified UTC bounds are optional. Sources cover the entire range; known gaps never include future time.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "stream",
+    "object_id",
     "started_at",
     "snapshot_at",
     "revision",
@@ -15,13 +15,14 @@
     "gaps",
     "markers",
     "hls",
-    "thumbnails"
+    "thumbnails",
+    "live_edge_ms"
   ],
   "properties": {
-    "stream": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
+    "object_id": {
+      "type": "string",
+      "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
     },
     "started_at": {
       "anyOf": [
@@ -63,11 +64,21 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "from",
-          "to",
+          "from_ms",
+          "to_ms",
           "sources"
         ],
         "properties": {
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "from": {
             "type": "string",
             "format": "date-time",
@@ -90,6 +101,14 @@
               ]
             }
           }
+        },
+        "dependentRequired": {
+          "from": [
+            "to"
+          ],
+          "to": [
+            "from"
+          ]
         }
       }
     },
@@ -99,11 +118,21 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "from",
-          "to",
+          "from_ms",
+          "to_ms",
           "reason"
         ],
         "properties": {
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "from": {
             "type": "string",
             "format": "date-time",
@@ -120,6 +149,14 @@
               "unavailable"
             ]
           }
+        },
+        "dependentRequired": {
+          "from": [
+            "to"
+          ],
+          "to": [
+            "from"
+          ]
         }
       }
     },
@@ -130,7 +167,7 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "at",
+          "at_ms",
           "kind"
         ],
         "properties": {
@@ -149,6 +186,11 @@
               "chapter",
               "restart"
             ]
+          },
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         }
       }
@@ -190,9 +232,24 @@
               "pattern": "^https://"
             },
             "interval_seconds": {
-              "const": 10
+              "type": "number",
+              "minimum": 5,
+              "maximum": 10,
+              "description": "Nominal sampling cadence; individual VTT cues follow actual available frame times."
             }
           }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "live_edge_ms": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         {
           "type": "null"

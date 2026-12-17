@@ -2,9 +2,10 @@
 
 ## 0.470.0 - 2026-12-17
 
-- Add the Live media timeline and wall-clock clip contracts: UTC start and live edge,
-  available ranges and sources, explicit gaps and reasons, markers, HLS and thumbnail
-  links, and a committed revision. Clip requests reject gaps.
+- Add object-keyed Media timelines and clips: elapsed offsets with verified UTC where
+  available, ranges and sources, gaps and reasons, markers, HLS, WebVTT export, and a
+  committed revision. A growing Live recording uses the same Media object throughout;
+  uploads and clips use the same timeline contract. Clip requests reject gaps.
 - Add internal `media.timeline.marker@1` and `media.timeline.range@1` events.
   Existing VOD-relative contracts are unchanged.
 

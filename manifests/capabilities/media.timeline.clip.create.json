@@ -4,7 +4,7 @@
   "owner": "media",
   "status": "planned",
   "visibility": "first-party",
-  "description": "Accept a verified continuous UTC clip request under the caller’s stream policy and idempotency scope.",
+  "description": "Accept a continuous UTC or elapsed-time clip request for a Media object, subject to current source policy and idempotency.",
   "permissions": [
     "media:write"
   ],

@@ -402176,80 +402176,111 @@ export interface NetworkFriendRemovedPayload {
 
 /** media.timeline@1.0.0 (owner: media) */
 /**
- * One access-filtered revision of a stream timeline. Sorted non-overlapping [from,to) UTC media ranges have one or more interchangeable sources for the entire span. Gaps describe known missing spans, never future time; live_edge_at is the upper boundary of verified available media or null. Read the timeline standard for cross-field rules.
+ * One access-filtered revision of a Media object timeline. Every range uses half-open integer millisecond object offsets; verified UTC bounds are optional. Sources cover the entire range; known gaps never include future time.
  */
 export interface MediaTimeline {
-  stream: number;
+  /**
+   * Canonical Media object ID. Resolve service-specific aliases before calling.
+   */
+  object_id: string;
   started_at: string | null;
   snapshot_at: string;
   revision: number;
   live_edge_at: string | null;
   ranges: {
-    from: string;
-    to: string;
+    from_ms: number;
+    to_ms: number;
+    from?: string;
+    to?: string;
     /**
      * @minItems 1
      */
     sources: ["ram" | "disk" | "archive", ...("ram" | "disk" | "archive")[]];
   }[];
   gaps: {
-    from: string;
-    to: string;
+    from_ms: number;
+    to_ms: number;
+    from?: string;
+    to?: string;
     reason: "restart" | "unavailable";
   }[];
   markers: {
     id: string;
-    at: string;
+    at?: string;
     kind: "highlight" | "chapter" | "restart";
+    at_ms: number;
   }[];
   hls: {
     url: string;
   } | null;
   thumbnails: {
     vtt_url: string;
-    interval_seconds: 10;
+    /**
+     * Nominal sampling cadence; individual VTT cues follow actual available frame times.
+     */
+    interval_seconds: number;
   } | null;
+  live_edge_ms: number | null;
 }
 
 /** media.timeline-clip-request@1.0.0 (owner: media) */
 /**
- * A clip requested by wall-clock UTC. Both bounds are RFC 3339 with Z and optional millisecond precision; from is inclusive and to is exclusive. Comparing timestamps and checking verified contiguous coverage are Media runtime requirements.
+ * A half-open clip window on a Media object. Submit either verified UTC bounds (from/to) or integer elapsed object milliseconds (from_ms/to_ms), never mixed. Media verifies order, identity and continuity.
  */
-export interface MediaTimelineClipRequest {
-  stream: number;
-  from: string;
-  to: string;
-}
+export type MediaTimelineClipRequest = {
+  /**
+   * Canonical Media object ID. Resolve service-specific aliases before calling.
+   */
+  object_id: string;
+  from?: string;
+  to?: string;
+  from_ms?: number;
+  to_ms?: number;
+} & {
+  [k: string]: unknown | undefined;
+};
 
 /** media.timeline-clip-result@1.0.0 (owner: media) */
 /**
- * The accepted UTC window and existing clip resource. actual is null until verified, otherwise the effective media bounds; a ready clip must have verified effective bounds, never include unavailable time, and must not expose source beyond what the caller can read.
+ * Accepted object clip window and existing clip resource. The request and verified actual bounds use the same coordinate pair; ready clips must have verified bounds and cannot widen or cross the request.
  */
 export type MediaTimelineClipResult = {
   [k: string]: unknown | undefined;
 } & {
-  stream: number;
-  from: string;
-  to: string;
+  /**
+   * Canonical Media object ID. Resolve service-specific aliases before calling.
+   */
+  object_id: string;
+  from?: string;
+  to?: string;
   actual: {
-    from: string;
-    to: string;
+    [k: string]: unknown | undefined;
   } | null;
   clip: MediaClip;
+  from_ms?: number;
+  to_ms?: number;
+  /**
+   * Canonical Media object ID. Resolve service-specific aliases before calling.
+   */
+  clip_object_id: string;
 };
 
 /** media.timeline.marker@1.0.0 (owner: media) */
 /**
- * Internal invalidation after changing a marker; carries only an opaque stable ID, UTC moment and controlled kind. Consumers re-fetch authorized snapshots and deduplicate using the envelope event_id.
+ * Internal marker invalidation on a canonical Media object. The offset is always present; UTC is supplied only when independently verified.
  */
 export interface MediaTimelineMarkerPayload {
-  stream: number;
+  /**
+   * Canonical Media object ID. Resolve service-specific aliases before calling.
+   */
+  object_id: string;
   revision: number;
   operation: "upsert" | "remove";
   marker: {
     id: string;
-    at: string;
+    at?: string;
     kind: "highlight" | "chapter" | "restart";
+    at_ms: number;
   };
 }
 
@@ -402258,8 +402289,12 @@ export interface MediaTimelineMarkerPayload {
  * Internal invalidation after the committed range map changes; carries revision and available edge, not storage topology or signed URLs. Consumers re-fetch an authorized snapshot and treat historical coverage as mutable.
  */
 export interface MediaTimelineRangePayload {
-  stream: number;
+  /**
+   * Canonical Media object ID. Resolve service-specific aliases before calling.
+   */
+  object_id: string;
   revision: number;
   snapshot_at: string;
   live_edge_at: string | null;
+  live_edge_ms: number | null;
 }

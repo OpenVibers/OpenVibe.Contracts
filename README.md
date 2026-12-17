@@ -68,7 +68,7 @@ OpenAPI 3.1 per service: `generated/openapi/<service>.json` (index in `generated
 
 Manifests: `manifests/services/` (45 services at v0.210.0: 39 `alpha`, 1 `beta` (Media), 4 `stable` (Games, Live, Network, Tools) and 1 `retired` (Sites, 2026-10-14); OpenVibe.Realtime has no manifest, as ADR-005 closed it before it was built; Contracts, SDK, Shared and Publishing are released libraries and Examples a repository with CI, none of them a runtime; `docs/ESTATE.md` tables every repository), `manifests/capabilities/` (348 capabilities at v0.210.0: 306 `active`, 27 `planned` and 15 `retired`; the v0.1 set was Media upload/read, chat send, paste create, coins credit/debit, notifications push, subject resolve and Community post). Each active capability names the route that implements it today. Where a service is reachable today (public, loopback only, library) is Network's observed overlay (`server/registry/exposure.js` there); manifest notes say whether a service is deployed and launched publicly.
 
-**Live media timeline (planned).** See the [Media timeline v1 contract](docs/media-timeline.md) for UTC ranges, LL-HLS, thumbnail discovery, clip jobs and internal events.
+**Media object timeline (planned).** See the [Media timeline v1 contract](docs/media-timeline.md) for UTC ranges, LL-HLS, thumbnail discovery, clip jobs and internal events.
 
 **Ids.** Subjects use prefixed ULIDs: `usr_`, `gst_`, `app_`, `mod_`. Services and system actors use slugs (`live`, `media`). Events use `evt_` and Media objects `med_`.
 
