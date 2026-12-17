@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/username-change.v1.json",
+  "title": "NetworkUsernameChange",
+  "description": "POST /api/auth/username. Enter the exact preferred spelling in username. The user confirms a rename explicitly; subject_id and identity_version are optimistic guards, not credentials. Repeat the same idempotency key only for this exact action.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject_id",
+    "identity_version",
+    "idempotency_key",
+    "username"
+  ],
+  "properties": {
+    "subject_id": {
+      "type": "string",
+      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "identity_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "confirm": {
+      "const": true,
+      "description": "Required for a standard rename; optional only for an exact no-op or case-only spelling. Network determines the kind inside the write transaction."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{8,128}$"
+    },
+    "username": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_]{3,24}$"
+    }
+  }
+}

@@ -59,7 +59,20 @@
     "media.zone.provision",
     "media.object.review.view",
     "media.object.review.decide",
-    "media.views.record"
+    "media.views.record",
+    "media.timeline.read",
+    "media.timeline.clip.create",
+    "media.frames.at",
+    "media.frames.strip",
+    "media.frames.search",
+    "media.broadcast.read",
+    "media.broadcast.join",
+    "media.broadcast.end",
+    "media.broadcast.split",
+    "media.timeline.events.read",
+    "media.timeline.chapters.read",
+    "media.timeline.chapters.edit",
+    "media.broadcast.chat.read"
   ],
   "eventsProduced": [
     "media.clip.failed",
@@ -90,7 +103,16 @@
     "media.viewed",
     "media.vod.failed",
     "media.vod.ready",
-    "views.milestone"
+    "views.milestone",
+    "media.timeline.marker",
+    "media.timeline.range",
+    "media.frame.scene",
+    "media.broadcast.opened",
+    "media.broadcast.part_attached",
+    "media.broadcast.interrupted",
+    "media.broadcast.resumed",
+    "media.broadcast.ended",
+    "media.broadcast.split"
   ],
   "eventsConsumed": [
     "network.account.deleted",

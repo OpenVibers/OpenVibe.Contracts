@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/timeline-chapter-edit.v1.json",
+  "title": "MediaTimelineChapterEdit",
+  "description": "Authorized creator partial edit to durable independent chapter anchor, user text, badges or suppression; use If-Match and idempotency.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "device",
+          "scene",
+          "app",
+          "topic",
+          "speaker",
+          "raid",
+          "brb",
+          "restart",
+          "network",
+          "away"
+        ]
+      },
+      "maxItems": 8
+    },
+    "from_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "to_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "suppressed": {
+      "type": "boolean"
+    }
+  },
+  "required": [],
+  "minProperties": 1,
+  "dependentRequired": {
+    "from_ms": [
+      "to_ms"
+    ],
+    "to_ms": [
+      "from_ms"
+    ]
+  }
+}

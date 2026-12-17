@@ -1,0 +1,28 @@
+{
+  "object_id": 42,
+  "revision": 8,
+  "lifecycle": {
+    "state": "interrupted",
+    "interrupted_at": "2026-12-17T09:05:00Z",
+    "rejoin_until_at": "2026-12-17T09:35:00Z",
+    "reason": "network"
+  },
+  "parts": [
+    {
+      "part_id": "part-a",
+      "from_ms": 0,
+      "to_ms": 300000,
+      "playback": {
+        "from_ms": 0,
+        "to_ms": 300000
+      }
+    }
+  ],
+  "gaps": [],
+  "lineage": {
+    "previous_object_id": null,
+    "next_object_id": null
+  },
+  "started_at": "2026-12-17T09:00:00Z",
+  "snapshot_at": "2026-12-17T09:05:00Z"
+}

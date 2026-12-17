@@ -40,6 +40,7 @@ function sub(file, ...args) {
 
 sub(path.join(ROOT, 'test/compare-comparison.test.js'));
 sub(path.join(ROOT, 'test/link-brand.test.js'));
+sub(path.join(ROOT, 'test/usernames.test.js'));
 sub(path.join(ROOT, 'test/link-compute.test.js'));
 sub(path.join(ROOT, 'test/money-reasons.test.js'));
 sub(path.join(ROOT, 'test/elements.test.js'));
@@ -1094,6 +1095,9 @@ sub(path.join(ROOT, 'scripts/compat.js'));
 sub(path.join(__dirname, 'changelog-history.test.js'));
 sub(path.join(__dirname, 'exchange-c2.test.js'));
 sub(path.join(__dirname, 'views-milestone.test.js'));
+sub(path.join(__dirname, 'media-timeline.test.js'));
+sub(path.join(__dirname, 'media-frames.test.js'));
+sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 {
     // A $ref with sibling keywords (SubjectRef1 & co.) or to a $defs entry (Tld, Service...) makes
     // json-schema-to-typescript emit a type name it never declares; every name used as a type must be declared.

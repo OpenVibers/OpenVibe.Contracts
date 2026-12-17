@@ -1,0 +1,17 @@
+{
+  "as_of": "2026-12-17T09:05:00Z",
+  "revision": 8,
+  "current_viewers": 0,
+  "peak_viewers": 31,
+  "chat_messages": 127,
+  "unique_chatters": null,
+  "reactions": 3,
+  "openrestream_destinations": {
+    "enabled": 2,
+    "live": 0,
+    "failed": 1,
+    "ids": [
+      "private-destination"
+    ]
+  }
+}

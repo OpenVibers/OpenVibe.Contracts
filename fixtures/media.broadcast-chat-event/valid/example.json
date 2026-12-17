@@ -1,0 +1,12 @@
+{
+  "event_id": "evt_01JAB2C3D4E5F6G7H8J9K0MNPQ",
+  "source_event_id": "chat-27",
+  "object_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+  "at": "2026-12-17T09:05:03Z",
+  "at_ms": 303000,
+  "playback": {
+    "state": "gap"
+  },
+  "kind": "message",
+  "text": "Still here"
+}

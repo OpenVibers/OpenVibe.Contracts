@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/media.broadcast.part_attached.v1.json",
+  "title": "MediaBroadcastPartAttachedPayload",
+  "description": "Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "object_id": {
+      "type": "string",
+      "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "source_operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+    },
+    "part_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+    }
+  },
+  "required": [
+    "object_id",
+    "revision",
+    "source_operation_id",
+    "part_id"
+  ]
+}

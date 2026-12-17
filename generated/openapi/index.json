@@ -103,8 +103,8 @@
       "service": "events",
       "name": "OpenVibe.Events",
       "origin": "https://openvibe.events",
-      "operations": 16,
-      "capabilities": 9
+      "operations": 19,
+      "capabilities": 11
     },
     {
       "service": "exchange",
@@ -166,8 +166,8 @@
       "service": "media",
       "name": "OpenVibe.Media",
       "origin": "https://openvibe.media",
-      "operations": 30,
-      "capabilities": 15
+      "operations": 31,
+      "capabilities": 16
     },
     {
       "service": "media-hub",

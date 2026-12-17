@@ -68,6 +68,12 @@ OpenAPI 3.1 per service: `generated/openapi/<service>.json` (index in `generated
 
 Manifests: `manifests/services/` (45 services at v0.210.0: 39 `alpha`, 1 `beta` (Media), 4 `stable` (Games, Live, Network, Tools) and 1 `retired` (Sites, 2026-10-14); OpenVibe.Realtime has no manifest, as ADR-005 closed it before it was built; Contracts, SDK, Shared and Publishing are released libraries and Examples a repository with CI, none of them a runtime; `docs/ESTATE.md` tables every repository), `manifests/capabilities/` (348 capabilities at v0.210.0: 306 `active`, 27 `planned` and 15 `retired`; the v0.1 set was Media upload/read, chat send, paste create, coins credit/debit, notifications push, subject resolve and Community post). Each active capability names the route that implements it today. Where a service is reachable today (public, loopback only, library) is Network's observed overlay (`server/registry/exposure.js` there); manifest notes say whether a service is deployed and launched publicly.
 
+**Media object timeline (planned).** See the [Media timeline v1 contract](docs/media-timeline.md) for UTC ranges, LL-HLS, thumbnail discovery, clip jobs and internal events.
+
+**Live and recording frames (planned).** See [Media frames](docs/frames.md) for object-time previews and frame assets, local vision search, and scene events.
+
+**Media broadcasts and chapters (planned).** See the [broadcast contract](docs/media-broadcasts.md) for logical broadcasts, typed timeline events, replay boundaries and durable chapter overrides.
+
 **Ids.** Subjects use prefixed ULIDs: `usr_`, `gst_`, `app_`, `mod_`. Services and system actors use slugs (`live`, `media`). Events use `evt_` and Media objects `med_`.
 
 ## User modules (v0.4)
@@ -77,6 +83,36 @@ Manifests: `manifests/services/` (45 services at v0.210.0: 39 `alpha`, 1 `beta` 
 `manifests/namespaces/*.json` define per-subject module namespaces (`modules.namespace@1`): owner, data schema, writers (`owner` service and/or the `user`), public fields, quota and what happens when the owner is retired. OpenVibe.Network stores the records (`modules.module-record@1`, revision-checked writes). `contracts.modules.validateData / publicView / canWrite` apply the same rules everywhere. Modules hold portable preferences and summaries, never domain truth, money or authoritative game inventory.
 
 Every change to a record is announced as `network.module.updated` (v0.32): the revision after the change, the changed field names and only the new values of changed public fields. Removing an account deletes its records; merging two keeps the survivor's record where both have one and moves the rest. `onOwnerRemoved` is about the owning service being retired, not the person.
+
+## Network usernames
+
+Network alone grants ownership. `require('openvibe-contracts').usernames` exports
+`normalizeUsername(input[, policy])` (lowercase or null) and `displayUsername(username, preferred)`
+(returns the original handle if preferred is not an ASCII case-only spelling). The syntax
+envelope is 3–24 ASCII letters, digits or underscores. A narrower Network policy can constrain
+new choices without invalidating a legitimate current handle. Always validate the raw input
+before lowercasing. Availability, a JWT username and a previous URL grant no rights.
+
+- `network.username-policy@1` is public. `network.username-status@1`, availability, change
+  and recovery belong to the logged-in account only. Do not cache or publish them. Guard writes
+  by the status subject and version; only retry the exact same intent with its original key.
+  A standard rename and a recovery require explicit confirmation. The server decides whether
+  a change is capitalization only in its write transaction. Deadlines are absolute UTC instants.
+- `network.username-resolution@1` is a snapshot, not a directory of historical names.
+  A previous URL resolves to the current account only while the reservation is active and
+  redirects are permitted. Never cache that mapping across writes/expiry. Use `/u/{subject_id}`
+  for durable links. Keep plain text unbound when the original subject is unknown.
+- `network.username.changed@1` is **internal**, from Network's transactional outbox. The
+  envelope subject is `{ type: 'user', id: payload.subject_id, revision: payload.identity_version }`.
+  Verify delivery and apply the complete current snapshot only to an existing live subject and
+  only at a newer version, committing the inbox receipt with the projection update. Reconcile
+  from the internal subject resolver, never from a handle. This generation is separate from
+  `profile_revision`; legacy `network.user.updated@1` does not order these events. Do not put
+  history, reservations, account restrictions or credentials in the event.
+- JSON Schema cannot compare two fields. `contracts.validate` also checks the canonical/display
+  pair and policy bounds on new v1 payloads. Consumers of the generated schemas alone must
+  enforce those invariants too. Legacy projections/cards gain optional fields; hidden or
+  unversioned data is not proof of a change, owner or deletion.
 
 ## Developer-app events (v0.28)
 

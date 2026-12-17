@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/network.username.changed.v1.json",
+  "title": "NetworkUsernameChangedPayload",
+  "description": "Internal Network snapshot. The envelope subject is a user with the same subject_id and revision as identity_version. Apply only newer snapshots atomically by subject, never by spelling or timestamp. No previous usernames or reservation metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject_id",
+    "identity_version",
+    "username",
+    "display_name",
+    "kind"
+  ],
+  "properties": {
+    "subject_id": {
+      "type": "string",
+      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "identity_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "username": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{3,24}$"
+    },
+    "display_name": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_]{3,24}$"
+    },
+    "kind": {
+      "enum": [
+        "rename",
+        "capitalization",
+        "recovery",
+        "protection",
+        "reservation_expired"
+      ]
+    }
+  }
+}

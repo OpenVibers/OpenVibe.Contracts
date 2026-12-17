@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/username-policy.v1.json",
+  "title": "NetworkUsernamePolicy",
+  "description": "GET /api/auth/username/policy. Public defaults only; never expose blocked names, private exceptions or rate-limit history.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cooldown_days",
+    "recovery_days",
+    "reservation_days",
+    "min_length",
+    "max_length"
+  ],
+  "properties": {
+    "cooldown_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recovery_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reservation_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "min_length": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 24
+    },
+    "max_length": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 24
+    }
+  }
+}

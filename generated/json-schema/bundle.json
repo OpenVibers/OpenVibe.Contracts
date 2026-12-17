@@ -1254,7 +1254,7 @@
       }
     },
     "identity.subject-projection": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "network",
       "status": "active",
       "schema": {
@@ -1273,6 +1273,12 @@
         "properties": {
           "subject": {
             "$ref": "subject-ref.v1.json"
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Per-user Network username generation; separate from profile_revision. Absent on guests and old producers."
           },
           "network_user_id": {
             "type": "integer"
@@ -33507,6 +33513,83 @@
         "$ref": "../../common/usage-recorded.v1.json"
       }
     },
+    "agents.task.completed": {
+      "version": "1.0.0",
+      "owner": "events",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/agents.task.completed.v1.json",
+        "title": "AgentsTaskCompletedPayload",
+        "description": "agents.task.completed v1 (OpenVibe.Events agent task bridge, agent plan section 19): a claimed task reached a terminal outcome through the MCP bridge at POST /mcp/agents (claim_tasks/get_task/report_progress/submit_result). Carries ids, kind, outcome and run evidence only — never the task payload or the result body; those stay in Events' queue, readable by the orchestrator with events.agents.enqueue. Published once, when submit_result is accepted (an idempotent replay publishes nothing). Envelope: source events, subject { type: task, id: <task_id> }, actor { type: service, id: events }, visibility internal.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "kind",
+          "revision",
+          "outcome",
+          "worker",
+          "evidence",
+          "completed_at"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^tsk_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "outcome": {
+            "enum": [
+              "completed",
+              "unverified",
+              "blocked"
+            ]
+          },
+          "worker": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "effort",
+              "run_ref"
+            ],
+            "properties": {
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "effort": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "run_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "completed_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "media.usage.recorded": {
       "version": "1.0.0",
       "owner": "media",
@@ -36245,6 +36328,388 @@
           "at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      }
+    },
+    "network.username.changed": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/network.username.changed.v1.json",
+        "title": "NetworkUsernameChangedPayload",
+        "description": "Internal Network snapshot. The envelope subject is a user with the same subject_id and revision as identity_version. Apply only newer snapshots atomically by subject, never by spelling or timestamp. No previous usernames or reservation metadata.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject_id",
+          "identity_version",
+          "username",
+          "display_name",
+          "kind"
+        ],
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "username": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{3,24}$"
+          },
+          "display_name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_]{3,24}$"
+          },
+          "kind": {
+            "enum": [
+              "rename",
+              "capitalization",
+              "recovery",
+              "protection",
+              "reservation_expired"
+            ]
+          }
+        }
+      }
+    },
+    "network.username-resolution": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/username-resolution.v1.json",
+        "title": "NetworkUsernameResolution",
+        "description": "GET /api/v1/users/names/:name. The current canonical name and account, including an unexpired public alias if permitted. Never a login or authorization decision. Unknown, expired and suppressed aliases return 404. Do not cache.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject_id",
+          "identity_version",
+          "current",
+          "display_name",
+          "network_id",
+          "renamed"
+        ],
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "current": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{3,24}$"
+          },
+          "display_name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_]{3,24}$"
+          },
+          "network_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "renamed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "network.username-policy": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/username-policy.v1.json",
+        "title": "NetworkUsernamePolicy",
+        "description": "GET /api/auth/username/policy. Public defaults only; never expose blocked names, private exceptions or rate-limit history.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cooldown_days",
+          "recovery_days",
+          "reservation_days",
+          "min_length",
+          "max_length"
+        ],
+        "properties": {
+          "cooldown_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recovery_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reservation_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "min_length": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 24
+          },
+          "max_length": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 24
+          }
+        }
+      }
+    },
+    "network.username-status": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/username-status.v1.json",
+        "title": "NetworkUsernameStatus",
+        "description": "GET /api/auth/username or successful username write. Only the signed-in account; never cache. UTC times. Null expiry on a reservation means indefinite. Re-read authoritative status after ambiguous results.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject_id",
+          "identity_version",
+          "username",
+          "display_name",
+          "enabled",
+          "can_change",
+          "server_now",
+          "next_change_at",
+          "policy",
+          "recovery",
+          "reservations"
+        ],
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "username": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{3,24}$"
+          },
+          "display_name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_]{3,24}$"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "can_change": {
+            "type": "boolean"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "next_change_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "username-policy.v1.json"
+          },
+          "recovery": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "username",
+                  "expires_at"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_]{3,24}$"
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reservations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "username",
+                "expires_at"
+              ],
+              "properties": {
+                "username": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_]{3,24}$"
+                },
+                "expires_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "replayed": {
+            "const": true,
+            "description": "The idempotency key was already committed."
+          }
+        }
+      }
+    },
+    "network.username-availability": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/username-availability.v1.json",
+        "title": "NetworkUsernameAvailability",
+        "description": "GET /api/auth/username/availability?username=.... Advisory only: never discloses the current owner or a private expiry. No write may trust this response.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "available",
+          "kind"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "noop",
+              "capitalization",
+              "rename",
+              "recovery"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "network.username-change": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/username-change.v1.json",
+        "title": "NetworkUsernameChange",
+        "description": "POST /api/auth/username. Enter the exact preferred spelling in username. The user confirms a rename explicitly; subject_id and identity_version are optimistic guards, not credentials. Repeat the same idempotency key only for this exact action.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject_id",
+          "identity_version",
+          "idempotency_key",
+          "username"
+        ],
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "confirm": {
+            "const": true,
+            "description": "Required for a standard rename; optional only for an exact no-op or case-only spelling. Network determines the kind inside the write transaction."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{8,128}$"
+          },
+          "username": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_]{3,24}$"
+          }
+        }
+      }
+    },
+    "network.username-recovery": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/username-recovery.v1.json",
+        "title": "NetworkUsernameRecovery",
+        "description": "POST /api/auth/username/recover. The server alone chooses the immediately previous reserved username. Subject and version are guards, not authorization.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject_id",
+          "identity_version",
+          "confirm",
+          "idempotency_key"
+        ],
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "confirm": {
+            "const": true
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{8,128}$"
           }
         }
       }
@@ -130679,7 +131144,7 @@
       }
     },
     "network.user-card": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "network",
       "status": "active",
       "schema": {
@@ -130695,6 +131160,16 @@
         ],
         "additionalProperties": false,
         "properties": {
+          "subject": {
+            "type": "string",
+            "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "May be omitted for a private profile."
+          },
+          "identity_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
           "username": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_]{3,24}$"
@@ -146123,6 +146598,3821 @@
           "at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      }
+    },
+    "media.timeline": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline.v1.json",
+        "title": "MediaTimeline",
+        "description": "One access-filtered revision of a Media object timeline. Every range uses half-open integer millisecond object offsets; verified UTC bounds are optional. Sources cover the entire range; known gaps never include future time.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "started_at",
+          "snapshot_at",
+          "revision",
+          "live_edge_at",
+          "ranges",
+          "gaps",
+          "markers",
+          "hls",
+          "thumbnails",
+          "live_edge_ms"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "live_edge_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_ms",
+                "to_ms",
+                "sources"
+              ],
+              "properties": {
+                "from_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "to": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "sources": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "ram",
+                      "disk",
+                      "archive"
+                    ]
+                  }
+                }
+              },
+              "dependentRequired": {
+                "from": [
+                  "to"
+                ],
+                "to": [
+                  "from"
+                ]
+              }
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_ms",
+                "to_ms",
+                "reason"
+              ],
+              "properties": {
+                "from_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "to": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "reason": {
+                  "enum": [
+                    "restart",
+                    "unavailable"
+                  ]
+                }
+              },
+              "dependentRequired": {
+                "from": [
+                  "to"
+                ],
+                "to": [
+                  "from"
+                ]
+              }
+            }
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "at_ms",
+                "kind"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "kind": {
+                  "enum": [
+                    "highlight",
+                    "chapter",
+                    "restart"
+                  ]
+                },
+                "at_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          },
+          "hls": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "thumbnails": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "vtt_url",
+                  "interval_seconds"
+                ],
+                "properties": {
+                  "vtt_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  },
+                  "interval_seconds": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 10,
+                    "description": "Nominal sampling cadence; individual VTT cues follow actual available frame times."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "live_edge_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frames": {
+            "$ref": "frames-preview.v1.json"
+          },
+          "chapters": {
+            "$ref": "timeline-chapters.v1.json"
+          }
+        }
+      }
+    },
+    "media.timeline-clip-request": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-clip-request.v1.json",
+        "title": "MediaTimelineClipRequest",
+        "description": "A half-open clip window on a Media object. Submit either verified UTC bounds (from/to) or integer elapsed object milliseconds (from_ms/to_ms), never mixed. Media verifies order, identity and continuity.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "from",
+              "to"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "from_ms"
+                  ]
+                },
+                {
+                  "required": [
+                    "to_ms"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "from_ms",
+              "to_ms"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "from"
+                  ]
+                },
+                {
+                  "required": [
+                    "to"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "media.timeline-clip-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-clip-result.v1.json",
+        "title": "MediaTimelineClipResult",
+        "description": "Accepted object clip window and existing clip resource. The request and verified actual bounds use the same coordinate pair; ready clips must have verified bounds and cannot widen or cross the request.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "actual",
+          "clip",
+          "clip_object_id"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                  },
+                  "from_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "to_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "from_ms"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "to_ms"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "from_ms",
+                      "to_ms"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "from"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "to"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clip": {
+            "$ref": "clip.v1.json"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "clip_object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "clip": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ready"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "actual": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "from",
+                "to"
+              ]
+            },
+            "then": {
+              "properties": {
+                "actual": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "to"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "from_ms"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "to_ms"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "from_ms",
+                "to_ms"
+              ]
+            },
+            "then": {
+              "properties": {
+                "actual": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "from_ms",
+                        "to_ms"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "from"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "to"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "from",
+              "to"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "from_ms"
+                  ]
+                },
+                {
+                  "required": [
+                    "to_ms"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "from_ms",
+              "to_ms"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "from"
+                  ]
+                },
+                {
+                  "required": [
+                    "to"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "media.timeline.marker": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.timeline.marker.v1.json",
+        "title": "MediaTimelineMarkerPayload",
+        "description": "Internal marker invalidation on a canonical Media object. The offset is always present; UTC is supplied only when independently verified.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "revision",
+          "operation",
+          "marker"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "operation": {
+            "enum": [
+              "upsert",
+              "remove"
+            ]
+          },
+          "marker": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at_ms",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+              },
+              "kind": {
+                "enum": [
+                  "highlight",
+                  "chapter",
+                  "restart"
+                ]
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    "media.timeline.range": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.timeline.range.v1.json",
+        "title": "MediaTimelineRangePayload",
+        "description": "Internal invalidation after the committed range map changes; carries revision and available edge, not storage topology or signed URLs. Consumers re-fetch an authorized snapshot and treat historical coverage as mutable.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "revision",
+          "snapshot_at",
+          "live_edge_at",
+          "live_edge_ms"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "snapshot_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "live_edge_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "live_edge_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "media.frame": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/frame.v1.json",
+        "title": "MediaFrame",
+        "description": "An authorized frame at an actual elapsed object timestamp. Optional at is calibrated source UTC only, not the request or upload time. The same-origin asset is access-checked on each fetch.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "at_ms",
+          "width",
+          "height",
+          "mime",
+          "url",
+          "score",
+          "reasons",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 640
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 640
+          },
+          "mime": {
+            "enum": [
+              "image/webp",
+              "image/avif",
+              "image/jpeg"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri-reference",
+            "pattern": "^/v1/frames/med_[0-9A-HJKMNP-TV-Z]{26}/assets/[A-Za-z0-9_-]{1,128}\\.(?:jpg|jpeg|webp|avif)$"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Normalized sampling priority, not classification confidence; null when original priority was not measured."
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "base",
+                "scene",
+                "chat_activity",
+                "audio_activity",
+                "viewer_activity",
+                "static",
+                "marker",
+                "clip",
+                "thumbnail",
+                "retention",
+                "rebuilt"
+              ]
+            },
+            "maxItems": 11,
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "source": {
+            "enum": [
+              "sampled",
+              "vod_rebuilt"
+            ]
+          }
+        }
+      }
+    },
+    "media.frames-at-query": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/frames-at-query.v1.json",
+        "title": "MediaFramesAtQuery",
+        "description": "The elapsed at_ms query of the object frame metadata and image routes; never a wall-clock guess.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at_ms"
+        ],
+        "properties": {
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      }
+    },
+    "media.frames-at-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/frames-at-result.v1.json",
+        "title": "MediaFramesAtResult",
+        "description": "Canonical object and requested elapsed at_ms, with the actual sample frame. The two times may differ only within the allowed distance and a verified available interval and epoch.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "at_ms",
+          "frame"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "frame": {
+            "$ref": "frame.v1.json"
+          }
+        }
+      }
+    },
+    "media.frames-strip-query": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/frames-strip-query.v1.json",
+        "title": "MediaFramesStripQuery",
+        "description": "A bounded window of actual frames in the half-open elapsed interval [from_ms,to_ms).",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from_ms",
+          "to_ms"
+        ],
+        "properties": {
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        }
+      }
+    },
+    "media.frames-strip-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/frames-strip-result.v1.json",
+        "title": "MediaFramesStripResult",
+        "description": "Object-time subwindow with the same ready/pending/unavailable frame metadata as the primary timeline snapshot.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "from_ms",
+          "to_ms",
+          "frames"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "frames": {
+            "$ref": "frames-preview.v1.json"
+          }
+        }
+      }
+    },
+    "media.frames-search-request": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/frames-search-request.v1.json",
+        "title": "MediaFramesSearchRequest",
+        "description": "Search authorized retained scene/marker evidence in a half-open elapsed object window against the local vision index. Query is not an event or an audit field.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from_ms",
+          "to_ms",
+          "query"
+        ],
+        "properties": {
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 512,
+            "pattern": "^[A-Za-z0-9._~-]+$"
+          }
+        }
+      }
+    },
+    "media.frames-search-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/frames-search-result.v1.json",
+        "title": "MediaFramesSearchResult",
+        "description": "Model-specific local index matches with index coverage over eligible scene or marker evidence. A partial or absent index is not proof of no matching frame.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "from_ms",
+          "to_ms",
+          "index_model",
+          "index_revision",
+          "coverage",
+          "matches",
+          "next_cursor"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "index_model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "index_revision": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "coverage": {
+            "enum": [
+              "complete",
+              "partial",
+              "none"
+            ]
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "frame",
+                "similarity"
+              ],
+              "properties": {
+                "frame": {
+                  "$ref": "frame.v1.json"
+                },
+                "similarity": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              }
+            },
+            "maxItems": 30
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 512,
+                "pattern": "^[A-Za-z0-9._~-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "media.frame.scene": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.frame.scene.v1.json",
+        "title": "MediaFrameScenePayload",
+        "description": "Committed scene notification for authorized internal consumers, keyed to the canonical Media object and elapsed frame time. No URL, raw signals, hash, subject identity, query or embedding.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "id",
+          "at_ms",
+          "score"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "media.frames-preview": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/frames-preview.v1.json",
+        "title": "MediaFramesPreview",
+        "description": "First-party timeline preview metadata. Ready assets have adaptive actual timestamps, a nearest-frame distance ceiling and a same-object image URL template; pending and unavailable do not publish any asset URL.",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "max_distance_ms",
+              "sheets",
+              "recent",
+              "frame_url_template"
+            ],
+            "properties": {
+              "status": {
+                "const": "ready"
+              },
+              "max_distance_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 30000,
+                "description": "Server-selected nearest-frame ceiling for the emitted cadence. Keep matching within the same available range and epoch."
+              },
+              "sheets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "url",
+                    "from_ms",
+                    "to_ms",
+                    "cols",
+                    "rows",
+                    "tile_w",
+                    "tile_h",
+                    "tiles"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri-reference",
+                      "pattern": "^/v1/frames/med_[0-9A-HJKMNP-TV-Z]{26}/assets/[A-Za-z0-9_-]{1,128}\\.(?:jpg|jpeg|webp|avif)$"
+                    },
+                    "from_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "to_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "cols": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 16
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 16
+                    },
+                    "tile_w": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 160
+                    },
+                    "tile_h": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 160
+                    },
+                    "tiles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "index",
+                          "at_ms"
+                        ],
+                        "properties": {
+                          "index": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                          },
+                          "at_ms": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        }
+                      },
+                      "maxItems": 256,
+                      "minItems": 1
+                    }
+                  }
+                },
+                "maxItems": 64
+              },
+              "recent": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "at_ms",
+                    "url"
+                  ],
+                  "properties": {
+                    "at_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri-reference",
+                      "pattern": "^/v1/frames/med_[0-9A-HJKMNP-TV-Z]{26}/assets/[A-Za-z0-9_-]{1,128}\\.(?:jpg|jpeg|webp|avif)$"
+                    }
+                  }
+                },
+                "maxItems": 64
+              },
+              "frame_url_template": {
+                "type": "string",
+                "pattern": "^/v1/frames/med_[0-9A-HJKMNP-TV-Z]{26}/image\\?at_ms=\\{at_ms\\}$"
+              }
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "sheets": {
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "recent": {
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "pending",
+                  "unavailable"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "media.broadcast": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/broadcast.v1.json",
+        "title": "MediaBroadcast",
+        "description": "Canonical broadcast lifecycle and sealed replay-safe part projection. Atomic Media DB authority; lifecycle UTC differs from optional calibrated capture UTC. The id is the same D14 object, never a parallel public VOD ID.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "lifecycle": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "state": {
+                    "const": "live"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "state": {
+                    "const": "interrupted"
+                  },
+                  "interrupted_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+                  },
+                  "rejoin_until_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+                  },
+                  "reason": {
+                    "enum": [
+                      "restart",
+                      "network",
+                      "away",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "state",
+                  "interrupted_at",
+                  "rejoin_until_at",
+                  "reason"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "state": {
+                    "const": "ended"
+                  },
+                  "ended_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+                  },
+                  "reason": {
+                    "enum": [
+                      "creator_end",
+                      "grace_expired",
+                      "split"
+                    ]
+                  }
+                },
+                "required": [
+                  "state",
+                  "ended_at",
+                  "reason"
+                ]
+              }
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "part_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                },
+                "from_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "playback": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "from_ms": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "to_ms": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "from_ms",
+                        "to_ms"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "from_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+                },
+                "to_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+                }
+              },
+              "required": [
+                "part_id",
+                "from_ms",
+                "to_ms",
+                "playback"
+              ],
+              "dependentRequired": {
+                "from_at": [
+                  "to_at"
+                ],
+                "to_at": [
+                  "from_at"
+                ]
+              }
+            },
+            "maxItems": 256
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "from_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "reason": {
+                  "enum": [
+                    "restart",
+                    "network",
+                    "away",
+                    "unknown"
+                  ]
+                }
+              },
+              "required": [
+                "from_ms",
+                "to_ms",
+                "reason"
+              ]
+            },
+            "maxItems": 256
+          },
+          "lineage": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "previous_object_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "next_object_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "previous_object_id",
+              "next_object_id"
+            ]
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+          },
+          "metrics": {
+            "$ref": "broadcast-metrics.v1.json"
+          }
+        },
+        "required": [
+          "object_id",
+          "revision",
+          "lifecycle",
+          "parts",
+          "gaps",
+          "lineage",
+          "started_at",
+          "snapshot_at"
+        ]
+      }
+    },
+    "media.broadcast-join-request": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/broadcast-join-request.v1.json",
+        "title": "MediaBroadcastJoinRequest",
+        "description": "A trusted live resume intent or explicitly authorized historical join. Scope, eligibility, evidence and timing are verified by Media, not selected by the caller.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "mode": {
+            "enum": [
+              "resume",
+              "historical"
+            ]
+          },
+          "intent_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "source_object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "mode",
+          "intent_id"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "mode": {
+                "const": "resume"
+              }
+            },
+            "not": {
+              "required": [
+                "source_object_id"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "mode": {
+                "const": "historical"
+              }
+            },
+            "required": [
+              "source_object_id"
+            ]
+          }
+        ]
+      }
+    },
+    "media.broadcast-end-request": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/broadcast-end-request.v1.json",
+        "title": "MediaBroadcastEndRequest",
+        "description": "Deliberate owner-authorized End for an exact broadcast revision. An internal expiry worker has a separate lease-fenced workflow and is not a public request body.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "expected_revision"
+        ]
+      }
+    },
+    "media.broadcast-split-request": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/broadcast-split-request.v1.json",
+        "title": "MediaBroadcastSplitRequest",
+        "description": "Creator requests a cut at an elapsed stable boundary. Media allocates exactly one distinct canonical object under the same authorized owner; present no unverified transcript overlap.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "expected_revision",
+          "at_ms"
+        ]
+      }
+    },
+    "media.broadcast-write-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/broadcast-write-result.v1.json",
+        "title": "MediaBroadcastWriteResult",
+        "description": "Commit or idempotent replay of the authorized lifecycle operation. Split identifies the new canonical object; other actions have a null new object ID.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "broadcast": {
+            "$ref": "broadcast.v1.json"
+          },
+          "new_object_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "broadcast",
+          "new_object_id"
+        ]
+      }
+    },
+    "media.timeline-event": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-event.v1.json",
+        "title": "MediaTimelineEvent",
+        "description": "Commit-ordered public-safe typed event for any Media object, reused by broadcast and generic timeline listings. Source deduplication ID is opaque in the service namespace. Part ID and calibrated UTC are optional. Gaps never get playback position.",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "object_id": {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ingest",
+                      "vision",
+                      "rundown",
+                      "chat",
+                      "creator",
+                      "media"
+                    ]
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event_id"
+                ]
+              },
+              "part_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              "playback": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "const": "playable"
+                      },
+                      "at_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "at_ms"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "gap",
+                          "unavailable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                ]
+              },
+              "provenance": {
+                "enum": [
+                  "declared",
+                  "detected",
+                  "confirmed"
+                ]
+              },
+              "kind": {
+                "const": "part_boundary"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "device": {
+                    "enum": [
+                      "phone",
+                      "tablet",
+                      "desktop",
+                      "camera",
+                      "robot",
+                      "other",
+                      "unknown"
+                    ]
+                  },
+                  "orientation": {
+                    "enum": [
+                      "portrait",
+                      "landscape",
+                      "square",
+                      "unknown"
+                    ]
+                  },
+                  "os_family": {
+                    "enum": [
+                      "android",
+                      "ios",
+                      "windows",
+                      "macos",
+                      "linux",
+                      "other",
+                      "unknown"
+                    ]
+                  },
+                  "client": {
+                    "enum": [
+                      "studio",
+                      "obs_rtmp",
+                      "whip",
+                      "cam",
+                      "bot",
+                      "link",
+                      "unknown"
+                    ]
+                  },
+                  "capture": {
+                    "enum": [
+                      "front_camera",
+                      "back_camera",
+                      "screen",
+                      "window",
+                      "other",
+                      "unknown"
+                    ]
+                  },
+                  "network": {
+                    "enum": [
+                      "wired",
+                      "wifi",
+                      "cellular",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": []
+              }
+            },
+            "required": [
+              "event_id",
+              "object_id",
+              "revision",
+              "source",
+              "at_ms",
+              "playback",
+              "provenance",
+              "kind",
+              "payload"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "object_id": {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ingest",
+                      "vision",
+                      "rundown",
+                      "chat",
+                      "creator",
+                      "media"
+                    ]
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event_id"
+                ]
+              },
+              "part_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              "playback": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "gap"
+                  }
+                }
+              },
+              "provenance": {
+                "enum": [
+                  "declared",
+                  "detected",
+                  "confirmed"
+                ]
+              },
+              "kind": {
+                "const": "gap"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "to_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "reason": {
+                    "enum": [
+                      "restart",
+                      "network",
+                      "away",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "to_ms",
+                  "reason"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "object_id",
+              "revision",
+              "source",
+              "at_ms",
+              "playback",
+              "provenance",
+              "kind",
+              "payload"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "object_id": {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ingest",
+                      "vision",
+                      "rundown",
+                      "chat",
+                      "creator",
+                      "media"
+                    ]
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event_id"
+                ]
+              },
+              "part_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              "playback": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "const": "playable"
+                      },
+                      "at_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "at_ms"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "gap",
+                          "unavailable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                ]
+              },
+              "provenance": {
+                "enum": [
+                  "declared",
+                  "detected",
+                  "confirmed"
+                ]
+              },
+              "kind": {
+                "const": "frame_scene"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "frame_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  },
+                  "score": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "frame_id",
+                  "score"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "object_id",
+              "revision",
+              "source",
+              "at_ms",
+              "playback",
+              "provenance",
+              "kind",
+              "payload"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "object_id": {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ingest",
+                      "vision",
+                      "rundown",
+                      "chat",
+                      "creator",
+                      "media"
+                    ]
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event_id"
+                ]
+              },
+              "part_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              "playback": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "const": "playable"
+                      },
+                      "at_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "at_ms"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "gap",
+                          "unavailable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                ]
+              },
+              "provenance": {
+                "enum": [
+                  "declared",
+                  "detected",
+                  "confirmed"
+                ]
+              },
+              "kind": {
+                "const": "app"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "app",
+                      "game"
+                    ]
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "kind",
+                  "label"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "object_id",
+              "revision",
+              "source",
+              "at_ms",
+              "playback",
+              "provenance",
+              "kind",
+              "payload"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "object_id": {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ingest",
+                      "vision",
+                      "rundown",
+                      "chat",
+                      "creator",
+                      "media"
+                    ]
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event_id"
+                ]
+              },
+              "part_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              "playback": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "const": "playable"
+                      },
+                      "at_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "at_ms"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "gap",
+                          "unavailable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                ]
+              },
+              "provenance": {
+                "enum": [
+                  "declared",
+                  "detected",
+                  "confirmed"
+                ]
+              },
+              "kind": {
+                "const": "rundown_topic"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "label"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "object_id",
+              "revision",
+              "source",
+              "at_ms",
+              "playback",
+              "provenance",
+              "kind",
+              "payload"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "object_id": {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ingest",
+                      "vision",
+                      "rundown",
+                      "chat",
+                      "creator",
+                      "media"
+                    ]
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event_id"
+                ]
+              },
+              "part_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              "playback": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "const": "playable"
+                      },
+                      "at_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "at_ms"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "gap",
+                          "unavailable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                ]
+              },
+              "provenance": {
+                "enum": [
+                  "declared",
+                  "detected",
+                  "confirmed"
+                ]
+              },
+              "kind": {
+                "const": "speaker"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ordinal": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 128
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "ordinal"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "object_id",
+              "revision",
+              "source",
+              "at_ms",
+              "playback",
+              "provenance",
+              "kind",
+              "payload"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "object_id": {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ingest",
+                      "vision",
+                      "rundown",
+                      "chat",
+                      "creator",
+                      "media"
+                    ]
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event_id"
+                ]
+              },
+              "part_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              "playback": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "const": "playable"
+                      },
+                      "at_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "at_ms"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "gap",
+                          "unavailable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                ]
+              },
+              "provenance": {
+                "enum": [
+                  "declared",
+                  "detected",
+                  "confirmed"
+                ]
+              },
+              "kind": {
+                "const": "raid"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "count"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "object_id",
+              "revision",
+              "source",
+              "at_ms",
+              "playback",
+              "provenance",
+              "kind",
+              "payload"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "object_id": {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ingest",
+                      "vision",
+                      "rundown",
+                      "chat",
+                      "creator",
+                      "media"
+                    ]
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event_id"
+                ]
+              },
+              "part_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              "playback": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "const": "playable"
+                      },
+                      "at_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "at_ms"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "gap",
+                          "unavailable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                ]
+              },
+              "provenance": {
+                "enum": [
+                  "declared",
+                  "detected",
+                  "confirmed"
+                ]
+              },
+              "kind": {
+                "const": "brb"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "start",
+                      "end"
+                    ]
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "object_id",
+              "revision",
+              "source",
+              "at_ms",
+              "playback",
+              "provenance",
+              "kind",
+              "payload"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "object_id": {
+                "type": "string",
+                "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ingest",
+                      "vision",
+                      "rundown",
+                      "chat",
+                      "creator",
+                      "media"
+                    ]
+                  },
+                  "event_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "event_id"
+                ]
+              },
+              "part_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+              },
+              "playback": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "const": "playable"
+                      },
+                      "at_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "at_ms"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "gap",
+                          "unavailable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                ]
+              },
+              "provenance": {
+                "enum": [
+                  "declared",
+                  "detected",
+                  "confirmed"
+                ]
+              },
+              "kind": {
+                "const": "health"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "stabilized",
+                      "degraded",
+                      "recovered"
+                    ]
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "object_id",
+              "revision",
+              "source",
+              "at_ms",
+              "playback",
+              "provenance",
+              "kind",
+              "payload"
+            ]
+          }
+        ]
+      }
+    },
+    "media.timeline-event-list": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-event-list.v1.json",
+        "title": "MediaTimelineEventList",
+        "description": "Access-filtered event page in commit order, bounded by a revision snapshot. A viewer can sort the result by elapsed event time for display; no absent restricted row is exposed by a counter.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "head_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "timeline-event.v1.json"
+            },
+            "maxItems": 100
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._~-]{8,512}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "object_id",
+          "head_revision",
+          "events",
+          "next_cursor"
+        ]
+      }
+    },
+    "media.timeline-event-query": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-event-query.v1.json",
+        "title": "MediaTimelineEventQuery",
+        "description": "An optional opaque access-bound cursor and bounded event count.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._~-]{8,512}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": []
+      }
+    },
+    "media.timeline-chapters": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-chapters.v1.json",
+        "title": "MediaTimelineChapters",
+        "description": "Optional public-safe canonical chapter projection for any video Media object. Playback mapping is null unless the full chapter covers one verified contiguous playable span. Unavailable or pending does not carry fictitious chapters.",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "pending",
+                  "unavailable"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "const": "ready"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                    },
+                    "from_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "to_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "badges": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "device",
+                          "scene",
+                          "app",
+                          "topic",
+                          "speaker",
+                          "raid",
+                          "brb",
+                          "restart",
+                          "network",
+                          "away"
+                        ]
+                      },
+                      "maxItems": 8
+                    },
+                    "event_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+                      },
+                      "maxItems": 64
+                    },
+                    "playback": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "from_ms": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "to_ms": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "from_ms",
+                            "to_ms"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "from_ms",
+                    "to_ms",
+                    "title",
+                    "badges",
+                    "event_ids",
+                    "playback"
+                  ]
+                },
+                "maxItems": 256
+              }
+            },
+            "required": [
+              "status",
+              "revision",
+              "items"
+            ]
+          }
+        ]
+      }
+    },
+    "media.timeline-chapter-edit": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-chapter-edit.v1.json",
+        "title": "MediaTimelineChapterEdit",
+        "description": "Authorized creator partial edit to durable independent chapter anchor, user text, badges or suppression; use If-Match and idempotency.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "badges": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "device",
+                "scene",
+                "app",
+                "topic",
+                "speaker",
+                "raid",
+                "brb",
+                "restart",
+                "network",
+                "away"
+              ]
+            },
+            "maxItems": 8
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "suppressed": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "minProperties": 1,
+        "dependentRequired": {
+          "from_ms": [
+            "to_ms"
+          ],
+          "to_ms": [
+            "from_ms"
+          ]
+        }
+      }
+    },
+    "media.broadcast-chat-event": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/broadcast-chat-event.v1.json",
+        "title": "MediaBroadcastChatEvent",
+        "description": "Projected authorized Chat replay event for one broadcast span, not raw Chat or moderation log. A verified UTC message inside an ingest gap has no playback position. A deletion may not re-expose removed content.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "source_event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+          },
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "playback": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "state": {
+                    "const": "playable"
+                  },
+                  "at_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "state",
+                  "at_ms"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "gap",
+                      "unavailable"
+                    ]
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            ]
+          },
+          "kind": {
+            "enum": [
+              "message",
+              "first_chatter",
+              "reaction",
+              "quiet_resume",
+              "highlight",
+              "deleted"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          }
+        },
+        "required": [
+          "event_id",
+          "source_event_id",
+          "object_id",
+          "at",
+          "at_ms",
+          "playback",
+          "kind"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "deleted"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "message"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "text"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "media.broadcast.opened": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.broadcast.opened.v1.json",
+        "title": "MediaBroadcastOpenedPayload",
+        "description": "Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source_operation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          }
+        },
+        "required": [
+          "object_id",
+          "revision",
+          "source_operation_id"
+        ]
+      }
+    },
+    "media.broadcast.part_attached": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.broadcast.part_attached.v1.json",
+        "title": "MediaBroadcastPartAttachedPayload",
+        "description": "Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source_operation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "part_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          }
+        },
+        "required": [
+          "object_id",
+          "revision",
+          "source_operation_id",
+          "part_id"
+        ]
+      }
+    },
+    "media.broadcast.interrupted": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.broadcast.interrupted.v1.json",
+        "title": "MediaBroadcastInterruptedPayload",
+        "description": "Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source_operation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "rejoin_until_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+          },
+          "reason": {
+            "enum": [
+              "restart",
+              "network",
+              "away",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "object_id",
+          "revision",
+          "source_operation_id",
+          "rejoin_until_at",
+          "reason"
+        ]
+      }
+    },
+    "media.broadcast.resumed": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.broadcast.resumed.v1.json",
+        "title": "MediaBroadcastResumedPayload",
+        "description": "Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source_operation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "part_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          }
+        },
+        "required": [
+          "object_id",
+          "revision",
+          "source_operation_id",
+          "part_id"
+        ]
+      }
+    },
+    "media.broadcast.ended": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.broadcast.ended.v1.json",
+        "title": "MediaBroadcastEndedPayload",
+        "description": "Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source_operation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "reason": {
+            "enum": [
+              "creator_end",
+              "grace_expired",
+              "split"
+            ]
+          }
+        },
+        "required": [
+          "object_id",
+          "revision",
+          "source_operation_id",
+          "reason"
+        ]
+      }
+    },
+    "media.broadcast.split": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.broadcast.split.v1.json",
+        "title": "MediaBroadcastSplitPayload",
+        "description": "Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source_operation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "new_object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "object_id",
+          "revision",
+          "source_operation_id",
+          "new_object_id",
+          "at_ms"
+        ]
+      }
+    },
+    "media.broadcast-chat-list": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/broadcast-chat-list.v1.json",
+        "title": "MediaBroadcastChatList",
+        "description": "Access-bound page of authorized replay Chat messages projected into exactly one canonical broadcast membership. This is not private Chat or moderation history, and gap events retain exact UTC without a compressed playback time. The cursor is opaque and cannot broaden ACL or split membership.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "head_revision",
+          "events",
+          "next_cursor"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "head_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "events": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "broadcast-chat-event.v1.json"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._~-]{8,512}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "media.broadcast-metrics": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/broadcast-metrics.v1.json",
+        "title": "MediaBroadcastMetrics",
+        "description": "Bounded authorized broadcast aggregates for one committed revision across ingest parts. null is unknown or not safely available, not a known zero. Omit the whole protected projection for an unauthorized reader. Do not emit destination identifiers, viewer/chatter identities, or raw observations.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "as_of",
+          "revision",
+          "current_viewers",
+          "peak_viewers",
+          "chat_messages",
+          "unique_chatters",
+          "reactions",
+          "openrestream_destinations"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "current_viewers": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "peak_viewers": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chat_messages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unique_chatters": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reactions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "openrestream_destinations": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "enabled",
+                  "live",
+                  "failed"
+                ],
+                "properties": {
+                  "enabled": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  },
+                  "live": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  },
+                  "failed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       }

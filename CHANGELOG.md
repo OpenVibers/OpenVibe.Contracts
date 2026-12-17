@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.472.0 - 2026-12-17
+
+- Add planned Media broadcast and sealed part contracts on the existing canonical Media
+  object, with atomic lifecycle grace/resume, explicit End/split, authorized aggregate
+  metrics, and internal revisioned invalidations.
+- Define typed timeline evidence and bounded authorized Chat replay. Elapsed object and
+  compressed playback time remain distinct; a gap event retains UTC when verified but
+  never acquires a fabricated playback position.
+- Add reusable chapter projection for video objects and durable creator edit/suppression
+  semantics. No production runtime, legacy API removal, or change to 0.471.0 Frames.
+
+## 0.471.0 - 2026-12-17
+
+- Add optional first-party frame preview metadata to object-keyed Media timelines:
+  adaptive elapsed sprite timestamps, recent frames, a bounded nearest-frame policy,
+  and a same-object image template. Pending and unavailable previews carry no asset URLs.
+  Existing WebVTT stays an external-player export from the same samples.
+- Define planned object-scoped frame lookup, strips and local scene/marker search, plus
+  internal `media.frame.scene@1` notifications. Access is rechecked on every metadata
+  and asset read. UTC is optional and included only when source timing was verified.
+
+## 0.470.0 - 2026-12-17
+
+- Add object-keyed Media timelines and clips: elapsed offsets with verified UTC where
+  available, ranges and sources, gaps and reasons, markers, HLS, WebVTT export, and a
+  committed revision. A growing Live recording uses the same Media object throughout;
+  uploads and clips use the same timeline contract. Clip requests reject gaps.
+- Add internal `media.timeline.marker@1` and `media.timeline.range@1` events.
+  Existing VOD-relative contracts are unchanged.
+
+## 0.469.0 - 2026-12-17
+
+- **Agent task bridge** (agent plan section 19, the owner's ChatGPT dot pulls work itself):
+  - **`agents.task.completed@1`**: OpenVibe.Events publishes it once when a claimed task's
+    `submit_result` is accepted over MCP. It carries ids, kind, revision, the outcome
+    (`completed` | `unverified` | `blocked`), the worker, run evidence (model, effort, run_ref)
+    and the completion time — never the task payload or the result body. Internal; Events produces it.
+  - **`events.agents.work`** (internal): the bridge's worker tools at `POST /mcp/agents`
+    (claim_tasks at most 6 active leases, get_task, report_progress, submit_result by exact
+    revision). Held by a first-party service token, or by the dot's Network OAuth token with the
+    `agents.tasks` scope.
+  - **`events.agents.enqueue`** (internal): the orchestrator side — enqueue tasks and read results
+    over `/internal/agent-tasks`, first-party service tokens only.
+  Both capabilities are recorded in `capability-schema-gaps.json` (the MCP tools have no REST
+  input/output schema). Additive only.
+
+## 0.468.0 - 2026-12-16
+
+- Manifest: Quest consumes views.milestone (#526).
+
+- Username management: Network-owned availability, policy, optimistic writes, recovery, public resolution and private status. Internal `network.username.changed@1` carries only the current subject-bound snapshot. No change to `network.user.updated@1`.
+
 ## 0.467.0 - 2026-12-16
 
 - **`views.milestone@1`** (the owner, 12-16: real view counts for creators): OpenVibe.Media's event when an item's real

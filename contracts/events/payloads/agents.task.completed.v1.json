@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/agents.task.completed.v1.json",
+  "title": "AgentsTaskCompletedPayload",
+  "description": "agents.task.completed v1 (OpenVibe.Events agent task bridge, agent plan section 19): a claimed task reached a terminal outcome through the MCP bridge at POST /mcp/agents (claim_tasks/get_task/report_progress/submit_result). Carries ids, kind, outcome and run evidence only — never the task payload or the result body; those stay in Events' queue, readable by the orchestrator with events.agents.enqueue. Published once, when submit_result is accepted (an idempotent replay publishes nothing). Envelope: source events, subject { type: task, id: <task_id> }, actor { type: service, id: events }, visibility internal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "kind", "revision", "outcome", "worker", "evidence", "completed_at"],
+  "properties": {
+    "task_id": { "type": "string", "pattern": "^tsk_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "kind": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,63}$" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "outcome": { "enum": ["completed", "unverified", "blocked"] },
+    "worker": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "effort", "run_ref"],
+      "properties": {
+        "model": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "effort": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "run_ref": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    },
+    "completed_at": { "type": "string" }
+  }
+}

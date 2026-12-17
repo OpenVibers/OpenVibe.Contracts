@@ -1,0 +1,11 @@
+{
+  "subject_id": "usr_01JAB2C3D4E5F6G7H8J9K0MNPQ",
+  "identity_version": 12,
+  "current": "fixture_1",
+  "display_name": "Fixture_1",
+  "renamed": true,
+  "network_id": 7,
+  "previous_names": [
+    "old"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "frm-27",
+  "at_ms": 11900,
+  "at": "2026-12-17T09:00:11.900Z",
+  "width": 640,
+  "height": 360,
+  "mime": "image/webp",
+  "url": "https://example.invalid/frame.webp",
+  "score": 0.92,
+  "reasons": [
+    "scene"
+  ],
+  "source": "sampled"
+}

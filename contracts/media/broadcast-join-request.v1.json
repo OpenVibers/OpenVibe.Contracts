@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/broadcast-join-request.v1.json",
+  "title": "MediaBroadcastJoinRequest",
+  "description": "A trusted live resume intent or explicitly authorized historical join. Scope, eligibility, evidence and timing are verified by Media, not selected by the caller.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "expected_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "mode": {
+      "enum": [
+        "resume",
+        "historical"
+      ]
+    },
+    "intent_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+    },
+    "source_object_id": {
+      "type": "string",
+      "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  },
+  "required": [
+    "expected_revision",
+    "mode",
+    "intent_id"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "mode": {
+          "const": "resume"
+        }
+      },
+      "not": {
+        "required": [
+          "source_object_id"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "mode": {
+          "const": "historical"
+        }
+      },
+      "required": [
+        "source_object_id"
+      ]
+    }
+  ]
+}

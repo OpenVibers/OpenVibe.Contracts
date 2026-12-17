@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/timeline-chapters.v1.json",
+  "title": "MediaTimelineChapters",
+  "description": "Optional public-safe canonical chapter projection for any video Media object. Playback mapping is null unless the full chapter covers one verified contiguous playable span. Unavailable or pending does not carry fictitious chapters.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "unavailable"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "ready"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "from_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "to_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "badges": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "device",
+                    "scene",
+                    "app",
+                    "topic",
+                    "speaker",
+                    "raid",
+                    "brb",
+                    "restart",
+                    "network",
+                    "away"
+                  ]
+                },
+                "maxItems": 8
+              },
+              "event_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "maxItems": 64
+              },
+              "playback": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "from_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "to_ms": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "from_ms",
+                      "to_ms"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "from_ms",
+              "to_ms",
+              "title",
+              "badges",
+              "event_ids",
+              "playback"
+            ]
+          },
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "status",
+        "revision",
+        "items"
+      ]
+    }
+  ]
+}

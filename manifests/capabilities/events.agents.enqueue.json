@@ -1,0 +1,20 @@
+{
+  "id": "events.agents.enqueue",
+  "version": "1.0",
+  "owner": "events",
+  "status": "active",
+  "visibility": "internal",
+  "description": "The orchestrator side of the agent task bridge: enqueue tasks (POST /internal/agent-tasks, idempotent on request_id) and read a task's result (GET /internal/agent-tasks/:id). First-party service tokens only; never a developer app's. Task payloads queued here come back only to the worker holding a live claim.",
+  "permissions": [
+    "events:write"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "events-agents-enqueue",
+  "events": [],
+  "implementedBy": [
+    "POST /internal/agent-tasks",
+    "GET /internal/agent-tasks/:id"
+  ]
+}

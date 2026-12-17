@@ -9,6 +9,20 @@
       ]
     },
     {
+      "id": "events.agents.work",
+      "missing": [
+        "inputSchema",
+        "outputSchema"
+      ]
+    },
+    {
+      "id": "events.agents.enqueue",
+      "missing": [
+        "inputSchema",
+        "outputSchema"
+      ]
+    },
+    {
       "id": "network.link.manage",
       "missing": [
         "inputSchema",

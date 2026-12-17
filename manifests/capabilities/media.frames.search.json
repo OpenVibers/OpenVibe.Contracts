@@ -1,0 +1,21 @@
+{
+  "id": "media.frames.search",
+  "version": "1.0",
+  "owner": "media",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "Search the local retained scene/marker index for accessible frames.",
+  "permissions": [
+    "media:read"
+  ],
+  "resourceConstraints": [
+    "namespace"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "POST /v1/frames/:objectId/search"
+  ],
+  "inputSchema": "media.frames-search-request@1",
+  "outputSchema": "media.frames-search-result@1"
+}

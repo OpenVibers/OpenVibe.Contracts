@@ -170,7 +170,7 @@
     },
     {
       "id": "identity.subject-projection",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "network",
       "schema": "identity/subject-projection.v1.json",
       "visibility": "first-party",
@@ -3030,6 +3030,15 @@
       "adr": "ADR-014"
     },
     {
+      "id": "agents.task.completed",
+      "version": "1.0.0",
+      "owner": "events",
+      "schema": "events/payloads/agents.task.completed.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "media.usage.recorded",
       "version": "1.0.0",
       "owner": "media",
@@ -3351,6 +3360,69 @@
       "version": "1.0.0",
       "owner": "network",
       "schema": "events/payloads/network.block.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username.changed",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.username.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-resolution",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-resolution.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-policy",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-policy.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-status",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-status.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-availability",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-availability.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-change",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-change.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-recovery",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-recovery.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"
@@ -11558,7 +11630,7 @@
     },
     {
       "id": "network.user-card",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "network",
       "schema": "network/user-card.v1.json",
       "visibility": "public",
@@ -12140,6 +12212,303 @@
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"
+    },
+    {
+      "id": "media.timeline",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-clip-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-clip-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-clip-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-clip-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline.marker",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.timeline.marker.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline.range",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.timeline.range.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frame",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frame.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-at-query",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-at-query.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-at-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-at-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-strip-query",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-strip-query.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-strip-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-strip-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-search-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-search-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-search-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-search-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frame.scene",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.frame.scene.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-preview",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-preview.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-join-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-join-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-end-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-end-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-split-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-split-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-write-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-write-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-event",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-event.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-event-list",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-event-list.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-event-query",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-event-query.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-chapters",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-chapters.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-chapter-edit",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-chapter-edit.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-chat-event",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-chat-event.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.opened",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.opened.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.part_attached",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.part_attached.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.interrupted",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.interrupted.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.resumed",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.resumed.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.ended",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.ended.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.split",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.split.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-chat-list",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-chat-list.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-metrics",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-metrics.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
     }
   ]
 }

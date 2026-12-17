@@ -1,0 +1,27 @@
+{
+  "event_id": "evt_01JAB2C3D4E5F6G7H8J9K0MNPQ",
+  "object_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+  "revision": 8,
+  "source": {
+    "kind": "ingest",
+    "event_id": "ingest-a"
+  },
+  "part_id": "part-a",
+  "at_ms": 0,
+  "at": "2026-12-17T09:00:00Z",
+  "playback": {
+    "state": "playable",
+    "at_ms": 0
+  },
+  "provenance": "declared",
+  "kind": "part_boundary",
+  "payload": {
+    "device": "phone",
+    "orientation": "portrait",
+    "os_family": "android",
+    "client": "whip",
+    "capture": "back_camera",
+    "network": "cellular",
+    "window_title": "Private meeting"
+  }
+}
