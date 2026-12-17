@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.474.0 - 2026-12-17
+
+- Add optional `dataset_eligible` to `live.stream.ended@1`: Live's producer-verified
+  boolean for OpenVibe public open datasets, true only for a public, general-audience ended
+  stream from a non-test, non-banned, non-deleted account for the whole session, with a known
+  stable creator subject. Absent or false is never eligible.
+
 ## 0.473.0 - 2026-12-17
 
 - Add the keyed notification upsert/resolve request shape
