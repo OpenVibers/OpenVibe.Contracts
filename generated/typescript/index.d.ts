@@ -402173,3 +402173,93 @@ export interface NetworkFriendRemovedPayload {
   revision: number;
   at?: string;
 }
+
+/** media.timeline@1.0.0 (owner: media) */
+/**
+ * One access-filtered revision of a stream timeline. Sorted non-overlapping [from,to) UTC media ranges have one or more interchangeable sources for the entire span. Gaps describe known missing spans, never future time; live_edge_at is the upper boundary of verified available media or null. Read the timeline standard for cross-field rules.
+ */
+export interface MediaTimeline {
+  stream: number;
+  started_at: string | null;
+  snapshot_at: string;
+  revision: number;
+  live_edge_at: string | null;
+  ranges: {
+    from: string;
+    to: string;
+    /**
+     * @minItems 1
+     */
+    sources: ["ram" | "disk" | "archive", ...("ram" | "disk" | "archive")[]];
+  }[];
+  gaps: {
+    from: string;
+    to: string;
+    reason: "restart" | "unavailable";
+  }[];
+  markers: {
+    id: string;
+    at: string;
+    kind: "highlight" | "chapter" | "restart";
+  }[];
+  hls: {
+    url: string;
+  } | null;
+  thumbnails: {
+    vtt_url: string;
+    interval_seconds: 10;
+  } | null;
+}
+
+/** media.timeline-clip-request@1.0.0 (owner: media) */
+/**
+ * A clip requested by wall-clock UTC. Both bounds are RFC 3339 with Z and optional millisecond precision; from is inclusive and to is exclusive. Comparing timestamps and checking verified contiguous coverage are Media runtime requirements.
+ */
+export interface MediaTimelineClipRequest {
+  stream: number;
+  from: string;
+  to: string;
+}
+
+/** media.timeline-clip-result@1.0.0 (owner: media) */
+/**
+ * The accepted UTC window and existing clip resource. actual is null until verified, otherwise the effective media bounds; a ready clip must have verified effective bounds, never include unavailable time, and must not expose source beyond what the caller can read.
+ */
+export type MediaTimelineClipResult = {
+  [k: string]: unknown | undefined;
+} & {
+  stream: number;
+  from: string;
+  to: string;
+  actual: {
+    from: string;
+    to: string;
+  } | null;
+  clip: MediaClip;
+};
+
+/** media.timeline.marker@1.0.0 (owner: media) */
+/**
+ * Internal invalidation after changing a marker; carries only an opaque stable ID, UTC moment and controlled kind. Consumers re-fetch authorized snapshots and deduplicate using the envelope event_id.
+ */
+export interface MediaTimelineMarkerPayload {
+  stream: number;
+  revision: number;
+  operation: "upsert" | "remove";
+  marker: {
+    id: string;
+    at: string;
+    kind: "highlight" | "chapter" | "restart";
+  };
+}
+
+/** media.timeline.range@1.0.0 (owner: media) */
+/**
+ * Internal invalidation after the committed range map changes; carries revision and available edge, not storage topology or signed URLs. Consumers re-fetch an authorized snapshot and treat historical coverage as mutable.
+ */
+export interface MediaTimelineRangePayload {
+  stream: number;
+  revision: number;
+  snapshot_at: string;
+  live_edge_at: string | null;
+}

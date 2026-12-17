@@ -1,0 +1,10 @@
+{
+  "stream": 3222,
+  "revision": 3,
+  "operation": "upsert",
+  "marker": {
+    "id": "marker-1",
+    "at": "2026-12-17T09:10:00Z",
+    "kind": "restart"
+  }
+}

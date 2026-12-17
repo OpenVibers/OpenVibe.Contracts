@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/media.timeline.range.v1.json",
+  "title": "MediaTimelineRangePayload",
+  "description": "Internal invalidation after the committed range map changes; carries revision and available edge, not storage topology or signed URLs. Consumers re-fetch an authorized snapshot and treat historical coverage as mutable.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stream",
+    "revision",
+    "snapshot_at",
+    "live_edge_at"
+  ],
+  "properties": {
+    "stream": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "snapshot_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+    },
+    "live_edge_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

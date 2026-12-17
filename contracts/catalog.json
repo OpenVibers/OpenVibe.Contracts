@@ -12212,6 +12212,51 @@
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"
+    },
+    {
+      "id": "media.timeline",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-clip-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-clip-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-clip-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-clip-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline.marker",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.timeline.marker.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline.range",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.timeline.range.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
     }
   ]
 }

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/media.timeline.marker.v1.json",
+  "title": "MediaTimelineMarkerPayload",
+  "description": "Internal invalidation after changing a marker; carries only an opaque stable ID, UTC moment and controlled kind. Consumers re-fetch authorized snapshots and deduplicate using the envelope event_id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stream",
+    "revision",
+    "operation",
+    "marker"
+  ],
+  "properties": {
+    "stream": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "operation": {
+      "enum": [
+        "upsert",
+        "remove"
+      ]
+    },
+    "marker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "at",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+        },
+        "kind": {
+          "enum": [
+            "highlight",
+            "chapter",
+            "restart"
+          ]
+        }
+      }
+    }
+  }
+}

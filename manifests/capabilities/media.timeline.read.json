@@ -1,0 +1,38 @@
+{
+  "id": "media.timeline.read",
+  "version": "1.0",
+  "owner": "media",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "Read a timeline snapshot, its HLS and thumbnail resources, or the UTC result of a timeline-created clip, subject to stream and clip policy.",
+  "permissions": [
+    "media:read"
+  ],
+  "resourceConstraints": [
+    "namespace"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "GET /v1/timelines/:streamId",
+    "GET /v1/timelines/:streamId/hls.m3u8",
+    "GET /v1/timelines/:streamId/thumbnails.vtt",
+    "GET /v1/clips/:clipId"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "media.timeline@1",
+  "routeSchemas": {
+    "GET /v1/timelines/:streamId/hls.m3u8": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "common.no-body@1"
+    },
+    "GET /v1/timelines/:streamId/thumbnails.vtt": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "common.no-body@1"
+    },
+    "GET /v1/clips/:clipId": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "media.timeline-clip-result@1"
+    }
+  }
+}
