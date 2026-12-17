@@ -1,0 +1,89 @@
+{
+  "object_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+  "started_at": "2026-12-17T09:00:00Z",
+  "snapshot_at": "2026-12-17T09:20:00Z",
+  "revision": 3,
+  "live_edge_at": "2026-12-17T09:20:00Z",
+  "ranges": [
+    {
+      "from": "2026-12-17T09:00:00Z",
+      "to": "2026-12-17T09:10:00Z",
+      "sources": [
+        "archive"
+      ],
+      "from_ms": 0,
+      "to_ms": 600000
+    },
+    {
+      "from": "2026-12-17T09:11:00Z",
+      "to": "2026-12-17T09:20:00Z",
+      "sources": [
+        "ram",
+        "disk"
+      ],
+      "from_ms": 660000,
+      "to_ms": 1200000
+    }
+  ],
+  "gaps": [
+    {
+      "from": "2026-12-17T09:10:00Z",
+      "to": "2026-12-17T09:11:00Z",
+      "reason": "restart",
+      "from_ms": 600000,
+      "to_ms": 660000
+    }
+  ],
+  "markers": [
+    {
+      "id": "marker-1",
+      "at": "2026-12-17T09:10:00Z",
+      "kind": "restart",
+      "at_ms": 600000
+    }
+  ],
+  "hls": {
+    "url": "https://openvibe.media/v1/timelines/med_01K9WC28KB3AXPVD0C9W3E7Y6F/hls.m3u8"
+  },
+  "thumbnails": {
+    "vtt_url": "https://openvibe.media/v1/timelines/med_01K9WC28KB3AXPVD0C9W3E7Y6F/thumbs.vtt",
+    "interval_seconds": 10
+  },
+  "live_edge_ms": 1200000,
+  "frames": {
+    "status": "ready",
+    "max_distance_ms": 10000,
+    "sheets": [
+      {
+        "url": "/v1/frames/med_01K9WC28KB3AXPVD0C9W3E7Y6F/assets/s000.webp",
+        "from_ms": 0,
+        "to_ms": 12000,
+        "cols": 10,
+        "rows": 1,
+        "tile_w": 160,
+        "tile_h": 90,
+        "tiles": [
+          {
+            "index": 0,
+            "at_ms": 0
+          },
+          {
+            "index": 1,
+            "at_ms": 4800
+          },
+          {
+            "index": 2,
+            "at_ms": 6100
+          }
+        ]
+      }
+    ],
+    "recent": [
+      {
+        "at_ms": 11900,
+        "url": "/v1/frames/med_01K9WC28KB3AXPVD0C9W3E7Y6F/assets/f27.webp"
+      }
+    ],
+    "frame_url_template": "/v1/frames/med_01K9WC28KB3AXPVD0C9W3E7Y6F/image?at_ms={at_ms}"
+  }
+}

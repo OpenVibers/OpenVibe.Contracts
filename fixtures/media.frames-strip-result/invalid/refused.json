@@ -1,0 +1,33 @@
+{
+  "object_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+  "from_ms": 0,
+  "to_ms": 12000,
+  "frames": {
+    "status": "pending",
+    "sheets": [
+      {
+        "url": "/v1/frames/med_01K9WC28KB3AXPVD0C9W3E7Y6F/assets/s000.webp",
+        "from_ms": 0,
+        "to_ms": 12000,
+        "cols": 10,
+        "rows": 1,
+        "tile_w": 160,
+        "tile_h": 90,
+        "tiles": [
+          {
+            "index": 0,
+            "at_ms": 0
+          },
+          {
+            "index": 1,
+            "at_ms": 4800
+          },
+          {
+            "index": 2,
+            "at_ms": 6100
+          }
+        ]
+      }
+    ]
+  }
+}

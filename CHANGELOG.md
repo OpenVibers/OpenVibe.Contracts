@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.471.0 - 2026-12-17
+
+- Add optional first-party frame preview metadata to object-keyed Media timelines:
+  adaptive elapsed sprite timestamps, recent frames, a bounded nearest-frame policy,
+  and a same-object image template. Pending and unavailable previews carry no asset URLs.
+  Existing WebVTT stays an external-player export from the same samples.
+- Define planned object-scoped frame lookup, strips and local scene/marker search, plus
+  internal `media.frame.scene@1` notifications. Access is rechecked on every metadata
+  and asset read. UTC is optional and included only when source timing was verified.
+
 ## 0.470.0 - 2026-12-17
 
 - Add object-keyed Media timelines and clips: elapsed offsets with verified UTC where

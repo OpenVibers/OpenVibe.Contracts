@@ -60,7 +60,10 @@
     "media.object.review.view",
     "media.object.review.decide",
     "media.timeline.read",
-    "media.timeline.clip.create"
+    "media.timeline.clip.create",
+    "media.frames.at",
+    "media.frames.strip",
+    "media.frames.search"
   ],
   "eventsProduced": [
     "media.clip.failed",
@@ -93,7 +96,8 @@
     "media.vod.ready",
     "views.milestone",
     "media.timeline.marker",
-    "media.timeline.range"
+    "media.timeline.range",
+    "media.frame.scene"
   ],
   "eventsConsumed": [
     "network.account.deleted",

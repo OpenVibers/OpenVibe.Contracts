@@ -1,0 +1,28 @@
+{
+  "object_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+  "from_ms": 0,
+  "to_ms": 12000,
+  "index_model": "clip-local-example@1",
+  "index_revision": "idx-rev-a",
+  "coverage": "partial",
+  "matches": [
+    {
+      "frame": {
+        "id": "frm-27",
+        "at_ms": 11900,
+        "at": "2026-12-17T09:00:11.900Z",
+        "width": 640,
+        "height": 360,
+        "mime": "image/webp",
+        "url": "/v1/frames/med_01K9WC28KB3AXPVD0C9W3E7Y6F/assets/f27.webp",
+        "score": 0.92,
+        "reasons": [
+          "scene"
+        ],
+        "source": "sampled"
+      },
+      "similarity": 0.47
+    }
+  ],
+  "next_cursor": null
+}
