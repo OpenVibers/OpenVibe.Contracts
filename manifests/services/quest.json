@@ -48,7 +48,8 @@
     "network.account.export_requested",
     "network.account.deleted",
     "mediahub.picture.uploaded",
-    "mediahub.video.published"
+    "mediahub.video.published",
+    "views.milestone"
   ],
   "namespacesOwned": [
     "quest.*"
