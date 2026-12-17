@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.470.0 - 2026-12-17
+
+- Add the Live media timeline and wall-clock clip contracts: UTC start and live edge,
+  available ranges and sources, explicit gaps and reasons, markers, HLS and thumbnail
+  links, and a committed revision. Clip requests reject gaps.
+- Add internal `media.timeline.marker@1` and `media.timeline.range@1` events.
+  Existing VOD-relative contracts are unchanged.
+
 ## 0.469.0 - 2026-12-17
 
 - **Agent task bridge** (agent plan section 19, the owner's ChatGPT dot pulls work itself):
