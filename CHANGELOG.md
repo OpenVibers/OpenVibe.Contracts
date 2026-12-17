@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.468.0 - 2026-12-16
+
+- Manifest: Quest consumes views.milestone (#526).
 
 - Username management: Network-owned availability, policy, optimistic writes, recovery, public resolution and private status. Internal `network.username.changed@1` carries only the current subject-bound snapshot. No change to `network.user.updated@1`.
 
