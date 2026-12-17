@@ -59,6 +59,7 @@
     "media.zone.provision",
     "media.object.review.view",
     "media.object.review.decide",
+    "media.views.record",
     "media.timeline.read",
     "media.timeline.clip.create",
     "media.frames.at",
