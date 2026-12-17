@@ -58,7 +58,8 @@
     "media.upload.create",
     "media.zone.provision",
     "media.object.review.view",
-    "media.object.review.decide"
+    "media.object.review.decide",
+    "media.views.record"
   ],
   "eventsProduced": [
     "media.clip.failed",

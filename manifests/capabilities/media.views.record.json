@@ -3,8 +3,8 @@
   "version": "1.0",
   "owner": "media",
   "status": "active",
-  "visibility": "public",
-  "description": "Record a view in Media's view store for a person the caller acted for (an event's subject), e.g. a Community reply counted as a chat (engaged). First-party services only; without this capability a subject is ignored.",
+  "visibility": "internal",
+  "description": "Record a view in Media's view store for a person the caller acted for (an event's subject), e.g. a Community reply counted as a chat (engaged). Internal first-party service-to-service capability only — never an app's or a person's token; without this capability a subject is ignored.",
   "permissions": [
     "media:write"
   ],
