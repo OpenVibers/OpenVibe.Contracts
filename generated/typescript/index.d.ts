@@ -179438,7 +179438,7 @@ export interface LiveStreamStartedPayload {
 
 /** live.stream.ended@1.0.0 (owner: live) */
 /**
- * live.stream.ended v1 (OpenVibe.Live server/events/stream-events.js envelopeFor, fired by server/db/database.js endStream). A live streams row ended (the streamer stopped, ingest dropped, a newer session replaced it on the same slot, or an admin ended it). Ending a row that is not live emits nothing, so each stream ends once. Written to Live's event_outbox in the transaction that ends the row. Everything live.stream.started carries, as it is at the end (the title and category may have changed), plus ended_at and duration_seconds. Carries public channel facts only (the stream is listed publicly already); consumers such as Network's go-live notifications decide who hears about it. Never the stream key, the Live user id or the description. Envelope: subject { type: stream, id: <stream_id as a string>, revision: 2 }, visibility public, priority important, actor the streamer's user subject when Live knows it, else service:live. Since 0.68.0 an optional `stats` object carries the stream's totals (counts only) for creator analytics.
+ * live.stream.ended v1 (OpenVibe.Live server/events/stream-events.js envelopeFor, fired by server/db/database.js endStream). A live streams row ended (the streamer stopped, ingest dropped, a newer session replaced it on the same slot, or an admin ended it). Ending a row that is not live emits nothing, so each stream ends once. Written to Live's event_outbox in the transaction that ends the row. Everything live.stream.started carries, as it is at the end (the title and category may have changed), plus ended_at and duration_seconds. Carries public channel facts only (the stream is listed publicly already); consumers such as Network's go-live notifications decide who hears about it. Never the stream key, the Live user id or the description. Envelope: subject { type: stream, id: <stream_id as a string>, revision: 2 }, visibility public, priority important, actor the streamer's user subject when Live knows it, else service:live. Since 0.68.0 an optional `stats` object carries the stream's totals (counts only) for creator analytics. `dataset_eligible` is Live's producer-verified answer for public open datasets: true only for a public, general-audience stream from a non-test, non-banned, non-deleted account whose stable creator subject is known; absent or false is never eligible.
  */
 export interface LiveStreamEndedPayload {
   /**
@@ -179488,6 +179488,10 @@ export interface LiveStreamEndedPayload {
    * Whole seconds from started_at to ended_at; null when the row has no start time.
    */
   duration_seconds: number | null;
+  /**
+   * Producer-verified eligibility for OpenVibe public open datasets. Live sets true only for a public, general-audience ended stream whose account is neither test, banned nor deleted, whose slot is not a non-public agent stream, and whose stable creator subject is known. Consumers must require explicit true; absent or false is not eligible.
+   */
+  dataset_eligible?: boolean;
   /**
    * Contracts 0.68.0 (roadmap WS-E task 6): the stream's totals as Live computed them when it ended, for creator analytics. Counts only: never who watched or chatted.
    */
