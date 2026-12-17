@@ -1,0 +1,12 @@
+{
+  "object_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+  "revision": 3,
+  "operation": "upsert",
+  "marker": {
+    "id": "marker-1",
+    "at": "2026-12-17T09:10:00Z",
+    "kind": "restart",
+    "at_ms": 600000
+  },
+  "url": "https://example.invalid/not-allowed"
+}

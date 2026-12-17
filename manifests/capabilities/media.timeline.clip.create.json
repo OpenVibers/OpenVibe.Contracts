@@ -1,0 +1,21 @@
+{
+  "id": "media.timeline.clip.create",
+  "version": "1.0",
+  "owner": "media",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "Accept a continuous UTC or elapsed-time clip request for a Media object, subject to current source policy and idempotency.",
+  "permissions": [
+    "media:write"
+  ],
+  "resourceConstraints": [
+    "namespace"
+  ],
+  "quotaClass": "media-job",
+  "events": [],
+  "implementedBy": [
+    "POST /v1/clips"
+  ],
+  "inputSchema": "media.timeline-clip-request@1",
+  "outputSchema": "media.timeline-clip-result@1"
+}

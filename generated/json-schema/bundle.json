@@ -146601,6 +146601,763 @@
           }
         }
       }
+    },
+    "media.timeline": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline.v1.json",
+        "title": "MediaTimeline",
+        "description": "One access-filtered revision of a Media object timeline. Every range uses half-open integer millisecond object offsets; verified UTC bounds are optional. Sources cover the entire range; known gaps never include future time.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "started_at",
+          "snapshot_at",
+          "revision",
+          "live_edge_at",
+          "ranges",
+          "gaps",
+          "markers",
+          "hls",
+          "thumbnails",
+          "live_edge_ms"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "live_edge_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_ms",
+                "to_ms",
+                "sources"
+              ],
+              "properties": {
+                "from_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "to": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "sources": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "ram",
+                      "disk",
+                      "archive"
+                    ]
+                  }
+                }
+              },
+              "dependentRequired": {
+                "from": [
+                  "to"
+                ],
+                "to": [
+                  "from"
+                ]
+              }
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_ms",
+                "to_ms",
+                "reason"
+              ],
+              "properties": {
+                "from_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "to": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "reason": {
+                  "enum": [
+                    "restart",
+                    "unavailable"
+                  ]
+                }
+              },
+              "dependentRequired": {
+                "from": [
+                  "to"
+                ],
+                "to": [
+                  "from"
+                ]
+              }
+            }
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "at_ms",
+                "kind"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                },
+                "kind": {
+                  "enum": [
+                    "highlight",
+                    "chapter",
+                    "restart"
+                  ]
+                },
+                "at_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          },
+          "hls": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "thumbnails": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "vtt_url",
+                  "interval_seconds"
+                ],
+                "properties": {
+                  "vtt_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  },
+                  "interval_seconds": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 10,
+                    "description": "Nominal sampling cadence; individual VTT cues follow actual available frame times."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "live_edge_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "media.timeline-clip-request": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-clip-request.v1.json",
+        "title": "MediaTimelineClipRequest",
+        "description": "A half-open clip window on a Media object. Submit either verified UTC bounds (from/to) or integer elapsed object milliseconds (from_ms/to_ms), never mixed. Media verifies order, identity and continuity.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "from",
+              "to"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "from_ms"
+                  ]
+                },
+                {
+                  "required": [
+                    "to_ms"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "from_ms",
+              "to_ms"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "from"
+                  ]
+                },
+                {
+                  "required": [
+                    "to"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "media.timeline-clip-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-clip-result.v1.json",
+        "title": "MediaTimelineClipResult",
+        "description": "Accepted object clip window and existing clip resource. The request and verified actual bounds use the same coordinate pair; ready clips must have verified bounds and cannot widen or cross the request.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "actual",
+          "clip",
+          "clip_object_id"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+                  },
+                  "from_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "to_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "from_ms"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "to_ms"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "from_ms",
+                      "to_ms"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "from"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "to"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clip": {
+            "$ref": "clip.v1.json"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "clip_object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "clip": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ready"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "actual": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "from",
+                "to"
+              ]
+            },
+            "then": {
+              "properties": {
+                "actual": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "to"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "from_ms"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "to_ms"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "from_ms",
+                "to_ms"
+              ]
+            },
+            "then": {
+              "properties": {
+                "actual": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "from_ms",
+                        "to_ms"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "from"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "to"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "from",
+              "to"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "from_ms"
+                  ]
+                },
+                {
+                  "required": [
+                    "to_ms"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "from_ms",
+              "to_ms"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "from"
+                  ]
+                },
+                {
+                  "required": [
+                    "to"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "media.timeline.marker": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.timeline.marker.v1.json",
+        "title": "MediaTimelineMarkerPayload",
+        "description": "Internal marker invalidation on a canonical Media object. The offset is always present; UTC is supplied only when independently verified.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "revision",
+          "operation",
+          "marker"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "operation": {
+            "enum": [
+              "upsert",
+              "remove"
+            ]
+          },
+          "marker": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at_ms",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+              },
+              "kind": {
+                "enum": [
+                  "highlight",
+                  "chapter",
+                  "restart"
+                ]
+              },
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    "media.timeline.range": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.timeline.range.v1.json",
+        "title": "MediaTimelineRangePayload",
+        "description": "Internal invalidation after the committed range map changes; carries revision and available edge, not storage topology or signed URLs. Consumers re-fetch an authorized snapshot and treat historical coverage as mutable.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "revision",
+          "snapshot_at",
+          "live_edge_at",
+          "live_edge_ms"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Canonical Media object ID. Resolve service-specific aliases before calling."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "snapshot_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          },
+          "live_edge_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "live_edge_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
     }
   }
 }

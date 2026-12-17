@@ -58,7 +58,9 @@
     "media.upload.create",
     "media.zone.provision",
     "media.object.review.view",
-    "media.object.review.decide"
+    "media.object.review.decide",
+    "media.timeline.read",
+    "media.timeline.clip.create"
   ],
   "eventsProduced": [
     "media.clip.failed",
@@ -89,7 +91,9 @@
     "media.viewed",
     "media.vod.failed",
     "media.vod.ready",
-    "views.milestone"
+    "views.milestone",
+    "media.timeline.marker",
+    "media.timeline.range"
   ],
   "eventsConsumed": [
     "network.account.deleted",

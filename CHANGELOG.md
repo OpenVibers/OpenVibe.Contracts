@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.470.0 - 2026-12-17
+
+- Add object-keyed Media timelines and clips: elapsed offsets with verified UTC where
+  available, ranges and sources, gaps and reasons, markers, HLS, WebVTT export, and a
+  committed revision. A growing Live recording uses the same Media object throughout;
+  uploads and clips use the same timeline contract. Clip requests reject gaps.
+- Add internal `media.timeline.marker@1` and `media.timeline.range@1` events.
+  Existing VOD-relative contracts are unchanged.
+
 ## 0.469.0 - 2026-12-17
 
 - **Agent task bridge** (agent plan section 19, the owner's ChatGPT dot pulls work itself):
