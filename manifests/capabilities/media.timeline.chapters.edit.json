@@ -1,0 +1,21 @@
+{
+  "id": "media.timeline.chapters.edit",
+  "version": "1.0",
+  "owner": "media",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "Edit durable chapter presentation for an owned editable object.",
+  "permissions": [
+    "media:write"
+  ],
+  "resourceConstraints": [
+    "namespace"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "PATCH /v1/timelines/:objectId/chapters/:chapterId"
+  ],
+  "inputSchema": "media.timeline-chapter-edit@1",
+  "outputSchema": "media.timeline-chapters@1"
+}

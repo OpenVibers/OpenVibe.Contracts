@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/broadcast.v1.json",
+  "title": "MediaBroadcast",
+  "description": "Canonical broadcast lifecycle and sealed replay-safe part projection. Atomic Media DB authority; lifecycle UTC differs from optional calibrated capture UTC. The id is the same D14 object, never a parallel public VOD ID.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "object_id": {
+      "type": "string",
+      "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "lifecycle": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "live"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "interrupted"
+            },
+            "interrupted_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+            },
+            "rejoin_until_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+            },
+            "reason": {
+              "enum": [
+                "restart",
+                "network",
+                "away",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "interrupted_at",
+            "rejoin_until_at",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "ended"
+            },
+            "ended_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+            },
+            "reason": {
+              "enum": [
+                "creator_end",
+                "grace_expired",
+                "split"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "ended_at",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "part_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "playback": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "to_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "from_ms",
+                  "to_ms"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "from_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+          },
+          "to_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+          }
+        },
+        "required": [
+          "part_id",
+          "from_ms",
+          "to_ms",
+          "playback"
+        ],
+        "dependentRequired": {
+          "from_at": [
+            "to_at"
+          ],
+          "to_at": [
+            "from_at"
+          ]
+        }
+      },
+      "maxItems": 256
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "reason": {
+            "enum": [
+              "restart",
+              "network",
+              "away",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "from_ms",
+          "to_ms",
+          "reason"
+        ]
+      },
+      "maxItems": 256
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "previous_object_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "next_object_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "previous_object_id",
+        "next_object_id"
+      ]
+    },
+    "started_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "snapshot_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$"
+    },
+    "metrics": {
+      "$ref": "broadcast-metrics.v1.json"
+    }
+  },
+  "required": [
+    "object_id",
+    "revision",
+    "lifecycle",
+    "parts",
+    "gaps",
+    "lineage",
+    "started_at",
+    "snapshot_at"
+  ]
+}

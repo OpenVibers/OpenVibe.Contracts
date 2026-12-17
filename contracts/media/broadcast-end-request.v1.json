@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/broadcast-end-request.v1.json",
+  "title": "MediaBroadcastEndRequest",
+  "description": "Deliberate owner-authorized End for an exact broadcast revision. An internal expiry worker has a separate lease-fenced workflow and is not a public request body.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "expected_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "expected_revision"
+  ]
+}

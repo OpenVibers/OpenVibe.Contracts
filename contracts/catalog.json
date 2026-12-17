@@ -12338,6 +12338,177 @@
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "planned"
+    },
+    {
+      "id": "media.broadcast",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-join-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-join-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-end-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-end-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-split-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-split-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-write-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-write-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-event",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-event.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-event-list",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-event-list.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-event-query",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-event-query.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-chapters",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-chapters.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-chapter-edit",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-chapter-edit.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-chat-event",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-chat-event.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.opened",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.opened.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.part_attached",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.part_attached.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.interrupted",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.interrupted.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.resumed",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.resumed.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.ended",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.ended.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast.split",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.broadcast.split.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-chat-list",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-chat-list.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.broadcast-metrics",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/broadcast-metrics.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
     }
   ]
 }

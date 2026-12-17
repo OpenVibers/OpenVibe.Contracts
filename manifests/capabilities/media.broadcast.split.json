@@ -1,0 +1,21 @@
+{
+  "id": "media.broadcast.split",
+  "version": "1.0",
+  "owner": "media",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "Perform an explicitly authorized split against the exact Media revision and operation scope.",
+  "permissions": [
+    "media:write"
+  ],
+  "resourceConstraints": [
+    "namespace"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "POST /v1/broadcasts/:objectId/split"
+  ],
+  "inputSchema": "media.broadcast-split-request@1",
+  "outputSchema": "media.broadcast-write-result@1"
+}

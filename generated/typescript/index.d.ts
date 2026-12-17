@@ -402222,6 +402222,7 @@ export interface MediaTimeline {
   } | null;
   live_edge_ms: number | null;
   frames?: MediaFramesPreview;
+  chapters?: MediaTimelineChapters;
 }
 
 /** media.timeline-clip-request@1.0.0 (owner: media) */
@@ -403308,3 +403309,633 @@ export type MediaFramesPreview =
   | {
       status: "pending" | "unavailable";
     };
+
+/** media.broadcast@1.0.0 (owner: media) */
+/**
+ * Canonical broadcast lifecycle and sealed replay-safe part projection. Atomic Media DB authority; lifecycle UTC differs from optional calibrated capture UTC. The id is the same D14 object, never a parallel public VOD ID.
+ */
+export interface MediaBroadcast {
+  object_id: string;
+  revision: number;
+  lifecycle:
+    | {
+        state: "live";
+      }
+    | {
+        state: "interrupted";
+        interrupted_at: string;
+        rejoin_until_at: string;
+        reason: "restart" | "network" | "away" | "unknown";
+      }
+    | {
+        state: "ended";
+        ended_at: string;
+        reason: "creator_end" | "grace_expired" | "split";
+      };
+  /**
+   * @maxItems 256
+   */
+  parts: {
+    part_id: string;
+    from_ms: number;
+    to_ms: number;
+    playback: {
+      from_ms: number;
+      to_ms: number;
+    } | null;
+    from_at?: string;
+    to_at?: string;
+  }[];
+  /**
+   * @maxItems 256
+   */
+  gaps: {
+    from_ms: number;
+    to_ms: number;
+    reason: "restart" | "network" | "away" | "unknown";
+  }[];
+  lineage: {
+    previous_object_id: string | null;
+    next_object_id: string | null;
+  };
+  started_at: string | null;
+  snapshot_at: string;
+  metrics?: MediaBroadcastMetrics;
+}
+
+/** media.broadcast-join-request@1.0.0 (owner: media) */
+/**
+ * A trusted live resume intent or explicitly authorized historical join. Scope, eligibility, evidence and timing are verified by Media, not selected by the caller.
+ */
+export type MediaBroadcastJoinRequest = {
+  expected_revision: number;
+  mode: "resume" | "historical";
+  intent_id: string;
+  source_object_id?: string;
+} & (
+  | {
+      mode?: "resume";
+    }
+  | {
+      mode?: "historical";
+    }
+);
+
+/** media.broadcast-end-request@1.0.0 (owner: media) */
+/**
+ * Deliberate owner-authorized End for an exact broadcast revision. An internal expiry worker has a separate lease-fenced workflow and is not a public request body.
+ */
+export interface MediaBroadcastEndRequest {
+  expected_revision: number;
+}
+
+/** media.broadcast-split-request@1.0.0 (owner: media) */
+/**
+ * Creator requests a cut at an elapsed stable boundary. Media allocates exactly one distinct canonical object under the same authorized owner; present no unverified transcript overlap.
+ */
+export interface MediaBroadcastSplitRequest {
+  expected_revision: number;
+  at_ms: number;
+}
+
+/** media.broadcast-write-result@1.0.0 (owner: media) */
+/**
+ * Commit or idempotent replay of the authorized lifecycle operation. Split identifies the new canonical object; other actions have a null new object ID.
+ */
+export interface MediaBroadcastWriteResult {
+  broadcast: MediaBroadcast;
+  new_object_id: string | null;
+}
+
+/** media.timeline-event@1.0.0 (owner: media) */
+/**
+ * Commit-ordered public-safe typed event for any Media object, reused by broadcast and generic timeline listings. Source deduplication ID is opaque in the service namespace. Part ID and calibrated UTC are optional. Gaps never get playback position.
+ */
+export type MediaTimelineEvent =
+  | {
+      event_id: string;
+      object_id: string;
+      revision: number;
+      source: {
+        kind: "ingest" | "vision" | "rundown" | "chat" | "creator" | "media";
+        event_id: string;
+      };
+      part_id?: string;
+      at_ms: number;
+      at?: string;
+      playback:
+        | {
+            state: "playable";
+            at_ms: number;
+          }
+        | {
+            state: "gap" | "unavailable";
+          };
+      provenance: "declared" | "detected" | "confirmed";
+      kind: "part_boundary";
+      payload: {
+        device?: "phone" | "tablet" | "desktop" | "camera" | "robot" | "other" | "unknown";
+        orientation?: "portrait" | "landscape" | "square" | "unknown";
+        os_family?: "android" | "ios" | "windows" | "macos" | "linux" | "other" | "unknown";
+        client?: "studio" | "obs_rtmp" | "whip" | "cam" | "bot" | "link" | "unknown";
+        capture?: "front_camera" | "back_camera" | "screen" | "window" | "other" | "unknown";
+        network?: "wired" | "wifi" | "cellular" | "unknown";
+      };
+    }
+  | {
+      event_id: string;
+      object_id: string;
+      revision: number;
+      source: {
+        kind: "ingest" | "vision" | "rundown" | "chat" | "creator" | "media";
+        event_id: string;
+      };
+      part_id?: string;
+      at_ms: number;
+      at?: string;
+      playback: {
+        state: "gap";
+      };
+      provenance: "declared" | "detected" | "confirmed";
+      kind: "gap";
+      payload: {
+        to_ms: number;
+        reason: "restart" | "network" | "away" | "unknown";
+      };
+    }
+  | {
+      event_id: string;
+      object_id: string;
+      revision: number;
+      source: {
+        kind: "ingest" | "vision" | "rundown" | "chat" | "creator" | "media";
+        event_id: string;
+      };
+      part_id?: string;
+      at_ms: number;
+      at?: string;
+      playback:
+        | {
+            state: "playable";
+            at_ms: number;
+          }
+        | {
+            state: "gap" | "unavailable";
+          };
+      provenance: "declared" | "detected" | "confirmed";
+      kind: "frame_scene";
+      payload: {
+        frame_id: string;
+        score: number;
+      };
+    }
+  | {
+      event_id: string;
+      object_id: string;
+      revision: number;
+      source: {
+        kind: "ingest" | "vision" | "rundown" | "chat" | "creator" | "media";
+        event_id: string;
+      };
+      part_id?: string;
+      at_ms: number;
+      at?: string;
+      playback:
+        | {
+            state: "playable";
+            at_ms: number;
+          }
+        | {
+            state: "gap" | "unavailable";
+          };
+      provenance: "declared" | "detected" | "confirmed";
+      kind: "app";
+      payload: {
+        kind: "app" | "game";
+        label: string;
+      };
+    }
+  | {
+      event_id: string;
+      object_id: string;
+      revision: number;
+      source: {
+        kind: "ingest" | "vision" | "rundown" | "chat" | "creator" | "media";
+        event_id: string;
+      };
+      part_id?: string;
+      at_ms: number;
+      at?: string;
+      playback:
+        | {
+            state: "playable";
+            at_ms: number;
+          }
+        | {
+            state: "gap" | "unavailable";
+          };
+      provenance: "declared" | "detected" | "confirmed";
+      kind: "rundown_topic";
+      payload: {
+        label: string;
+      };
+    }
+  | {
+      event_id: string;
+      object_id: string;
+      revision: number;
+      source: {
+        kind: "ingest" | "vision" | "rundown" | "chat" | "creator" | "media";
+        event_id: string;
+      };
+      part_id?: string;
+      at_ms: number;
+      at?: string;
+      playback:
+        | {
+            state: "playable";
+            at_ms: number;
+          }
+        | {
+            state: "gap" | "unavailable";
+          };
+      provenance: "declared" | "detected" | "confirmed";
+      kind: "speaker";
+      payload: {
+        ordinal: number;
+        label?: string;
+      };
+    }
+  | {
+      event_id: string;
+      object_id: string;
+      revision: number;
+      source: {
+        kind: "ingest" | "vision" | "rundown" | "chat" | "creator" | "media";
+        event_id: string;
+      };
+      part_id?: string;
+      at_ms: number;
+      at?: string;
+      playback:
+        | {
+            state: "playable";
+            at_ms: number;
+          }
+        | {
+            state: "gap" | "unavailable";
+          };
+      provenance: "declared" | "detected" | "confirmed";
+      kind: "raid";
+      payload: {
+        count: number;
+      };
+    }
+  | {
+      event_id: string;
+      object_id: string;
+      revision: number;
+      source: {
+        kind: "ingest" | "vision" | "rundown" | "chat" | "creator" | "media";
+        event_id: string;
+      };
+      part_id?: string;
+      at_ms: number;
+      at?: string;
+      playback:
+        | {
+            state: "playable";
+            at_ms: number;
+          }
+        | {
+            state: "gap" | "unavailable";
+          };
+      provenance: "declared" | "detected" | "confirmed";
+      kind: "brb";
+      payload: {
+        state: "start" | "end";
+      };
+    }
+  | {
+      event_id: string;
+      object_id: string;
+      revision: number;
+      source: {
+        kind: "ingest" | "vision" | "rundown" | "chat" | "creator" | "media";
+        event_id: string;
+      };
+      part_id?: string;
+      at_ms: number;
+      at?: string;
+      playback:
+        | {
+            state: "playable";
+            at_ms: number;
+          }
+        | {
+            state: "gap" | "unavailable";
+          };
+      provenance: "declared" | "detected" | "confirmed";
+      kind: "health";
+      payload: {
+        state: "stabilized" | "degraded" | "recovered";
+      };
+    };
+
+/** media.timeline-event-list@1.0.0 (owner: media) */
+/**
+ * Access-filtered event page in commit order, bounded by a revision snapshot. A viewer can sort the result by elapsed event time for display; no absent restricted row is exposed by a counter.
+ */
+export interface MediaTimelineEventList {
+  object_id: string;
+  head_revision: number;
+  /**
+   * @maxItems 100
+   */
+  events: MediaTimelineEvent[];
+  next_cursor: string | null;
+}
+
+/** media.timeline-event-query@1.0.0 (owner: media) */
+/**
+ * An optional opaque access-bound cursor and bounded event count.
+ */
+export interface MediaTimelineEventQuery {
+  cursor?: string;
+  limit?: number;
+}
+
+/** media.timeline-chapters@1.0.0 (owner: media) */
+/**
+ * Optional public-safe canonical chapter projection for any video Media object. Playback mapping is null unless the full chapter covers one verified contiguous playable span. Unavailable or pending does not carry fictitious chapters.
+ */
+export type MediaTimelineChapters =
+  | {
+      status: "pending" | "unavailable";
+    }
+  | {
+      status: "ready";
+      revision: number;
+      /**
+       * @maxItems 256
+       */
+      items: {
+        id: string;
+        from_ms: number;
+        to_ms: number;
+        title: string;
+        /**
+         * @maxItems 8
+         */
+        badges:
+          | []
+          | ["device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"]
+          | [
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+            ]
+          | [
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+            ]
+          | [
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+            ]
+          | [
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+            ]
+          | [
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+            ]
+          | [
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+            ]
+          | [
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+              "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+            ];
+        /**
+         * @maxItems 64
+         */
+        event_ids: string[];
+        playback: {
+          from_ms: number;
+          to_ms: number;
+        } | null;
+      }[];
+    };
+
+/** media.timeline-chapter-edit@1.0.0 (owner: media) */
+/**
+ * Authorized creator partial edit to durable independent chapter anchor, user text, badges or suppression; use If-Match and idempotency.
+ */
+export interface MediaTimelineChapterEdit {
+  title?: string;
+  /**
+   * @maxItems 8
+   */
+  badges?:
+    | []
+    | ["device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"]
+    | [
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+      ]
+    | [
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+      ]
+    | [
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+      ]
+    | [
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+      ]
+    | [
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+      ]
+    | [
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+      ]
+    | [
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away",
+        "device" | "scene" | "app" | "topic" | "speaker" | "raid" | "brb" | "restart" | "network" | "away"
+      ];
+  from_ms?: number;
+  to_ms?: number;
+  suppressed?: boolean;
+}
+
+/** media.broadcast-chat-event@1.0.0 (owner: media) */
+/**
+ * Projected authorized Chat replay event for one broadcast span, not raw Chat or moderation log. A verified UTC message inside an ingest gap has no playback position. A deletion may not re-expose removed content.
+ */
+export type MediaBroadcastChatEvent = {
+  [k: string]: unknown | undefined;
+} & {
+  event_id: string;
+  source_event_id: string;
+  object_id: string;
+  at: string;
+  at_ms: number;
+  playback:
+    | {
+        state: "playable";
+        at_ms: number;
+      }
+    | {
+        state: "gap" | "unavailable";
+      };
+  kind: "message" | "first_chatter" | "reaction" | "quiet_resume" | "highlight" | "deleted";
+  text?: string;
+};
+
+/** media.broadcast.opened@1.0.0 (owner: media) */
+/**
+ * Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.
+ */
+export interface MediaBroadcastOpenedPayload {
+  object_id: string;
+  revision: number;
+  source_operation_id: string;
+}
+
+/** media.broadcast.part_attached@1.0.0 (owner: media) */
+/**
+ * Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.
+ */
+export interface MediaBroadcastPartAttachedPayload {
+  object_id: string;
+  revision: number;
+  source_operation_id: string;
+  part_id: string;
+}
+
+/** media.broadcast.interrupted@1.0.0 (owner: media) */
+/**
+ * Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.
+ */
+export interface MediaBroadcastInterruptedPayload {
+  object_id: string;
+  revision: number;
+  source_operation_id: string;
+  rejoin_until_at: string;
+  reason: "restart" | "network" | "away" | "unknown";
+}
+
+/** media.broadcast.resumed@1.0.0 (owner: media) */
+/**
+ * Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.
+ */
+export interface MediaBroadcastResumedPayload {
+  object_id: string;
+  revision: number;
+  source_operation_id: string;
+  part_id: string;
+}
+
+/** media.broadcast.ended@1.0.0 (owner: media) */
+/**
+ * Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.
+ */
+export interface MediaBroadcastEndedPayload {
+  object_id: string;
+  revision: number;
+  source_operation_id: string;
+  reason: "creator_end" | "grace_expired" | "split";
+}
+
+/** media.broadcast.split@1.0.0 (owner: media) */
+/**
+ * Internal Media lifecycle invalidation emitted once after the authoritative commit. No URL, identity, input credentials, transcripts or private logs.
+ */
+export interface MediaBroadcastSplitPayload {
+  object_id: string;
+  revision: number;
+  source_operation_id: string;
+  new_object_id: string;
+  at_ms: number;
+}
+
+/** media.broadcast-chat-list@1.0.0 (owner: media) */
+/**
+ * Access-bound page of authorized replay Chat messages projected into exactly one canonical broadcast membership. This is not private Chat or moderation history, and gap events retain exact UTC without a compressed playback time. The cursor is opaque and cannot broaden ACL or split membership.
+ */
+export interface MediaBroadcastChatList {
+  object_id: string;
+  head_revision: number;
+  /**
+   * @maxItems 100
+   */
+  events: MediaBroadcastChatEvent[];
+  next_cursor: string | null;
+}
+
+/** media.broadcast-metrics@1.0.0 (owner: media) */
+/**
+ * Bounded authorized broadcast aggregates for one committed revision across ingest parts. null is unknown or not safely available, not a known zero. Omit the whole protected projection for an unauthorized reader. Do not emit destination identifiers, viewer/chatter identities, or raw observations.
+ */
+export interface MediaBroadcastMetrics {
+  as_of: string;
+  revision: number;
+  current_viewers: number | null;
+  peak_viewers: number | null;
+  chat_messages: number | null;
+  unique_chatters: number | null;
+  reactions: number | null;
+  openrestream_destinations: {
+    enabled: number;
+    live: number;
+    failed: number;
+  } | null;
+}

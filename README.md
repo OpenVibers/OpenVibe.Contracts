@@ -72,6 +72,8 @@ Manifests: `manifests/services/` (45 services at v0.210.0: 39 `alpha`, 1 `beta` 
 
 **Live and recording frames (planned).** See [Media frames](docs/frames.md) for object-time previews and frame assets, local vision search, and scene events.
 
+**Media broadcasts and chapters (planned).** See the [broadcast contract](docs/media-broadcasts.md) for logical broadcasts, typed timeline events, replay boundaries and durable chapter overrides.
+
 **Ids.** Subjects use prefixed ULIDs: `usr_`, `gst_`, `app_`, `mod_`. Services and system actors use slugs (`live`, `media`). Events use `evt_` and Media objects `med_`.
 
 ## User modules (v0.4)

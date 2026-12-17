@@ -1,0 +1,22 @@
+{
+  "id": "media.timeline.events.read",
+  "version": "1.0",
+  "owner": "media",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "Read public-safe typed event projections for an authorized object or broadcast.",
+  "permissions": [
+    "media:read"
+  ],
+  "resourceConstraints": [
+    "namespace"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "GET /v1/broadcasts/:objectId/events",
+    "GET /v1/timelines/:objectId/events"
+  ],
+  "inputSchema": "media.timeline-event-query@1",
+  "outputSchema": "media.timeline-event-list@1"
+}
