@@ -1,0 +1,19 @@
+{
+  "subject": "usr_01M9PEV4SRA6K394AM27781Q4X",
+  "key": "stream-no-sound:kim",
+  "type": "STREAM_ALERT",
+  "title": "No sound on the stream",
+  "severity": "warning",
+  "state": "active",
+  "actions": [
+    {
+      "label": "Fix it",
+      "url": "/dashboard/streams"
+    },
+    {
+      "label": "Don't remind me",
+      "dismiss": true
+    }
+  ],
+  "service": "live"
+}

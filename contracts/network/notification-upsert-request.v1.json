@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/notification-upsert-request.v1.json",
+  "title": "NetworkNotificationUpsertRequest",
+  "description": "network.notification-upsert-request@1: bodies of POST /internal/notifications/upsert and POST /internal/notifications/resolve on OpenVibe.Network (a service token holding network.notifications.push, its own namespace only). A keyed notification upserts per recipient: the same (recipient, key) is the same row, updated in place (count and last_at move, first_at stays), so a repeating condition (Live's \"no sound\" for a channel) is one alert that keeps its place instead of N rows. Upsert body: the push fields (user_id or subject, type, title, message, icon, sender_*, service, url, priority, category, rich_content, expires_at) plus key (required), state (active by default; an upsert reactivates a resolved row), severity, and actions. Resolve body: { user_id | subject, key, expires_at? } \u2014 marks the row resolved (shown resolved, read, fading), optionally expiring it later. Muted keys/types (the recipient's own \"Don't remind me\") skip upserts entirely; resolves still land. Updates announce network.notification.created like inserts (the badge re-reads; the payload stays badge-only) but never re-push to the browser: only a first creation pushes.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "user_id": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "A Network user id. Exactly one of user_id/subject names the recipient (subject resolves to its account; unknown subject is 404)."
+    },
+    "subject": {
+      "type": "string",
+      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "The recipient as a canonical usr_ subject."
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9:._-]{0,127}$",
+      "description": "Per-recipient upsert key, e.g. stream-no-sound:<channel>. Same key + recipient = same row. Required on both routes."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "active",
+        "resolved"
+      ],
+      "description": "active (default) or resolved. Resolving through upsert sets resolved_at and marks read."
+    },
+    "severity": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "info",
+        "warning",
+        "error",
+        null
+      ],
+      "description": "How much it matters, for styling (distinct from delivery priority)."
+    },
+    "actions": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Button label, e.g. \"Fix it\"."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Link the button opens (same-site path or absolute URL)."
+          },
+          "dismiss": {
+            "type": [
+              "boolean"
+            ],
+            "description": "True: the button dismisses instead of navigating (\"Don't remind me\" mutes the key)."
+          }
+        }
+      },
+      "description": "Action buttons on the notification (Fix it, Don't remind me); stored and returned as given."
+    },
+    "type": {
+      "type": "string",
+      "description": "A notification type from openvibe-shared/notifications; stored as GENERIC when absent."
+    },
+    "title": {
+      "type": "string",
+      "description": "Default: the type's title, else \"Notification\". On update, omitted fields keep the stored values."
+    },
+    "message": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "icon": {
+      "type": "string"
+    },
+    "sender_id": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ]
+    },
+    "sender_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sender_avatar": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "service": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][a-z0-9-]{0,39}$",
+      "description": "The service it is about; the caller's grant namespace must own it (svc:live -> live)."
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "description": "low, normal, high or critical; default the type's, else normal."
+    },
+    "category": {
+      "type": "string"
+    },
+    "rich_content": {
+      "description": "Any JSON value, stored and returned as given."
+    },
+    "expires_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "When the row may be deleted (UTC). On resolve, the fade-out deadline for resolved rows."
+    },
+    "actor_subject": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^usr_",
+      "description": "The actor as a usr_ subject for the block check; null: no known person."
+    }
+  },
+  "required": [
+    "key"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "user_id"
+      ]
+    },
+    {
+      "required": [
+        "subject"
+      ]
+    }
+  ]
+}
