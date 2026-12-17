@@ -180994,8 +180994,6 @@ export type NetworkNotificationPushRequest =
  * network.notification-upsert-request@1: bodies of POST /internal/notifications/upsert and POST /internal/notifications/resolve on OpenVibe.Network (a service token holding network.notifications.push, its own namespace only). A keyed notification upserts per recipient: the same (recipient, key) is the same row, updated in place (count and last_at move, first_at stays), so a repeating condition (Live's "no sound" for a channel) is one alert that keeps its place instead of N rows. Upsert body: the push fields (user_id or subject, type, title, message, icon, sender_*, service, url, priority, category, rich_content, expires_at) plus key (required), state (active by default; an upsert reactivates a resolved row), severity, and actions. Resolve body: { user_id | subject, key, expires_at? } — marks the row resolved (shown resolved, read, fading), optionally expiring it later. Muted keys/types (the recipient's own "Don't remind me") skip upserts entirely; resolves still land. Updates announce network.notification.created like inserts (the badge re-reads; the payload stays badge-only) but never re-push to the browser: only a first creation pushes.
  */
 export type NetworkNotificationUpsertRequest = {
-  [k: string]: unknown | undefined;
-} & {
   /**
    * A Network user id. Exactly one of user_id/subject names the recipient (subject resolves to its account; unknown subject is 404).
    */
@@ -181209,6 +181207,8 @@ export type NetworkNotificationUpsertRequest = {
    * The actor as a usr_ subject for the block check; null: no known person.
    */
   actor_subject?: string | null;
+} & {
+  [k: string]: unknown | undefined;
 };
 
 /** network.notification-push-result@1.0.0 (owner: network) */

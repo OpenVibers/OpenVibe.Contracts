@@ -37766,7 +37766,7 @@
         "required": [
           "key"
         ],
-        "anyOf": [
+        "oneOf": [
           {
             "required": [
               "user_id"

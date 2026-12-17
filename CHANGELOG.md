@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.473.0 - 2026-12-17
+
+- Add the keyed notification upsert/resolve request shape
+  (network.notification-upsert-request@1): the same (recipient, key) is one row updated in
+  place with count/first_at/last_at, active/resolved state, severity and actions, so a
+  repeating condition is one alert instead of N rows; mutes skip sightings, resolves land.
+
 ## 0.472.0 - 2026-12-17
 
 - Add planned Media broadcast and sealed part contracts on the existing canonical Media
