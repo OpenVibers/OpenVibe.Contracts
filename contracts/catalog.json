@@ -12257,6 +12257,87 @@
       "visibility": "internal",
       "compatibility": "backward",
       "status": "planned"
+    },
+    {
+      "id": "media.frame",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frame.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-at-query",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-at-query.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-at-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-at-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-strip-query",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-strip-query.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-strip-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-strip-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-search-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-search-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-search-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-search-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frame.scene",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.frame.scene.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-preview",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-preview.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
     }
   ]
 }

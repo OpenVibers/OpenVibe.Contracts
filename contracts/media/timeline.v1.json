@@ -255,6 +255,9 @@
           "type": "null"
         }
       ]
+    },
+    "frames": {
+      "$ref": "frames-preview.v1.json"
     }
   }
 }

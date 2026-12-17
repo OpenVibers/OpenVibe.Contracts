@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/frames-strip-result.v1.json",
+  "title": "MediaFramesStripResult",
+  "description": "Object-time subwindow with the same ready/pending/unavailable frame metadata as the primary timeline snapshot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object_id",
+    "from_ms",
+    "to_ms",
+    "frames"
+  ],
+  "properties": {
+    "object_id": {
+      "type": "string",
+      "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "from_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "to_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "frames": {
+      "$ref": "frames-preview.v1.json"
+    }
+  }
+}

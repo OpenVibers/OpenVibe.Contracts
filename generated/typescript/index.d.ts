@@ -402221,6 +402221,7 @@ export interface MediaTimeline {
     interval_seconds: number;
   } | null;
   live_edge_ms: number | null;
+  frames?: MediaFramesPreview;
 }
 
 /** media.timeline-clip-request@1.0.0 (owner: media) */
@@ -402298,3 +402299,1012 @@ export interface MediaTimelineRangePayload {
   live_edge_at: string | null;
   live_edge_ms: number | null;
 }
+
+/** media.frame@1.0.0 (owner: media) */
+/**
+ * An authorized frame at an actual elapsed object timestamp. Optional at is calibrated source UTC only, not the request or upload time. The same-origin asset is access-checked on each fetch.
+ */
+export interface MediaFrame {
+  id: string;
+  at_ms: number;
+  at?: string;
+  width: number;
+  height: number;
+  mime: "image/webp" | "image/avif" | "image/jpeg";
+  url: string;
+  /**
+   * Normalized sampling priority, not classification confidence; null when original priority was not measured.
+   */
+  score: number | null;
+  /**
+   * @minItems 1
+   * @maxItems 11
+   */
+  reasons:
+    | [
+        | "base"
+        | "scene"
+        | "chat_activity"
+        | "audio_activity"
+        | "viewer_activity"
+        | "static"
+        | "marker"
+        | "clip"
+        | "thumbnail"
+        | "retention"
+        | "rebuilt"
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ]
+    | [
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        ),
+        (
+          | "base"
+          | "scene"
+          | "chat_activity"
+          | "audio_activity"
+          | "viewer_activity"
+          | "static"
+          | "marker"
+          | "clip"
+          | "thumbnail"
+          | "retention"
+          | "rebuilt"
+        )
+      ];
+  source: "sampled" | "vod_rebuilt";
+}
+
+/** media.frames-at-query@1.0.0 (owner: media) */
+/**
+ * The elapsed at_ms query of the object frame metadata and image routes; never a wall-clock guess.
+ */
+export interface MediaFramesAtQuery {
+  at_ms: number;
+}
+
+/** media.frames-at-result@1.0.0 (owner: media) */
+/**
+ * Canonical object and requested elapsed at_ms, with the actual sample frame. The two times may differ only within the allowed distance and a verified available interval and epoch.
+ */
+export interface MediaFramesAtResult {
+  object_id: string;
+  at_ms: number;
+  frame: MediaFrame;
+}
+
+/** media.frames-strip-query@1.0.0 (owner: media) */
+/**
+ * A bounded window of actual frames in the half-open elapsed interval [from_ms,to_ms).
+ */
+export interface MediaFramesStripQuery {
+  from_ms: number;
+  to_ms: number;
+  limit?: number;
+}
+
+/** media.frames-strip-result@1.0.0 (owner: media) */
+/**
+ * Object-time subwindow with the same ready/pending/unavailable frame metadata as the primary timeline snapshot.
+ */
+export interface MediaFramesStripResult {
+  object_id: string;
+  from_ms: number;
+  to_ms: number;
+  frames: MediaFramesPreview;
+}
+
+/** media.frames-search-request@1.0.0 (owner: media) */
+/**
+ * Search authorized retained scene/marker evidence in a half-open elapsed object window against the local vision index. Query is not an event or an audit field.
+ */
+export interface MediaFramesSearchRequest {
+  from_ms: number;
+  to_ms: number;
+  query: string;
+  limit?: number;
+  cursor?: string;
+}
+
+/** media.frames-search-result@1.0.0 (owner: media) */
+/**
+ * Model-specific local index matches with index coverage over eligible scene or marker evidence. A partial or absent index is not proof of no matching frame.
+ */
+export interface MediaFramesSearchResult {
+  object_id: string;
+  from_ms: number;
+  to_ms: number;
+  index_model: string;
+  index_revision: string;
+  coverage: "complete" | "partial" | "none";
+  /**
+   * @maxItems 30
+   */
+  matches: {
+    frame: MediaFrame;
+    similarity: number;
+  }[];
+  next_cursor: string | null;
+}
+
+/** media.frame.scene@1.0.0 (owner: media) */
+/**
+ * Committed scene notification for authorized internal consumers, keyed to the canonical Media object and elapsed frame time. No URL, raw signals, hash, subject identity, query or embedding.
+ */
+export interface MediaFrameScenePayload {
+  object_id: string;
+  id: string;
+  at_ms: number;
+  at?: string;
+  score: number;
+}
+
+/** media.frames-preview@1.0.0 (owner: media) */
+/**
+ * First-party timeline preview metadata. Ready assets have adaptive actual timestamps, a nearest-frame distance ceiling and a same-object image URL template; pending and unavailable do not publish any asset URL.
+ */
+export type MediaFramesPreview =
+  | (
+      | {
+          /**
+           * @minItems 1
+           */
+          sheets?: [unknown, ...unknown[]];
+        }
+      | {
+          /**
+           * @minItems 1
+           */
+          recent?: [unknown, ...unknown[]];
+        }
+    )
+  | {
+      status: "pending" | "unavailable";
+    };

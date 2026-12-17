@@ -70,6 +70,8 @@ Manifests: `manifests/services/` (45 services at v0.210.0: 39 `alpha`, 1 `beta` 
 
 **Media object timeline (planned).** See the [Media timeline v1 contract](docs/media-timeline.md) for UTC ranges, LL-HLS, thumbnail discovery, clip jobs and internal events.
 
+**Live and recording frames (planned).** See [Media frames](docs/frames.md) for object-time previews and frame assets, local vision search, and scene events.
+
 **Ids.** Subjects use prefixed ULIDs: `usr_`, `gst_`, `app_`, `mod_`. Services and system actors use slugs (`live`, `media`). Events use `evt_` and Media objects `med_`.
 
 ## User modules (v0.4)

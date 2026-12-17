@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/frames-search-result.v1.json",
+  "title": "MediaFramesSearchResult",
+  "description": "Model-specific local index matches with index coverage over eligible scene or marker evidence. A partial or absent index is not proof of no matching frame.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object_id",
+    "from_ms",
+    "to_ms",
+    "index_model",
+    "index_revision",
+    "coverage",
+    "matches",
+    "next_cursor"
+  ],
+  "properties": {
+    "object_id": {
+      "type": "string",
+      "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "from_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "to_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "index_model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "index_revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+    },
+    "coverage": {
+      "enum": [
+        "complete",
+        "partial",
+        "none"
+      ]
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "frame",
+          "similarity"
+        ],
+        "properties": {
+          "frame": {
+            "$ref": "frame.v1.json"
+          },
+          "similarity": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      },
+      "maxItems": 30
+    },
+    "next_cursor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 512,
+          "pattern": "^[A-Za-z0-9._~-]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

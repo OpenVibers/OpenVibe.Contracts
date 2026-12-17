@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/frames-preview.v1.json",
+  "title": "MediaFramesPreview",
+  "description": "First-party timeline preview metadata. Ready assets have adaptive actual timestamps, a nearest-frame distance ceiling and a same-object image URL template; pending and unavailable do not publish any asset URL.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "max_distance_ms",
+        "sheets",
+        "recent",
+        "frame_url_template"
+      ],
+      "properties": {
+        "status": {
+          "const": "ready"
+        },
+        "max_distance_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000,
+          "description": "Server-selected nearest-frame ceiling for the emitted cadence. Keep matching within the same available range and epoch."
+        },
+        "sheets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "url",
+              "from_ms",
+              "to_ms",
+              "cols",
+              "rows",
+              "tile_w",
+              "tile_h",
+              "tiles"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri-reference",
+                "pattern": "^/v1/frames/med_[0-9A-HJKMNP-TV-Z]{26}/assets/[A-Za-z0-9_-]{1,128}\\.(?:jpg|jpeg|webp|avif)$"
+              },
+              "from_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "to_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "cols": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16
+              },
+              "tile_w": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 160
+              },
+              "tile_h": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 160
+              },
+              "tiles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "index",
+                    "at_ms"
+                  ],
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "at_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "maxItems": 256,
+                "minItems": 1
+              }
+            }
+          },
+          "maxItems": 64
+        },
+        "recent": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at_ms",
+              "url"
+            ],
+            "properties": {
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "url": {
+                "type": "string",
+                "format": "uri-reference",
+                "pattern": "^/v1/frames/med_[0-9A-HJKMNP-TV-Z]{26}/assets/[A-Za-z0-9_-]{1,128}\\.(?:jpg|jpeg|webp|avif)$"
+              }
+            }
+          },
+          "maxItems": 64
+        },
+        "frame_url_template": {
+          "type": "string",
+          "pattern": "^/v1/frames/med_[0-9A-HJKMNP-TV-Z]{26}/image\\?at_ms=\\{at_ms\\}$"
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "sheets": {
+              "minItems": 1,
+              "type": "array"
+            }
+          }
+        },
+        {
+          "properties": {
+            "recent": {
+              "minItems": 1,
+              "type": "array"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "unavailable"
+          ]
+        }
+      }
+    }
+  ]
+}
