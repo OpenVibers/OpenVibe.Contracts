@@ -180989,6 +180989,228 @@ export type NetworkNotificationPushRequest =
       subjects: [string, ...string[]];
     };
 
+/** network.notification-upsert-request@1.0.0 (owner: network) */
+/**
+ * network.notification-upsert-request@1: bodies of POST /internal/notifications/upsert and POST /internal/notifications/resolve on OpenVibe.Network (a service token holding network.notifications.push, its own namespace only). A keyed notification upserts per recipient: the same (recipient, key) is the same row, updated in place (count and last_at move, first_at stays), so a repeating condition (Live's "no sound" for a channel) is one alert that keeps its place instead of N rows. Upsert body: the push fields (user_id or subject, type, title, message, icon, sender_*, service, url, priority, category, rich_content, expires_at) plus key (required), state (active by default; an upsert reactivates a resolved row), severity, and actions. Resolve body: { user_id | subject, key, expires_at? } — marks the row resolved (shown resolved, read, fading), optionally expiring it later. Muted keys/types (the recipient's own "Don't remind me") skip upserts entirely; resolves still land. Updates announce network.notification.created like inserts (the badge re-reads; the payload stays badge-only) but never re-push to the browser: only a first creation pushes.
+ */
+export type NetworkNotificationUpsertRequest = {
+  [k: string]: unknown | undefined;
+} & {
+  /**
+   * A Network user id. Exactly one of user_id/subject names the recipient (subject resolves to its account; unknown subject is 404).
+   */
+  user_id?: number | string;
+  /**
+   * The recipient as a canonical usr_ subject.
+   */
+  subject?: string;
+  /**
+   * Per-recipient upsert key, e.g. stream-no-sound:<channel>. Same key + recipient = same row. Required on both routes.
+   */
+  key: string;
+  /**
+   * active (default) or resolved. Resolving through upsert sets resolved_at and marks read.
+   */
+  state?: "active" | "resolved";
+  /**
+   * How much it matters, for styling (distinct from delivery priority).
+   */
+  severity?: "info" | "warning" | "error" | null;
+  /**
+   * Action buttons on the notification (Fix it, Don't remind me); stored and returned as given.
+   *
+   * @maxItems 4
+   */
+  actions?:
+    | []
+    | [
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        }
+      ]
+    | [
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        },
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        }
+      ]
+    | [
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        },
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        },
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        }
+      ]
+    | [
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        },
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        },
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        },
+        {
+          /**
+           * Button label, e.g. "Fix it".
+           */
+          label: string;
+          /**
+           * Link the button opens (same-site path or absolute URL).
+           */
+          url?: string | null;
+          /**
+           * True: the button dismisses instead of navigating ("Don't remind me" mutes the key).
+           */
+          dismiss?: boolean;
+        }
+      ]
+    | null;
+  /**
+   * A notification type from openvibe-shared/notifications; stored as GENERIC when absent.
+   */
+  type?: string;
+  /**
+   * Default: the type's title, else "Notification". On update, omitted fields keep the stored values.
+   */
+  title?: string;
+  message?: string | null;
+  icon?: string;
+  sender_id?: number | string | null;
+  sender_name?: string | null;
+  sender_avatar?: string | null;
+  /**
+   * The service it is about; the caller's grant namespace must own it (svc:live -> live).
+   */
+  service?: string | null;
+  url?: string | null;
+  /**
+   * low, normal, high or critical; default the type's, else normal.
+   */
+  priority?: string;
+  category?: string;
+  /**
+   * Any JSON value, stored and returned as given.
+   */
+  rich_content?: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * When the row may be deleted (UTC). On resolve, the fade-out deadline for resolved rows.
+   */
+  expires_at?: string | null;
+  /**
+   * The actor as a usr_ subject for the block check; null: no known person.
+   */
+  actor_subject?: string | null;
+};
+
 /** network.notification-push-result@1.0.0 (owner: network) */
 /**
  * network.notification-push-result@1: answers of network.notifications.push on OpenVibe.Network. POST /internal/notifications/push → { ok: true, notification } (the stored notification), or { ok: true, skipped: true, reason } when nothing was created (the recipient switched the category off, blocked the actor, or already got a go-live notification from the same streamer within the hour). POST /internal/notifications/push-bulk → { ok: true, sent, total } (sent: notifications created; total: recipients named). Errors are { error } bodies (400, 500; 503 when the notification service is not running).

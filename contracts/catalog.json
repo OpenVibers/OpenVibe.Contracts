@@ -3519,6 +3519,15 @@
       "status": "active"
     },
     {
+      "id": "network.notification-upsert-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/notification-upsert-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "network.notification-push-result",
       "version": "1.0.0",
       "owner": "network",
