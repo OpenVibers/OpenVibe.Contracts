@@ -15,6 +15,7 @@ const registry = require('./lib/registry');
 
 module.exports = {
     levels: require('./lib/levels'),
+    usernames: require('./lib/usernames'),
     catalog: registry.catalog,
     resolve: registry.resolve,
     validate: registry.validate,

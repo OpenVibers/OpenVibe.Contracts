@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/username-resolution.v1.json",
+  "title": "NetworkUsernameResolution",
+  "description": "GET /api/v1/users/names/:name. The current canonical name and account, including an unexpired public alias if permitted. Never a login or authorization decision. Unknown, expired and suppressed aliases return 404. Do not cache.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject_id",
+    "identity_version",
+    "current",
+    "display_name",
+    "network_id",
+    "renamed"
+  ],
+  "properties": {
+    "subject_id": {
+      "type": "string",
+      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "identity_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "current": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{3,24}$"
+    },
+    "display_name": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_]{3,24}$"
+    },
+    "network_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "renamed": {
+      "type": "boolean"
+    }
+  }
+}

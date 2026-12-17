@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/username-recovery.v1.json",
+  "title": "NetworkUsernameRecovery",
+  "description": "POST /api/auth/username/recover. The server alone chooses the immediately previous reserved username. Subject and version are guards, not authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject_id",
+    "identity_version",
+    "confirm",
+    "idempotency_key"
+  ],
+  "properties": {
+    "subject_id": {
+      "type": "string",
+      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "identity_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "confirm": {
+      "const": true
+    },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{8,128}$"
+    }
+  }
+}

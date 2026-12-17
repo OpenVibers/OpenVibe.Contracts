@@ -5702,6 +5702,12 @@
      "subject": {
       "$ref": "#/components/schemas/identity.subject-ref.v1"
      },
+     "identity_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Per-user Network username generation; separate from profile_revision. Absent on guests and old producers."
+     },
      "network_user_id": {
       "type": "integer"
      },

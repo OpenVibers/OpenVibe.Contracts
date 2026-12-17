@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Username management: Network-owned availability, policy, optimistic writes, recovery, public resolution and private status. Internal `network.username.changed@1` carries only the current subject-bound snapshot. No change to `network.user.updated@1`.
+
 ## 0.467.0 - 2026-12-16
 
 - **`views.milestone@1`** (the owner, 12-16: real view counts for creators): OpenVibe.Media's event when an item's real

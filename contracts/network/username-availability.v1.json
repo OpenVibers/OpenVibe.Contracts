@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/username-availability.v1.json",
+  "title": "NetworkUsernameAvailability",
+  "description": "GET /api/auth/username/availability?username=.... Advisory only: never discloses the current owner or a private expiry. No write may trust this response.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "available",
+    "kind"
+  ],
+  "properties": {
+    "available": {
+      "type": "boolean"
+    },
+    "kind": {
+      "enum": [
+        "noop",
+        "capitalization",
+        "rename",
+        "recovery"
+      ]
+    },
+    "error": {
+      "type": "string"
+    }
+  }
+}
