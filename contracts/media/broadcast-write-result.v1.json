@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/broadcast-write-result.v1.json",
+  "title": "MediaBroadcastWriteResult",
+  "description": "Commit or idempotent replay of the authorized lifecycle operation. Split identifies the new canonical object; other actions have a null new object ID.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "broadcast": {
+      "$ref": "broadcast.v1.json"
+    },
+    "new_object_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "broadcast",
+    "new_object_id"
+  ]
+}

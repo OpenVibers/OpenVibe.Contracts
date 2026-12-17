@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.472.0 - 2026-12-17
+
+- Add planned Media broadcast and sealed part contracts on the existing canonical Media
+  object, with atomic lifecycle grace/resume, explicit End/split, authorized aggregate
+  metrics, and internal revisioned invalidations.
+- Define typed timeline evidence and bounded authorized Chat replay. Elapsed object and
+  compressed playback time remain distinct; a gap event retains UTC when verified but
+  never acquires a fabricated playback position.
+- Add reusable chapter projection for video objects and durable creator edit/suppression
+  semantics. No production runtime, legacy API removal, or change to 0.471.0 Frames.
+
 ## 0.471.0 - 2026-12-17
 
 - Add optional first-party frame preview metadata to object-keyed Media timelines:

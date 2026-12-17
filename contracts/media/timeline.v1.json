@@ -258,6 +258,9 @@
     },
     "frames": {
       "$ref": "frames-preview.v1.json"
+    },
+    "chapters": {
+      "$ref": "timeline-chapters.v1.json"
     }
   }
 }

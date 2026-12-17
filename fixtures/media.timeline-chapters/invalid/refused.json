@@ -1,0 +1,21 @@
+{
+  "status": "pending",
+  "items": [
+    {
+      "id": "chapter-a",
+      "from_ms": 0,
+      "to_ms": 300000,
+      "title": "Setting up",
+      "badges": [
+        "device"
+      ],
+      "event_ids": [
+        "evt_01JAB2C3D4E5F6G7H8J9K0MNPQ"
+      ],
+      "playback": {
+        "from_ms": 0,
+        "to_ms": 300000
+      }
+    }
+  ]
+}
