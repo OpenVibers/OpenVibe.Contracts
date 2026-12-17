@@ -103,8 +103,8 @@
       "service": "events",
       "name": "OpenVibe.Events",
       "origin": "https://openvibe.events",
-      "operations": 16,
-      "capabilities": 9
+      "operations": 19,
+      "capabilities": 11
     },
     {
       "service": "exchange",

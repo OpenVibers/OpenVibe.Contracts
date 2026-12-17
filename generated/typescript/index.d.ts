@@ -178247,6 +178247,24 @@ export interface EventsUsageRecordedPayload {
   revision?: number;
 }
 
+/** agents.task.completed@1.0.0 (owner: events) */
+/**
+ * agents.task.completed v1 (OpenVibe.Events agent task bridge, agent plan section 19): a claimed task reached a terminal outcome through the MCP bridge at POST /mcp/agents (claim_tasks/get_task/report_progress/submit_result). Carries ids, kind, outcome and run evidence only — never the task payload or the result body; those stay in Events' queue, readable by the orchestrator with events.agents.enqueue. Published once, when submit_result is accepted (an idempotent replay publishes nothing). Envelope: source events, subject { type: task, id: <task_id> }, actor { type: service, id: events }, visibility internal.
+ */
+export interface AgentsTaskCompletedPayload {
+  task_id: string;
+  kind: string;
+  revision: number;
+  outcome: "completed" | "unverified" | "blocked";
+  worker: string;
+  evidence: {
+    model: string;
+    effort: string;
+    run_ref: string;
+  };
+  completed_at: string;
+}
+
 /** media.usage.recorded@1.0.0 (owner: media) */
 /**
  * media.usage.recorded v1 (ADR-031 amendment 2026-10-02, section 8). One closed hour of one zone's use on OpenVibe.Media's S3 surface: resource is the zone's OVRN (ovrn:zone:<project_id>:object-zone/<zon_id>) and dimension the zone id in lowercase, on every rollup. The series: stored bytes (media.object.upload, unit byte_hours: the live objects' bytes summed over the hour, sampled each minute), writes (media.object.upload and media.object.delete, unit requests), lists (media.object.list, unit requests), reads (media.object.read, unit requests) and egress (media.object.read, unit egress_bytes). errors counts the operations refused or failed in the hour, by S3 error code mapped to media.s3.<code>. Media counts as it answers and stores the rollup as its own event after the hour closes, in the same transaction that marks the hour sent; a corrected hour is re-sent with a higher revision. Rollups are counts for dashboards and quotas, never money. The payload is common.usage-recorded@1. Envelope: source media, subject { type: project, id: <project_id> }, visibility internal, priority low, actor service:media.
