@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/username-status.v1.json",
+  "title": "NetworkUsernameStatus",
+  "description": "GET /api/auth/username or successful username write. Only the signed-in account; never cache. UTC times. Null expiry on a reservation means indefinite. Re-read authoritative status after ambiguous results.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject_id",
+    "identity_version",
+    "username",
+    "display_name",
+    "enabled",
+    "can_change",
+    "server_now",
+    "next_change_at",
+    "policy",
+    "recovery",
+    "reservations"
+  ],
+  "properties": {
+    "subject_id": {
+      "type": "string",
+      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "identity_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "username": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{3,24}$"
+    },
+    "display_name": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_]{3,24}$"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "can_change": {
+      "type": "boolean"
+    },
+    "server_now": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "next_change_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "policy": {
+      "$ref": "username-policy.v1.json"
+    },
+    "recovery": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "username",
+            "expires_at"
+          ],
+          "properties": {
+            "username": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_]{3,24}$"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reservations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "username",
+          "expires_at"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_]{3,24}$"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "replayed": {
+      "const": true,
+      "description": "The idempotency key was already committed."
+    }
+  }
+}

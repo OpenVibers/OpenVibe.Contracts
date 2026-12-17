@@ -78,6 +78,36 @@ Manifests: `manifests/services/` (45 services at v0.210.0: 39 `alpha`, 1 `beta` 
 
 Every change to a record is announced as `network.module.updated` (v0.32): the revision after the change, the changed field names and only the new values of changed public fields. Removing an account deletes its records; merging two keeps the survivor's record where both have one and moves the rest. `onOwnerRemoved` is about the owning service being retired, not the person.
 
+## Network usernames
+
+Network alone grants ownership. `require('openvibe-contracts').usernames` exports
+`normalizeUsername(input[, policy])` (lowercase or null) and `displayUsername(username, preferred)`
+(returns the original handle if preferred is not an ASCII case-only spelling). The syntax
+envelope is 3–24 ASCII letters, digits or underscores. A narrower Network policy can constrain
+new choices without invalidating a legitimate current handle. Always validate the raw input
+before lowercasing. Availability, a JWT username and a previous URL grant no rights.
+
+- `network.username-policy@1` is public. `network.username-status@1`, availability, change
+  and recovery belong to the logged-in account only. Do not cache or publish them. Guard writes
+  by the status subject and version; only retry the exact same intent with its original key.
+  A standard rename and a recovery require explicit confirmation. The server decides whether
+  a change is capitalization only in its write transaction. Deadlines are absolute UTC instants.
+- `network.username-resolution@1` is a snapshot, not a directory of historical names.
+  A previous URL resolves to the current account only while the reservation is active and
+  redirects are permitted. Never cache that mapping across writes/expiry. Use `/u/{subject_id}`
+  for durable links. Keep plain text unbound when the original subject is unknown.
+- `network.username.changed@1` is **internal**, from Network's transactional outbox. The
+  envelope subject is `{ type: 'user', id: payload.subject_id, revision: payload.identity_version }`.
+  Verify delivery and apply the complete current snapshot only to an existing live subject and
+  only at a newer version, committing the inbox receipt with the projection update. Reconcile
+  from the internal subject resolver, never from a handle. This generation is separate from
+  `profile_revision`; legacy `network.user.updated@1` does not order these events. Do not put
+  history, reservations, account restrictions or credentials in the event.
+- JSON Schema cannot compare two fields. `contracts.validate` also checks the canonical/display
+  pair and policy bounds on new v1 payloads. Consumers of the generated schemas alone must
+  enforce those invariants too. Legacy projections/cards gain optional fields; hidden or
+  unversioned data is not proof of a change, owner or deletion.
+
 ## Developer-app events (v0.28)
 
 Three `public` capabilities let a developer app (ADR-014) use OpenVibe.Events with a scoped app token, without any first-party `events.*` capability (those stay `internal`):

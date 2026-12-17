@@ -976,12 +976,16 @@ export interface VerifiedEmailCheckResult {
   verified: boolean;
 }
 
-/** identity.subject-projection@1.1.0 (owner: network) */
+/** identity.subject-projection@1.2.0 (owner: network) */
 /**
  * identity.subject-projection@1: what OpenVibe.Network's identity resolver answers about a subject (server/identity/subjects.js resolve): the SubjectRef, the Network account behind it, its display fields, whether it is banned and whether it is a test account, and every legacy id mapped to it.
  */
 export interface IdentitySubjectProjection {
   subject: SubjectRef;
+  /**
+   * Per-user Network username generation; separate from profile_revision. Absent on guests and old producers.
+   */
+  identity_version?: number;
   network_user_id?: number;
   network_anon_id?: number;
   username: string;
@@ -180398,6 +180402,107 @@ export interface NetworkBlockChangedPayload {
   at?: string;
 }
 
+/** network.username.changed@1.0.0 (owner: network) */
+/**
+ * Internal Network snapshot. The envelope subject is a user with the same subject_id and revision as identity_version. Apply only newer snapshots atomically by subject, never by spelling or timestamp. No previous usernames or reservation metadata.
+ */
+export interface NetworkUsernameChangedPayload {
+  subject_id: string;
+  identity_version: number;
+  username: string;
+  display_name: string;
+  kind: "rename" | "capitalization" | "recovery" | "protection" | "reservation_expired";
+}
+
+/** network.username-resolution@1.0.0 (owner: network) */
+/**
+ * GET /api/v1/users/names/:name. The current canonical name and account, including an unexpired public alias if permitted. Never a login or authorization decision. Unknown, expired and suppressed aliases return 404. Do not cache.
+ */
+export interface NetworkUsernameResolution {
+  subject_id: string;
+  identity_version: number;
+  current: string;
+  display_name: string;
+  network_id: number;
+  renamed: boolean;
+}
+
+/** network.username-policy@1.0.0 (owner: network) */
+/**
+ * GET /api/auth/username/policy. Public defaults only; never expose blocked names, private exceptions or rate-limit history.
+ */
+export interface NetworkUsernamePolicy {
+  cooldown_days: number;
+  recovery_days: number;
+  reservation_days: number;
+  min_length: number;
+  max_length: number;
+}
+
+/** network.username-status@1.0.0 (owner: network) */
+/**
+ * GET /api/auth/username or successful username write. Only the signed-in account; never cache. UTC times. Null expiry on a reservation means indefinite. Re-read authoritative status after ambiguous results.
+ */
+export interface NetworkUsernameStatus {
+  subject_id: string;
+  identity_version: number;
+  username: string;
+  display_name: string;
+  enabled: boolean;
+  can_change: boolean;
+  server_now: string;
+  next_change_at: string | null;
+  policy: NetworkUsernamePolicy;
+  recovery: {
+    username: string;
+    expires_at: string;
+  } | null;
+  reservations: {
+    username: string;
+    expires_at: string | null;
+  }[];
+  /**
+   * The idempotency key was already committed.
+   */
+  replayed?: true;
+}
+
+/** network.username-availability@1.0.0 (owner: network) */
+/**
+ * GET /api/auth/username/availability?username=.... Advisory only: never discloses the current owner or a private expiry. No write may trust this response.
+ */
+export interface NetworkUsernameAvailability {
+  available: boolean;
+  kind: "noop" | "capitalization" | "rename" | "recovery";
+  error?: string;
+}
+
+/** network.username-change@1.0.0 (owner: network) */
+/**
+ * POST /api/auth/username. Enter the exact preferred spelling in username. The user confirms a rename explicitly; subject_id and identity_version are optimistic guards, not credentials. Repeat the same idempotency key only for this exact action.
+ */
+export interface NetworkUsernameChange {
+  subject_id: string;
+  identity_version: number;
+  /**
+   * Required for a standard rename; optional only for an exact no-op or case-only spelling. Network determines the kind inside the write transaction.
+   */
+  confirm?: true;
+  idempotency_key: string;
+  username: string;
+}
+
+/** network.username-recovery@1.0.0 (owner: network) */
+/**
+ * POST /api/auth/username/recover. The server alone chooses the immediately previous reserved username. Subject and version are guards, not authorization.
+ */
+export interface NetworkUsernameRecovery {
+  subject_id: string;
+  identity_version: number;
+  confirm: true;
+  idempotency_key: string;
+}
+
 /** network.user.updated@1.0.0 (owner: network) */
 /**
  * network.user.updated v1 (OpenVibe.Network server/identity/profile-events.js; roadmap WS-B task 2). What other services may know about a person changed: their username, display name, picture, colour, role or ban. The payload is the person's whole current profile, not a diff, so a consumer keeps a projection by writing it over the one it has, and ignores one whose revision is not newer (events can arrive out of order). Emitted in the transaction of the change: a profile edit, a rename, a role grant or removal, a ban or unban. Consumers use it instead of their own copies: roles go both ways (a downgrade too), and a ban arrives even for someone who never comes back. Envelope: subject { type: user, id }, visibility internal, actor the person (their own edit) or the staff member.
@@ -339265,11 +339370,16 @@ export interface ComposerMention {
   url: string;
 }
 
-/** network.user-card@1.0.0 (owner: network) */
+/** network.user-card@1.1.0 (owner: network) */
 /**
  * network.user-card@1 (ask 287): the one public user card read, GET /api/v1/people/:username/card on OpenVibe.Network. It is public and credential-free; a signed-in viewer may send their Network token (Authorization: Bearer …) and then also receives `actions` computed for that viewer, never cached. Without a viewer, or on the viewer's own card, `actions` carries Profile and Channel only. A missing, expired or revoked token reads as anonymous, never a 401. Hidden fields are absent, never zero, offline or a placeholder; no presence, page titles or visited URLs leave the read.
  */
 export interface NetworkUserCard {
+  /**
+   * May be omitted for a private profile.
+   */
+  subject?: string;
+  identity_version?: number;
   username: string;
   display_name?: string;
   avatar_url?: string;

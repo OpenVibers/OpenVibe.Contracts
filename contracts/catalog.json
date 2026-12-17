@@ -170,7 +170,7 @@
     },
     {
       "id": "identity.subject-projection",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "network",
       "schema": "identity/subject-projection.v1.json",
       "visibility": "first-party",
@@ -3351,6 +3351,69 @@
       "version": "1.0.0",
       "owner": "network",
       "schema": "events/payloads/network.block.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username.changed",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.username.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-resolution",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-resolution.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-policy",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-policy.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-status",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-status.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-availability",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-availability.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-change",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-change.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.username-recovery",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/username-recovery.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"
@@ -11558,7 +11621,7 @@
     },
     {
       "id": "network.user-card",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "network",
       "schema": "network/user-card.v1.json",
       "visibility": "public",

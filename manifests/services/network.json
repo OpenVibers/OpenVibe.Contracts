@@ -153,6 +153,7 @@
     "network.principal_grant.changed",
     "network.user.token_valid_after",
     "network.user.updated",
+    "network.username.changed",
     "network.consent.changed",
     "network.machine.online",
     "network.machine.offline",

@@ -1,0 +1,7 @@
+{
+  "cooldown_days": 30,
+  "recovery_days": 14,
+  "reservation_days": 90,
+  "min_length": 14,
+  "max_length": 5
+}
