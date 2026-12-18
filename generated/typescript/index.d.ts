@@ -404165,3 +404165,224 @@ export interface MediaBroadcastMetrics {
     failed: number;
   } | null;
 }
+
+/** streaming.part@1.0.0 (owner: live) */
+/**
+ * streaming.part@1: internal, first-party description of one continuous ingest run, with its tracks mapped to the canonical broadcast clock. Live owns ingest; Media owns the canonical broadcast object and authorized playback timeline; Chat replay uses the same elapsed coordinates.
+ */
+export interface StreamingPart {
+  /**
+   * The part, unique in its service.
+   */
+  id: string;
+  /**
+   * Optional Live source stream identifier for this run; never the cross-service broadcast identity.
+   */
+  stream_id?: string | number;
+  /**
+   * An ingest kind, open-ended so a new adapter needs no contract change. Known: webrtc, whip, rtmp, srt, jsmpeg, rtsp, hls-pull.
+   */
+  kind: string;
+  /**
+   * @minItems 1
+   * @maxItems 16
+   */
+  tracks: {
+    type: "video" | "audio" | "data";
+    /**
+     * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+     */
+    codec: string;
+    /**
+     * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+     */
+    profile?: string;
+    bitrate_kbps?: number;
+    width?: number;
+    height?: number;
+    fps?: number;
+    sample_rate?: number;
+    channels?: number;
+    /**
+     * Track timestamp ticks per second (e.g. 90000 for RTP/MPEG-TS video, 48000 for Opus).
+     */
+    clock_rate?: number;
+    /**
+     * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+     */
+    input?: number;
+    /**
+     * Unique within this part, also when several tracks share a split input.
+     */
+    track_id: string;
+    /**
+     * One verified, unwrapped source timestamp in track ticks; mapped to anchor_ms of this broadcast.
+     */
+    anchor_ticks?: number;
+    /**
+     * Canonical elapsed broadcast position of anchor_ticks. Do not compare raw input CTS/PTS across tracks or parts.
+     */
+    anchor_ms?: number;
+  }[];
+  /**
+   * When the ingest has one: flv, mpegts, fmp4, matroska.
+   */
+  container?: string;
+  /**
+   * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+   */
+  latency_class: "realtime" | "low" | "standard";
+  started_at: string;
+  ended_at?: string | null;
+  /**
+   * Why the part ended: the timeline shows the gap with this reason.
+   */
+  end_reason?: "ended" | "restart" | "network" | "crash" | "replaced" | "away" | "unknown" | null;
+  timeline: {
+    /**
+     * Same canonical Media broadcast object across ingest restarts, Live playback, recording/finalization and Chat replay.
+     */
+    broadcast_id: string;
+    /**
+     * Verified elapsed start of this part in Media broadcast time. Preserve reconnect gaps.
+     */
+    part_start_ms: number;
+    /**
+     * Verified UTC at elapsed zero of this broadcast; never estimate from upload time, clocks of unrelated hosts, or request time.
+     */
+    origin_at?: string;
+  };
+}
+
+/** streaming.offer@1.0.0 (owner: live) */
+/**
+ * streaming.offer@1: best-first playback choices for one Live stream. The schema is public; the response and every endpoint keep the source audience or a narrower authorized subset. Live selects real paths; Media owns seek and storage authorization; Chat is not an alternate media path.
+ */
+export interface StreamingOffer {
+  stream_id: string | number;
+  /**
+   * False for a recording (offers then are mp4/hls/dvr).
+   */
+  live?: boolean;
+  /**
+   * @maxItems 16
+   */
+  offers: {
+    /**
+     * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+     */
+    tech: string;
+    /**
+     * Absolute endpoint with a host; no userinfo, query, fragment or embedded credentials. Send credentials only via the negotiated authenticated exchange.
+     */
+    url: string;
+    /**
+     * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+     */
+    latency_class: "realtime" | "low" | "standard";
+    /**
+     * @maxItems 8
+     */
+    codecs?: string[];
+    container?: string;
+    /**
+     * Exact MIME/codec configuration passed to MediaSource.isTypeSupported and SourceBuffer. Describes decoder input, not necessarily the incoming wire container.
+     */
+    mime?: string;
+    /**
+     * True only with verified seek_ranges and a common, anchored broadcast timeline.
+     */
+    dvr?: boolean;
+    /**
+     * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+     */
+    path: "passthrough" | "remux" | "transcode";
+    /**
+     * Access classes: public (anyone), unlisted (exact authorized discovery link, not listed), private (authorized principals only).
+     */
+    audience: "public" | "unlisted" | "private";
+    /**
+     * Required access mechanism, not a credential. Media re-checks source and rendition access on every request.
+     */
+    authorization: "anonymous" | "exact_link" | "session" | "service_grant";
+    /**
+     * Ordered nonoverlapping half-open windows on the common elapsed timeline. Exclude gaps and storage that is unavailable or outside this offer’s current authorization.
+     *
+     * @minItems 1
+     * @maxItems 64
+     */
+    seek_ranges?: {
+      from_ms: number;
+      to_ms: number;
+    }[];
+    /**
+     * Direct points to the approved playback endpoint. Authorized exchange points to the existing HTTPS, access-checked endpoint for this rendition; it may return or redirect to an ephemeral signed playback URL in the authorized private response, not in this descriptor.
+     */
+    delivery?: "direct" | "authorized_exchange";
+  }[];
+  /**
+   * Current source access class. Each offer must use this scope or a narrower subset of the source ACL.
+   */
+  audience: "public" | "unlisted" | "private";
+  timeline?: {
+    /**
+     * Same canonical Media broadcast object across ingest restarts, Live playback, recording/finalization and Chat replay.
+     */
+    broadcast_id: string;
+    /**
+     * Verified UTC at elapsed zero of this broadcast; never estimate from upload time, clocks of unrelated hosts, or request time.
+     */
+    origin_at: string;
+  };
+}
+
+/** streaming.capabilities@1.0.0 (owner: live) */
+/**
+ * streaming.capabilities@1: what a streaming server accepts and serves (GET /api/v1/streaming/capabilities), so pages, agents and the SDK know without guessing. Configurable per site in the config journal. Owner: live.
+ */
+export interface StreamingCapabilities {
+  service: string;
+  /**
+   * @maxItems 32
+   */
+  ingest: {
+    /**
+     * An ingest kind, open-ended so a new adapter needs no contract change. Known: webrtc, whip, rtmp, srt, jsmpeg, rtsp, hls-pull.
+     */
+    kind: string;
+    /**
+     * @maxItems 16
+     */
+    codecs?: string[];
+    /**
+     * Absolute endpoint with a host; no userinfo, query, fragment or embedded credentials. Send credentials only via the negotiated authenticated exchange.
+     */
+    url?: string;
+    enabled?: boolean;
+  }[];
+  /**
+   * @maxItems 32
+   */
+  egress: {
+    /**
+     * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+     */
+    tech: string;
+    /**
+     * @maxItems 16
+     */
+    codecs?: string[];
+    /**
+     * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+     */
+    latency_class?: "realtime" | "low" | "standard";
+    enabled?: boolean;
+  }[];
+  transcode?: {
+    allowed?: boolean;
+    /**
+     * @maxItems 16
+     */
+    targets?: string[];
+  };
+}

@@ -1,0 +1,14 @@
+{
+  "stream_id": 1,
+  "offers": [
+    {
+      "tech": "hls",
+      "url": "http://insecure.example/x.m3u8",
+      "latency_class": "standard",
+      "audience": "public",
+      "authorization": "anonymous",
+      "path": "passthrough"
+    }
+  ],
+  "audience": "public"
+}

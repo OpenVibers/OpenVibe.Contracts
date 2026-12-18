@@ -1,0 +1,45 @@
+{
+  "stream_id": "live-42",
+  "live": true,
+  "audience": "unlisted",
+  "offers": [
+    {
+      "tech": "whep",
+      "url": "https://live.example/whep/42",
+      "latency_class": "realtime",
+      "path": "passthrough",
+      "audience": "unlisted",
+      "authorization": "exact_link"
+    },
+    {
+      "tech": "mse",
+      "url": "wss://live.example/mse/42",
+      "latency_class": "low",
+      "path": "remux",
+      "audience": "private",
+      "authorization": "session",
+      "container": "mpegts",
+      "mime": "video/mp2t; codecs=\"avc1.42E01E,mp4a.40.2\""
+    },
+    {
+      "tech": "future-adapter",
+      "url": "wss://live.example/play/42",
+      "latency_class": "low",
+      "path": "passthrough",
+      "audience": "unlisted",
+      "authorization": "exact_link"
+    },
+    {
+      "tech": "webrtc",
+      "url": "wss://openvibe.live/ws/broadcast",
+      "latency_class": "realtime",
+      "codecs": [
+        "h264",
+        "opus"
+      ],
+      "path": "passthrough",
+      "audience": "public",
+      "authorization": "anonymous"
+    }
+  ]
+}
