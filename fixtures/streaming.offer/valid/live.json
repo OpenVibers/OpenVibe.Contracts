@@ -10,7 +10,9 @@
         "h264",
         "opus"
       ],
-      "path": "passthrough"
+      "path": "passthrough",
+      "audience": "public",
+      "authorization": "anonymous"
     },
     {
       "tech": "mse",
@@ -18,7 +20,9 @@
       "latency_class": "low",
       "container": "flv",
       "mime": "video/mp4; codecs=\"avc1.42E01E,mp4a.40.2\"",
-      "path": "remux"
+      "path": "remux",
+      "audience": "public",
+      "authorization": "anonymous"
     },
     {
       "tech": "jsmpeg",
@@ -28,14 +32,34 @@
         "mpeg1",
         "mp2"
       ],
-      "path": "transcode"
+      "path": "transcode",
+      "audience": "public",
+      "authorization": "anonymous"
     },
     {
       "tech": "hls",
       "url": "https://openvibe.media/v/7123/dvr.m3u8",
       "latency_class": "standard",
       "dvr": true,
-      "path": "remux"
+      "path": "remux",
+      "audience": "public",
+      "authorization": "anonymous",
+      "container": "fmp4",
+      "seek_ranges": [
+        {
+          "from_ms": 0,
+          "to_ms": 60000
+        },
+        {
+          "from_ms": 62000,
+          "to_ms": 85000
+        }
+      ]
     }
-  ]
+  ],
+  "audience": "public",
+  "timeline": {
+    "broadcast_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+    "origin_at": "2026-12-18T09:31:00Z"
+  }
 }

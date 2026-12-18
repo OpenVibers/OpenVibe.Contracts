@@ -2,18 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/streaming/offer.v1.json",
   "title": "StreamingOffer",
-  "description": "streaming.offer@1: the ways a player may play one stream, best first. The shared player takes the first it can play on this device (codec support, Media Source Extensions, WebRTC) and falls back down the list; a page never hard-codes a protocol. Owner: live. Every offer has the same audience as the stream: a fallback never widens access (a private stream's offers are all signed or authorised the same way).",
+  "description": "streaming.offer@1: best-first playback choices for one Live stream. The schema is public; the response and every endpoint keep the source audience or a narrower authorized subset. Live selects real paths; Media owns seek and storage authorization; Chat is not an alternate media path.",
   "type": "object",
   "required": [
     "stream_id",
-    "offers"
+    "offers",
+    "audience"
   ],
   "additionalProperties": false,
   "properties": {
     "stream_id": {
-      "type": [
-        "string",
-        "integer"
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
       ]
     },
     "live": {
@@ -28,7 +36,10 @@
         "required": [
           "tech",
           "url",
-          "latency_class"
+          "latency_class",
+          "path",
+          "audience",
+          "authorization"
         ],
         "additionalProperties": false,
         "properties": {
@@ -39,9 +50,10 @@
           },
           "url": {
             "type": "string",
-            "pattern": "^(https|wss)://",
+            "minLength": 10,
             "maxLength": 2048,
-            "description": "Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling)."
+            "pattern": "^(?:https|wss)://(?:[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:/(?:[A-Za-z0-9._~!$&'()*+,;=:@/-]|%[A-Fa-f0-9]{2})*)?$",
+            "description": "Absolute endpoint with a host; no userinfo, query, fragment or embedded credentials. Send credentials only via the negotiated authenticated exchange."
           },
           "latency_class": {
             "type": "string",
@@ -68,11 +80,12 @@
           "mime": {
             "type": "string",
             "maxLength": 120,
-            "description": "For mse: the exact MediaSource type to test (video/mp2t; codecs=\"avc1.42E01E,mp4a.40.2\")."
+            "pattern": "^(?:video|audio)/[A-Za-z0-9.+-]+; *codecs=\"[A-Za-z0-9.,_ -]+\"$",
+            "description": "Exact MIME/codec configuration passed to MediaSource.isTypeSupported and SourceBuffer. Describes decoder input, not necessarily the incoming wire container."
           },
           "dvr": {
             "type": "boolean",
-            "description": "The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise."
+            "description": "True only with verified seek_ranges and a common, anchored broadcast timeline."
           },
           "path": {
             "type": "string",
@@ -82,9 +95,623 @@
               "transcode"
             ],
             "description": "How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency."
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "description": "Access classes: public (anyone), unlisted (exact authorized discovery link, not listed), private (authorized principals only)."
+          },
+          "authorization": {
+            "type": "string",
+            "enum": [
+              "anonymous",
+              "exact_link",
+              "session",
+              "service_grant"
+            ],
+            "description": "Required access mechanism, not a credential. Media re-checks source and rendition access on every request."
+          },
+          "seek_ranges": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "description": "Ordered nonoverlapping half-open windows on the common elapsed timeline. Exclude gaps and storage that is unavailable or outside this offer’s current authorization.",
+            "items": {
+              "type": "object",
+              "required": [
+                "from_ms",
+                "to_ms"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "from_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "authorized_exchange"
+            ],
+            "default": "direct",
+            "description": "Direct points to the approved playback endpoint. Authorized exchange points to the existing HTTPS, access-checked endpoint for this rendition; it may return or redirect to an ephemeral signed playback URL in the authorized private response, not in this descriptor."
           }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "audience"
+              ],
+              "properties": {
+                "audience": {
+                  "const": "public"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "authorization": {
+                  "enum": [
+                    "anonymous"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "audience"
+              ],
+              "properties": {
+                "audience": {
+                  "const": "unlisted"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "authorization": {
+                  "enum": [
+                    "exact_link",
+                    "session",
+                    "service_grant"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "audience"
+              ],
+              "properties": {
+                "audience": {
+                  "const": "private"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "authorization": {
+                  "enum": [
+                    "session",
+                    "service_grant"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "dvr"
+              ],
+              "properties": {
+                "dvr": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "seek_ranges"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "seek_ranges"
+              ]
+            },
+            "then": {
+              "required": [
+                "dvr"
+              ],
+              "properties": {
+                "dvr": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech"
+              ],
+              "properties": {
+                "tech": {
+                  "enum": [
+                    "whep",
+                    "hls",
+                    "mp4",
+                    "dvr"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "url": {
+                  "pattern": "^(?:https)://",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech"
+              ],
+              "properties": {
+                "tech": {
+                  "enum": [
+                    "webrtc",
+                    "whep",
+                    "jsmpeg"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "dvr": {
+                  "const": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech"
+              ],
+              "properties": {
+                "tech": {
+                  "const": "dvr"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "dvr"
+              ],
+              "properties": {
+                "dvr": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech"
+              ],
+              "properties": {
+                "tech": {
+                  "enum": [
+                    "webrtc",
+                    "whep"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "container": {
+                  "enum": [
+                    "rtp"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech"
+              ],
+              "properties": {
+                "tech": {
+                  "const": "hls"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "container": {
+                  "enum": [
+                    "mpegts",
+                    "fmp4",
+                    "packed-audio",
+                    "webvtt"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech"
+              ],
+              "properties": {
+                "tech": {
+                  "const": "mp4"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "container": {
+                  "enum": [
+                    "mp4",
+                    "fmp4"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech"
+              ],
+              "properties": {
+                "tech": {
+                  "const": "jsmpeg"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "codecs"
+              ],
+              "properties": {
+                "url": {
+                  "pattern": "^(?:wss)://",
+                  "type": "string"
+                },
+                "container": {
+                  "enum": [
+                    "mpegts"
+                  ]
+                },
+                "codecs": {
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "mpeg1",
+                      "mp2"
+                    ]
+                  },
+                  "type": "array"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech"
+              ],
+              "properties": {
+                "tech": {
+                  "const": "mse"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "mime",
+                "container"
+              ],
+              "properties": {
+                "container": {
+                  "enum": [
+                    "flv",
+                    "mpegts",
+                    "fmp4",
+                    "webm"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech",
+                "container"
+              ],
+              "properties": {
+                "tech": {
+                  "const": "mse"
+                },
+                "container": {
+                  "const": "flv"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "mime": {
+                  "pattern": "^(?:video|audio)/mp4;",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech",
+                "container"
+              ],
+              "properties": {
+                "tech": {
+                  "const": "mse"
+                },
+                "container": {
+                  "const": "mpegts"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "mime": {
+                  "pattern": "^(?:video|audio)/(?:mp2t|mp4);",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech",
+                "container"
+              ],
+              "properties": {
+                "tech": {
+                  "const": "mse"
+                },
+                "container": {
+                  "const": "fmp4"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "mime": {
+                  "pattern": "^(?:video|audio)/mp4;",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tech",
+                "container"
+              ],
+              "properties": {
+                "tech": {
+                  "const": "mse"
+                },
+                "container": {
+                  "const": "webm"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "mime": {
+                  "pattern": "^(?:video|audio)/webm;",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "delivery"
+              ],
+              "properties": {
+                "delivery": {
+                  "const": "authorized_exchange"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                "audience": {
+                  "enum": [
+                    "unlisted",
+                    "private"
+                  ]
+                },
+                "authorization": {
+                  "enum": [
+                    "session",
+                    "service_grant"
+                  ]
+                },
+                "tech": {
+                  "enum": [
+                    "hls",
+                    "mp4",
+                    "dvr"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "audience": {
+      "type": "string",
+      "enum": [
+        "public",
+        "unlisted",
+        "private"
+      ],
+      "description": "Current source access class. Each offer must use this scope or a narrower subset of the source ACL."
+    },
+    "timeline": {
+      "type": "object",
+      "required": [
+        "broadcast_id",
+        "origin_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "broadcast_id": {
+          "type": "string",
+          "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+          "description": "Same canonical Media broadcast object across ingest restarts, Live playback, recording/finalization and Chat replay."
+        },
+        "origin_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d(?:\\.\\d{1,3})?Z$",
+          "description": "Verified UTC at elapsed zero of this broadcast; never estimate from upload time, clocks of unrelated hosts, or request time."
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "audience"
+        ],
+        "properties": {
+          "audience": {
+            "const": "private"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "offers": {
+            "items": {
+              "properties": {
+                "audience": {
+                  "enum": [
+                    "private"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "audience"
+        ],
+        "properties": {
+          "audience": {
+            "const": "unlisted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "offers": {
+            "items": {
+              "properties": {
+                "audience": {
+                  "enum": [
+                    "unlisted",
+                    "private"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "offers": {
+            "contains": {
+              "required": [
+                "dvr"
+              ],
+              "properties": {
+                "dvr": {
+                  "const": true
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "timeline"
+        ]
+      }
+    }
+  ]
 }

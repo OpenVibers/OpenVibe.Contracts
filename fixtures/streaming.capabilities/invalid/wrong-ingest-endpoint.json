@@ -1,0 +1,49 @@
+{
+  "service": "live",
+  "ingest": [
+    {
+      "kind": "whip",
+      "codecs": [
+        "h264",
+        "vp8",
+        "opus"
+      ],
+      "url": "wss://live.example/publish"
+    },
+    {
+      "kind": "rtmp",
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    {
+      "kind": "jsmpeg",
+      "codecs": [
+        "mpeg1",
+        "mp2"
+      ]
+    }
+  ],
+  "egress": [
+    {
+      "tech": "webrtc",
+      "latency_class": "realtime"
+    },
+    {
+      "tech": "jsmpeg",
+      "latency_class": "low"
+    },
+    {
+      "tech": "hls",
+      "latency_class": "standard"
+    }
+  ],
+  "transcode": {
+    "allowed": true,
+    "targets": [
+      "mpeg1",
+      "h264"
+    ]
+  }
+}

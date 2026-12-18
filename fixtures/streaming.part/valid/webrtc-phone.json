@@ -9,15 +9,28 @@
       "profile": "constrained-baseline",
       "width": 1280,
       "height": 720,
-      "fps": 30
+      "fps": 30,
+      "track_id": "video-0",
+      "anchor_ticks": 360000,
+      "anchor_ms": 0,
+      "clock_rate": 90000
     },
     {
       "type": "audio",
       "codec": "opus",
       "sample_rate": 48000,
-      "channels": 2
+      "channels": 2,
+      "track_id": "audio-1",
+      "anchor_ticks": 360025,
+      "anchor_ms": 12,
+      "clock_rate": 48000
     }
   ],
   "latency_class": "realtime",
-  "started_at": "2026-12-18T09:31:00Z"
+  "started_at": "2026-12-18T09:31:00Z",
+  "timeline": {
+    "broadcast_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+    "part_start_ms": 0,
+    "origin_at": "2026-12-18T09:31:00Z"
+  }
 }

@@ -1,0 +1,61 @@
+{
+  "stream_id": 3449,
+  "live": true,
+  "offers": [
+    {
+      "tech": "webrtc",
+      "url": "wss://openvibe.live/ws/broadcast",
+      "latency_class": "realtime",
+      "codecs": [
+        "h264",
+        "opus"
+      ],
+      "path": "passthrough",
+      "audience": "public",
+      "authorization": "anonymous"
+    },
+    {
+      "tech": "mse",
+      "url": "https://openvibe.live/live/3449.flv",
+      "latency_class": "low",
+      "container": "flv",
+      "mime": "video/mp4; codecs=\"avc1.42E01E,mp4a.40.2\"",
+      "path": "remux",
+      "audience": "public",
+      "authorization": "anonymous"
+    },
+    {
+      "tech": "jsmpeg",
+      "url": "wss://openvibe.live/jsmpeg/3449",
+      "latency_class": "low",
+      "codecs": [
+        "mpeg1",
+        "mp2"
+      ],
+      "path": "transcode",
+      "audience": "public",
+      "authorization": "anonymous"
+    },
+    {
+      "tech": "hls",
+      "url": "https://openvibe.media/v/7123/dvr.m3u8",
+      "latency_class": "standard",
+      "dvr": true,
+      "path": "remux",
+      "audience": "public",
+      "authorization": "anonymous",
+      "container": "fmp4",
+      "seek_ranges": [
+        {
+          "from_ms": 0,
+          "to_ms": 60000
+        },
+        {
+          "from_ms": 62000,
+          "to_ms": 85000
+        }
+      ]
+    }
+  ],
+  "audience": "public"
+}

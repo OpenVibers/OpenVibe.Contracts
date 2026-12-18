@@ -1,0 +1,51 @@
+{
+  "stream_id": "live-42",
+  "live": true,
+  "audience": "unlisted",
+  "offers": [
+    {
+      "tech": "whep",
+      "url": "https://live.example/whep/42",
+      "latency_class": "realtime",
+      "path": "passthrough",
+      "audience": "unlisted",
+      "authorization": "exact_link"
+    },
+    {
+      "tech": "mse",
+      "url": "wss://live.example/mse/42",
+      "latency_class": "low",
+      "path": "remux",
+      "audience": "private",
+      "authorization": "session",
+      "container": "mpegts",
+      "mime": "video/mp2t; codecs=\"avc1.42E01E,mp4a.40.2\""
+    },
+    {
+      "tech": "future-adapter",
+      "url": "wss://live.example/play/42",
+      "latency_class": "low",
+      "path": "passthrough",
+      "audience": "unlisted",
+      "authorization": "exact_link"
+    },
+    {
+      "tech": "hls",
+      "url": "https://openvibe.media/api/v2/live/objects/med_01K9WC28KB3AXPVD0C9W3E7Y6F/download",
+      "latency_class": "standard",
+      "path": "remux",
+      "audience": "private",
+      "authorization": "service_grant",
+      "delivery": "authorized_exchange"
+    },
+    {
+      "tech": "mp4",
+      "url": "https://openvibe.live/api/clips/42/file",
+      "latency_class": "standard",
+      "path": "passthrough",
+      "audience": "private",
+      "authorization": "session",
+      "delivery": "authorized_exchange"
+    }
+  ]
+}
