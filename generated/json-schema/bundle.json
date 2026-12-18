@@ -150598,6 +150598,374 @@
           }
         }
       }
+    },
+    "streaming.part": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/streaming/part.v1.json",
+        "title": "StreamingPart",
+        "description": "streaming.part@1: one part of a broadcast, one continuous run of ingest of ANY kind and the recorder writing it (the continuity plan; the owner, 12-18: \"or jsmpeg or other\"). Nothing downstream asks which protocol a stream came in on; it reads the tracks and the latency class. Owner: live. Internal (first-party): public pages read streaming.offer, never this.",
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "tracks",
+          "latency_class",
+          "started_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The part, unique in its service."
+          },
+          "stream_id": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "The broadcast this part belongs to."
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,23}$",
+            "description": "An ingest kind, open-ended so a new adapter needs no contract change. Known: webrtc, whip, rtmp, srt, jsmpeg, rtsp, hls-pull."
+          },
+          "tracks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "codec"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "video",
+                    "audio",
+                    "data"
+                  ]
+                },
+                "codec": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+                  "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+                },
+                "profile": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "The codec profile when it matters (h264 constrained-baseline, high; aac lc)."
+                },
+                "bitrate_kbps": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16384
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16384
+                },
+                "fps": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "sample_rate": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 384000
+                },
+                "channels": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                },
+                "clock_rate": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000000,
+                  "description": "The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed."
+                },
+                "input": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 15,
+                  "description": "Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input."
+                }
+              }
+            }
+          },
+          "container": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.+-]{0,23}$",
+            "description": "When the ingest has one: flv, mpegts, fmp4, matroska."
+          },
+          "latency_class": {
+            "type": "string",
+            "enum": [
+              "realtime",
+              "low",
+              "standard"
+            ],
+            "description": "realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS)."
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "end_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ended",
+              "restart",
+              "network",
+              "crash",
+              "replaced",
+              "away",
+              "unknown",
+              null
+            ],
+            "description": "Why the part ended: the timeline shows the gap with this reason."
+          }
+        }
+      }
+    },
+    "streaming.offer": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/streaming/offer.v1.json",
+        "title": "StreamingOffer",
+        "description": "streaming.offer@1: the ways a player may play one stream, best first. The shared player takes the first it can play on this device (codec support, Media Source Extensions, WebRTC) and falls back down the list; a page never hard-codes a protocol. Owner: live. Every offer has the same audience as the stream: a fallback never widens access (a private stream's offers are all signed or authorised the same way).",
+        "type": "object",
+        "required": [
+          "stream_id",
+          "offers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "stream_id": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "live": {
+            "type": "boolean",
+            "description": "False for a recording (offers then are mp4/hls/dvr)."
+          },
+          "offers": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "required": [
+                "tech",
+                "url",
+                "latency_class"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "tech": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,23}$",
+                  "description": "A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr."
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^(https|wss)://",
+                  "maxLength": 2048,
+                  "description": "Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling)."
+                },
+                "latency_class": {
+                  "type": "string",
+                  "enum": [
+                    "realtime",
+                    "low",
+                    "standard"
+                  ],
+                  "description": "realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS)."
+                },
+                "codecs": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+                    "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+                  }
+                },
+                "container": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9.+-]{0,23}$"
+                },
+                "mime": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "description": "For mse: the exact MediaSource type to test (video/mp2t; codecs=\"avc1.42E01E,mp4a.40.2\")."
+                },
+                "dvr": {
+                  "type": "boolean",
+                  "description": "The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise."
+                },
+                "path": {
+                  "type": "string",
+                  "enum": [
+                    "passthrough",
+                    "remux",
+                    "transcode"
+                  ],
+                  "description": "How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "streaming.capabilities": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/streaming/capabilities.v1.json",
+        "title": "StreamingCapabilities",
+        "description": "streaming.capabilities@1: what a streaming server accepts and serves (GET /api/v1/streaming/capabilities), so pages, agents and the SDK know without guessing. Configurable per site in the config journal. Owner: live.",
+        "type": "object",
+        "required": [
+          "service",
+          "ingest",
+          "egress"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "service": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,40}$"
+          },
+          "ingest": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,23}$",
+                  "description": "An ingest kind, open-ended so a new adapter needs no contract change. Known: webrtc, whip, rtmp, srt, jsmpeg, rtsp, hls-pull."
+                },
+                "codecs": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+                    "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+                  }
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "description": "Where to publish (rtmp://, srt://, https:// for WHIP, wss://)."
+                },
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "egress": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": [
+                "tech"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "tech": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,23}$",
+                  "description": "A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr."
+                },
+                "codecs": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+                    "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+                  }
+                },
+                "latency_class": {
+                  "type": "string",
+                  "enum": [
+                    "realtime",
+                    "low",
+                    "standard"
+                  ],
+                  "description": "realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS)."
+                },
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "transcode": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "targets": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+                  "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -404165,3 +404165,9163 @@ export interface MediaBroadcastMetrics {
     failed: number;
   } | null;
 }
+
+/** streaming.part@1.0.0 (owner: live) */
+/**
+ * streaming.part@1: one part of a broadcast, one continuous run of ingest of ANY kind and the recorder writing it (the continuity plan; the owner, 12-18: "or jsmpeg or other"). Nothing downstream asks which protocol a stream came in on; it reads the tracks and the latency class. Owner: live. Internal (first-party): public pages read streaming.offer, never this.
+ */
+export interface StreamingPart {
+  /**
+   * The part, unique in its service.
+   */
+  id: string;
+  /**
+   * The broadcast this part belongs to.
+   */
+  stream_id?: string | number;
+  /**
+   * An ingest kind, open-ended so a new adapter needs no contract change. Known: webrtc, whip, rtmp, srt, jsmpeg, rtsp, hls-pull.
+   */
+  kind: string;
+  /**
+   * @minItems 1
+   * @maxItems 16
+   */
+  tracks:
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ]
+    | [
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        },
+        {
+          type: "video" | "audio" | "data";
+          /**
+           * A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm.
+           */
+          codec: string;
+          /**
+           * The codec profile when it matters (h264 constrained-baseline, high; aac lc).
+           */
+          profile?: string;
+          bitrate_kbps?: number;
+          width?: number;
+          height?: number;
+          fps?: number;
+          sample_rate?: number;
+          channels?: number;
+          /**
+           * The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed.
+           */
+          clock_rate?: number;
+          /**
+           * Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input.
+           */
+          input?: number;
+        }
+      ];
+  /**
+   * When the ingest has one: flv, mpegts, fmp4, matroska.
+   */
+  container?: string;
+  /**
+   * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+   */
+  latency_class: "realtime" | "low" | "standard";
+  started_at: string;
+  ended_at?: string | null;
+  /**
+   * Why the part ended: the timeline shows the gap with this reason.
+   */
+  end_reason?: "ended" | "restart" | "network" | "crash" | "replaced" | "away" | "unknown" | null;
+}
+
+/** streaming.offer@1.0.0 (owner: live) */
+/**
+ * streaming.offer@1: the ways a player may play one stream, best first. The shared player takes the first it can play on this device (codec support, Media Source Extensions, WebRTC) and falls back down the list; a page never hard-codes a protocol. Owner: live. Every offer has the same audience as the stream: a fallback never widens access (a private stream's offers are all signed or authorised the same way).
+ */
+export interface StreamingOffer {
+  stream_id: string | number;
+  /**
+   * False for a recording (offers then are mp4/hls/dvr).
+   */
+  live?: boolean;
+  /**
+   * @maxItems 16
+   */
+  offers:
+    | []
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ]
+    | [
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        },
+        {
+          /**
+           * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+           */
+          tech: string;
+          /**
+           * Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling).
+           */
+          url: string;
+          /**
+           * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+           */
+          latency_class: "realtime" | "low" | "standard";
+          /**
+           * @maxItems 8
+           */
+          codecs?:
+            | []
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          container?: string;
+          /**
+           * For mse: the exact MediaSource type to test (video/mp2t; codecs="avc1.42E01E,mp4a.40.2").
+           */
+          mime?: string;
+          /**
+           * The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise.
+           */
+          dvr?: boolean;
+          /**
+           * How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency.
+           */
+          path?: "passthrough" | "remux" | "transcode";
+        }
+      ];
+}
+
+/** streaming.capabilities@1.0.0 (owner: live) */
+/**
+ * streaming.capabilities@1: what a streaming server accepts and serves (GET /api/v1/streaming/capabilities), so pages, agents and the SDK know without guessing. Configurable per site in the config journal. Owner: live.
+ */
+export interface StreamingCapabilities {
+  service: string;
+  /**
+   * @maxItems 32
+   */
+  ingest: {
+    /**
+     * An ingest kind, open-ended so a new adapter needs no contract change. Known: webrtc, whip, rtmp, srt, jsmpeg, rtsp, hls-pull.
+     */
+    kind: string;
+    /**
+     * @maxItems 16
+     */
+    codecs?:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ];
+    /**
+     * Where to publish (rtmp://, srt://, https:// for WHIP, wss://).
+     */
+    url?: string;
+    enabled?: boolean;
+  }[];
+  /**
+   * @maxItems 32
+   */
+  egress: {
+    /**
+     * A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr.
+     */
+    tech: string;
+    /**
+     * @maxItems 16
+     */
+    codecs?:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ];
+    /**
+     * realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS).
+     */
+    latency_class?: "realtime" | "low" | "standard";
+    enabled?: boolean;
+  }[];
+  transcode?: {
+    allowed?: boolean;
+    /**
+     * @maxItems 16
+     */
+    targets?:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ];
+  };
+}

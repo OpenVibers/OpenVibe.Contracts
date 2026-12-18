@@ -1,0 +1,26 @@
+{
+  "id": "prt_88_2",
+  "stream_id": "88",
+  "kind": "jsmpeg",
+  "tracks": [
+    {
+      "type": "video",
+      "codec": "mpeg1",
+      "width": 640,
+      "height": 480,
+      "input": 0,
+      "clock_rate": 90000
+    },
+    {
+      "type": "audio",
+      "codec": "mp2",
+      "input": 1,
+      "clock_rate": 90000
+    }
+  ],
+  "container": "mpegts",
+  "latency_class": "low",
+  "started_at": "2026-12-18T09:31:00Z",
+  "ended_at": "2026-12-18T09:40:00Z",
+  "end_reason": "restart"
+}

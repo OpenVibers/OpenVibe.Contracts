@@ -1,5 +1,13 @@
 # Changelog
 
+
+## 0.475.0 — 2026-12-18
+
+- **Streaming, codec- and method-agnostic (the owner, 12-18; plan-streaming-core-1218):** `streaming.part@1` (one part of
+  a broadcast, one continuous run of ingest of ANY kind: webrtc, whip, rtmp, srt, jsmpeg, rtsp, hls-pull or an adapter
+  added later, described by its tracks, codecs and latency class), `streaming.offer@1` (the ways a player may play a
+  stream, best first: webrtc, whep, mse, hls, jsmpeg, mp4, dvr) and `streaming.capabilities@1` (what a streaming server
+  accepts and serves). Kinds, techs and codecs are open patterns, so a new method needs no contract change.
 ## 0.474.0 - 2026-12-17
 
 - Add optional `dataset_eligible` to `live.stream.ended@1`: Live's producer-verified

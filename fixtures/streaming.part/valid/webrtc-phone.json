@@ -1,0 +1,23 @@
+{
+  "id": "prt_3449_1",
+  "stream_id": 3449,
+  "kind": "whip",
+  "tracks": [
+    {
+      "type": "video",
+      "codec": "h264",
+      "profile": "constrained-baseline",
+      "width": 1280,
+      "height": 720,
+      "fps": 30
+    },
+    {
+      "type": "audio",
+      "codec": "opus",
+      "sample_rate": 48000,
+      "channels": 2
+    }
+  ],
+  "latency_class": "realtime",
+  "started_at": "2026-12-18T09:31:00Z"
+}

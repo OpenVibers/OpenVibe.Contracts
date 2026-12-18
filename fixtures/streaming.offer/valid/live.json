@@ -1,0 +1,41 @@
+{
+  "stream_id": 3449,
+  "live": true,
+  "offers": [
+    {
+      "tech": "webrtc",
+      "url": "wss://openvibe.live/ws/broadcast",
+      "latency_class": "realtime",
+      "codecs": [
+        "h264",
+        "opus"
+      ],
+      "path": "passthrough"
+    },
+    {
+      "tech": "mse",
+      "url": "https://openvibe.live/live/3449.flv",
+      "latency_class": "low",
+      "container": "flv",
+      "mime": "video/mp4; codecs=\"avc1.42E01E,mp4a.40.2\"",
+      "path": "remux"
+    },
+    {
+      "tech": "jsmpeg",
+      "url": "wss://openvibe.live/jsmpeg/3449",
+      "latency_class": "low",
+      "codecs": [
+        "mpeg1",
+        "mp2"
+      ],
+      "path": "transcode"
+    },
+    {
+      "tech": "hls",
+      "url": "https://openvibe.media/v/7123/dvr.m3u8",
+      "latency_class": "standard",
+      "dvr": true,
+      "path": "remux"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/streaming/offer.v1.json",
+  "title": "StreamingOffer",
+  "description": "streaming.offer@1: the ways a player may play one stream, best first. The shared player takes the first it can play on this device (codec support, Media Source Extensions, WebRTC) and falls back down the list; a page never hard-codes a protocol. Owner: live. Every offer has the same audience as the stream: a fallback never widens access (a private stream's offers are all signed or authorised the same way).",
+  "type": "object",
+  "required": [
+    "stream_id",
+    "offers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "stream_id": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "live": {
+      "type": "boolean",
+      "description": "False for a recording (offers then are mp4/hls/dvr)."
+    },
+    "offers": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "tech",
+          "url",
+          "latency_class"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tech": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,23}$",
+            "description": "A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr."
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^(https|wss)://",
+            "maxLength": 2048,
+            "description": "Where the tech connects: an HTTPS endpoint (WHEP, HLS, FLV, MP4) or a WebSocket (JSMPEG, MPEG-TS, signalling)."
+          },
+          "latency_class": {
+            "type": "string",
+            "enum": [
+              "realtime",
+              "low",
+              "standard"
+            ],
+            "description": "realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS)."
+          },
+          "codecs": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+              "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+            }
+          },
+          "container": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.+-]{0,23}$"
+          },
+          "mime": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "For mse: the exact MediaSource type to test (video/mp2t; codecs=\"avc1.42E01E,mp4a.40.2\")."
+          },
+          "dvr": {
+            "type": "boolean",
+            "description": "The viewer can seek back on this offer. Only true when the path really provides seeking (a JSMPEG canvas does not): players hide seek otherwise."
+          },
+          "path": {
+            "type": "string",
+            "enum": [
+              "passthrough",
+              "remux",
+              "transcode"
+            ],
+            "description": "How the server makes this offer from the part, cheapest first: passthrough (the ingest as it came), remux (a new container, same codecs), transcode (one shared, budgeted encode). A player prefers the cheaper path at the same latency."
+          }
+        }
+      }
+    }
+  }
+}

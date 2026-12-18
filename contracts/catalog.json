@@ -12518,6 +12518,33 @@
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "planned"
+    },
+    {
+      "id": "streaming.part",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "streaming/part.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "streaming.offer",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "streaming/offer.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "streaming.capabilities",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "streaming/capabilities.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
     }
   ]
 }

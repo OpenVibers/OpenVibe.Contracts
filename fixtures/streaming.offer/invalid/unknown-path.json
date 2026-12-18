@@ -1,0 +1,11 @@
+{
+  "stream_id": 1,
+  "offers": [
+    {
+      "tech": "jsmpeg",
+      "url": "wss://openvibe.live/jsmpeg/1",
+      "latency_class": "low",
+      "path": "copy"
+    }
+  ]
+}

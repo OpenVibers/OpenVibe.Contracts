@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/streaming/capabilities.v1.json",
+  "title": "StreamingCapabilities",
+  "description": "streaming.capabilities@1: what a streaming server accepts and serves (GET /api/v1/streaming/capabilities), so pages, agents and the SDK know without guessing. Configurable per site in the config journal. Owner: live.",
+  "type": "object",
+  "required": [
+    "service",
+    "ingest",
+    "egress"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,40}$"
+    },
+    "ingest": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,23}$",
+            "description": "An ingest kind, open-ended so a new adapter needs no contract change. Known: webrtc, whip, rtmp, srt, jsmpeg, rtsp, hls-pull."
+          },
+          "codecs": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+              "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+            }
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Where to publish (rtmp://, srt://, https:// for WHIP, wss://)."
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "egress": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": [
+          "tech"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tech": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,23}$",
+            "description": "A playback technique, open-ended. Known: webrtc, whep, mse (FLV, MPEG-TS or fMP4 through Media Source Extensions), hls, jsmpeg (MPEG-1 to a canvas), mp4, dvr."
+          },
+          "codecs": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+              "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+            }
+          },
+          "latency_class": {
+            "type": "string",
+            "enum": [
+              "realtime",
+              "low",
+              "standard"
+            ],
+            "description": "realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS)."
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "transcode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "targets": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+            "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+          }
+        }
+      }
+    }
+  }
+}

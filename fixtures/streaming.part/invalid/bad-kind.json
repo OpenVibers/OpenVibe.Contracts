@@ -1,0 +1,12 @@
+{
+  "id": "p",
+  "kind": "RTMP!",
+  "tracks": [
+    {
+      "type": "video",
+      "codec": "h264"
+    }
+  ],
+  "latency_class": "low",
+  "started_at": "2026-12-18T09:31:00Z"
+}

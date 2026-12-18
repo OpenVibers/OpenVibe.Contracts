@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/streaming/part.v1.json",
+  "title": "StreamingPart",
+  "description": "streaming.part@1: one part of a broadcast, one continuous run of ingest of ANY kind and the recorder writing it (the continuity plan; the owner, 12-18: \"or jsmpeg or other\"). Nothing downstream asks which protocol a stream came in on; it reads the tracks and the latency class. Owner: live. Internal (first-party): public pages read streaming.offer, never this.",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "tracks",
+    "latency_class",
+    "started_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The part, unique in its service."
+    },
+    "stream_id": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "The broadcast this part belongs to."
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,23}$",
+      "description": "An ingest kind, open-ended so a new adapter needs no contract change. Known: webrtc, whip, rtmp, srt, jsmpeg, rtsp, hls-pull."
+    },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "codec"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "video",
+              "audio",
+              "data"
+            ]
+          },
+          "codec": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.+-]{0,31}$",
+            "description": "A codec name in lower case. Known: h264, h265, vp8, vp9, av1, mpeg1, opus, aac, mp2, mp3, pcm."
+          },
+          "profile": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "The codec profile when it matters (h264 constrained-baseline, high; aac lc)."
+          },
+          "bitrate_kbps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16384
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16384
+          },
+          "fps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "sample_rate": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 384000
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "clock_rate": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "The track's clock in ticks a second (90000 for RTP/MPEG-TS video, 48000 for Opus): timestamps from different tracks and parts are mapped through it, never assumed."
+          },
+          "input": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15,
+            "description": "Which input the track arrives on when a part has several (a legacy JSMPEG part sends video and audio to separate ports); absent for one muxed input."
+          }
+        }
+      }
+    },
+    "container": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.+-]{0,23}$",
+      "description": "When the ingest has one: flv, mpegts, fmp4, matroska."
+    },
+    "latency_class": {
+      "type": "string",
+      "enum": [
+        "realtime",
+        "low",
+        "standard"
+      ],
+      "description": "realtime: under half a second (WebRTC); low: under about three seconds (LL-HLS, FLV, JSMPEG); standard: anything slower (HLS)."
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "end_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ended",
+        "restart",
+        "network",
+        "crash",
+        "replaced",
+        "away",
+        "unknown",
+        null
+      ],
+      "description": "Why the part ended: the timeline shows the gap with this reason."
+    }
+  }
+}
