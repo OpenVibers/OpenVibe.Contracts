@@ -152,8 +152,8 @@
       "service": "live",
       "name": "OpenVibe.Live",
       "origin": "https://openvibe.live",
-      "operations": 48,
-      "capabilities": 13
+      "operations": 49,
+      "capabilities": 14
     },
     {
       "service": "mail",

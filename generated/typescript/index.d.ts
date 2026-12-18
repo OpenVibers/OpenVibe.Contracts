@@ -215009,6 +215009,14 @@ export type LiveChannelReadResult =
       };
     };
 
+/** live.rundown-episode-status-result@1.0.0 (owner: live) */
+/**
+ * Uncacheable reason-only result from GET /internal/rundown/episodes/:streamId/status?vod_id=:vodId; both selectors are positive safe decimal integers. 200 no_episode verifies the public source and absence of an episode and segments. 404 not_allowed leaves absence unproven, including denied, unknown or existing content. 503 unavailable is retryable and leaves absence unproven. Service authentication errors use the standard problem response instead.
+ */
+export interface LiveRundownEpisodeStatusResult {
+  reason: "no_episode" | "not_allowed" | "unavailable";
+}
+
 /** live.discovery-result@1.0.0 (owner: live) */
 /**
  * live.discovery-result@1: answers of live.discovery.read on OpenVibe.Live (public home and discovery reads; the same answer for everyone except /discover and /digest, which personalise for a signed-in viewer). GET /api/home/featured → { stream, moment, count, index, next_in_ms } ({ stream: null, count: 0 } when nobody is live); /api/home/stats-live → { liveNow, viewersNow, weeklyActive, users, …, concurrency, recent }; /api/home/hero → { stats, media, moments, slogans }; /api/home/star → { star } (null when there is none); /api/home/digest → { since, signed_in, liveNow, streamed, stats, hot }; /api/home/discover → { channel, live, clips, recaps, star, similar }; /api/home/pulse → Live's activity pulse with moments and latestUpdate; /api/home/stats/series/:metric?days= → { metric, kind, days, points, peak, … } (404 { error, metrics } for an unknown metric, 503 when Media's series are unavailable); /api/streams/recently-online → { streamers, total, limit, offset, hasMore }; /api/streams/recent-vods → { vods, total, limit, offset, hasMore }; /api/content/feed and /api/content/moments → { feed, type, sort, window, items, next, sources, partial }.

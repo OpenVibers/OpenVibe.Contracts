@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 0.476.0 — 2026-12-18
+
+- Add the Live-internal `live.episodes.status.read` capability and strict reason-only
+  `live.rundown-episode-status-result@1` response. MediaHub can distinguish a verified
+  public recording without an episode from an unproven or unavailable result, without
+  receiving any episode or segment data.
+
 ## 0.475.0 — 2026-12-18
 
 - **Streaming, codec- and method-agnostic (the owner, 12-18; plan-streaming-core-1218):** `streaming.part@1` (one part of
