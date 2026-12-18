@@ -68526,6 +68526,32 @@
         ]
       }
     },
+    "live.rundown-episode-status-result": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/rundown-episode-status-result.v1.json",
+        "title": "LiveRundownEpisodeStatusResult",
+        "description": "Uncacheable reason-only result from GET /internal/rundown/episodes/:streamId/status?vod_id=:vodId; both selectors are positive safe decimal integers. 200 no_episode verifies the public source and absence of an episode and segments. 404 not_allowed leaves absence unproven, including denied, unknown or existing content. 503 unavailable is retryable and leaves absence unproven. Service authentication errors use the standard problem response instead.",
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_episode",
+              "not_allowed",
+              "unavailable"
+            ]
+          }
+        }
+      }
+    },
     "live.discovery-result": {
       "version": "1.0.0",
       "owner": "live",

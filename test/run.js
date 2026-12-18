@@ -571,6 +571,17 @@ for (const id of ['events.event.publish', 'events.event.read', 'events.subscript
     ok(/manifests\/policy\/staff-roles\.json/.test(adr), 'ADR-022 points at the staff map');
 }
 
+// MediaHub's status check is a distinct Live capability, not a general Live read.
+{
+    const id = 'live.episodes.status.read';
+    const cap = capabilities.get(id);
+    ok(cap && cap.owner === 'live' && cap.visibility === 'internal' && cap.inputSchema === 'common.no-body@1'
+        && cap.outputSchema === 'live.rundown-episode-status-result@1' && cap.implementedBy.length === 1
+        && cap.implementedBy[0] === 'GET /internal/rundown/episodes/:streamId/status', 'Rundown status has exactly one internal reason-only endpoint');
+    ok(services.get('live').capabilities.includes(id) && capabilities.check({ cap: [id] }, id).allowed
+        && !capabilities.check({ cap: ['live.stream.read', 'live.lineage.resolve'] }, id).allowed, 'a generic Live read cannot claim the Rundown status capability');
+}
+
 // ── Capability catalog gaps (v0.34.0, roadmap §30.2) ──────────────────────
 // Public reads that production serves to anyone are active; an action whose routes exist but are
 // guarded by an older id today is planned as its own grant, names those routes, and says which id

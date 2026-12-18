@@ -6085,6 +6085,15 @@
       "status": "active"
     },
     {
+      "id": "live.rundown-episode-status-result",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/rundown-episode-status-result.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "live.discovery-result",
       "version": "1.0.0",
       "owner": "live",

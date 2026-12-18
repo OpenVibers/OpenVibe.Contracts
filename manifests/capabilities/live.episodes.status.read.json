@@ -1,0 +1,21 @@
+{
+  "id": "live.episodes.status.read",
+  "version": "1.0",
+  "owner": "live",
+  "status": "active",
+  "visibility": "internal",
+  "description": "Read only the bounded absence status of a Rundown episode for an exact ended Live stream and finalized source VOD. Loopback only, restricted to the MediaHub service principal with an exact grant and no delegated viewer. No episode or segment content is returned.",
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "live.rundown-episode-status-result@1",
+  "permissions": [
+    "live:rundown-status"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "GET /internal/rundown/episodes/:streamId/status"
+  ]
+}

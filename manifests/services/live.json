@@ -66,6 +66,7 @@
     "live.chat_effects.write",
     "live.discovery.read",
     "live.follower.read",
+    "live.episodes.status.read",
     "live.lineage.resolve",
     "live.owner.resolve",
     "live.stream.read",
