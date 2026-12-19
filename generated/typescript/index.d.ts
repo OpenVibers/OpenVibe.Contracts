@@ -404544,16 +404544,60 @@ export type ChatArchiveMessageResult =
 
 /** chat.archive-person-result@1.0.0 (owner: chat) */
 /**
- * chat.archive-person-result@1: one person's archived identity, counts and newest page (capability chat.archive.read), from GET /api/v1/archive/people/:name. kind unknown with a null name, a null subject and zero counts is the answer for any name without visible archive evidence (never appeared, opted out, or removed) — it proves nothing about accounts and exposes nobody. Counts follow the same public rules as every listing.
+ * chat.archive-person-result@1: one person's archived identity, counts and newest page (capability chat.archive.read), from GET /api/v1/archive/people/:name. Known identities require currently visible archive evidence, not an account-directory match alone. A person without visible evidence (never appeared, opted out, or removed) is unknown with no name, subject, platform, counts, messages or cursor; this answer proves nothing about accounts and exposes nobody. Counts follow the same public rules as every listing.
  */
 export type ChatArchivePersonResult =
   | {
       ok: true;
       person: {
-        [k: string]: unknown | undefined;
+        /**
+         * The queried name, echoed.
+         */
+        ref: string;
+        kind: "account" | "relay" | "deleted";
+        /**
+         * Current archive display name for a known person.
+         */
+        displayName: string | null;
+        /**
+         * Canonical Network user subject when known and supported by visible archive evidence, otherwise null.
+         */
+        subjectId: string | null;
+        /**
+         * Canonical relay platform when the person resolved as a relay viewer, else null.
+         */
+        platform: string | null;
+        counts: {
+          chat: number;
+          rooms: number;
+          total: number;
+        };
       };
       messages: ChatArchiveMessage[];
       nextCursor: string | null;
+    }
+  | {
+      ok: true;
+      person: {
+        /**
+         * The queried name, echoed.
+         */
+        ref: string;
+        kind: "unknown";
+        displayName: null;
+        subjectId: null;
+        platform: null;
+        counts: {
+          chat: 0;
+          rooms: 0;
+          total: 0;
+        };
+      };
+      /**
+       * @maxItems 0
+       */
+      messages: never[];
+      nextCursor: null;
     }
   | {
       ok: false;

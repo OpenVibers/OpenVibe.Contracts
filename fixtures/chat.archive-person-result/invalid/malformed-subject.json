@@ -1,0 +1,1 @@
+{"ok": true, "person": {"ref": "lee", "kind": "account", "displayName": "Lee", "subjectId": "svc:chat", "platform": null, "counts": {"chat": 12, "rooms": 3, "total": 15}}, "messages": [], "nextCursor": null}
