@@ -12554,6 +12554,51 @@
       "visibility": "public",
       "compatibility": "backward",
       "status": "active"
+    },
+    {
+      "id": "chat.archive-request",
+      "version": "1.0.0",
+      "owner": "chat",
+      "schema": "chat/archive-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "chat.archive-message",
+      "version": "1.0.0",
+      "owner": "chat",
+      "schema": "chat/archive-message.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "chat.archive-messages-result",
+      "version": "1.0.0",
+      "owner": "chat",
+      "schema": "chat/archive-messages-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "chat.archive-message-result",
+      "version": "1.0.0",
+      "owner": "chat",
+      "schema": "chat/archive-message-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "chat.archive-person-result",
+      "version": "1.0.0",
+      "owner": "chat",
+      "schema": "chat/archive-person-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
     }
   ]
 }

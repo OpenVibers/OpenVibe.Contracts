@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/chat/archive-message-result.v1.json",
+  "title": "ChatArchiveMessageResult",
+  "description": "chat.archive-message-result@1: one archived message with its neighbours (capability chat.archive.read), from GET /api/v1/archive/messages/:id. before/after are the surrounding public messages (oldest first in each list, bounded by the archive layer's context window). A ref with no public archived message is an error result, never a guessed message.",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "ok",
+        "message",
+        "before",
+        "after"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "message": {
+          "$ref": "archive-message.v1.json"
+        },
+        "before": {
+          "type": "array",
+          "items": {
+            "$ref": "archive-message.v1.json"
+          }
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "$ref": "archive-message.v1.json"
+          }
+        }
+      }
+    },
+    {
+      "$ref": "ingress-ack.v1.json#/$defs/error"
+    }
+  ]
+}
