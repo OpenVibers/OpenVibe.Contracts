@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 0.477.0 — 2026-12-18
+
+- `chat.archive.read` (planned, public): the four GET routes of OpenVibe.Chat's public
+  message archive API (plan-public-chat-1218 piece 3), with `chat.archive-request@1`,
+  `chat.archive-message@1`, `chat.archive-messages-result@1`,
+  `chat.archive-message-result@1` and `chat.archive-person-result@1`. Anonymous reads
+  carry the lower per-address quota; a caller token is optional and raises it.
+
 ## 0.476.0 — 2026-12-18
 
 - Add the Live-internal `live.episodes.status.read` capability and strict reason-only

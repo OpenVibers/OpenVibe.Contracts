@@ -151849,6 +151849,586 @@
           }
         }
       }
+    },
+    "chat.archive-request": {
+      "version": "1.0.0",
+      "owner": "chat",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/chat/archive-request.v1.json",
+        "title": "ChatArchiveRequest",
+        "description": "chat.archive-request@1: the query and path inputs of the GET routes under capability chat.archive.read (OpenVibe.Chat's public message archive, plan-public-chat-1218 piece 3). Every field is optional at the schema level; each route uses its subset: listings take scope/roomSlug/serverSlug/channelSlug/channel/person/platform/after/before/cursor/order/limit, search additionally q (required by that route), the single-message route takes id, the person route takes name (plus platform/cursor/limit/order). Platform values canonicalize like moderation's (trim/case-fold, yt is youtube, robotstreamer is rs); an unknown platform matches nothing. after/before are ISO instants or dates read inclusively by the archive layer. limit is clamped server-side to 200.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[cr][0-9]+$",
+            "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>)."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer."
+          },
+          "q": {
+            "type": "string",
+            "description": "Search words for GET /api/v1/archive/search (whole-word full-text over the public rules)."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "room",
+              "channel"
+            ],
+            "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public."
+          },
+          "roomSlug": {
+            "type": "string",
+            "description": "Standalone room slug (rooms without a server)."
+          },
+          "serverSlug": {
+            "type": "string",
+            "description": "Server slug scoping a channel listing to one public server."
+          },
+          "channelSlug": {
+            "type": "string",
+            "description": "A server channel's channel slug (with serverSlug)."
+          },
+          "channel": {
+            "type": "string",
+            "description": "Stream channel username for channel scope."
+          },
+          "person": {
+            "type": "string",
+            "description": "Only this person's messages (username, display name, relay name or subject id)."
+          },
+          "platform": {
+            "type": "string",
+            "description": "Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing."
+          },
+          "after": {
+            "type": "string",
+            "description": "Inclusive lower time bound (ISO instant or date)."
+          },
+          "before": {
+            "type": "string",
+            "description": "Inclusive upper time bound (ISO instant or date)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Keyset cursor from a previous response's nextCursor."
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "description": "Listing order; asc is oldest first, desc newest first."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Page size; the server clamps to 200."
+          }
+        }
+      }
+    },
+    "chat.archive-message": {
+      "version": "1.0.0",
+      "owner": "chat",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/chat/archive-message.v1.json",
+        "title": "ChatArchiveMessage",
+        "description": "chat.archive-message@1: one public archived message as the archive layer shapes it (server/archive/archive.js shape()). Accounts show their current display name and stable subject when known; relayed viewers show the name and raw stored platform they posted with; guests read 'guest'; deleted accounts read 'deleted account'. Timestamps are the stored server timestamps (UTC, 'YYYY-MM-DD HH:MM:SS' or ISO).",
+        "type": "object",
+        "required": [
+          "ref",
+          "source",
+          "scope",
+          "author",
+          "text",
+          "timestamp"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[cr][0-9]+$",
+            "description": "Permalink ref: c<chat message id> or r<room message id>."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "room"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "room",
+              "channel"
+            ]
+          },
+          "roomId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Room id for room messages, else null."
+          },
+          "serverId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Owning server id for server-channel room messages, else null."
+          },
+          "author": {
+            "type": "object",
+            "required": [
+              "kind",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "account",
+                  "relay",
+                  "anon",
+                  "deleted"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "platform": {
+                "type": "string",
+                "description": "Relay only: the raw stored platform string as posted (callers canonicalize like moderation: yt is youtube, robotstreamer is rs)."
+              },
+              "subjectId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Account/deleted only: the author's stable Network subject when known, else null."
+              }
+            }
+          },
+          "text": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Stored UTC timestamp ('YYYY-MM-DD HH:MM:SS' or ISO)."
+          },
+          "editedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "replyToRef": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Chat ref of the replied-to message when present, else null."
+          }
+        }
+      }
+    },
+    "chat.archive-messages-result": {
+      "version": "1.0.0",
+      "owner": "chat",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/chat/archive-messages-result.v1.json",
+        "title": "ChatArchiveMessagesResult",
+        "description": "chat.archive-messages-result@1: one keyset page of the public archive (capability chat.archive.read), from GET /api/v1/archive/messages and GET /api/v1/archive/search. nextCursor is null at the end of the listing. An empty messages array is a valid page (no public archived messages match), never an error.",
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "ok",
+              "messages",
+              "nextCursor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "messages": {
+                "type": "array",
+                "items": {
+                  "$ref": "archive-message.v1.json"
+                }
+              },
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          {
+            "$ref": "ingress-ack.v1.json#/$defs/error"
+          }
+        ]
+      }
+    },
+    "chat.archive-message-result": {
+      "version": "1.0.0",
+      "owner": "chat",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/chat/archive-message-result.v1.json",
+        "title": "ChatArchiveMessageResult",
+        "description": "chat.archive-message-result@1: one archived message with its neighbours (capability chat.archive.read), from GET /api/v1/archive/messages/:id. before/after are the surrounding public messages (oldest first in each list, bounded by the archive layer's context window). A ref with no public archived message is an error result, never a guessed message.",
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "ok",
+              "message",
+              "before",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "message": {
+                "$ref": "archive-message.v1.json"
+              },
+              "before": {
+                "type": "array",
+                "items": {
+                  "$ref": "archive-message.v1.json"
+                }
+              },
+              "after": {
+                "type": "array",
+                "items": {
+                  "$ref": "archive-message.v1.json"
+                }
+              }
+            }
+          },
+          {
+            "$ref": "ingress-ack.v1.json#/$defs/error"
+          }
+        ]
+      }
+    },
+    "chat.archive-person-result": {
+      "version": "1.0.0",
+      "owner": "chat",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/chat/archive-person-result.v1.json",
+        "title": "ChatArchivePersonResult",
+        "description": "chat.archive-person-result@1: one person's archived identity, counts and newest page (capability chat.archive.read), from GET /api/v1/archive/people/:name. Known identities require currently visible archive evidence, not an account-directory match alone. A person without visible evidence (never appeared, opted out, or removed) is unknown with no name, subject, platform, counts, messages or cursor; this answer proves nothing about accounts and exposes nobody. Counts follow the same public rules as every listing.",
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "ok",
+              "person",
+              "messages",
+              "nextCursor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "person": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "kind",
+                  "displayName",
+                  "subjectId",
+                  "platform",
+                  "counts"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "description": "The queried name, echoed."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "account",
+                      "relay",
+                      "deleted"
+                    ]
+                  },
+                  "displayName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Current archive display name for a known person."
+                  },
+                  "subjectId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+                    "description": "Canonical Network user subject when known and supported by visible archive evidence, otherwise null."
+                  },
+                  "platform": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Canonical relay platform when the person resolved as a relay viewer, else null."
+                  },
+                  "counts": {
+                    "type": "object",
+                    "required": [
+                      "chat",
+                      "rooms",
+                      "total"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "chat": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "rooms": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "total": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "not": {
+                      "type": "object",
+                      "required": [
+                        "chat",
+                        "rooms"
+                      ],
+                      "properties": {
+                        "chat": {
+                          "const": 0
+                        },
+                        "rooms": {
+                          "const": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "messages": {
+                "type": "array",
+                "items": {
+                  "$ref": "archive-message.v1.json"
+                }
+              },
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "ok",
+              "person",
+              "messages",
+              "nextCursor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "person": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "kind",
+                  "displayName",
+                  "subjectId",
+                  "platform",
+                  "counts"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "description": "The queried name, echoed."
+                  },
+                  "kind": {
+                    "const": "unknown"
+                  },
+                  "displayName": {
+                    "type": "null"
+                  },
+                  "subjectId": {
+                    "type": "null"
+                  },
+                  "platform": {
+                    "type": "null"
+                  },
+                  "counts": {
+                    "type": "object",
+                    "required": [
+                      "chat",
+                      "rooms",
+                      "total"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "chat": {
+                        "const": 0
+                      },
+                      "rooms": {
+                        "const": 0
+                      },
+                      "total": {
+                        "const": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "messages": {
+                "type": "array",
+                "items": false,
+                "maxItems": 0
+              },
+              "nextCursor": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "$ref": "ingress-ack.v1.json#/$defs/error"
+          }
+        ]
+      }
+    },
+    "chat.archive-search-request": {
+      "version": "1.0.0",
+      "owner": "chat",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/chat/archive-search-request.v1.json",
+        "title": "ChatArchiveSearchRequest",
+        "description": "chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). Identical to chat.archive-request@1 except q (the search words) is required.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[cr][0-9]+$",
+            "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>)."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer."
+          },
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Search words for GET /api/v1/archive/search (whole-word full-text over the public rules). Required."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "room",
+              "channel"
+            ],
+            "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public."
+          },
+          "roomSlug": {
+            "type": "string",
+            "description": "Standalone room slug (rooms without a server)."
+          },
+          "serverSlug": {
+            "type": "string",
+            "description": "Server slug scoping a channel listing to one public server."
+          },
+          "channelSlug": {
+            "type": "string",
+            "description": "A server channel's channel slug (with serverSlug)."
+          },
+          "channel": {
+            "type": "string",
+            "description": "Stream channel username for channel scope."
+          },
+          "person": {
+            "type": "string",
+            "description": "Only this person's messages (username, display name, relay name or subject id)."
+          },
+          "platform": {
+            "type": "string",
+            "description": "Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing."
+          },
+          "after": {
+            "type": "string",
+            "description": "Inclusive lower time bound (ISO instant or date)."
+          },
+          "before": {
+            "type": "string",
+            "description": "Inclusive upper time bound (ISO instant or date)."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Keyset cursor from a previous response's nextCursor."
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "description": "Listing order; asc is oldest first, desc newest first."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Page size; the server clamps to 200."
+          }
+        },
+        "required": [
+          "q"
+        ]
+      }
     }
   }
 }

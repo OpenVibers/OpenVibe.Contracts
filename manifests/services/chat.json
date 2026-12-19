@@ -21,11 +21,16 @@
     { "method": "POST", "path": "/api/vibe/prefer" },
     { "method": "GET", "path": "/api/vibe/import" },
     { "method": "POST", "path": "/api/vibe/import" },
-    { "method": "POST", "path": "/api/vibe/import/dismiss" }
+    { "method": "POST", "path": "/api/vibe/import/dismiss" },
+    { "method": "GET", "path": "/api/v1/archive/messages" },
+    { "method": "GET", "path": "/api/v1/archive/search" },
+    { "method": "GET", "path": "/api/v1/archive/messages/:id" },
+    { "method": "GET", "path": "/api/v1/archive/people/:name" }
   ],
   "capabilities": [
     "chat.agent_digest.read",
     "chat.agent_poll.write",
+    "chat.archive.read",
     "chat.analysis.read",
     "chat.cache.invalidate",
     "chat.config.manage",

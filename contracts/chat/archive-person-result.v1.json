@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/chat/archive-person-result.v1.json",
+  "title": "ChatArchivePersonResult",
+  "description": "chat.archive-person-result@1: one person's archived identity, counts and newest page (capability chat.archive.read), from GET /api/v1/archive/people/:name. Known identities require currently visible archive evidence, not an account-directory match alone. A person without visible evidence (never appeared, opted out, or removed) is unknown with no name, subject, platform, counts, messages or cursor; this answer proves nothing about accounts and exposes nobody. Counts follow the same public rules as every listing.",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "ok",
+        "person",
+        "messages",
+        "nextCursor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "person": {
+          "type": "object",
+          "required": [
+            "ref",
+            "kind",
+            "displayName",
+            "subjectId",
+            "platform",
+            "counts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "type": "string",
+              "description": "The queried name, echoed."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "account",
+                "relay",
+                "deleted"
+              ]
+            },
+            "displayName": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Current archive display name for a known person."
+            },
+            "subjectId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+              "description": "Canonical Network user subject when known and supported by visible archive evidence, otherwise null."
+            },
+            "platform": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Canonical relay platform when the person resolved as a relay viewer, else null."
+            },
+            "counts": {
+              "type": "object",
+              "required": [
+                "chat",
+                "rooms",
+                "total"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "chat": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rooms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "not": {
+                "type": "object",
+                "required": [
+                  "chat",
+                  "rooms"
+                ],
+                "properties": {
+                  "chat": {
+                    "const": 0
+                  },
+                  "rooms": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "archive-message.v1.json"
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "ok",
+        "person",
+        "messages",
+        "nextCursor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "person": {
+          "type": "object",
+          "required": [
+            "ref",
+            "kind",
+            "displayName",
+            "subjectId",
+            "platform",
+            "counts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "type": "string",
+              "description": "The queried name, echoed."
+            },
+            "kind": {
+              "const": "unknown"
+            },
+            "displayName": {
+              "type": "null"
+            },
+            "subjectId": {
+              "type": "null"
+            },
+            "platform": {
+              "type": "null"
+            },
+            "counts": {
+              "type": "object",
+              "required": [
+                "chat",
+                "rooms",
+                "total"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "chat": {
+                  "const": 0
+                },
+                "rooms": {
+                  "const": 0
+                },
+                "total": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "nextCursor": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "$ref": "ingress-ack.v1.json#/$defs/error"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/chat/archive-messages-result.v1.json",
+  "title": "ChatArchiveMessagesResult",
+  "description": "chat.archive-messages-result@1: one keyset page of the public archive (capability chat.archive.read), from GET /api/v1/archive/messages and GET /api/v1/archive/search. nextCursor is null at the end of the listing. An empty messages array is a valid page (no public archived messages match), never an error.",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "ok",
+        "messages",
+        "nextCursor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "archive-message.v1.json"
+          }
+        },
+        "nextCursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "$ref": "ingress-ack.v1.json#/$defs/error"
+    }
+  ]
+}

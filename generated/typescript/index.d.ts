@@ -404394,3 +404394,282 @@ export interface StreamingCapabilities {
     targets?: string[];
   };
 }
+
+/** chat.archive-request@1.0.0 (owner: chat) */
+/**
+ * chat.archive-request@1: the query and path inputs of the GET routes under capability chat.archive.read (OpenVibe.Chat's public message archive, plan-public-chat-1218 piece 3). Every field is optional at the schema level; each route uses its subset: listings take scope/roomSlug/serverSlug/channelSlug/channel/person/platform/after/before/cursor/order/limit, search additionally q (required by that route), the single-message route takes id, the person route takes name (plus platform/cursor/limit/order). Platform values canonicalize like moderation's (trim/case-fold, yt is youtube, robotstreamer is rs); an unknown platform matches nothing. after/before are ISO instants or dates read inclusively by the archive layer. limit is clamped server-side to 200.
+ */
+export interface ChatArchiveRequest {
+  /**
+   * Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>).
+   */
+  id?: string;
+  /**
+   * Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer.
+   */
+  name?: string;
+  /**
+   * Search words for GET /api/v1/archive/search (whole-word full-text over the public rules).
+   */
+  q?: string;
+  /**
+   * Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public.
+   */
+  scope?: "global" | "room" | "channel";
+  /**
+   * Standalone room slug (rooms without a server).
+   */
+  roomSlug?: string;
+  /**
+   * Server slug scoping a channel listing to one public server.
+   */
+  serverSlug?: string;
+  /**
+   * A server channel's channel slug (with serverSlug).
+   */
+  channelSlug?: string;
+  /**
+   * Stream channel username for channel scope.
+   */
+  channel?: string;
+  /**
+   * Only this person's messages (username, display name, relay name or subject id).
+   */
+  person?: string;
+  /**
+   * Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing.
+   */
+  platform?: string;
+  /**
+   * Inclusive lower time bound (ISO instant or date).
+   */
+  after?: string;
+  /**
+   * Inclusive upper time bound (ISO instant or date).
+   */
+  before?: string;
+  /**
+   * Keyset cursor from a previous response's nextCursor.
+   */
+  cursor?: string;
+  /**
+   * Listing order; asc is oldest first, desc newest first.
+   */
+  order?: "asc" | "desc";
+  /**
+   * Page size; the server clamps to 200.
+   */
+  limit?: number;
+}
+
+/** chat.archive-message@1.0.0 (owner: chat) */
+/**
+ * chat.archive-message@1: one public archived message as the archive layer shapes it (server/archive/archive.js shape()). Accounts show their current display name and stable subject when known; relayed viewers show the name and raw stored platform they posted with; guests read 'guest'; deleted accounts read 'deleted account'. Timestamps are the stored server timestamps (UTC, 'YYYY-MM-DD HH:MM:SS' or ISO).
+ */
+export interface ChatArchiveMessage {
+  /**
+   * Permalink ref: c<chat message id> or r<room message id>.
+   */
+  ref: string;
+  source: "chat" | "room";
+  scope: "global" | "room" | "channel";
+  /**
+   * Room id for room messages, else null.
+   */
+  roomId?: number | null;
+  /**
+   * Owning server id for server-channel room messages, else null.
+   */
+  serverId?: number | null;
+  author: {
+    kind: "account" | "relay" | "anon" | "deleted";
+    name: string;
+    /**
+     * Relay only: the raw stored platform string as posted (callers canonicalize like moderation: yt is youtube, robotstreamer is rs).
+     */
+    platform?: string;
+    /**
+     * Account/deleted only: the author's stable Network subject when known, else null.
+     */
+    subjectId?: string | null;
+  };
+  text: string;
+  /**
+   * Stored UTC timestamp ('YYYY-MM-DD HH:MM:SS' or ISO).
+   */
+  timestamp: string;
+  editedAt?: string | null;
+  /**
+   * Chat ref of the replied-to message when present, else null.
+   */
+  replyToRef?: string | null;
+}
+
+/** chat.archive-messages-result@1.0.0 (owner: chat) */
+/**
+ * chat.archive-messages-result@1: one keyset page of the public archive (capability chat.archive.read), from GET /api/v1/archive/messages and GET /api/v1/archive/search. nextCursor is null at the end of the listing. An empty messages array is a valid page (no public archived messages match), never an error.
+ */
+export type ChatArchiveMessagesResult =
+  | {
+      ok: true;
+      messages: ChatArchiveMessage[];
+      nextCursor: string | null;
+    }
+  | {
+      ok: false;
+      /**
+       * A human-readable reason.
+       */
+      error: string;
+    };
+
+/** chat.archive-message-result@1.0.0 (owner: chat) */
+/**
+ * chat.archive-message-result@1: one archived message with its neighbours (capability chat.archive.read), from GET /api/v1/archive/messages/:id. before/after are the surrounding public messages (oldest first in each list, bounded by the archive layer's context window). A ref with no public archived message is an error result, never a guessed message.
+ */
+export type ChatArchiveMessageResult =
+  | {
+      ok: true;
+      message: ChatArchiveMessage;
+      before: ChatArchiveMessage[];
+      after: ChatArchiveMessage[];
+    }
+  | {
+      ok: false;
+      /**
+       * A human-readable reason.
+       */
+      error: string;
+    };
+
+/** chat.archive-person-result@1.0.0 (owner: chat) */
+/**
+ * chat.archive-person-result@1: one person's archived identity, counts and newest page (capability chat.archive.read), from GET /api/v1/archive/people/:name. Known identities require currently visible archive evidence, not an account-directory match alone. A person without visible evidence (never appeared, opted out, or removed) is unknown with no name, subject, platform, counts, messages or cursor; this answer proves nothing about accounts and exposes nobody. Counts follow the same public rules as every listing.
+ */
+export type ChatArchivePersonResult =
+  | {
+      ok: true;
+      person: {
+        /**
+         * The queried name, echoed.
+         */
+        ref: string;
+        kind: "account" | "relay" | "deleted";
+        /**
+         * Current archive display name for a known person.
+         */
+        displayName: string | null;
+        /**
+         * Canonical Network user subject when known and supported by visible archive evidence, otherwise null.
+         */
+        subjectId: string | null;
+        /**
+         * Canonical relay platform when the person resolved as a relay viewer, else null.
+         */
+        platform: string | null;
+        counts: {
+          chat: number;
+          rooms: number;
+          total: number;
+        };
+      };
+      messages: ChatArchiveMessage[];
+      nextCursor: string | null;
+    }
+  | {
+      ok: true;
+      person: {
+        /**
+         * The queried name, echoed.
+         */
+        ref: string;
+        kind: "unknown";
+        displayName: null;
+        subjectId: null;
+        platform: null;
+        counts: {
+          chat: 0;
+          rooms: 0;
+          total: 0;
+        };
+      };
+      /**
+       * @maxItems 0
+       */
+      messages: never[];
+      nextCursor: null;
+    }
+  | {
+      ok: false;
+      /**
+       * A human-readable reason.
+       */
+      error: string;
+    };
+
+/** chat.archive-search-request@1.0.0 (owner: chat) */
+/**
+ * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). Identical to chat.archive-request@1 except q (the search words) is required.
+ */
+export interface ChatArchiveSearchRequest {
+  /**
+   * Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>).
+   */
+  id?: string;
+  /**
+   * Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer.
+   */
+  name?: string;
+  /**
+   * Search words for GET /api/v1/archive/search (whole-word full-text over the public rules). Required.
+   */
+  q: string;
+  /**
+   * Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public.
+   */
+  scope?: "global" | "room" | "channel";
+  /**
+   * Standalone room slug (rooms without a server).
+   */
+  roomSlug?: string;
+  /**
+   * Server slug scoping a channel listing to one public server.
+   */
+  serverSlug?: string;
+  /**
+   * A server channel's channel slug (with serverSlug).
+   */
+  channelSlug?: string;
+  /**
+   * Stream channel username for channel scope.
+   */
+  channel?: string;
+  /**
+   * Only this person's messages (username, display name, relay name or subject id).
+   */
+  person?: string;
+  /**
+   * Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing.
+   */
+  platform?: string;
+  /**
+   * Inclusive lower time bound (ISO instant or date).
+   */
+  after?: string;
+  /**
+   * Inclusive upper time bound (ISO instant or date).
+   */
+  before?: string;
+  /**
+   * Keyset cursor from a previous response's nextCursor.
+   */
+  cursor?: string;
+  /**
+   * Listing order; asc is oldest first, desc newest first.
+   */
+  order?: "asc" | "desc";
+  /**
+   * Page size; the server clamps to 200.
+   */
+  limit?: number;
+}
