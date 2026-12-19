@@ -1,0 +1,15 @@
+{
+  "ref": "l42",
+  "source": "log",
+  "scope": "relay",
+  "relayChannel": {
+    "id": "9747"
+  },
+  "author": {
+    "kind": "relay",
+    "name": "SomeViewer",
+    "platform": "rs"
+  },
+  "text": "x",
+  "timestamp": "2026-12-18 05:45:07"
+}
