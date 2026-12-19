@@ -22,10 +22,10 @@
     { "method": "GET", "path": "/api/vibe/import" },
     { "method": "POST", "path": "/api/vibe/import" },
     { "method": "POST", "path": "/api/vibe/import/dismiss" },
-    { "method": "GET", "path": "/api/v1/archive/messages", "responseSchema": "chat.archive-messages-result@1" },
-    { "method": "GET", "path": "/api/v1/archive/search", "responseSchema": "chat.archive-messages-result@1" },
-    { "method": "GET", "path": "/api/v1/archive/messages/:id", "responseSchema": "chat.archive-message-result@1" },
-    { "method": "GET", "path": "/api/v1/archive/people/:name", "responseSchema": "chat.archive-person-result@1" }
+    { "method": "GET", "path": "/api/v1/archive/messages" },
+    { "method": "GET", "path": "/api/v1/archive/search" },
+    { "method": "GET", "path": "/api/v1/archive/messages/:id" },
+    { "method": "GET", "path": "/api/v1/archive/people/:name" }
   ],
   "capabilities": [
     "chat.agent_digest.read",

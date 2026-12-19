@@ -4,7 +4,7 @@
   "owner": "chat",
   "status": "planned",
   "visibility": "public",
-  "description": "Read OpenVibe.Chat's public message archive (plan-public-chat-1218 piece 3): GET /api/v1/archive/messages (keyset-paged listings), GET /api/v1/archive/search (full-text search over the same public rules), GET /api/v1/archive/messages/:id (one message with neighbours) and GET /api/v1/archive/people/:name (one person's archived messages and counts). Anonymous reads carry the lower per-address quota; presenting a caller token holding this capability is optional and raises it (quotaClass chat-archive-read names the authenticated tier; Chat enforces both). The same rules as the /logs pages: public only as shown, with visibility checked at read time (a room's messages follow whether the room is public now, not when sent); removed, filtered, self-expiring, opted-out, subjectless-account, private-room/server and staff-workspace messages are never returned — a removed message's permalink answers not-found while its day page stays without it, sitemaps refresh hourly and search engines on their own schedule. Relayed and guest rows are included (guests as 'guest', relayed viewers under the name they posted with, badged by platform); accounts appear under their current display name. Stream channel chat is excluded until Live confirms which streams are public.",
+  "description": "Read OpenVibe.Chat's public message archive (plan-public-chat-1218 piece 3): GET /api/v1/archive/messages (keyset-paged listings), GET /api/v1/archive/search (full-text search over the same public rules), GET /api/v1/archive/messages/:id (one message with neighbours) and GET /api/v1/archive/people/:name (one person's archived messages and counts). Anonymous reads carry the lower per-address quota; presenting a caller token holding this capability is optional and raises it (quotaClass chat-archive-read names the authenticated tier; Chat enforces both). The same rules as the /logs pages: public only as shown, with visibility checked at read time (a room's messages follow whether the room is public now, not when sent); removed, filtered, self-expiring, opted-out, subjectless-account, private-room/server and staff-workspace messages are never returned \u2014 a removed message's permalink answers not-found while its day page stays without it, sitemaps refresh hourly and search engines on their own schedule. Relayed and guest rows are included (guests as 'guest', relayed viewers under the name they posted with, badged by platform); accounts appear under their current display name. Stream channel chat is excluded until Live confirms which streams are public.",
   "inputSchema": "chat.archive-request@1",
   "outputSchema": "chat.archive-messages-result@1",
   "permissions": [
@@ -18,5 +18,23 @@
     "GET /api/v1/archive/search",
     "GET /api/v1/archive/messages/:id",
     "GET /api/v1/archive/people/:name"
-  ]
+  ],
+  "routeSchemas": {
+    "GET /api/v1/archive/messages": {
+      "inputSchema": "chat.archive-request@1",
+      "outputSchema": "chat.archive-messages-result@1"
+    },
+    "GET /api/v1/archive/search": {
+      "inputSchema": "chat.archive-search-request@1",
+      "outputSchema": "chat.archive-messages-result@1"
+    },
+    "GET /api/v1/archive/messages/:id": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "chat.archive-message-result@1"
+    },
+    "GET /api/v1/archive/people/:name": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "chat.archive-person-result@1"
+    }
+  }
 }

@@ -12599,6 +12599,15 @@
       "visibility": "public",
       "compatibility": "backward",
       "status": "active"
+    },
+    {
+      "id": "chat.archive-search-request",
+      "version": "1.0.0",
+      "owner": "chat",
+      "schema": "chat/archive-search-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
     }
   ]
 }
