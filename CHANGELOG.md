@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 0.478.0 — 2026-12-19
+
+- Define the planned first-party consent-scoped `ai.activity@1` and Network’s anonymous
+  `network.ai-activity-summary@1` for both the JSON read and SSE snapshots. No actual producers
+  or rollups ship with these contracts.
+
 ## 0.477.0 — 2026-12-18
 
 - `chat.archive.read` (planned, public): the four GET routes of OpenVibe.Chat's public

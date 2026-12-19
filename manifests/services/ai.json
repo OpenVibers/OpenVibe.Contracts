@@ -43,6 +43,7 @@
   ],
   "eventsProduced": [
     "ai.call.recorded",
+    "ai.activity",
     "ai.run.queued",
     "ai.run.succeeded",
     "ai.run.failed",

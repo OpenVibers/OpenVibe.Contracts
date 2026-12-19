@@ -12608,6 +12608,24 @@
       "visibility": "public",
       "compatibility": "backward",
       "status": "active"
+    },
+    {
+      "id": "ai.activity",
+      "version": "1.0.0",
+      "owner": "ai",
+      "schema": "events/payloads/ai.activity.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.ai-activity-summary",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/ai-activity-summary.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
     }
   ]
 }

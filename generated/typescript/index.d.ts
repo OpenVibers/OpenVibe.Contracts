@@ -404673,3 +404673,51 @@ export interface ChatArchiveSearchRequest {
    */
   limit?: number;
 }
+
+/** ai.activity@1.0.0 (owner: ai) */
+/**
+ * Planned first-party ai.activity v1. A producer emits only verified public work; private channels/posts, DMs, unlisted media and unknown eligibility produce no event, even for counting. Never publish or replay the raw event publicly. Actor is null unless the producer currently verifies the person's explicit naming consent; lender naming requires both switches. A future highlight consumer must recheck consent before showing names. No prompts, outputs, messages, files, addresses, machine names or free-form metadata.
+ */
+export type AiActivityPayload = {
+  [k: string]: unknown | undefined;
+} & {
+  kind: "agent_work" | "ai_run" | "ai_clip" | "chat_summary" | "blog_draft" | "image" | "coding_task" | "lending";
+  site: "ai" | "blog" | "bot" | "codes" | "live" | "media";
+  /**
+   * UTC timestamp rounded down to the minute before first-party emission.
+   */
+  at: string;
+  counts: {
+    actions: number;
+    minutes?: number;
+    viewers?: number;
+    vibes?: number;
+  };
+  /**
+   * Explicit current consent attested by the trusted producer, not an authorization token. The aggregate and stream never return this field.
+   */
+  actor: null | {
+    subject_id: string;
+    show_my_ai_activity: true;
+    show_me_as_lender?: boolean;
+  };
+};
+
+/** network.ai-activity-summary@1.0.0 (owner: network) */
+/**
+ * Anonymous GET /api/v1/ai/activity JSON and the identical JSON data of each activity frame from GET /api/v1/ai/activity/stream (text/event-stream). Closed UTC hours only. Every nonzero count below 3 is disclosed only as 'a few'; no unsuppressed subtotals, raw events, identifiers, or metadata. Missing buckets have no precise count.
+ */
+export interface AiActivitySummary {
+  as_of: string;
+  window_hours: 24;
+  timezone: "UTC";
+  /**
+   * @maxItems 1152
+   */
+  buckets: {
+    site: "ai" | "blog" | "bot" | "codes" | "live" | "media";
+    kind: "agent_work" | "ai_run" | "ai_clip" | "chat_summary" | "blog_draft" | "image" | "coding_task" | "lending";
+    hour: string;
+    count: "a few" | number;
+  }[];
+}

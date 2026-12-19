@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/ai-activity-summary.v1.json",
+  "title": "AiActivitySummary",
+  "description": "Anonymous GET /api/v1/ai/activity JSON and the identical JSON data of each activity frame from GET /api/v1/ai/activity/stream (text/event-stream). Closed UTC hours only. Every nonzero count below 3 is disclosed only as 'a few'; no unsuppressed subtotals, raw events, identifiers, or metadata. Missing buckets have no precise count.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "as_of",
+    "window_hours",
+    "timezone",
+    "buckets"
+  ],
+  "properties": {
+    "as_of": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):00:00\\.000Z$"
+    },
+    "window_hours": {
+      "const": 24
+    },
+    "timezone": {
+      "const": "UTC"
+    },
+    "buckets": {
+      "type": "array",
+      "maxItems": 1152,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "site",
+          "kind",
+          "hour",
+          "count"
+        ],
+        "properties": {
+          "site": {
+            "$ref": "../events/payloads/ai.activity.v1.json#/$defs/site"
+          },
+          "kind": {
+            "$ref": "../events/payloads/ai.activity.v1.json#/$defs/kind"
+          },
+          "hour": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):00:00\\.000Z$"
+          },
+          "count": {
+            "oneOf": [
+              {
+                "const": "a few"
+              },
+              {
+                "type": "integer",
+                "minimum": 3,
+                "maximum": 9007199254740991
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
