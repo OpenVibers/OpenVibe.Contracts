@@ -404415,7 +404415,7 @@ export interface ChatArchiveRequest {
   /**
    * Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public.
    */
-  scope?: "global" | "room" | "channel";
+  scope?: "global" | "room" | "channel" | "relay";
   /**
    * Standalone room slug (rooms without a server).
    */
@@ -404460,19 +404460,23 @@ export interface ChatArchiveRequest {
    * Page size; the server clamps to 200.
    */
   limit?: number;
+  /**
+   * With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel).
+   */
+  relayChannel?: string;
 }
 
 /** chat.archive-message@1.0.0 (owner: chat) */
 /**
- * chat.archive-message@1: one public archived message as the archive layer shapes it (server/archive/archive.js shape()). Accounts show their current display name and stable subject when known; relayed viewers show the name and raw stored platform they posted with; guests read 'guest'; deleted accounts read 'deleted account'. Timestamps are the stored server timestamps (UTC, 'YYYY-MM-DD HH:MM:SS' or ISO).
+ * chat.archive-message@1: one public archived message as the archive layer shapes it (server/archive/archive.js shape()). Accounts show their current display name and stable subject when known; relayed viewers show the name and raw stored platform they posted with; guests read 'guest'; deleted accounts read 'deleted account'. Timestamps are the stored server timestamps (UTC, 'YYYY-MM-DD HH:MM:SS' or ISO). Relay log messages (refs l<id>, source log, scope relay) are messages people sent in public on an outside platform, logged where they were sent; relayChannel says where.
  */
 export interface ChatArchiveMessage {
   /**
-   * Permalink ref: c<chat message id> or r<room message id>.
+   * Permalink ref: c<chat message id>, r<room message id> or l<relay log id>.
    */
   ref: string;
-  source: "chat" | "room";
-  scope: "global" | "room" | "channel";
+  source: "chat" | "room" | "log";
+  scope: "global" | "room" | "channel" | "relay";
   /**
    * Room id for room messages, else null.
    */
@@ -404503,6 +404507,23 @@ export interface ChatArchiveMessage {
    * Chat ref of the replied-to message when present, else null.
    */
   replyToRef?: string | null;
+  /**
+   * Relay log only (source log, scope relay): where the message was sent on its platform (12-19: every public relay message is logged where it was sent, hidden or banned senders included). Null for chat and room messages.
+   */
+  relayChannel?: {
+    /**
+     * rs, twitch, kick or youtube.
+     */
+    platform: string;
+    /**
+     * The platform's channel id (RobotStreamer robot id, Twitch channel), null for rows from before channels were known.
+     */
+    id?: string | null;
+    /**
+     * The channel's display name when the platform gave one.
+     */
+    name?: string | null;
+  } | null;
 }
 
 /** chat.archive-messages-result@1.0.0 (owner: chat) */
@@ -404571,6 +404592,10 @@ export type ChatArchivePersonResult =
           chat: number;
           rooms: number;
           total: number;
+          /**
+           * Messages in the relay log (sent on an outside platform), counted with the same public rules.
+           */
+          relay?: number;
         };
       };
       messages: ChatArchiveMessage[];

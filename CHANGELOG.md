@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 0.479.0 — 2026-12-19
+
+- chat.archive-message@1: relay log messages (refs `l<id>`, source `log`, scope `relay`) and `relayChannel` (platform, id, name): every public relay message logged where it was sent (Chat's relay_log).
+- chat.archive-request@1: scope `relay` and `relayChannel` (one platform channel's log).
+- chat.archive-person-result@1: `counts.relay`; a person whose only messages are relayed is known (relay > 0 satisfies the not-all-zero rule).
+
 ## 0.478.0 — 2026-12-19
 
 - Define the planned first-party consent-scoped `ai.activity@1` and Network’s anonymous

@@ -2,30 +2,137 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/chat/archive-message.v1.json",
   "title": "ChatArchiveMessage",
-  "description": "chat.archive-message@1: one public archived message as the archive layer shapes it (server/archive/archive.js shape()). Accounts show their current display name and stable subject when known; relayed viewers show the name and raw stored platform they posted with; guests read 'guest'; deleted accounts read 'deleted account'. Timestamps are the stored server timestamps (UTC, 'YYYY-MM-DD HH:MM:SS' or ISO).",
+  "description": "chat.archive-message@1: one public archived message as the archive layer shapes it (server/archive/archive.js shape()). Accounts show their current display name and stable subject when known; relayed viewers show the name and raw stored platform they posted with; guests read 'guest'; deleted accounts read 'deleted account'. Timestamps are the stored server timestamps (UTC, 'YYYY-MM-DD HH:MM:SS' or ISO). Relay log messages (refs l<id>, source log, scope relay) are messages people sent in public on an outside platform, logged where they were sent; relayChannel says where.",
   "type": "object",
-  "required": ["ref", "source", "scope", "author", "text", "timestamp"],
+  "required": [
+    "ref",
+    "source",
+    "scope",
+    "author",
+    "text",
+    "timestamp"
+  ],
   "additionalProperties": false,
   "properties": {
-    "ref": { "type": "string", "pattern": "^[cr][0-9]+$", "description": "Permalink ref: c<chat message id> or r<room message id>." },
-    "source": { "type": "string", "enum": ["chat", "room"] },
-    "scope": { "type": "string", "enum": ["global", "room", "channel"] },
-    "roomId": { "type": ["integer", "null"], "description": "Room id for room messages, else null." },
-    "serverId": { "type": ["integer", "null"], "description": "Owning server id for server-channel room messages, else null." },
+    "ref": {
+      "type": "string",
+      "pattern": "^[crl][0-9]+$",
+      "description": "Permalink ref: c<chat message id>, r<room message id> or l<relay log id>."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "chat",
+        "room",
+        "log"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "global",
+        "room",
+        "channel",
+        "relay"
+      ]
+    },
+    "roomId": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Room id for room messages, else null."
+    },
+    "serverId": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Owning server id for server-channel room messages, else null."
+    },
     "author": {
       "type": "object",
-      "required": ["kind", "name"],
+      "required": [
+        "kind",
+        "name"
+      ],
       "additionalProperties": false,
       "properties": {
-        "kind": { "type": "string", "enum": ["account", "relay", "anon", "deleted"] },
-        "name": { "type": "string" },
-        "platform": { "type": "string", "description": "Relay only: the raw stored platform string as posted (callers canonicalize like moderation: yt is youtube, robotstreamer is rs)." },
-        "subjectId": { "type": ["string", "null"], "description": "Account/deleted only: the author's stable Network subject when known, else null." }
+        "kind": {
+          "type": "string",
+          "enum": [
+            "account",
+            "relay",
+            "anon",
+            "deleted"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string",
+          "description": "Relay only: the raw stored platform string as posted (callers canonicalize like moderation: yt is youtube, robotstreamer is rs)."
+        },
+        "subjectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Account/deleted only: the author's stable Network subject when known, else null."
+        }
       }
     },
-    "text": { "type": "string" },
-    "timestamp": { "type": "string", "description": "Stored UTC timestamp ('YYYY-MM-DD HH:MM:SS' or ISO)." },
-    "editedAt": { "type": ["string", "null"] },
-    "replyToRef": { "type": ["string", "null"], "description": "Chat ref of the replied-to message when present, else null." }
+    "text": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string",
+      "description": "Stored UTC timestamp ('YYYY-MM-DD HH:MM:SS' or ISO)."
+    },
+    "editedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "replyToRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Chat ref of the replied-to message when present, else null."
+    },
+    "relayChannel": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Relay log only (source log, scope relay): where the message was sent on its platform (12-19: every public relay message is logged where it was sent, hidden or banned senders included). Null for chat and room messages.",
+      "required": [
+        "platform"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "type": "string",
+          "description": "rs, twitch, kick or youtube."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The platform's channel id (RobotStreamer robot id, Twitch channel), null for rows from before channels were known."
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The channel's display name when the platform gave one."
+        }
+      }
+    }
   }
 }

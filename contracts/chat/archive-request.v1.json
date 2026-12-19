@@ -6,20 +6,84 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "id": { "type": "string", "pattern": "^[cr][0-9]+$", "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>)." },
-    "name": { "type": "string", "minLength": 1, "description": "Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer." },
-    "q": { "type": "string", "description": "Search words for GET /api/v1/archive/search (whole-word full-text over the public rules)." },
-    "scope": { "type": "string", "enum": ["global", "room", "channel"], "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public." },
-    "roomSlug": { "type": "string", "description": "Standalone room slug (rooms without a server)." },
-    "serverSlug": { "type": "string", "description": "Server slug scoping a channel listing to one public server." },
-    "channelSlug": { "type": "string", "description": "A server channel's channel slug (with serverSlug)." },
-    "channel": { "type": "string", "description": "Stream channel username for channel scope." },
-    "person": { "type": "string", "description": "Only this person's messages (username, display name, relay name or subject id)." },
-    "platform": { "type": "string", "description": "Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing." },
-    "after": { "type": "string", "description": "Inclusive lower time bound (ISO instant or date)." },
-    "before": { "type": "string", "description": "Inclusive upper time bound (ISO instant or date)." },
-    "cursor": { "type": "string", "description": "Keyset cursor from a previous response's nextCursor." },
-    "order": { "type": "string", "enum": ["asc", "desc"], "description": "Listing order; asc is oldest first, desc newest first." },
-    "limit": { "type": "integer", "minimum": 1, "maximum": 200, "description": "Page size; the server clamps to 200." }
+    "id": {
+      "type": "string",
+      "pattern": "^[cr][0-9]+$",
+      "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>)."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer."
+    },
+    "q": {
+      "type": "string",
+      "description": "Search words for GET /api/v1/archive/search (whole-word full-text over the public rules)."
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "global",
+        "room",
+        "channel",
+        "relay"
+      ],
+      "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public."
+    },
+    "roomSlug": {
+      "type": "string",
+      "description": "Standalone room slug (rooms without a server)."
+    },
+    "serverSlug": {
+      "type": "string",
+      "description": "Server slug scoping a channel listing to one public server."
+    },
+    "channelSlug": {
+      "type": "string",
+      "description": "A server channel's channel slug (with serverSlug)."
+    },
+    "channel": {
+      "type": "string",
+      "description": "Stream channel username for channel scope."
+    },
+    "person": {
+      "type": "string",
+      "description": "Only this person's messages (username, display name, relay name or subject id)."
+    },
+    "platform": {
+      "type": "string",
+      "description": "Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing."
+    },
+    "after": {
+      "type": "string",
+      "description": "Inclusive lower time bound (ISO instant or date)."
+    },
+    "before": {
+      "type": "string",
+      "description": "Inclusive upper time bound (ISO instant or date)."
+    },
+    "cursor": {
+      "type": "string",
+      "description": "Keyset cursor from a previous response's nextCursor."
+    },
+    "order": {
+      "type": "string",
+      "enum": [
+        "asc",
+        "desc"
+      ],
+      "description": "Listing order; asc is oldest first, desc newest first."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "description": "Page size; the server clamps to 200."
+    },
+    "relayChannel": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel)."
+    }
   }
 }

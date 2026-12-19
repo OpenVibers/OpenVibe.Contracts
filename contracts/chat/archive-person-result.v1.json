@@ -83,6 +83,11 @@
                 "total": {
                   "type": "integer",
                   "minimum": 1
+                },
+                "relay": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Messages in the relay log (sent on an outside platform), counted with the same public rules."
                 }
               },
               "not": {
@@ -96,6 +101,9 @@
                     "const": 0
                   },
                   "rooms": {
+                    "const": 0
+                  },
+                  "relay": {
                     "const": 0
                   }
                 }

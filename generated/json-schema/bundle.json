@@ -151881,7 +151881,8 @@
             "enum": [
               "global",
               "room",
-              "channel"
+              "channel",
+              "relay"
             ],
             "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public."
           },
@@ -151934,6 +151935,11 @@
             "minimum": 1,
             "maximum": 200,
             "description": "Page size; the server clamps to 200."
+          },
+          "relayChannel": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel)."
           }
         }
       }
@@ -151946,7 +151952,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/chat/archive-message.v1.json",
         "title": "ChatArchiveMessage",
-        "description": "chat.archive-message@1: one public archived message as the archive layer shapes it (server/archive/archive.js shape()). Accounts show their current display name and stable subject when known; relayed viewers show the name and raw stored platform they posted with; guests read 'guest'; deleted accounts read 'deleted account'. Timestamps are the stored server timestamps (UTC, 'YYYY-MM-DD HH:MM:SS' or ISO).",
+        "description": "chat.archive-message@1: one public archived message as the archive layer shapes it (server/archive/archive.js shape()). Accounts show their current display name and stable subject when known; relayed viewers show the name and raw stored platform they posted with; guests read 'guest'; deleted accounts read 'deleted account'. Timestamps are the stored server timestamps (UTC, 'YYYY-MM-DD HH:MM:SS' or ISO). Relay log messages (refs l<id>, source log, scope relay) are messages people sent in public on an outside platform, logged where they were sent; relayChannel says where.",
         "type": "object",
         "required": [
           "ref",
@@ -151960,14 +151966,15 @@
         "properties": {
           "ref": {
             "type": "string",
-            "pattern": "^[cr][0-9]+$",
-            "description": "Permalink ref: c<chat message id> or r<room message id>."
+            "pattern": "^[crl][0-9]+$",
+            "description": "Permalink ref: c<chat message id>, r<room message id> or l<relay log id>."
           },
           "source": {
             "type": "string",
             "enum": [
               "chat",
-              "room"
+              "room",
+              "log"
             ]
           },
           "scope": {
@@ -151975,7 +151982,8 @@
             "enum": [
               "global",
               "room",
-              "channel"
+              "channel",
+              "relay"
             ]
           },
           "roomId": {
@@ -152044,6 +152052,37 @@
               "null"
             ],
             "description": "Chat ref of the replied-to message when present, else null."
+          },
+          "relayChannel": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Relay log only (source log, scope relay): where the message was sent on its platform (12-19: every public relay message is logged where it was sent, hidden or banned senders included). Null for chat and room messages.",
+            "required": [
+              "platform"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "platform": {
+                "type": "string",
+                "description": "rs, twitch, kick or youtube."
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The platform's channel id (RobotStreamer robot id, Twitch channel), null for rows from before channels were known."
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The channel's display name when the platform gave one."
+              }
+            }
           }
         }
       }
@@ -152225,6 +152264,11 @@
                       "total": {
                         "type": "integer",
                         "minimum": 1
+                      },
+                      "relay": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Messages in the relay log (sent on an outside platform), counted with the same public rules."
                       }
                     },
                     "not": {
@@ -152238,6 +152282,9 @@
                           "const": 0
                         },
                         "rooms": {
+                          "const": 0
+                        },
+                        "relay": {
                           "const": 0
                         }
                       }
