@@ -47,8 +47,8 @@
       "service": "chat",
       "name": "OpenVibe.Chat",
       "origin": "https://openvibe.chat",
-      "operations": 69,
-      "capabilities": 27
+      "operations": 73,
+      "capabilities": 28
     },
     {
       "service": "codes",

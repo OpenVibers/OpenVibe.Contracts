@@ -90,6 +90,13 @@
       "missing": [
         "inputSchema"
       ]
+    },
+    {
+      "id": "chat.archive.read",
+      "missing": [
+        "inputSchema",
+        "outputSchema"
+      ]
     }
   ]
 }

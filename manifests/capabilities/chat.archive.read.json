@@ -1,0 +1,22 @@
+{
+  "id": "chat.archive.read",
+  "version": "1.0",
+  "owner": "chat",
+  "status": "active",
+  "visibility": "public",
+  "description": "Read OpenVibe.Chat's public message archive (plan-public-chat-1218 piece 3): GET /api/v1/archive/messages (keyset-paged listings), GET /api/v1/archive/search (full-text search over the same public rules), GET /api/v1/archive/messages/:id (one message with neighbours) and GET /api/v1/archive/people/:name (one person's archived messages and counts). Anonymous reads behind a per-address limit; a caller token gets a higher one. The same rules as the /logs pages: public only as shown (visibility checked at read time), removed, filtered, self-expiring, opted-out, subjectless-account, private-room/server and staff-workspace messages never returned; relayed and guest rows included under their displayed names; stream channel chat excluded until Live confirms which streams are public. Response schemas land with the Chat implementation and are recorded in compatibility/capability-schema-gaps.json until then.",
+  "permissions": [
+    "chat:archive:read"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "chat-archive-read",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/archive/messages",
+    "GET /api/v1/archive/search",
+    "GET /api/v1/archive/messages/:id",
+    "GET /api/v1/archive/people/:name"
+  ]
+}
