@@ -1,0 +1,14 @@
+{
+  "kind": "lending",
+  "site": "bot",
+  "at": "2026-12-19T11:17:00.000Z",
+  "counts": {
+    "actions": 4,
+    "minutes": 17
+  },
+  "actor": {
+    "subject_id": "usr_00000000000000000000000000",
+    "show_my_ai_activity": true,
+    "show_me_as_lender": true
+  }
+}

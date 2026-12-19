@@ -1,0 +1,13 @@
+{
+  "as_of": "2026-12-19T12:00:00.000Z",
+  "window_hours": 24,
+  "timezone": "UTC",
+  "buckets": [
+    {
+      "site": "live",
+      "kind": "ai_clip",
+      "hour": "2026-12-19T11:00:00.000Z",
+      "count": "a few"
+    }
+  ]
+}

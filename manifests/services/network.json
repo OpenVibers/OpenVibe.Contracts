@@ -80,6 +80,10 @@
     ],
     "neighbourhood": "talk"
   },
+  "apiRoutes": [
+    { "method": "GET", "path": "/api/v1/ai/activity", "responseSchema": "network.ai-activity-summary@1" },
+    { "method": "GET", "path": "/api/v1/ai/activity/stream" }
+  ],
   "capabilities": [
     "identity.emails.read",
     "identity.subject.resolve",
