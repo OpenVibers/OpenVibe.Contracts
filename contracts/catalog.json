@@ -3547,6 +3547,15 @@
       "adr": "ADR-021"
     },
     {
+      "id": "network.analytics-query-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/analytics-query-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "network.account-merge-result",
       "version": "1.0.0",
       "owner": "network",

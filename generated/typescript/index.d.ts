@@ -181301,6 +181301,5760 @@ export interface NetworkCreatorAnalyticsResult {
   }[];
 }
 
+/** network.analytics-query-request@1.0.0 (owner: network) */
+/**
+ * network.analytics-query-request@1 (plan-analytics-1219.md, module 7): POST /v1/analytics/query, the request the cross-site analytics query API takes - metrics by dimensions over a time range, at a granularity. The answer is aggregates only: counts and rates, never a person (no visitor id, no account, no IP address), and a count under five is hidden. Funnels, retention cohorts, paths across sites, real time and saved reports are separate requests.
+ */
+export interface NetworkAnalyticsQueryRequest {
+  /**
+   * What is counted.
+   *
+   * @minItems 1
+   * @maxItems 8
+   */
+  metrics:
+    | ["events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms"]
+    | [
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms"
+      ]
+    | [
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms"
+      ]
+    | [
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms"
+      ]
+    | [
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms"
+      ]
+    | [
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms"
+      ]
+    | [
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms"
+      ]
+    | [
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+        "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms"
+      ];
+  /**
+   * What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account.
+   *
+   * @maxItems 4
+   */
+  dimensions:
+    | []
+    | [
+        | "site"
+        | "route"
+        | "method"
+        | "status"
+        | "kind"
+        | "client"
+        | "device"
+        | "referrer"
+        | "utm"
+        | "country"
+        | "day"
+        | "hour"
+      ]
+    | [
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        )
+      ]
+    | [
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        )
+      ]
+    | [
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        )
+      ];
+  /**
+   * The rows that count.
+   *
+   * @maxItems 20
+   */
+  filters?:
+    | []
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ]
+    | [
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        },
+        {
+          /**
+           * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+           */
+          field:
+            | "site"
+            | "route"
+            | "method"
+            | "status"
+            | "kind"
+            | "client"
+            | "device"
+            | "referrer"
+            | "utm"
+            | "country"
+            | "day"
+            | "hour";
+          /**
+           * How the value is compared.
+           */
+          op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
+          /**
+           * The value the field is compared with: one value, or a list for in and not_in.
+           */
+          value: string | [string, ...string[]];
+        }
+      ];
+  range: {
+    /**
+     * The start of the range, a day or a UTC moment. It is not after to.
+     */
+    from: string;
+    /**
+     * The end of the range, a day or a UTC moment. The current day and hour are drawn on pace, never as finished.
+     */
+    to: string;
+    /**
+     * The size of one bucket.
+     */
+    granularity: "hour" | "day" | "week" | "month";
+  };
+  /**
+   * The period the answer is compared with.
+   */
+  compare?: "none" | "previous_period" | "previous_year";
+  /**
+   * The reader's own zone, for the buckets: a day starts where the reader's day starts.
+   */
+  timezone?: string;
+  /**
+   * How many rows the answer carries at most.
+   */
+  limit?: number;
+  /**
+   * The next page, as the last answer's cursor.
+   */
+  cursor?: string;
+}
+
 /** network.account-merge-result@1.0.0 (owner: network) */
 /**
  * network.account-merge-result@1 (OpenVibe.Network; roadmap WS-B task 5, ADR-029): the answer of a merge, POST /api/v1/account/merge (the person, signed in to the survivor, with a fresh sign-in proof of the other account) or POST /api/admin/account-merges (staff.identity.merge, with a reason). What Network moved in its one transaction, as counts; everything else follows network.subject.merged. A retried merge of the same pair answers the first merge (replayed: true) and moves nothing again.

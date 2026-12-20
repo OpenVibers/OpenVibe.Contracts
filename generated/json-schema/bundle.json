@@ -38077,6 +38077,188 @@
         }
       }
     },
+    "network.analytics-query-request": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/analytics-query-request.v1.json",
+        "title": "NetworkAnalyticsQueryRequest",
+        "description": "network.analytics-query-request@1 (plan-analytics-1219.md, module 7): POST /v1/analytics/query, the request the cross-site analytics query API takes - metrics by dimensions over a time range, at a granularity. The answer is aggregates only: counts and rates, never a person (no visitor id, no account, no IP address), and a count under five is hidden. Funnels, retention cohorts, paths across sites, real time and saved reports are separate requests.",
+        "type": "object",
+        "required": [
+          "metrics",
+          "dimensions",
+          "range"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/metric"
+            },
+            "description": "What is counted."
+          },
+          "dimensions": {
+            "type": "array",
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/dimension"
+            },
+            "description": "What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account."
+          },
+          "filters": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/filter"
+            },
+            "description": "The rows that count."
+          },
+          "range": {
+            "$ref": "#/$defs/range"
+          },
+          "compare": {
+            "enum": [
+              "none",
+              "previous_period",
+              "previous_year"
+            ],
+            "description": "The period the answer is compared with."
+          },
+          "timezone": {
+            "type": "string",
+            "pattern": "^(UTC|[A-Za-z]+/[A-Za-z_]+)$",
+            "description": "The reader's own zone, for the buckets: a day starts where the reader's day starts."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "How many rows the answer carries at most."
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "The next page, as the last answer's cursor."
+          }
+        },
+        "$defs": {
+          "metric": {
+            "enum": [
+              "events",
+              "views",
+              "visitors",
+              "sessions",
+              "errors",
+              "bytes",
+              "duration_ms"
+            ],
+            "description": "The counted measure. A duration is the sum of the request durations, in milliseconds."
+          },
+          "dimension": {
+            "enum": [
+              "site",
+              "route",
+              "method",
+              "status",
+              "kind",
+              "client",
+              "device",
+              "referrer",
+              "utm",
+              "country",
+              "day",
+              "hour"
+            ],
+            "description": "The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon)."
+          },
+          "range": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "granularity"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z)?$",
+                "description": "The start of the range, a day or a UTC moment. It is not after to."
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z)?$",
+                "description": "The end of the range, a day or a UTC moment. The current day and hour are drawn on pace, never as finished."
+              },
+              "granularity": {
+                "enum": [
+                  "hour",
+                  "day",
+                  "week",
+                  "month"
+                ],
+                "description": "The size of one bucket."
+              }
+            }
+          },
+          "filter": {
+            "type": "object",
+            "required": [
+              "field",
+              "op",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "$ref": "#/$defs/dimension"
+              },
+              "op": {
+                "enum": [
+                  "eq",
+                  "neq",
+                  "gt",
+                  "gte",
+                  "lt",
+                  "lte",
+                  "in",
+                  "not_in",
+                  "contains",
+                  "starts_with"
+                ],
+                "description": "How the value is compared."
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 300
+                    }
+                  }
+                ],
+                "description": "The value the field is compared with: one value, or a list for in and not_in."
+              }
+            }
+          }
+        }
+      }
+    },
     "network.account-merge-result": {
       "version": "1.0.0",
       "owner": "network",
