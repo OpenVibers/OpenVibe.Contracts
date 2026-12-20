@@ -11,6 +11,8 @@
   "paused_by_role": "owner",
   "plays": {
     "wipe_requested_at": "2026-12-20T12:00:00.000Z",
-    "wiped_at": null
-  }
+    "wiped_at": null,
+    "wipe_receipt": "wrp_01TEST"
+  },
+  "mode": "chatplays"
 }

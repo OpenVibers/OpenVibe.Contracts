@@ -19,6 +19,15 @@
     "encode": {
       "type": "boolean"
     },
+    "mode": {
+      "enum": [
+        "watch",
+        "narrated",
+        "copilot",
+        "chatplays"
+      ],
+      "description": "The stream mode. chatplays is the S6 mode whose runs the sandbox worker executes and the wipe applies to."
+    },
     "curtain": {
       "type": "object",
       "additionalProperties": false,
@@ -207,7 +216,7 @@
     "plays": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The chat-plays wipe state. WIPE_REQUESTED_AT is the instant a wipe was pressed (the desk resets its sandbox, then echoes that exact instant back as wipe_confirmed_at in its queue report). WIPED_AT stamps only the desk-confirmed completion — never the request.",
+      "description": "The chat-plays wipe state. WIPE_REQUESTED_AT is when the wipe was pressed and WIPE_RECEIPT is its one-use receipt (the desk echoes it back as wipe_receipt when its reset is done; a consumed or superseded receipt confirms nothing). WIPED_AT stamps only the desk-confirmed completion — never the request.",
       "properties": {
         "wipe_requested_at": {
           "type": [
@@ -222,6 +231,14 @@
             "null"
           ],
           "format": "date-time"
+        },
+        "wipe_receipt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64,
+          "description": "The one-use receipt for the pending wipe: the desk echoes it back as wipe_receipt when its sandbox reset is done, and only that echo stamps wiped_at. Null when no wipe is pending."
         }
       }
     }

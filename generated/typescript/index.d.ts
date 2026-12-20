@@ -308454,6 +308454,14 @@ export interface LiveAgentStream {
    * Always shown, so a viewer knows whose stream this is.
    */
   label: "AI agent";
+  /**
+   * When the desk last confirmed a chat-plays wipe reset completed; null until the first confirmed wipe. The request alone never sets this.
+   */
+  plays_wiped_at?: string | null;
+  /**
+   * When a chat-plays wipe was last requested and is awaiting the desk's confirmation receipt; null when no wipe is pending.
+   */
+  plays_wipe_requested_at?: string | null;
 }
 
 /** live.agent-stream-create-request@1.0.0 (owner: live) */
@@ -308518,6 +308526,8 @@ export interface LiveAgentStreamState {
 }
 
 /** live.agent-stream-state@2.0.0 (owner: live) */
+
+/** live.agent-stream-state@3.0.0 (owner: live) */
 
 /** live.agent-stream-curtain-request@1.0.0 (owner: live) */
 /**

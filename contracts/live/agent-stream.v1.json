@@ -139,6 +139,22 @@
     "label": {
       "const": "AI agent",
       "description": "Always shown, so a viewer knows whose stream this is."
+    },
+    "plays_wiped_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "When the desk last confirmed a chat-plays wipe reset completed; null until the first confirmed wipe. The request alone never sets this."
+    },
+    "plays_wipe_requested_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "When a chat-plays wipe was last requested and is awaiting the desk's confirmation receipt; null when no wipe is pending."
     }
   },
   "$defs": {
