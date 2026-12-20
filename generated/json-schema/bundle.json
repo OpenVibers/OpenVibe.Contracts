@@ -153626,8 +153626,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[cr][0-9]+$",
-            "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>)."
+            "pattern": "^[crl][0-9]+$",
+            "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id>, r<room message id> or l<relay log id>)."
           },
           "name": {
             "type": "string",
@@ -153644,9 +153644,10 @@
             "enum": [
               "global",
               "room",
-              "channel"
+              "channel",
+              "relay"
             ],
-            "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public."
+            "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public. Relay scope selects the external log only."
           },
           "roomSlug": {
             "type": "string",
@@ -153697,6 +153698,11 @@
             "minimum": 1,
             "maximum": 200,
             "description": "Page size; the server clamps to 200."
+          },
+          "relayChannel": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel)."
           }
         },
         "required": [

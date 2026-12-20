@@ -412317,7 +412317,7 @@ export type ChatArchivePersonResult =
  */
 export interface ChatArchiveSearchRequest {
   /**
-   * Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>).
+   * Message ref for GET /api/v1/archive/messages/:id (c<chat id>, r<room message id> or l<relay log id>).
    */
   id?: string;
   /**
@@ -412329,9 +412329,9 @@ export interface ChatArchiveSearchRequest {
    */
   q: string;
   /**
-   * Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public.
+   * Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public. Relay scope selects the external log only.
    */
-  scope?: "global" | "room" | "channel";
+  scope?: "global" | "room" | "channel" | "relay";
   /**
    * Standalone room slug (rooms without a server).
    */
@@ -412376,6 +412376,10 @@ export interface ChatArchiveSearchRequest {
    * Page size; the server clamps to 200.
    */
   limit?: number;
+  /**
+   * With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel).
+   */
+  relayChannel?: string;
 }
 
 /** ai.activity@1.0.0 (owner: ai) */
