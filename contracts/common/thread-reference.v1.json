@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/common/thread-reference.v1.json",
+  "title": "ThreadReference",
+  "description": "common.thread-reference@1: one shared thread across services (plan-connected-content-1219): a text channel, a forum thread, a paste, a post's comments and a stream room are the same conversation shown in different views. The thread is created once by its owner service and linked both ways to the other services' own entities for it; messages stay in their owning store and are read by reference, never copied. A service that carries a thread names it with this reference instead of a foreign key.",
+  "type": "object",
+  "required": ["id", "kind", "owner"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^thr_[0-9A-HJKMNP-TV-Z]{26}$", "description": "The shared thread id, minted once by the owner at creation. Never a service-local integer." },
+    "kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$", "description": "What the owner's entity is. Known: channel (a Chat text channel), room (a Chat room), forum-thread, paste, post-comments, stream-room. Open-ended, like entity types." },
+    "owner": { "$ref": "entity-ref.v1.json", "description": "The service entity that owns this thread and the messages in it." },
+    "url": { "type": "string", "pattern": "^https://", "minLength": 10, "maxLength": 2048, "description": "Canonical URL of the owner's own view of this thread." },
+    "title": { "type": "string", "maxLength": 200 },
+    "links": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/link" }, "description": "The same conversation as the other services hold it, linked both ways: a channel's forum thread, a paste's channel post, a stream room's chat thread." },
+    "views": { "type": "array", "maxItems": 8, "uniqueItems": true, "items": { "enum": ["channel", "forum", "media-grid", "feed"] }, "description": "The skins this thread can be shown in: channel (Discord-like, live with threads), forum (topics and replies), media-grid (media-first, Imgur-like), feed (cards)." },
+    "preferred_view": { "enum": ["channel", "forum", "media-grid", "feed"], "description": "The view this place opens in when the reader has not chosen." }
+  },
+  "$defs": {
+    "link": {
+      "type": "object",
+      "required": ["service", "type", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "service": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$" },
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "url": { "type": "string", "pattern": "^https://", "minLength": 10, "maxLength": 2048 },
+        "label": { "type": "string", "maxLength": 200, "description": "Cached display label. Never authoritative." }
+      }
+    }
+  }
+}
