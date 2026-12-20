@@ -412378,6 +412378,38 @@ export interface ChatArchiveSearchRequest {
   limit?: number;
 }
 
+/** chat.archive-removal-request@1.0.0 (owner: chat) */
+/**
+ * chat.archive-removal-request@1 (plan-public-chat-1218.md, the removal section): the request a person sends to have one message, or every message under a name, taken down from the public chat archive. A guest or a relayed user says what it is about and why, and how staff can reach them; a signed-in person needs nothing else. Every request is read by staff before anything comes down, and a request never brings back a message that moderation removed. The request is never public: it carries no account id and nothing about a person beyond what that person wrote. The reasons are the four Chat accepts (mine, about_me, private, illegal), and a message is named by its archive ref (c, r or l and the id).
+ */
+export type ChatArchiveRemovalRequest = {
+  /**
+   * The message the request is about: the archive ref (c, r or l and the id). The archive shows it in lower case.
+   */
+  ref?: string;
+  /**
+   * The name whose messages are all asked to come down: a person, a relayed user or a guest label, as the archive shows it.
+   */
+  person?: string;
+  /**
+   * Why it should come down: it is mine, it is about me, it is private information, or it is illegal.
+   */
+  reason: "mine" | "about_me" | "private" | "illegal";
+  /**
+   * The words, if there are any.
+   */
+  note?: string;
+  /**
+   * The platform a relayed name comes from (twitch, kick, youtube, robotstreamer), when the name is a relayed one.
+   */
+  platform?: string;
+  contact?: {
+    [k: string]: unknown | undefined;
+  };
+} & {
+  [k: string]: unknown | undefined;
+};
+
 /** ai.activity@1.0.0 (owner: ai) */
 /**
  * Planned first-party ai.activity v1. A producer emits only verified public work; private channels/posts, DMs, unlisted media and unknown eligibility produce no event, even for counting. Never publish or replay the raw event publicly. Actor is null unless the producer currently verifies the person's explicit naming consent; lender naming requires both switches. A future highlight consumer must recheck consent before showing names. No prompts, outputs, messages, files, addresses, machine names or free-form metadata.

@@ -1044,6 +1044,8 @@ sub(path.join(__dirname, 'openapi.test.js'));
 sub(path.join(__dirname, 'loyalty-policy.test.js'));
 // Presence is ephemeral, in Chat's delivery plane; no Events topic (ADR-005 amendment 1).
 sub(path.join(__dirname, 'presence-policy.test.js'));
+// The public chat archive removal request: what a person sends to have a message, or a name, taken down.
+sub(path.join(__dirname, 'chat-archive-removal-contracts.test.js'));
 // OpenVibe.Bot's manifest matches the capabilities and events Bot declares (ADR-043).
 sub(path.join(__dirname, 'bot-manifest.test.js'));
 // Every OpenVibe.Sites catalog domain has one home in Contracts (plan T11 lane D).
