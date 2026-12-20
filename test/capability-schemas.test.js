@@ -28,4 +28,11 @@ for (const f of fs.readdirSync(dir).sort()) {
 }
 for (const id of gaps.keys()) if (!fs.existsSync(path.join(dir, `${id}.json`))) problems.push(`${id}: listed as a gap but no such capability`);
 assert.deepStrictEqual(problems, []);
+const contracts = require('..');
+const ingest = contracts.capabilities.get('network.analytics.ingest');
+assert.ok(ingest && ingest.owner === 'network' && ingest.status === 'active' && ingest.visibility === 'internal',
+    'network.analytics.ingest is registered as an active internal Network capability');
+assert.deepStrictEqual(ingest.implementedBy, ['POST /api/v1/analytics/ingest'], 'the P1 ingest route is named');
+assert.ok(contracts.services.get('network').capabilities.includes('network.analytics.ingest'),
+    'the Network service manifest lists network.analytics.ingest');
 console.log(`capability schemas: ${complete}/${active} active capabilities complete; ${gaps.size} recorded gap(s)`);

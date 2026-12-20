@@ -1,0 +1,17 @@
+{
+  "id": "network.analytics.ingest",
+  "version": "1.0",
+  "owner": "network",
+  "status": "active",
+  "visibility": "internal",
+  "description": "Submit a bounded batch of one service's own request analytics events (plan-analytics-1219 P1) to OpenVibe.Network's POST /api/v1/analytics/ingest. First-party service tokens only with audience openvibe.network; the signed service must own every canonical site in the batch and be approved in the deployment's explicit source allowlist, and there is no capability piggyback or default grant. Events carry route templates, rotating hashed visitors/sessions and coarse request facts; never raw IP addresses, user agents, full URLs, cookies or request bodies. Internal service-to-service only; never grantable to apps or people.",
+  "permissions": [
+    "analytics:ingest"
+  ],
+  "resourceConstraints": [],
+  "quotaClass": "network-analytics-ingest",
+  "events": [],
+  "implementedBy": [
+    "POST /api/v1/analytics/ingest"
+  ]
+}
