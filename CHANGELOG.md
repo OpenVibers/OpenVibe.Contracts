@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.480.0 — 2026-12-19
+
+- chat.archive-request@1: the message ref (`id`) accepts `l<id>`, a relay log message, as Chat's GET /api/v1/archive/messages/:id already does (0.479.0 added the refs to messages but not to the request).
+
 ## 0.479.0 — 2026-12-19
 
 - chat.archive-message@1: relay log messages (refs `l<id>`, source `log`, scope `relay`) and `relayChannel` (platform, id, name): every public relay message logged where it was sent (Chat's relay_log).
