@@ -49,6 +49,8 @@ const refused = [
     ['a room slug with a server slug', { q: 'hello', roomSlug: 'room', serverSlug: 'server' }],
     ['a channel slug without a server slug', { q: 'hello', channelSlug: 'chan' }],
     ['a Live channel without the channel scope', { q: 'hello', channel: 'live-user' }],
+    ['a platform without the relay scope', { q: 'hello', platform: 'rs' }],
+    ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'rs' }],
     ['search words that hold no word', { q: '   ' }],
     ['a message ref in the search', { q: 'hello', id: 'l1234' }],
     ['a person ref in the search', { q: 'hello', name: 'someone' }],

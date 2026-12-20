@@ -114,6 +114,24 @@
     {
       "if": {
         "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "const": "relay"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
           "channel"
         ]
       },
