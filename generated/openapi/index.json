@@ -180,8 +180,8 @@
       "service": "network",
       "name": "OpenVibe.Network",
       "origin": "https://openvibe.network",
-      "operations": 78,
-      "capabilities": 47
+      "operations": 79,
+      "capabilities": 48
     },
     {
       "service": "news",
