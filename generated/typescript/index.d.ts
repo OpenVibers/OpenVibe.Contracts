@@ -404401,7 +404401,7 @@ export interface StreamingCapabilities {
  */
 export interface ChatArchiveRequest {
   /**
-   * Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>).
+   * Message ref for GET /api/v1/archive/messages/:id (c<chat id>, r<room message id> or l<relay log id>).
    */
   id?: string;
   /**
