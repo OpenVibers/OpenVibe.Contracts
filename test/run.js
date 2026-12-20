@@ -250,7 +250,10 @@ for (const id of ['events.event.publish', 'events.event.read', 'events.subscript
     }
     // Every event type a manifest produces and consumes is well formed; consumed types have a producer.
     const produced = new Map();
-    for (const m of services.manifests) for (const t of m.eventsProduced) { ok(!produced.has(t), `${t} has one producer`); produced.set(t, m.id); }
+    // ai.activity is the one shared rollup feed: AI, Blog, Bot, Live and Media each emit their own
+    // site/kind counts into it (plan-ai-activity-1217), so it alone may have several producers.
+    const MULTI_PRODUCER = new Set(['ai.activity']);
+    for (const m of services.manifests) for (const t of m.eventsProduced) { ok(!produced.has(t) || MULTI_PRODUCER.has(t), `${t} has one producer`); produced.set(t, m.id); }
     const matches = (pattern, t) => new RegExp(`^${pattern.split('.').map(s => (s === '*' ? '[a-z0-9_]+' : s)).join('\\.')}$`).test(t);
     for (const m of services.manifests) for (const t of m.eventsConsumed) ok([...produced.keys()].some(p => matches(t, p)), `${m.id} consumes ${t}, which some manifest produces`);
 

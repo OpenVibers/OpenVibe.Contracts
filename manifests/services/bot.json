@@ -48,7 +48,8 @@
     "bot.robot.offline",
     "bot.command.refused",
     "bot.turn.started",
-    "bot.turn.ended"
+    "bot.turn.ended",
+    "ai.activity"
   ],
   "eventsConsumed": [
     "network.account.export_requested",
