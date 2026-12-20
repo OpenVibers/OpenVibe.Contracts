@@ -1,0 +1,42 @@
+{
+  "machine": "lnk_01J00000000000000000000000",
+  "seq": 3,
+  "participants": [
+    {
+      "id": "fixture-person",
+      "kind": "person",
+      "name": "Sample controller",
+      "last_seen_ms": 1766102400000
+    },
+    {
+      "id": "fixture-agent",
+      "kind": "ai",
+      "name": "Sample helper",
+      "session": "fixture-desk",
+      "mode": "observe",
+      "color": "#3A6BD8",
+      "last_seen_ms": 1766102400000,
+      "cursor": {
+        "x": 240,
+        "y": 280,
+        "base": "normalized1000",
+        "at_ms": 1766102400000
+      },
+      "shapes": [
+        {
+          "kind": "arrow",
+          "points": [
+            [
+              220,
+              260
+            ],
+            [
+              240,
+              280
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

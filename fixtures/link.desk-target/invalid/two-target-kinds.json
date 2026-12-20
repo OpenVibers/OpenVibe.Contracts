@@ -1,0 +1,11 @@
+{
+  "window": {
+    "machine": "lnk_01J00000000000000000000000",
+    "pid": 42,
+    "window_id": "window-1"
+  },
+  "page": {
+    "browser": "desk-browser",
+    "target_id": "tab-1"
+  }
+}

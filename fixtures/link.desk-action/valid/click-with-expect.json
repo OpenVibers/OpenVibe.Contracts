@@ -1,0 +1,21 @@
+{
+  "act": "click",
+  "target": {
+    "point": {
+      "base": "window",
+      "x": 72,
+      "y": 26,
+      "state_id": "state-2"
+    }
+  },
+  "button": "left",
+  "background_only": true,
+  "expect": [
+    {
+      "check": "focused",
+      "target": {
+        "element": "item-2"
+      }
+    }
+  ]
+}

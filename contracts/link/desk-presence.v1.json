@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/link/desk-presence.v1.json",
+  "title": "DeskPresence",
+  "description": "link.desk-presence@1 (desk.v1, plan 5.2 Presence): who is on a desktop and where their cursors are, for every viewer to draw. Cursor positions are latest-wins, sent at most 30 times a second and interpolated by viewers; shapes are drawn marks (a circled area, an arrow) a participant shows the others; a participant that misses its heartbeat for 10 s is dropped from the roster.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["machine", "seq", "participants"],
+  "properties": {
+    "machine": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "seq": { "type": "integer", "minimum": 0, "description": "Increases with every frame; a viewer drops an older frame." },
+    "participants": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "name", "last_seen_ms"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "kind": { "enum": ["person", "ai"] },
+          "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "session": { "type": "string", "maxLength": 120 },
+          "mode": { "enum": ["guide", "observe", "standard", "bounded", "elevated"] },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "cursor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y", "base", "at_ms"],
+            "properties": {
+              "x": { "type": "number" }, "y": { "type": "number" },
+              "base": { "enum": ["screen", "normalized1000"] },
+              "window": { "type": "string", "maxLength": 120 },
+              "at_ms": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "shapes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "points"],
+              "properties": {
+                "kind": { "enum": ["circle", "rect", "arrow", "path"] },
+                "points": { "type": "array", "minItems": 1, "maxItems": 500, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } } },
+                "label": { "type": "string", "maxLength": 120 },
+                "until_ms": { "type": "integer", "minimum": 0 }
+              }
+            }
+          },
+          "last_seen_ms": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

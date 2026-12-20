@@ -1,0 +1,17 @@
+{
+  "machine": "lnk_01J00000000000000000000000",
+  "seq": 3,
+  "participants": [
+    {
+      "id": "fixture-agent",
+      "kind": "ai",
+      "name": "Sample helper",
+      "last_seen_ms": 1766102400000,
+      "cursor": {
+        "x": 240,
+        "y": 280,
+        "at_ms": 1766102400000
+      }
+    }
+  ]
+}

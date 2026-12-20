@@ -135317,6 +135317,1233 @@
         }
       }
     },
+    "link.desk-target": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/desk-target.v1.json",
+        "title": "DeskTarget",
+        "description": "link.desk-target@1 (desk.v1, agent systems plan 5.2): what an action or an observation is aimed at, exactly one of a window, a browser page, an element token from a state, a point, or a terminal. A point names its coordinate base; a base that no longer matches the window fails closed (refusal stale_state), never guessed.",
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "maxProperties": 1,
+        "properties": {
+          "window": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "machine",
+              "pid",
+              "window_id"
+            ],
+            "properties": {
+              "machine": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "description": "The Link machine id (lnk_…) the window is on."
+              },
+              "pid": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The owning process."
+              },
+              "window_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "description": "The platform's window handle as text (HWND, CGWindowID, X11/Wayland id)."
+              }
+            }
+          },
+          "page": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "browser",
+              "target_id"
+            ],
+            "properties": {
+              "browser": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "The browser instance the desk drives (its own id)."
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "The page's DevTools target id."
+              }
+            }
+          },
+          "element": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "An element token from a state (link.desk-state@1). Tokens die with their session (5 minutes idle) and are refused as stale_element after the element changed."
+          },
+          "point": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "base",
+              "x",
+              "y"
+            ],
+            "properties": {
+              "base": {
+                "enum": [
+                  "window",
+                  "screen",
+                  "normalized1000"
+                ],
+                "description": "window: pixels in the target window's client area at state_id; screen: physical screen pixels; normalized1000: 0-1000 across the window."
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "state_id": {
+                "type": "string",
+                "maxLength": 120,
+                "description": "The state the coordinates were read from; required for base window, so a moved or resized window fails closed."
+              }
+            },
+            "if": {
+              "properties": {
+                "base": {
+                  "const": "window"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "state_id"
+              ]
+            }
+          },
+          "terminal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "A terminal the desk exposes (its id)."
+          }
+        }
+      }
+    },
+    "link.desk-state": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/desk-state.v1.json",
+        "title": "DeskState",
+        "description": "link.desk-state@1 (desk.v1, plan 5.2 Observe): one immutable observation of a root (a window, sheet, menu, browser page or terminal from roots()). Elements carry tokens that later actions target; changes(since) returns a state of kind diff holding only changed, added and removed elements. Reads (search, expand, inspect) are cached and never mutate.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state_id",
+          "epoch",
+          "root",
+          "kind",
+          "elements"
+        ],
+        "properties": {
+          "state_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Names this observation; a point target in base window cites it."
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Increases with every observation of this root in the session; a diff's since is an earlier epoch."
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "kind diff only: the epoch this diff is relative to."
+          },
+          "kind": {
+            "enum": [
+              "full",
+              "diff"
+            ]
+          },
+          "root": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "type",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "type": {
+                "enum": [
+                  "window",
+                  "sheet",
+                  "menu",
+                  "page",
+                  "terminal"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "app": {
+                "type": "string",
+                "maxLength": 120,
+                "description": "The app's own name (bundle id, executable or site host)."
+              },
+              "bounds": {
+                "$ref": "#/$defs/rect"
+              }
+            }
+          },
+          "image": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "A frame id for the screenshot taken with this state (observe(…, {image: true})); fetched separately, never inline."
+          },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Device pixels per logical pixel of the root."
+          },
+          "elements": {
+            "type": "array",
+            "maxItems": 5000,
+            "items": {
+              "$ref": "#/$defs/element"
+            }
+          },
+          "removed": {
+            "type": "array",
+            "maxItems": 5000,
+            "items": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "description": "kind diff only: tokens that no longer exist."
+          }
+        },
+        "$defs": {
+          "rect": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number",
+                "minimum": 0
+              },
+              "h": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "element": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "token",
+              "role"
+            ],
+            "properties": {
+              "token": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "description": "Normalised accessibility role (button, textbox, link, menuitem, checkbox, list, …)."
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "Current value; a secret field (password) reports its length only, never the text."
+              },
+              "states": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "enum": [
+                    "focused",
+                    "selected",
+                    "checked",
+                    "expanded",
+                    "collapsed",
+                    "disabled",
+                    "readonly",
+                    "required",
+                    "invalid",
+                    "busy",
+                    "offscreen",
+                    "secret"
+                  ]
+                }
+              },
+              "bounds": {
+                "$ref": "#/$defs/rect"
+              },
+              "actions": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "description": "What the platform says this element accepts (invoke, toggle, expand, set_value, …)."
+              },
+              "hint": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "The desk's short note for an agent (a mark number, the label it found by OCR)."
+              },
+              "parent": {
+                "type": "string",
+                "maxLength": 120
+              }
+            },
+            "if": {
+              "properties": {
+                "states": {
+                  "type": "array",
+                  "contains": {
+                    "const": "secret"
+                  }
+                }
+              },
+              "required": [
+                "states"
+              ]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,6}$",
+                  "description": "A secret field: its length only."
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "diff"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "since"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "link.desk-action": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/desk-action.v1.json",
+        "title": "DeskAction",
+        "description": "link.desk-action@1 (desk.v1, plan 5.2 Act): one mutation, or a batch of 1-50 that stops at the first failure, navigation or dialog. Each step may carry expect postconditions the desk checks before it reports confirmed. The target is link.desk-target@1. Every action answers with a link.desk-receipt@1.",
+        "oneOf": [
+          {
+            "$ref": "#/$defs/step"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "batch"
+            ],
+            "properties": {
+              "batch": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 50,
+                "items": {
+                  "$ref": "#/$defs/step"
+                }
+              },
+              "session": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          }
+        ],
+        "$defs": {
+          "step": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "act",
+              "target"
+            ],
+            "properties": {
+              "act": {
+                "enum": [
+                  "click",
+                  "type",
+                  "press",
+                  "hotkey",
+                  "scroll",
+                  "drag",
+                  "set_value",
+                  "select",
+                  "invoke",
+                  "paste",
+                  "hover",
+                  "pen",
+                  "timeline"
+                ]
+              },
+              "target": {
+                "$ref": "desk-target.v1.json",
+                "description": "A link.desk-target@1."
+              },
+              "session": {
+                "type": "string",
+                "maxLength": 120,
+                "description": "A named session; omitted means the connection's implicit session."
+              },
+              "button": {
+                "enum": [
+                  "left",
+                  "right",
+                  "middle"
+                ],
+                "description": "click, drag."
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3,
+                "description": "click: 2 is a double click."
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 20000,
+                "description": "type, paste, set_value."
+              },
+              "keys": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "description": "press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key)."
+              },
+              "delta": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "description": "scroll, in lines."
+              },
+              "to": {
+                "$ref": "desk-target.v1.json",
+                "description": "drag: the drop link.desk-target@1."
+              },
+              "option": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "select: the option's name or value."
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "invoke: the element action to run (one of the element's actions)."
+              },
+              "points": {
+                "type": "array",
+                "maxItems": 2000,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "description": "pen: [x, y, pressure?] in the target's base."
+              },
+              "frames": {
+                "type": "array",
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "at_ms",
+                    "step"
+                  ],
+                  "properties": {
+                    "at_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "step": {
+                      "$ref": "#/$defs/frameStep"
+                    }
+                  }
+                },
+                "description": "timeline: steps at set times from the start (a recorded gesture)."
+              },
+              "background_only": {
+                "type": "boolean",
+                "default": true,
+                "description": "Refuse (background_unavailable) rather than take the person's foreground, cursor or clipboard."
+              },
+              "expect": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "check"
+                  ],
+                  "properties": {
+                    "check": {
+                      "enum": [
+                        "value_is",
+                        "focused",
+                        "exists",
+                        "gone",
+                        "state_has",
+                        "url_matches",
+                        "title_matches",
+                        "text_visible"
+                      ]
+                    },
+                    "target": {
+                      "$ref": "desk-target.v1.json"
+                    },
+                    "value": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "within_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 30000,
+                      "default": 2000
+                    }
+                  }
+                },
+                "description": "Postconditions: all must hold for outcome confirmed."
+              }
+            }
+          },
+          "frameStep": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "act",
+              "target"
+            ],
+            "properties": {
+              "act": {
+                "enum": [
+                  "click",
+                  "type",
+                  "press",
+                  "hotkey",
+                  "scroll",
+                  "drag",
+                  "set_value",
+                  "select",
+                  "invoke",
+                  "paste",
+                  "hover",
+                  "pen"
+                ]
+              },
+              "target": {
+                "$ref": "desk-target.v1.json",
+                "description": "A link.desk-target@1."
+              },
+              "button": {
+                "enum": [
+                  "left",
+                  "right",
+                  "middle"
+                ],
+                "description": "click, drag."
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3,
+                "description": "click: 2 is a double click."
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 20000,
+                "description": "type, paste, set_value."
+              },
+              "keys": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "description": "press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key)."
+              },
+              "delta": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "description": "scroll, in lines."
+              },
+              "to": {
+                "$ref": "desk-target.v1.json",
+                "description": "drag: the drop link.desk-target@1."
+              },
+              "option": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "select: the option's name or value."
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "invoke: the element action to run (one of the element's actions)."
+              },
+              "points": {
+                "type": "array",
+                "maxItems": 2000,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "description": "pen: [x, y, pressure?] in the target's base."
+              }
+            },
+            "description": "A timeline frame's step: any act but timeline (no timeline inside a timeline), with its own target."
+          }
+        }
+      }
+    },
+    "link.desk-receipt": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/desk-receipt.v1.json",
+        "title": "DeskReceipt",
+        "description": "link.desk-receipt@1 (desk.v1, plan 5.2 Receipt): what one mutation did, for every action and every batch step. outcome says how sure the desk is; a refusal carries its code and a recovery hint, and nothing happened; escalation recommends the least intrusive way that would work; the side-effect flags say whether the person's cursor, foreground or clipboard were touched. A Link dispatch-only input ACK maps to unverifiable until verified. Confirmed requires an expect postcondition or the desk's own observation to prove the requested change.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "outcome",
+          "duration_ms"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "confirmed",
+              "unverifiable",
+              "suspected_noop",
+              "partial",
+              "refused"
+            ],
+            "description": "confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal)."
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "Whether the expect postconditions (or the desk's own check) held."
+          },
+          "transport": {
+            "enum": [
+              "uia",
+              "ax",
+              "atspi",
+              "cdp",
+              "wm_msg",
+              "skylight_pid",
+              "cgevent_pid",
+              "xtest_seat",
+              "libei",
+              "uinput",
+              "sendinput",
+              "none"
+            ],
+            "description": "How the action reached the app."
+          },
+          "background_safe": {
+            "type": "boolean",
+            "description": "Done without the person's foreground, cursor or clipboard."
+          },
+          "cursor_moved": {
+            "type": "boolean"
+          },
+          "foreground_changed": {
+            "type": "boolean"
+          },
+          "clipboard_disturbed": {
+            "type": "boolean"
+          },
+          "frames": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "before": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "after": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "description": "Frame ids before and after, when the desk captured them."
+          },
+          "state_id": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "The state the desk observed after acting, when it did."
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "escalation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "recommended",
+              "reason"
+            ],
+            "properties": {
+              "recommended": {
+                "enum": [
+                  "pixel",
+                  "page",
+                  "foreground",
+                  "own_space"
+                ],
+                "description": "pixel: coordinates on the window; page: the browser page's own protocol; foreground: take the foreground (asks the person); own_space: a desk of the agent's own."
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 300
+              }
+            }
+          },
+          "refusal": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "hint"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "stale_element",
+                  "stale_state",
+                  "target_lost",
+                  "target_ambiguous",
+                  "target_occluded",
+                  "skipped_minimized",
+                  "background_unavailable",
+                  "no_route",
+                  "self_target_blocked",
+                  "uipi_blocked",
+                  "foreground_required",
+                  "consent_required",
+                  "user_control",
+                  "control_denied",
+                  "session_owned_by_other",
+                  "session_ended",
+                  "policy_denied",
+                  "budget_exhausted"
+                ]
+              },
+              "hint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "What to do next (observe again; pick one of the named candidates; ask the person; …)."
+              },
+              "candidates": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "description": "target_ambiguous: the element tokens that matched."
+              }
+            }
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#"
+                },
+                {
+                  "not": {
+                    "type": "object",
+                    "required": [
+                      "steps"
+                    ]
+                  }
+                }
+              ]
+            },
+            "description": "A batch: one receipt per step that ran, in order (each a link.desk-receipt@1 without steps)."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "refused"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "refusal"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "partial"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "steps"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "confirmed"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "required": [
+                "verified"
+              ],
+              "properties": {
+                "verified": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "link.desk-session": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/desk-session.v1.json",
+        "title": "DeskSession",
+        "description": "link.desk-session@1 (desk.v1, plan 5.2 Sessions and Permission modes): a session on one desktop. The launcher fixes the mode when it starts the agent and the agent can never widen it: guide (point and explain only), observe (read only), standard, bounded (only the apps, tools and resources in its manifest), elevated (the owner's own lane, switched on by the owner). An implicit session lives per connection and expires after 5 minutes idle, which invalidates its element tokens; a named session shows its name on its cursor badge. One physical-input lane per desktop: a session that does not hold it is refused (session_owned_by_other) for actions that need it. Run's control lease (common.control-lease@1) fences the Run session. input_lane is a separate physical-input admission lane per desktop, owned by Link, not a machine-wide lock.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "session_id",
+          "mode",
+          "machine",
+          "launched_by",
+          "started_ms",
+          "idle_expiry_ms"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "A named session's label (its cursor badge); absent for an implicit session."
+          },
+          "mode": {
+            "enum": [
+              "guide",
+              "observe",
+              "standard",
+              "bounded",
+              "elevated"
+            ]
+          },
+          "machine": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "The Link machine (lnk_…)."
+          },
+          "launched_by": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "subject"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "person",
+                  "ai",
+                  "service"
+                ]
+              },
+              "subject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "A Network usr_… subject, an agent subject or a service id."
+              }
+            }
+          },
+          "agent": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The agent acting in the session (its subject), when it is not the launcher."
+          },
+          "manifest": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "bounded only: everything outside these is refused (policy_denied).",
+            "properties": {
+              "apps": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "tools": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "maxLength": 120
+                }
+              },
+              "resources": {
+                "type": "array",
+                "maxItems": 200,
+                "items": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            }
+          },
+          "input_lane": {
+            "type": "boolean",
+            "description": "Whether this session holds the desktop's physical-input lane now."
+          },
+          "started_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idle_expiry_ms": {
+            "type": "integer",
+            "minimum": 1000,
+            "default": 300000
+          },
+          "ended": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at_ms",
+              "reason"
+            ],
+            "properties": {
+              "at_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reason": {
+                "enum": [
+                  "idle",
+                  "closed",
+                  "owner_stopped",
+                  "user_took_over",
+                  "machine_left"
+                ]
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "bounded"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "manifest"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "link.desk-presence": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/desk-presence.v1.json",
+        "title": "DeskPresence",
+        "description": "link.desk-presence@1 (desk.v1, plan 5.2 Presence): who is on a desktop and where their cursors are, for every viewer to draw. Cursor positions are latest-wins, sent at most 30 times a second and interpolated by viewers; shapes are drawn marks (a circled area, an arrow) a participant shows the others; a participant that misses its heartbeat for 10 s is dropped from the roster.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "machine",
+          "seq",
+          "participants"
+        ],
+        "properties": {
+          "machine": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Increases with every frame; a viewer drops an older frame."
+          },
+          "participants": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "last_seen_ms"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "enum": [
+                    "person",
+                    "ai"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "session": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "mode": {
+                  "enum": [
+                    "guide",
+                    "observe",
+                    "standard",
+                    "bounded",
+                    "elevated"
+                  ]
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "cursor": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y",
+                    "base",
+                    "at_ms"
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "base": {
+                      "enum": [
+                        "screen",
+                        "normalized1000"
+                      ]
+                    },
+                    "window": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "at_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "shapes": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "points"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "circle",
+                          "rect",
+                          "arrow",
+                          "path"
+                        ]
+                      },
+                      "points": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 500,
+                        "items": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "label": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "until_ms": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                "last_seen_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "agent.directory-entry": {
       "version": "1.0.0",
       "owner": "network",

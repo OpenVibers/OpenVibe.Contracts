@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/link/desk-state.v1.json",
+  "title": "DeskState",
+  "description": "link.desk-state@1 (desk.v1, plan 5.2 Observe): one immutable observation of a root (a window, sheet, menu, browser page or terminal from roots()). Elements carry tokens that later actions target; changes(since) returns a state of kind diff holding only changed, added and removed elements. Reads (search, expand, inspect) are cached and never mutate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "state_id",
+    "epoch",
+    "root",
+    "kind",
+    "elements"
+  ],
+  "properties": {
+    "state_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Names this observation; a point target in base window cites it."
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Increases with every observation of this root in the session; a diff's since is an earlier epoch."
+    },
+    "since": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "kind diff only: the epoch this diff is relative to."
+    },
+    "kind": {
+      "enum": [
+        "full",
+        "diff"
+      ]
+    },
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "type": {
+          "enum": [
+            "window",
+            "sheet",
+            "menu",
+            "page",
+            "terminal"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "app": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "The app's own name (bundle id, executable or site host)."
+        },
+        "bounds": {
+          "$ref": "#/$defs/rect"
+        }
+      }
+    },
+    "image": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "A frame id for the screenshot taken with this state (observe(…, {image: true})); fetched separately, never inline."
+    },
+    "scale": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Device pixels per logical pixel of the root."
+    },
+    "elements": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "$ref": "#/$defs/element"
+      }
+    },
+    "removed": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "description": "kind diff only: tokens that no longer exist."
+    }
+  },
+  "$defs": {
+    "rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "role"
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Normalised accessibility role (button, textbox, link, menuitem, checkbox, list, …)."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Current value; a secret field (password) reports its length only, never the text."
+        },
+        "states": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "enum": [
+              "focused",
+              "selected",
+              "checked",
+              "expanded",
+              "collapsed",
+              "disabled",
+              "readonly",
+              "required",
+              "invalid",
+              "busy",
+              "offscreen",
+              "secret"
+            ]
+          }
+        },
+        "bounds": {
+          "$ref": "#/$defs/rect"
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "description": "What the platform says this element accepts (invoke, toggle, expand, set_value, …)."
+        },
+        "hint": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "The desk's short note for an agent (a mark number, the label it found by OCR)."
+        },
+        "parent": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "if": {
+        "properties": {
+          "states": {
+            "type": "array",
+            "contains": {
+              "const": "secret"
+            }
+          }
+        },
+        "required": [
+          "states"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^[0-9]{1,6}$",
+            "description": "A secret field: its length only."
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "diff"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "since"
+        ]
+      }
+    }
+  ]
+}
