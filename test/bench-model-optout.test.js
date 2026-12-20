@@ -10,7 +10,10 @@ const ROOT_DIR = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'manifests/capabilities/bench.model.optout.json'), 'utf8'));
 assert.strictEqual(manifest.id, 'bench.model.optout');
 assert.strictEqual(manifest.status, 'active');
-assert.ok(manifest.implementedBy.includes('POST /api/v1/models/:model/opt-out'), 'names the Bench route');
+const route = 'POST /api/v1/models/:model/opt-out';
+assert.ok(manifest.implementedBy.includes(route), 'names the Bench route');
+assert.strictEqual(manifest.routeSchemas[route].requestBodyRequired, true, 'the operation, not its schema, declares a required body');
+assert.ok(manifest.permissions.includes('bench:models:optout'), 'preserves the named permission');
 assert.strictEqual(manifest.outputSchema, 'bench.model-optout@1');
 
 assert.strictEqual(contracts.capabilities.check({ cap: ['bench.model.optout'] }, 'bench.model.optout').allowed, true, 'a grant of the capability is honoured');
@@ -28,6 +31,7 @@ assert.strictEqual(manifest.inputSchema, 'bench.model-optout-request@1', 'input 
 assert.ok(contracts.schema('bench.model-optout-request@1'), 'input schema resolves in the catalog');
 assert.strictEqual(contracts.validate('bench.model-optout-request@1', { opt_out: true }).valid, true, 'opt_out true accepted');
 assert.strictEqual(contracts.validate('bench.model-optout-request@1', { opt_out: false }).valid, true, 'opt_out false accepted');
+assert.strictEqual(contracts.validate('bench.model-optout-request@1', undefined).valid, false, 'absent body rejected');
 assert.strictEqual(contracts.validate('bench.model-optout-request@1', {}).valid, false, 'missing opt_out rejected (Bench 400s)');
 assert.strictEqual(contracts.validate('bench.model-optout-request@1', { opt_out: 'true' }).valid, false, 'nonboolean opt_out rejected');
 assert.strictEqual(contracts.validate('bench.model-optout-request@1', { opt_out: 1 }).valid, false, 'numeric opt_out rejected');

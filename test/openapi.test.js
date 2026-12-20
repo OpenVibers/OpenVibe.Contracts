@@ -71,18 +71,47 @@ const ROOT = path.join(__dirname, '..');
             }
         }
     }
-    // A request body no candidate input schema can satisfy empty is required in the operation
-    // (review FIX Contracts#552: Bench 400s an omitted opt_out body, so generated OpenAPI must
-    // not offer it as optional).
-    const benchOptOut = docs.bench.paths['/api/v1/models/{model}/opt-out'].post;
-    assert.strictEqual(benchOptOut.requestBody.required, true, 'bench opt-out: required request body (opt_out is required)');
+    // A schema constrains a supplied body; only the route can require that a body be sent.
+    const optOutPath = '/api/v1/models/{model}/opt-out';
+    const benchOptOut = docs.bench.paths[optOutPath].post;
+    assert.strictEqual(benchOptOut.requestBody.required, true, 'bench opt-out: an absent request body is not allowed');
     assert.ok(benchOptOut.requestBody.content['application/json'].schema.$ref.endsWith('bench.model-optout-request.v1'), 'bench opt-out: body schema is the published request schema');
-    for (const [svc, doc] of Object.entries(docs)) for (const [p2, methods] of Object.entries(doc.paths)) for (const [m, op] of Object.entries(methods)) {
-        if (!op.requestBody || op.requestBody.required !== false) continue;
-        const schema = op.requestBody.content['application/json'] && op.requestBody.content['application/json'].schema;
-        const refName = schema && schema.$ref ? schema.$ref.split('/').pop() : null;
-        const comp = refName ? doc.components.schemas[refName] : null;
-        assert.ok(!(comp && Array.isArray(comp.required) && comp.required.length), `${svc} ${m} ${p2}: optional body but its schema requires properties`);
+    for (const [svc, route] of [
+        ['actor', '/api/v1/tasks/{id}/cancel'],
+        ['live', '/api/streams/agent/{id}/ticket'],
+        ['live', '/api/streams/agent/{id}/end'],
+        ['run', '/api/v1/sessions/{id}/end'],
+    ]) {
+        const { requestBody } = docs[svc].paths[route].post;
+        assert.strictEqual(requestBody.required, false, `${svc} POST ${route}: no mandatory body`);
+        const ref = requestBody.content['application/json'].schema.$ref.split('/').pop();
+        assert.ok(docs[svc].components.schemas[ref].required.length, 'the supplied body still has required fields');
     }
+    assert.ok(!Object.hasOwn(docs.actor.paths['/api/v1/assignments/{id}/cancel'].post, 'requestBody'), 'bodyless Actor assignment cancel has no request body');
+    assert.ok(!Object.hasOwn(docs.run.paths['/api/v1/jobs/{id}/cancel'].post, 'requestBody'), 'bodyless Run job cancel has no request body');
+
+    // With the same input schema on multiple routes, require a body only for the named route;
+    // a shared operation must also admit any capability that accepts a bodyless request.
+    const cap = src.capabilities.find((c) => c.id === 'bench.model.optout');
+    const required = 'POST /fixture/required';
+    const optional = 'POST /fixture/optional';
+    const bodyless = 'POST /fixture/bodyless';
+    const shared = 'POST /fixture/shared';
+    const { docs: fixture } = buildOpenApi({
+        ...src,
+        capabilities: [{
+            ...cap,
+            implementedBy: [required, optional, bodyless, shared],
+            routeSchemas: {
+                [required]: { requestBodyRequired: true },
+                [bodyless]: { inputSchema: 'common.no-body@1' },
+                [shared]: { requestBodyRequired: true },
+            },
+        }, { ...cap, id: 'bench.fixture', inputSchema: 'common.no-body@1', implementedBy: [shared] }],
+    });
+    assert.strictEqual(fixture.bench.paths['/fixture/required'].post.requestBody.required, true);
+    assert.strictEqual(fixture.bench.paths['/fixture/optional'].post.requestBody.required, false);
+    assert.ok(!Object.hasOwn(fixture.bench.paths['/fixture/bodyless'].post, 'requestBody'));
+    assert.strictEqual(fixture.bench.paths['/fixture/shared'].post.requestBody.required, false);
     console.log(`openapi: ${Object.keys(docs).length} services, ${operations} operations, ${refs} references, all valid OpenAPI 3.1`);
 })().catch((err) => { console.error(err); process.exit(1); });

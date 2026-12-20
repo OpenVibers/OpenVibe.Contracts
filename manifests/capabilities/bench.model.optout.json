@@ -16,6 +16,11 @@
   "implementedBy": [
     "POST /api/v1/models/:model/opt-out"
   ],
+  "routeSchemas": {
+    "POST /api/v1/models/:model/opt-out": {
+      "requestBodyRequired": true
+    }
+  },
   "inputSchema": "bench.model-optout-request@1",
   "outputSchema": "bench.model-optout@1"
 }
