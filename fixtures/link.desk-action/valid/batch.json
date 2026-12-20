@@ -1,0 +1,18 @@
+{
+  "session": "fixture-desk",
+  "batch": [
+    {
+      "act": "click",
+      "target": {
+        "element": "item-2"
+      }
+    },
+    {
+      "act": "type",
+      "target": {
+        "element": "item-3"
+      },
+      "text": "A fictional note"
+    }
+  ]
+}

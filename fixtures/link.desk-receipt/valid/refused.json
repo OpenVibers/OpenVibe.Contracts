@@ -1,0 +1,9 @@
+{
+  "outcome": "refused",
+  "duration_ms": 1,
+  "transport": "none",
+  "refusal": {
+    "code": "stale_state",
+    "hint": "Observe the window again."
+  }
+}

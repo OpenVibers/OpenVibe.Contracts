@@ -1,0 +1,15 @@
+{
+  "outcome": "confirmed",
+  "duration_ms": 31,
+  "verified": true,
+  "transport": "cdp",
+  "background_safe": true,
+  "cursor_moved": false,
+  "foreground_changed": false,
+  "clipboard_disturbed": false,
+  "state_id": "state-3",
+  "frames": {
+    "before": "frame-1",
+    "after": "frame-2"
+  }
+}

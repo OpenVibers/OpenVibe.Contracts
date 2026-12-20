@@ -1,0 +1,11 @@
+{
+  "session_id": "fixture-desk",
+  "machine": "lnk_01J00000000000000000000000",
+  "launched_by": {
+    "kind": "person",
+    "subject": "usr_01J00000000000000000000000"
+  },
+  "mode": "bounded",
+  "started_ms": 1766102400000,
+  "idle_expiry_ms": 300000
+}

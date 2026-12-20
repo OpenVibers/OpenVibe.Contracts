@@ -20,20 +20,27 @@ const CHECK = process.argv.includes('--check');
 // json-schema-to-typescript names a $ref to a $defs entry (Tld, Service...) and, with
 // declareExternallyReferenced false, never declares it: inline every $defs ref (local or
 // another file's, e.g. product.v1.json#/$defs/tld) before compiling. Cycles stay refs.
-function inlineDefs(schema, file) {
+function inlineDefs(schema, file, namedRefs) {
     const docs = new Map([[file, schema]]);
     const load = (f) => docs.get(f) || docs.set(f, JSON.parse(fs.readFileSync(f, 'utf8'))).get(f);
     const walk = (node, base, seen) => {
         if (Array.isArray(node)) return node.map(v => walk(v, base, seen));
         if (!node || typeof node !== 'object') return node;
-        const m = typeof node.$ref === 'string' && node.$ref.match(/^([^#]*)#\/\$defs\/([^/]+)$/);
+        const { $ref, ...siblings } = node;
+        const sharedName = typeof $ref === 'string' && namedRefs.get(path.resolve(path.dirname(base), $ref));
+        // Repeated annotated refs make the compiler invent DeskTarget1, DeskTarget2, etc.
+        // The target's own catalog entry emits its type. Preserve documentation, and do
+        // not replace refs whose siblings constrain the type. Only this TS input changes.
+        if (sharedName && Object.keys(siblings).every(k => k === 'description' || k === 'deprecated')) {
+            return { ...siblings, tsType: sharedName };
+        }
+        const m = typeof $ref === 'string' && $ref.match(/^([^#]*)#\/\$defs\/([^/]+)$/);
         if (m && !/^[a-z]+:/.test(m[1])) {
             const target = m[1] ? path.resolve(path.dirname(base), m[1]) : base;
             const key = `${target}#${m[2]}`;
             const def = load(target).$defs?.[m[2]];
             if (def !== undefined && !seen.has(key)) {
-                const { $ref, ...rest } = node;
-                return walk({ ...def, ...rest }, target, new Set([...seen, key]));
+                return walk({ ...def, ...siblings }, target, new Set([...seen, key]));
             }
         }
         const out = {};
@@ -94,6 +101,8 @@ function streamingTypeShape(node) {
     // overwrites the other; every other id keeps its bare key.
     const majors = new Map();
     for (const e of catalog) majors.set(e.id, (majors.get(e.id) || 0) + 1);
+    const namedRefs = new Map(['link/desk-target.v1.json'].filter(rel => schemas.has(rel))
+        .map(rel => [path.join(ROOT, 'contracts', rel), schemas.get(rel).title]));
     const owned = new Set([...schemas.values()].map((s) => s.title));
     const emitted = new Set();
     for (const entry of catalog) {
@@ -103,7 +112,7 @@ function streamingTypeShape(node) {
         bundle.contracts[bundleKey] = { version: entry.version, owner: entry.owner, status: entry.status, schema };
         // AG-UI's event union references its local protocol definitions from its public types.
         const streaming = entry.id.startsWith('streaming.');
-        const shape = inlineDefs(schema, file);
+        const shape = inlineDefs(schema, file, namedRefs);
         const ts = await compile(streaming ? streamingTypeShape(shape) : shape, schema.title, {
             ignoreMinAndMaxItems: streaming,  // a bounded track/range list is still an array for callers
             bannerComment: '', cwd: path.dirname(file), declareExternallyReferenced: schema.title === 'AgentUiEvent',

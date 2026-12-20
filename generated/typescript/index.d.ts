@@ -341576,6 +341576,7685 @@ export interface LinkAccessGrantToken {
   exp: number;
 }
 
+/** link.desk-target@1.0.0 (owner: link) */
+/**
+ * link.desk-target@1 (desk.v1, agent systems plan 5.2): what an action or an observation is aimed at, exactly one of a window, a browser page, an element token from a state, a point, or a terminal. A point names its coordinate base; a base that no longer matches the window fails closed (refusal stale_state), never guessed.
+ */
+export interface DeskTarget {
+  window?: {
+    /**
+     * The Link machine id (lnk_…) the window is on.
+     */
+    machine: string;
+    /**
+     * The owning process.
+     */
+    pid: number;
+    /**
+     * The platform's window handle as text (HWND, CGWindowID, X11/Wayland id).
+     */
+    window_id: string;
+  };
+  page?: {
+    /**
+     * The browser instance the desk drives (its own id).
+     */
+    browser: string;
+    /**
+     * The page's DevTools target id.
+     */
+    target_id: string;
+  };
+  /**
+   * An element token from a state (link.desk-state@1). Tokens die with their session (5 minutes idle) and are refused as stale_element after the element changed.
+   */
+  element?: string;
+  point?: {
+    /**
+     * window: pixels in the target window's client area at state_id; screen: physical screen pixels; normalized1000: 0-1000 across the window.
+     */
+    base: "window" | "screen" | "normalized1000";
+    x: number;
+    y: number;
+    /**
+     * The state the coordinates were read from; required for base window, so a moved or resized window fails closed.
+     */
+    state_id?: string;
+  };
+  /**
+   * A terminal the desk exposes (its id).
+   */
+  terminal?: string;
+}
+
+/** link.desk-state@1.0.0 (owner: link) */
+/**
+ * link.desk-state@1 (desk.v1, plan 5.2 Observe): one immutable observation of a root (a window, sheet, menu, browser page or terminal from roots()). Elements carry tokens that later actions target; changes(since) returns a state of kind diff holding only changed, added and removed elements. Reads (search, expand, inspect) are cached and never mutate.
+ */
+export type DeskState = {
+  [k: string]: unknown | undefined;
+} & {
+  /**
+   * Names this observation; a point target in base window cites it.
+   */
+  state_id: string;
+  /**
+   * Increases with every observation of this root in the session; a diff's since is an earlier epoch.
+   */
+  epoch: number;
+  /**
+   * kind diff only: the epoch this diff is relative to.
+   */
+  since?: number;
+  kind: "full" | "diff";
+  root: {
+    id: string;
+    type: "window" | "sheet" | "menu" | "page" | "terminal";
+    title: string;
+    /**
+     * The app's own name (bundle id, executable or site host).
+     */
+    app?: string;
+    bounds?: {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    };
+  };
+  /**
+   * A frame id for the screenshot taken with this state (observe(…, {image: true})); fetched separately, never inline.
+   */
+  image?: string;
+  /**
+   * Device pixels per logical pixel of the root.
+   */
+  scale?: number;
+  /**
+   * @maxItems 5000
+   */
+  elements: {
+    token: string;
+    /**
+     * Normalised accessibility role (button, textbox, link, menuitem, checkbox, list, …).
+     */
+    role: string;
+    name?: string;
+    /**
+     * Current value; a secret field (password) reports its length only, never the text.
+     */
+    value?: string;
+    /**
+     * @maxItems 20
+     */
+    states?:
+      | []
+      | [
+          | "focused"
+          | "selected"
+          | "checked"
+          | "expanded"
+          | "collapsed"
+          | "disabled"
+          | "readonly"
+          | "required"
+          | "invalid"
+          | "busy"
+          | "offscreen"
+          | "secret"
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ]
+      | [
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          ),
+          (
+            | "focused"
+            | "selected"
+            | "checked"
+            | "expanded"
+            | "collapsed"
+            | "disabled"
+            | "readonly"
+            | "required"
+            | "invalid"
+            | "busy"
+            | "offscreen"
+            | "secret"
+          )
+        ];
+    bounds?: {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    };
+    /**
+     * What the platform says this element accepts (invoke, toggle, expand, set_value, …).
+     *
+     * @maxItems 20
+     */
+    actions?:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ];
+    /**
+     * The desk's short note for an agent (a mark number, the label it found by OCR).
+     */
+    hint?: string;
+    parent?: string;
+  }[];
+  /**
+   * kind diff only: tokens that no longer exist.
+   *
+   * @maxItems 5000
+   */
+  removed?: string[];
+};
+
+/** link.desk-action@1.0.0 (owner: link) */
+/**
+ * link.desk-action@1 (desk.v1, plan 5.2 Act): one mutation, or a batch of 1-50 that stops at the first failure, navigation or dialog. Each step may carry expect postconditions the desk checks before it reports confirmed. The target is link.desk-target@1. Every action answers with a link.desk-receipt@1.
+ */
+export type DeskAction =
+  | {
+      act:
+        | "click"
+        | "type"
+        | "press"
+        | "hotkey"
+        | "scroll"
+        | "drag"
+        | "set_value"
+        | "select"
+        | "invoke"
+        | "paste"
+        | "hover"
+        | "pen"
+        | "timeline";
+      /**
+       * A link.desk-target@1.
+       */
+      target: DeskTarget;
+      /**
+       * A named session; omitted means the connection's implicit session.
+       */
+      session?: string;
+      /**
+       * click, drag.
+       */
+      button?: "left" | "right" | "middle";
+      /**
+       * click: 2 is a double click.
+       */
+      count?: number;
+      /**
+       * type, paste, set_value.
+       */
+      text?: string;
+      /**
+       * press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key).
+       *
+       * @minItems 1
+       * @maxItems 8
+       */
+      keys?:
+        | [string]
+        | [string, string]
+        | [string, string, string]
+        | [string, string, string, string]
+        | [string, string, string, string, string]
+        | [string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string];
+      /**
+       * scroll, in lines.
+       */
+      delta?: {
+        x?: number;
+        y?: number;
+      };
+      /**
+       * drag: the drop link.desk-target@1.
+       */
+      to?: DeskTarget;
+      /**
+       * select: the option's name or value.
+       */
+      option?: string;
+      /**
+       * invoke: the element action to run (one of the element's actions).
+       */
+      action?: string;
+      /**
+       * pen: [x, y, pressure?] in the target's base.
+       *
+       * @maxItems 2000
+       */
+      points?: [number, number] | [number, number, number][];
+      /**
+       * timeline: steps at set times from the start (a recorded gesture).
+       *
+       * @maxItems 500
+       */
+      frames?: {
+        at_ms: number;
+        /**
+         * A timeline frame's step: any act but timeline (no timeline inside a timeline), with its own target.
+         */
+        step: {
+          act:
+            | "click"
+            | "type"
+            | "press"
+            | "hotkey"
+            | "scroll"
+            | "drag"
+            | "set_value"
+            | "select"
+            | "invoke"
+            | "paste"
+            | "hover"
+            | "pen";
+          /**
+           * A link.desk-target@1.
+           */
+          target: DeskTarget;
+          /**
+           * click, drag.
+           */
+          button?: "left" | "right" | "middle";
+          /**
+           * click: 2 is a double click.
+           */
+          count?: number;
+          /**
+           * type, paste, set_value.
+           */
+          text?: string;
+          /**
+           * press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key).
+           *
+           * @minItems 1
+           * @maxItems 8
+           */
+          keys?:
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          /**
+           * scroll, in lines.
+           */
+          delta?: {
+            x?: number;
+            y?: number;
+          };
+          /**
+           * drag: the drop link.desk-target@1.
+           */
+          to?: DeskTarget;
+          /**
+           * select: the option's name or value.
+           */
+          option?: string;
+          /**
+           * invoke: the element action to run (one of the element's actions).
+           */
+          action?: string;
+          /**
+           * pen: [x, y, pressure?] in the target's base.
+           *
+           * @maxItems 2000
+           */
+          points?: [number, number] | [number, number, number][];
+        };
+      }[];
+      /**
+       * Refuse (background_unavailable) rather than take the person's foreground, cursor or clipboard.
+       */
+      background_only?: boolean;
+      /**
+       * Postconditions: all must hold for outcome confirmed.
+       *
+       * @maxItems 8
+       */
+      expect?:
+        | []
+        | [
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            }
+          ]
+        | [
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            }
+          ]
+        | [
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            }
+          ]
+        | [
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            }
+          ]
+        | [
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            }
+          ]
+        | [
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            }
+          ]
+        | [
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            }
+          ]
+        | [
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            },
+            {
+              check:
+                | "value_is"
+                | "focused"
+                | "exists"
+                | "gone"
+                | "state_has"
+                | "url_matches"
+                | "title_matches"
+                | "text_visible";
+              target?: DeskTarget;
+              value?: string;
+              within_ms?: number;
+            }
+          ];
+    }
+  | {
+      /**
+       * @minItems 1
+       * @maxItems 50
+       */
+      batch: [
+        {
+          act:
+            | "click"
+            | "type"
+            | "press"
+            | "hotkey"
+            | "scroll"
+            | "drag"
+            | "set_value"
+            | "select"
+            | "invoke"
+            | "paste"
+            | "hover"
+            | "pen"
+            | "timeline";
+          /**
+           * A link.desk-target@1.
+           */
+          target: DeskTarget;
+          /**
+           * A named session; omitted means the connection's implicit session.
+           */
+          session?: string;
+          /**
+           * click, drag.
+           */
+          button?: "left" | "right" | "middle";
+          /**
+           * click: 2 is a double click.
+           */
+          count?: number;
+          /**
+           * type, paste, set_value.
+           */
+          text?: string;
+          /**
+           * press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key).
+           *
+           * @minItems 1
+           * @maxItems 8
+           */
+          keys?:
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          /**
+           * scroll, in lines.
+           */
+          delta?: {
+            x?: number;
+            y?: number;
+          };
+          /**
+           * drag: the drop link.desk-target@1.
+           */
+          to?: DeskTarget;
+          /**
+           * select: the option's name or value.
+           */
+          option?: string;
+          /**
+           * invoke: the element action to run (one of the element's actions).
+           */
+          action?: string;
+          /**
+           * pen: [x, y, pressure?] in the target's base.
+           *
+           * @maxItems 2000
+           */
+          points?: [number, number] | [number, number, number][];
+          /**
+           * timeline: steps at set times from the start (a recorded gesture).
+           *
+           * @maxItems 500
+           */
+          frames?: {
+            at_ms: number;
+            /**
+             * A timeline frame's step: any act but timeline (no timeline inside a timeline), with its own target.
+             */
+            step: {
+              act:
+                | "click"
+                | "type"
+                | "press"
+                | "hotkey"
+                | "scroll"
+                | "drag"
+                | "set_value"
+                | "select"
+                | "invoke"
+                | "paste"
+                | "hover"
+                | "pen";
+              /**
+               * A link.desk-target@1.
+               */
+              target: DeskTarget;
+              /**
+               * click, drag.
+               */
+              button?: "left" | "right" | "middle";
+              /**
+               * click: 2 is a double click.
+               */
+              count?: number;
+              /**
+               * type, paste, set_value.
+               */
+              text?: string;
+              /**
+               * press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key).
+               *
+               * @minItems 1
+               * @maxItems 8
+               */
+              keys?:
+                | [string]
+                | [string, string]
+                | [string, string, string]
+                | [string, string, string, string]
+                | [string, string, string, string, string]
+                | [string, string, string, string, string, string]
+                | [string, string, string, string, string, string, string]
+                | [string, string, string, string, string, string, string, string];
+              /**
+               * scroll, in lines.
+               */
+              delta?: {
+                x?: number;
+                y?: number;
+              };
+              /**
+               * drag: the drop link.desk-target@1.
+               */
+              to?: DeskTarget;
+              /**
+               * select: the option's name or value.
+               */
+              option?: string;
+              /**
+               * invoke: the element action to run (one of the element's actions).
+               */
+              action?: string;
+              /**
+               * pen: [x, y, pressure?] in the target's base.
+               *
+               * @maxItems 2000
+               */
+              points?: [number, number] | [number, number, number][];
+            };
+          }[];
+          /**
+           * Refuse (background_unavailable) rather than take the person's foreground, cursor or clipboard.
+           */
+          background_only?: boolean;
+          /**
+           * Postconditions: all must hold for outcome confirmed.
+           *
+           * @maxItems 8
+           */
+          expect?:
+            | []
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ];
+        },
+        ...{
+          act:
+            | "click"
+            | "type"
+            | "press"
+            | "hotkey"
+            | "scroll"
+            | "drag"
+            | "set_value"
+            | "select"
+            | "invoke"
+            | "paste"
+            | "hover"
+            | "pen"
+            | "timeline";
+          /**
+           * A link.desk-target@1.
+           */
+          target: DeskTarget;
+          /**
+           * A named session; omitted means the connection's implicit session.
+           */
+          session?: string;
+          /**
+           * click, drag.
+           */
+          button?: "left" | "right" | "middle";
+          /**
+           * click: 2 is a double click.
+           */
+          count?: number;
+          /**
+           * type, paste, set_value.
+           */
+          text?: string;
+          /**
+           * press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key).
+           *
+           * @minItems 1
+           * @maxItems 8
+           */
+          keys?:
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          /**
+           * scroll, in lines.
+           */
+          delta?: {
+            x?: number;
+            y?: number;
+          };
+          /**
+           * drag: the drop link.desk-target@1.
+           */
+          to?: DeskTarget;
+          /**
+           * select: the option's name or value.
+           */
+          option?: string;
+          /**
+           * invoke: the element action to run (one of the element's actions).
+           */
+          action?: string;
+          /**
+           * pen: [x, y, pressure?] in the target's base.
+           *
+           * @maxItems 2000
+           */
+          points?: [number, number] | [number, number, number][];
+          /**
+           * timeline: steps at set times from the start (a recorded gesture).
+           *
+           * @maxItems 500
+           */
+          frames?: {
+            at_ms: number;
+            /**
+             * A timeline frame's step: any act but timeline (no timeline inside a timeline), with its own target.
+             */
+            step: {
+              act:
+                | "click"
+                | "type"
+                | "press"
+                | "hotkey"
+                | "scroll"
+                | "drag"
+                | "set_value"
+                | "select"
+                | "invoke"
+                | "paste"
+                | "hover"
+                | "pen";
+              /**
+               * A link.desk-target@1.
+               */
+              target: DeskTarget;
+              /**
+               * click, drag.
+               */
+              button?: "left" | "right" | "middle";
+              /**
+               * click: 2 is a double click.
+               */
+              count?: number;
+              /**
+               * type, paste, set_value.
+               */
+              text?: string;
+              /**
+               * press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key).
+               *
+               * @minItems 1
+               * @maxItems 8
+               */
+              keys?:
+                | [string]
+                | [string, string]
+                | [string, string, string]
+                | [string, string, string, string]
+                | [string, string, string, string, string]
+                | [string, string, string, string, string, string]
+                | [string, string, string, string, string, string, string]
+                | [string, string, string, string, string, string, string, string];
+              /**
+               * scroll, in lines.
+               */
+              delta?: {
+                x?: number;
+                y?: number;
+              };
+              /**
+               * drag: the drop link.desk-target@1.
+               */
+              to?: DeskTarget;
+              /**
+               * select: the option's name or value.
+               */
+              option?: string;
+              /**
+               * invoke: the element action to run (one of the element's actions).
+               */
+              action?: string;
+              /**
+               * pen: [x, y, pressure?] in the target's base.
+               *
+               * @maxItems 2000
+               */
+              points?: [number, number] | [number, number, number][];
+            };
+          }[];
+          /**
+           * Refuse (background_unavailable) rather than take the person's foreground, cursor or clipboard.
+           */
+          background_only?: boolean;
+          /**
+           * Postconditions: all must hold for outcome confirmed.
+           *
+           * @maxItems 8
+           */
+          expect?:
+            | []
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ]
+            | [
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                },
+                {
+                  check:
+                    | "value_is"
+                    | "focused"
+                    | "exists"
+                    | "gone"
+                    | "state_has"
+                    | "url_matches"
+                    | "title_matches"
+                    | "text_visible";
+                  target?: DeskTarget;
+                  value?: string;
+                  within_ms?: number;
+                }
+              ];
+        }[]
+      ];
+      session?: string;
+    };
+
+/** link.desk-receipt@1.0.0 (owner: link) */
+/**
+ * link.desk-receipt@1 (desk.v1, plan 5.2 Receipt): what one mutation did, for every action and every batch step. outcome says how sure the desk is; a refusal carries its code and a recovery hint, and nothing happened; escalation recommends the least intrusive way that would work; the side-effect flags say whether the person's cursor, foreground or clipboard were touched. A Link dispatch-only input ACK maps to unverifiable until verified. Confirmed requires an expect postcondition or the desk's own observation to prove the requested change.
+ */
+export type DeskReceipt = {
+  [k: string]: unknown | undefined;
+} & {
+  /**
+   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal).
+   */
+  outcome: "confirmed" | "unverifiable" | "suspected_noop" | "partial" | "refused";
+  /**
+   * Whether the expect postconditions (or the desk's own check) held.
+   */
+  verified?: boolean;
+  /**
+   * How the action reached the app.
+   */
+  transport?:
+    | "uia"
+    | "ax"
+    | "atspi"
+    | "cdp"
+    | "wm_msg"
+    | "skylight_pid"
+    | "cgevent_pid"
+    | "xtest_seat"
+    | "libei"
+    | "uinput"
+    | "sendinput"
+    | "none";
+  /**
+   * Done without the person's foreground, cursor or clipboard.
+   */
+  background_safe?: boolean;
+  cursor_moved?: boolean;
+  foreground_changed?: boolean;
+  clipboard_disturbed?: boolean;
+  /**
+   * Frame ids before and after, when the desk captured them.
+   */
+  frames?: {
+    before?: string;
+    after?: string;
+  };
+  /**
+   * The state the desk observed after acting, when it did.
+   */
+  state_id?: string;
+  duration_ms: number;
+  escalation?: {
+    /**
+     * pixel: coordinates on the window; page: the browser page's own protocol; foreground: take the foreground (asks the person); own_space: a desk of the agent's own.
+     */
+    recommended: "pixel" | "page" | "foreground" | "own_space";
+    reason: string;
+  };
+  refusal?: {
+    code:
+      | "stale_element"
+      | "stale_state"
+      | "target_lost"
+      | "target_ambiguous"
+      | "target_occluded"
+      | "skipped_minimized"
+      | "background_unavailable"
+      | "no_route"
+      | "self_target_blocked"
+      | "uipi_blocked"
+      | "foreground_required"
+      | "consent_required"
+      | "user_control"
+      | "control_denied"
+      | "session_owned_by_other"
+      | "session_ended"
+      | "policy_denied"
+      | "budget_exhausted";
+    /**
+     * What to do next (observe again; pick one of the named candidates; ask the person; …).
+     */
+    hint: string;
+    /**
+     * target_ambiguous: the element tokens that matched.
+     *
+     * @maxItems 10
+     */
+    candidates?:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string];
+  };
+  /**
+   * A batch: one receipt per step that ran, in order (each a link.desk-receipt@1 without steps).
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  steps?: [
+    DeskReceipt & {
+      [k: string]: unknown | undefined;
+    },
+    ...(DeskReceipt & {
+      [k: string]: unknown | undefined;
+    })[]
+  ];
+};
+
+/** link.desk-session@1.0.0 (owner: link) */
+/**
+ * link.desk-session@1 (desk.v1, plan 5.2 Sessions and Permission modes): a session on one desktop. The launcher fixes the mode when it starts the agent and the agent can never widen it: guide (point and explain only), observe (read only), standard, bounded (only the apps, tools and resources in its manifest), elevated (the owner's own lane, switched on by the owner). An implicit session lives per connection and expires after 5 minutes idle, which invalidates its element tokens; a named session shows its name on its cursor badge. One physical-input lane per desktop: a session that does not hold it is refused (session_owned_by_other) for actions that need it. Run's control lease (common.control-lease@1) fences the Run session. input_lane is a separate physical-input admission lane per desktop, owned by Link, not a machine-wide lock.
+ */
+export type DeskSession = {
+  [k: string]: unknown | undefined;
+} & {
+  session_id: string;
+  /**
+   * A named session's label (its cursor badge); absent for an implicit session.
+   */
+  name?: string;
+  mode: "guide" | "observe" | "standard" | "bounded" | "elevated";
+  /**
+   * The Link machine (lnk_…).
+   */
+  machine: string;
+  launched_by: {
+    kind: "person" | "ai" | "service";
+    /**
+     * A Network usr_… subject, an agent subject or a service id.
+     */
+    subject: string;
+  };
+  /**
+   * The agent acting in the session (its subject), when it is not the launcher.
+   */
+  agent?: string;
+  /**
+   * bounded only: everything outside these is refused (policy_denied).
+   */
+  manifest?: {
+    /**
+     * @maxItems 100
+     */
+    apps?: string[];
+    /**
+     * @maxItems 100
+     */
+    tools?: string[];
+    /**
+     * @maxItems 200
+     */
+    resources?: string[];
+  };
+  /**
+   * Whether this session holds the desktop's physical-input lane now.
+   */
+  input_lane?: boolean;
+  started_ms: number;
+  idle_expiry_ms: number;
+  ended?: {
+    at_ms: number;
+    reason: "idle" | "closed" | "owner_stopped" | "user_took_over" | "machine_left";
+  };
+};
+
+/** link.desk-presence@1.0.0 (owner: link) */
+/**
+ * link.desk-presence@1 (desk.v1, plan 5.2 Presence): who is on a desktop and where their cursors are, for every viewer to draw. Cursor positions are latest-wins, sent at most 30 times a second and interpolated by viewers; shapes are drawn marks (a circled area, an arrow) a participant shows the others; a participant that misses its heartbeat for 10 s is dropped from the roster.
+ */
+export interface DeskPresence {
+  machine: string;
+  /**
+   * Increases with every frame; a viewer drops an older frame.
+   */
+  seq: number;
+  /**
+   * @maxItems 50
+   */
+  participants: {
+    id: string;
+    kind: "person" | "ai";
+    name: string;
+    session?: string;
+    mode?: "guide" | "observe" | "standard" | "bounded" | "elevated";
+    color?: string;
+    cursor?: {
+      x: number;
+      y: number;
+      base: "screen" | "normalized1000";
+      window?: string;
+      at_ms: number;
+    };
+    /**
+     * @maxItems 20
+     */
+    shapes?:
+      | []
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ]
+      | [
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          },
+          {
+            kind: "circle" | "rect" | "arrow" | "path";
+            /**
+             * @minItems 1
+             * @maxItems 500
+             */
+            points: [[number, number], ...[number, number][]];
+            label?: string;
+            until_ms?: number;
+          }
+        ];
+    last_seen_ms: number;
+  }[];
+}
+
 /** agent.directory-entry@1.0.0 (owner: network) */
 /**
  * One discoverable A2A agent belonging to a person.

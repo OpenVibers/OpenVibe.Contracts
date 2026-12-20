@@ -1,0 +1,9 @@
+{
+  "act": "unrecognized",
+  "target": {
+    "page": {
+      "browser": "desk-browser",
+      "target_id": "tab-1"
+    }
+  }
+}

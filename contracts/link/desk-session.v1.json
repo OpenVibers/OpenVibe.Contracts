@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/link/desk-session.v1.json",
+  "title": "DeskSession",
+  "description": "link.desk-session@1 (desk.v1, plan 5.2 Sessions and Permission modes): a session on one desktop. The launcher fixes the mode when it starts the agent and the agent can never widen it: guide (point and explain only), observe (read only), standard, bounded (only the apps, tools and resources in its manifest), elevated (the owner's own lane, switched on by the owner). An implicit session lives per connection and expires after 5 minutes idle, which invalidates its element tokens; a named session shows its name on its cursor badge. One physical-input lane per desktop: a session that does not hold it is refused (session_owned_by_other) for actions that need it. Run's control lease (common.control-lease@1) fences the Run session. input_lane is a separate physical-input admission lane per desktop, owned by Link, not a machine-wide lock.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["session_id", "mode", "machine", "launched_by", "started_ms", "idle_expiry_ms"],
+  "properties": {
+    "session_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "name": { "type": "string", "maxLength": 60, "description": "A named session's label (its cursor badge); absent for an implicit session." },
+    "mode": { "enum": ["guide", "observe", "standard", "bounded", "elevated"] },
+    "machine": { "type": "string", "minLength": 1, "maxLength": 120, "description": "The Link machine (lnk_…)." },
+    "launched_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "subject"],
+      "properties": {
+        "kind": { "enum": ["person", "ai", "service"] },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 200, "description": "A Network usr_… subject, an agent subject or a service id." }
+      }
+    },
+    "agent": { "type": "string", "maxLength": 200, "description": "The agent acting in the session (its subject), when it is not the launcher." },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "bounded only: everything outside these is refused (policy_denied).",
+      "properties": {
+        "apps": { "type": "array", "maxItems": 100, "items": { "type": "string", "maxLength": 200 } },
+        "tools": { "type": "array", "maxItems": 100, "items": { "type": "string", "maxLength": 120 } },
+        "resources": { "type": "array", "maxItems": 200, "items": { "type": "string", "maxLength": 500 } }
+      }
+    },
+    "input_lane": { "type": "boolean", "description": "Whether this session holds the desktop's physical-input lane now." },
+    "started_ms": { "type": "integer", "minimum": 0 },
+    "idle_expiry_ms": { "type": "integer", "minimum": 1000, "default": 300000 },
+    "ended": { "type": "object", "additionalProperties": false, "required": ["at_ms", "reason"], "properties": { "at_ms": { "type": "integer", "minimum": 0 }, "reason": { "enum": ["idle", "closed", "owner_stopped", "user_took_over", "machine_left"] } } }
+  },
+  "allOf": [
+    { "if": { "properties": { "mode": { "const": "bounded" } } }, "then": { "required": ["manifest"] } }
+  ]
+}
