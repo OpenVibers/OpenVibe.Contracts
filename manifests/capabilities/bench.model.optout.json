@@ -16,6 +16,6 @@
   "implementedBy": [
     "POST /api/v1/models/:model/opt-out"
   ],
-  "inputSchema": "common.no-body@1",
+  "inputSchema": "bench.model-optout-request@1",
   "outputSchema": "bench.model-optout@1"
 }
