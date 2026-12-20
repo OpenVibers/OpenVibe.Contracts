@@ -9760,6 +9760,24 @@
       "status": "active"
     },
     {
+      "id": "bench.model-optout",
+      "version": "1.0.0",
+      "owner": "bench",
+      "schema": "bench/model-optout.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "bench.model-optout-request",
+      "version": "1.0.0",
+      "owner": "bench",
+      "schema": "bench/model-optout-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "bench.judgement",
       "version": "1.0.0",
       "owner": "bench",
