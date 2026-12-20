@@ -47,6 +47,7 @@ sub(path.join(ROOT, 'test/elements.test.js'));
 sub(path.join(ROOT, 'test/system-map.test.js'));
 sub(path.join(ROOT, 'test/streaming-contracts.test.js'));
 sub(path.join(ROOT, 'test/desk-target-types.test.js'));
+sub(path.join(ROOT, 'test/thread-reference.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
 const files = [];
