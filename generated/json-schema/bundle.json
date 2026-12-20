@@ -35145,6 +35145,229 @@
         }
       }
     },
+    "network.analytics-query-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/analytics-query-result.v1.json",
+        "title": "NetworkAnalyticsQueryResult",
+        "description": "network.analytics-query-result@1 (plan-analytics-1219.md, module 7): the answer POST /v1/analytics/query gives. Aggregates only: counts and rates, never a person - no visitor id, no session id, no account, no address - and a count under five is hidden by the answer service, which answers null instead of the number. The buckets are the rows of the answer, one per group of the query's dimensions, and the totals are the same numbers over the whole range. The current day or hour is drawn on pace, never as finished.",
+        "type": "object",
+        "required": [
+          "buckets",
+          "totals"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/bucket"
+            },
+            "description": "The rows, one per group of the query's dimensions."
+          },
+          "totals": {
+            "$ref": "#/$defs/totals"
+          },
+          "compare": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "totals": {
+                "$ref": "#/$defs/totals"
+              },
+              "buckets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/bucket"
+                },
+                "description": "The same rows over the compared period."
+              }
+            },
+            "description": "The period the answer was compared with, when the query asked for a comparison."
+          },
+          "next_cursor": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "The next page, as the cursor the next request carries."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "The answer carries the first rows only; more rows are behind the cursor."
+          },
+          "generated_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+            "description": "When the answer was drawn."
+          }
+        },
+        "$defs": {
+          "totals": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "$ref": "#/$defs/count"
+              },
+              "views": {
+                "$ref": "#/$defs/count"
+              },
+              "visitors": {
+                "$ref": "#/$defs/count"
+              },
+              "sessions": {
+                "$ref": "#/$defs/count"
+              },
+              "errors": {
+                "$ref": "#/$defs/count"
+              },
+              "bytes": {
+                "$ref": "#/$defs/count"
+              },
+              "duration_ms": {
+                "$ref": "#/$defs/count"
+              }
+            },
+            "description": "The counted measures over the whole range. A measure the answer does not carry is left out; a count the answer hides is null."
+          },
+          "bucket": {
+            "type": "object",
+            "required": [
+              "key",
+              "values"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "day": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "description": "The day the bucket covers."
+                  },
+                  "hour": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+                    "description": "The hour the bucket covers."
+                  },
+                  "site": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "The site the counts are from."
+                  },
+                  "route": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "The route template."
+                  },
+                  "method": {
+                    "type": "string",
+                    "maxLength": 12,
+                    "description": "The HTTP method."
+                  },
+                  "status": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 599,
+                    "description": "The status code."
+                  },
+                  "kind": {
+                    "enum": [
+                      "page",
+                      "api",
+                      "asset",
+                      "websocket",
+                      "feed",
+                      "beacon"
+                    ],
+                    "description": "What the request was."
+                  },
+                  "client": {
+                    "enum": [
+                      "browser",
+                      "link",
+                      "android",
+                      "cli",
+                      "api_key",
+                      "agent",
+                      "bot",
+                      "unknown"
+                    ],
+                    "description": "The class of the caller."
+                  },
+                  "device": {
+                    "enum": [
+                      "desktop",
+                      "mobile",
+                      "tablet",
+                      "other",
+                      "unknown"
+                    ],
+                    "description": "The class of the device."
+                  },
+                  "referrer": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "The host the visit came from."
+                  },
+                  "utm": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "The campaign the visit came with."
+                  },
+                  "country": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "The country the edge saw."
+                  }
+                },
+                "description": "What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person."
+              },
+              "values": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "events": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "views": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "visitors": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "sessions": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "errors": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "bytes": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "duration_ms": {
+                    "$ref": "#/$defs/count"
+                  }
+                },
+                "description": "The counted measures in this row. A count under five is null: the number is not published."
+              }
+            }
+          },
+          "count": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row."
+          }
+        }
+      }
+    },
     "network.module.updated": {
       "version": "1.0.0",
       "owner": "network",

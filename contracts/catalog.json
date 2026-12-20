@@ -3189,6 +3189,15 @@
       "adr": "ADR-004"
     },
     {
+      "id": "network.analytics-query-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/analytics-query-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "network.module.updated",
       "version": "1.0.0",
       "owner": "network",

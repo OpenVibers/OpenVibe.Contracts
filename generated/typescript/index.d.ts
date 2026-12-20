@@ -179960,6 +179960,278 @@ export interface MediaJobCancelledPayload {
   finished_at: string;
 }
 
+/** network.analytics-query-result@1.0.0 (owner: network) */
+/**
+ * network.analytics-query-result@1 (plan-analytics-1219.md, module 7): the answer POST /v1/analytics/query gives. Aggregates only: counts and rates, never a person - no visitor id, no session id, no account, no address - and a count under five is hidden by the answer service, which answers null instead of the number. The buckets are the rows of the answer, one per group of the query's dimensions, and the totals are the same numbers over the whole range. The current day or hour is drawn on pace, never as finished.
+ */
+export interface NetworkAnalyticsQueryResult {
+  /**
+   * The rows, one per group of the query's dimensions.
+   */
+  buckets: {
+    /**
+     * What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person.
+     */
+    key: {
+      /**
+       * The day the bucket covers.
+       */
+      day?: string;
+      /**
+       * The hour the bucket covers.
+       */
+      hour?: string;
+      /**
+       * The site the counts are from.
+       */
+      site?: string;
+      /**
+       * The route template.
+       */
+      route?: string;
+      /**
+       * The HTTP method.
+       */
+      method?: string;
+      /**
+       * The status code.
+       */
+      status?: number;
+      /**
+       * What the request was.
+       */
+      kind?: "page" | "api" | "asset" | "websocket" | "feed" | "beacon";
+      /**
+       * The class of the caller.
+       */
+      client?: "browser" | "link" | "android" | "cli" | "api_key" | "agent" | "bot" | "unknown";
+      /**
+       * The class of the device.
+       */
+      device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
+      /**
+       * The host the visit came from.
+       */
+      referrer?: string;
+      /**
+       * The campaign the visit came with.
+       */
+      utm?: string;
+      /**
+       * The country the edge saw.
+       */
+      country?: string;
+    };
+    /**
+     * The counted measures in this row. A count under five is null: the number is not published.
+     */
+    values: {
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      events?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      views?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      visitors?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      sessions?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      errors?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      bytes?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      duration_ms?: number | null;
+    };
+  }[];
+  /**
+   * The counted measures over the whole range. A measure the answer does not carry is left out; a count the answer hides is null.
+   */
+  totals: {
+    /**
+     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     */
+    events?: number | null;
+    /**
+     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     */
+    views?: number | null;
+    /**
+     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     */
+    visitors?: number | null;
+    /**
+     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     */
+    sessions?: number | null;
+    /**
+     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     */
+    errors?: number | null;
+    /**
+     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     */
+    bytes?: number | null;
+    /**
+     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     */
+    duration_ms?: number | null;
+  };
+  /**
+   * The period the answer was compared with, when the query asked for a comparison.
+   */
+  compare?: {
+    /**
+     * The counted measures over the whole range. A measure the answer does not carry is left out; a count the answer hides is null.
+     */
+    totals?: {
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      events?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      views?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      visitors?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      sessions?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      errors?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      bytes?: number | null;
+      /**
+       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       */
+      duration_ms?: number | null;
+    };
+    /**
+     * The same rows over the compared period.
+     */
+    buckets?: {
+      /**
+       * What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person.
+       */
+      key: {
+        /**
+         * The day the bucket covers.
+         */
+        day?: string;
+        /**
+         * The hour the bucket covers.
+         */
+        hour?: string;
+        /**
+         * The site the counts are from.
+         */
+        site?: string;
+        /**
+         * The route template.
+         */
+        route?: string;
+        /**
+         * The HTTP method.
+         */
+        method?: string;
+        /**
+         * The status code.
+         */
+        status?: number;
+        /**
+         * What the request was.
+         */
+        kind?: "page" | "api" | "asset" | "websocket" | "feed" | "beacon";
+        /**
+         * The class of the caller.
+         */
+        client?: "browser" | "link" | "android" | "cli" | "api_key" | "agent" | "bot" | "unknown";
+        /**
+         * The class of the device.
+         */
+        device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
+        /**
+         * The host the visit came from.
+         */
+        referrer?: string;
+        /**
+         * The campaign the visit came with.
+         */
+        utm?: string;
+        /**
+         * The country the edge saw.
+         */
+        country?: string;
+      };
+      /**
+       * The counted measures in this row. A count under five is null: the number is not published.
+       */
+      values: {
+        /**
+         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         */
+        events?: number | null;
+        /**
+         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         */
+        views?: number | null;
+        /**
+         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         */
+        visitors?: number | null;
+        /**
+         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         */
+        sessions?: number | null;
+        /**
+         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         */
+        errors?: number | null;
+        /**
+         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         */
+        bytes?: number | null;
+        /**
+         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         */
+        duration_ms?: number | null;
+      };
+    }[];
+  };
+  /**
+   * The next page, as the cursor the next request carries.
+   */
+  next_cursor?: string;
+  /**
+   * The answer carries the first rows only; more rows are behind the cursor.
+   */
+  truncated?: boolean;
+  /**
+   * When the answer was drawn.
+   */
+  generated_at?: string;
+}
+
 /** network.module.updated@1.0.0 (owner: network) */
 /**
  * network.module.updated v1 (OpenVibe.Network server/identity/module-events.js buildEnvelope, called from server/identity/modules.js). One event per change to one person's user-module record (modules.module-record@1): a write (created or updated), a delete by the person (delete) or by the owning service (owner_delete, also the retention sweep of a retired owner's delete-after-retention namespace), account removal (subject_removed: every record of the account is deleted) and account merge (subject_merged: the absorbed account's records are deleted, merged_into; a record moved to the surviving account is created there, merged_from; where the survivor already has one, the survivor's is kept and unchanged). Written into Network's event outbox in the transaction that makes the change. revision grows by one on every change to (owner, namespace), deletes included, and never restarts: a consumer keeps the highest revision it applied and ignores anything lower. Values of private fields never leave Network: keys names the changed fields, public carries only the new values of changed public fields. Envelope: subject { type: user_module, id: <owner id>:<namespace>, revision }, visibility internal, actor the person, the owning service or system:network.
