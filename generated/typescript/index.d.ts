@@ -412313,27 +412313,21 @@ export type ChatArchivePersonResult =
 
 /** chat.archive-search-request@1.0.0 (owner: chat) */
 /**
- * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). Identical to chat.archive-request@1 except q (the search words) is required.
+ * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a Live channel needs scope channel, a scope never carries the filters of another scope, and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search.
  */
-export interface ChatArchiveSearchRequest {
-  /**
-   * Message ref for GET /api/v1/archive/messages/:id (c<chat id>, r<room message id> or l<relay log id>).
-   */
-  id?: string;
-  /**
-   * Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer.
-   */
-  name?: string;
+export type ChatArchiveSearchRequest = {
+  [k: string]: unknown | undefined;
+} & {
   /**
    * Search words for GET /api/v1/archive/search (whole-word full-text over the public rules). Required.
    */
   q: string;
   /**
-   * Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public. Relay scope selects the external log only.
+   * Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public. Relay scope selects the external log only, and it carries no room filter.
    */
   scope?: "global" | "room" | "channel" | "relay";
   /**
-   * Standalone room slug (rooms without a server).
+   * Standalone room slug (rooms without a server). It does not travel with a server slug.
    */
   roomSlug?: string;
   /**
@@ -412345,7 +412339,7 @@ export interface ChatArchiveSearchRequest {
    */
   channelSlug?: string;
   /**
-   * Stream channel username for channel scope.
+   * Stream channel username for channel scope; it needs scope channel.
    */
   channel?: string;
   /**
@@ -412380,7 +412374,7 @@ export interface ChatArchiveSearchRequest {
    * With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel).
    */
   relayChannel?: string;
-}
+};
 
 /** ai.activity@1.0.0 (owner: ai) */
 /**

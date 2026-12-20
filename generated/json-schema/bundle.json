@@ -153620,23 +153620,14 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/chat/archive-search-request.v1.json",
         "title": "ChatArchiveSearchRequest",
-        "description": "chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). Identical to chat.archive-request@1 except q (the search words) is required.",
+        "description": "chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a Live channel needs scope channel, a scope never carries the filters of another scope, and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search.",
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[crl][0-9]+$",
-            "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id>, r<room message id> or l<relay log id>)."
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer."
-          },
           "q": {
             "type": "string",
             "minLength": 1,
+            "pattern": "\\S",
             "description": "Search words for GET /api/v1/archive/search (whole-word full-text over the public rules). Required."
           },
           "scope": {
@@ -153647,11 +153638,11 @@
               "channel",
               "relay"
             ],
-            "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public. Relay scope selects the external log only."
+            "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public. Relay scope selects the external log only, and it carries no room filter."
           },
           "roomSlug": {
             "type": "string",
-            "description": "Standalone room slug (rooms without a server)."
+            "description": "Standalone room slug (rooms without a server). It does not travel with a server slug."
           },
           "serverSlug": {
             "type": "string",
@@ -153663,7 +153654,7 @@
           },
           "channel": {
             "type": "string",
-            "description": "Stream channel username for channel scope."
+            "description": "Stream channel username for channel scope; it needs scope channel."
           },
           "person": {
             "type": "string",
@@ -153707,6 +153698,198 @@
         },
         "required": [
           "q"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "relayChannel"
+              ]
+            },
+            "then": {
+              "required": [
+                "scope",
+                "platform"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "const": "relay"
+                },
+                "platform": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "relayChannel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "\\S"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "channel"
+              ]
+            },
+            "then": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "const": "channel"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "const": "relay"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "roomSlug"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "serverSlug"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "channelSlug"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "const": "global"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "roomSlug"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "serverSlug"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "channelSlug"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "const": "channel"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "roomSlug"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "serverSlug"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "channelSlug"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "relayChannel"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "not": {
+              "required": [
+                "roomSlug",
+                "serverSlug"
+              ],
+              "properties": {
+                "roomSlug": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "serverSlug": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "channelSlug"
+              ]
+            },
+            "then": {
+              "required": [
+                "serverSlug"
+              ],
+              "properties": {
+                "serverSlug": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
         ]
       }
     },
