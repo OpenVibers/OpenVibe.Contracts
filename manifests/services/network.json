@@ -92,6 +92,7 @@
     "network.account.deletion.confirm",
     "network.account.export.contribute",
     "network.analytics.creator.read",
+    "network.analytics.ingest",
     "network.avatar.write",
     "network.blocks.read",
     "network.coins.credit",
