@@ -1066,6 +1066,8 @@ sub(path.join(__dirname, 'machines.test.js'));
 sub(path.join(__dirname, 'content-labels.test.js'));
 // Documentation currency (roadmap WS-U task 3): a placeholder service with no repository yet is skipped, not a gap.
 sub(path.join(__dirname, 'docs-currency.test.js'));
+// The public chat archive request: the relay scope and the relay reference.
+sub(path.join(__dirname, 'chat-archive-contracts.test.js'));
 
 // ── Estate (plan T1 step 3): docs/ESTATE.md and manifests/repositories are generated ──
 // A checkout tree is read into one repository manifest and the document; --check fails on drift, and with
