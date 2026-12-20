@@ -5127,13 +5127,17 @@ export interface Capability {
    */
   implementedBy?: string[];
   /**
-   * Input and output contract overrides for a route when one capability covers several operations.
+   * Route-specific input and output contract overrides and request body requirements.
    */
   routeSchemas?: {
     [k: string]:
       | {
           inputSchema?: string;
           outputSchema?: string;
+          /**
+           * Whether this route requires a request body when its input contract defines one. False or omitted leaves the body optional.
+           */
+          requestBodyRequired?: boolean;
         }
       | undefined;
   };

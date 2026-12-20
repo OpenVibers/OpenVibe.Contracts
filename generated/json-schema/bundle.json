@@ -2981,7 +2981,7 @@
           },
           "routeSchemas": {
             "type": "object",
-            "description": "Input and output contract overrides for a route when one capability covers several operations.",
+            "description": "Route-specific input and output contract overrides and request body requirements.",
             "additionalProperties": {
               "type": "object",
               "additionalProperties": false,
@@ -2991,6 +2991,10 @@
                 },
                 "outputSchema": {
                   "type": "string"
+                },
+                "requestBodyRequired": {
+                  "type": "boolean",
+                  "description": "Whether this route requires a request body when its input contract defines one. False or omitted leaves the body optional."
                 }
               }
             }

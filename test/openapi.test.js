@@ -95,15 +95,17 @@ const ROOT = path.join(__dirname, '..');
     const cap = src.capabilities.find((c) => c.id === 'bench.model.optout');
     const required = 'POST /fixture/required';
     const optional = 'POST /fixture/optional';
+    const explicitlyOptional = 'POST /fixture/explicitly-optional';
     const bodyless = 'POST /fixture/bodyless';
     const shared = 'POST /fixture/shared';
     const { docs: fixture } = buildOpenApi({
         ...src,
         capabilities: [{
             ...cap,
-            implementedBy: [required, optional, bodyless, shared],
+            implementedBy: [required, optional, explicitlyOptional, bodyless, shared],
             routeSchemas: {
                 [required]: { requestBodyRequired: true },
+                [explicitlyOptional]: { requestBodyRequired: false },
                 [bodyless]: { inputSchema: 'common.no-body@1' },
                 [shared]: { requestBodyRequired: true },
             },
@@ -111,6 +113,7 @@ const ROOT = path.join(__dirname, '..');
     });
     assert.strictEqual(fixture.bench.paths['/fixture/required'].post.requestBody.required, true);
     assert.strictEqual(fixture.bench.paths['/fixture/optional'].post.requestBody.required, false);
+    assert.strictEqual(fixture.bench.paths['/fixture/explicitly-optional'].post.requestBody.required, false);
     assert.ok(!Object.hasOwn(fixture.bench.paths['/fixture/bodyless'].post, 'requestBody'));
     assert.strictEqual(fixture.bench.paths['/fixture/shared'].post.requestBody.required, false);
     console.log(`openapi: ${Object.keys(docs).length} services, ${operations} operations, ${refs} references, all valid OpenAPI 3.1`);
