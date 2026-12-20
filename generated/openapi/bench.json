@@ -745,6 +745,62 @@
     }
    }
   },
+  "/api/v1/models/{model}/opt-out": {
+   "post": {
+    "operationId": "post_api_v1_models_model_opt_out",
+    "summary": "Opt a model out of every Bench board: POST /api/v1/models/:model/opt-out with { opt_out: true|false } and a service token.",
+    "description": "**bench.model.optout** (first-party): Opt a model out of every Bench board: POST /api/v1/models/:model/opt-out with { opt_out: true|false } and a service token. Opted-out models appear on no board, rating list or dataset aggregate.",
+    "tags": [
+     "bench.model"
+    ],
+    "x-openvibe-capabilities": [
+     "bench.model.optout"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "standard",
+    "security": [
+     {
+      "openvibeToken": [
+       "bench.model.optout"
+      ]
+     }
+    ],
+    "parameters": [
+     {
+      "name": "model",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/bench.model-optout.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/percentile": {
    "get": {
     "operationId": "get_api_v1_percentile",
@@ -2170,6 +2226,24 @@
      "created_at": {
       "type": "string",
       "format": "date-time"
+     }
+    }
+   },
+   "bench.model-optout.v1": {
+    "title": "BenchModelOptOut",
+    "description": "bench.model-optout@1: the result of setting one model's board opt-out on OpenVibe.Bench. opt_out true means the model is now excluded from every board, rating list and dataset aggregate; false means it is back in.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "opt_out"
+    ],
+    "properties": {
+     "model": {
+      "type": "string"
+     },
+     "opt_out": {
+      "type": "boolean"
      }
     }
    },

@@ -19,8 +19,8 @@
       "service": "bench",
       "name": "OpenVibe.Bench",
       "origin": "https://bench.openvibe.services",
-      "operations": 27,
-      "capabilities": 13
+      "operations": 28,
+      "capabilities": 14
     },
     {
       "service": "billing",

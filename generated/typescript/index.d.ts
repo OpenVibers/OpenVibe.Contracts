@@ -299529,6 +299529,15 @@ export interface BenchEntry {
   run_id?: string | null;
 }
 
+/** bench.model-optout@1.0.0 (owner: bench) */
+/**
+ * bench.model-optout@1: the result of setting one model's board opt-out on OpenVibe.Bench. opt_out true means the model is now excluded from every board, rating list and dataset aggregate; false means it is back in.
+ */
+export interface BenchModelOptOut {
+  model: string;
+  opt_out: boolean;
+}
+
 /** bench.judgement@1.0.0 (owner: bench) */
 /**
  * bench.judgement@1: a blind judgement cast on a benchmark round on OpenVibe.Bench. JUDGE names the judge (pair, rubric, automatic_grader, test_suite, game_outcome); METHOD is how the pair was decided; PAIR is the two entry ids; OUTCOME and SCORE are the result.
