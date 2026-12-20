@@ -93,8 +93,8 @@
     },
     {
       "id": "chat.archive-search-request",
-      "base": "v0.481.0",
-      "fixedIn": "0.482.0",
+      "base": "v0.482.0",
+      "fixedIn": "0.483.0",
       "reason": "0.481.0's chat.archive-search-request@1 carried the message ref (id) and the person ref (name) and accepted the combinations the archive route refuses: Chat's GET /api/v1/archive/search answers every one of them with an error - an unsupported query parameter, a relay channel without its scope or its platform, a scope with another scope's filter, a room slug with a server slug, a channel slug without its server, a Live channel without its scope. Nothing ever produced or consumed that request shape: the route is the only thing that reads it, and it never accepted those fields, so the schema is corrected in place to describe what the route actually accepts - the two path refs of the direct lookup routes leave the search, and the combinations the route refuses are refused here too."
     }
   ]
