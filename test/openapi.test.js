@@ -71,5 +71,18 @@ const ROOT = path.join(__dirname, '..');
             }
         }
     }
+    // A request body no candidate input schema can satisfy empty is required in the operation
+    // (review FIX Contracts#552: Bench 400s an omitted opt_out body, so generated OpenAPI must
+    // not offer it as optional).
+    const benchOptOut = docs.bench.paths['/api/v1/models/{model}/opt-out'].post;
+    assert.strictEqual(benchOptOut.requestBody.required, true, 'bench opt-out: required request body (opt_out is required)');
+    assert.ok(benchOptOut.requestBody.content['application/json'].schema.$ref.endsWith('bench.model-optout-request.v1'), 'bench opt-out: body schema is the published request schema');
+    for (const [svc, doc] of Object.entries(docs)) for (const [p2, methods] of Object.entries(doc.paths)) for (const [m, op] of Object.entries(methods)) {
+        if (!op.requestBody || op.requestBody.required !== false) continue;
+        const schema = op.requestBody.content['application/json'] && op.requestBody.content['application/json'].schema;
+        const refName = schema && schema.$ref ? schema.$ref.split('/').pop() : null;
+        const comp = refName ? doc.components.schemas[refName] : null;
+        assert.ok(!(comp && Array.isArray(comp.required) && comp.required.length), `${svc} ${m} ${p2}: optional body but its schema requires properties`);
+    }
     console.log(`openapi: ${Object.keys(docs).length} services, ${operations} operations, ${refs} references, all valid OpenAPI 3.1`);
 })().catch((err) => { console.error(err); process.exit(1); });
