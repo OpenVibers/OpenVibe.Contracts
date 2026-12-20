@@ -153671,7 +153671,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/chat/archive-search-request.v1.json",
         "title": "ChatArchiveSearchRequest",
-        "description": "chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a Live channel needs scope channel, a scope never carries the filters of another scope, and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search.",
+        "description": "chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a scope never carries the filters of another scope, and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search. This follows Chat's archive route as of origin/main 97a18c8 (server/archive/api.js:151-174): a platform may travel without the relay scope (the route reads the platform only for the relay scope), and the Live channel scope and the Live channel name are not in the request yet - that route answers the channel scope with \"Live channel archives are not available yet\".",
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -153686,10 +153686,9 @@
             "enum": [
               "global",
               "room",
-              "channel",
               "relay"
             ],
-            "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public. Relay scope selects the external log only, and it carries no room filter."
+            "description": "Listing scope; omitted mixes global and room rows. Relay scope selects the external log only, and it carries no room filter. The Live channel scope is not here yet: the archive route answers it with \"Live channel archives are not available yet\" (origin/main 97a18c8)."
           },
           "roomSlug": {
             "type": "string",
@@ -153702,10 +153701,6 @@
           "channelSlug": {
             "type": "string",
             "description": "A server channel's channel slug (with serverSlug)."
-          },
-          "channel": {
-            "type": "string",
-            "description": "Stream channel username for channel scope; it needs scope channel."
           },
           "person": {
             "type": "string",
@@ -153776,42 +153771,6 @@
                   "minLength": 1,
                   "maxLength": 120,
                   "pattern": "\\S"
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "required": [
-                "platform"
-              ]
-            },
-            "then": {
-              "required": [
-                "scope"
-              ],
-              "properties": {
-                "scope": {
-                  "type": "string",
-                  "const": "relay"
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "required": [
-                "channel"
-              ]
-            },
-            "then": {
-              "required": [
-                "scope"
-              ],
-              "properties": {
-                "scope": {
-                  "type": "string",
-                  "const": "channel"
                 }
               }
             }

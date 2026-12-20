@@ -49,8 +49,7 @@ const refused = [
     ['a room slug with a server slug', { q: 'hello', roomSlug: 'room', serverSlug: 'server' }],
     ['a channel slug without a server slug', { q: 'hello', channelSlug: 'chan' }],
     ['a Live channel without the channel scope', { q: 'hello', channel: 'live-user' }],
-    ['a platform without the relay scope', { q: 'hello', platform: 'rs' }],
-    ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'rs' }],
+    ['the channel scope with a Live channel', { q: 'hello', scope: 'channel', channel: 'live-user' }],
     ['search words that hold no word', { q: '   ' }],
     ['a message ref in the search', { q: 'hello', id: 'l1234' }],
     ['a person ref in the search', { q: 'hello', name: 'someone' }],
@@ -65,12 +64,37 @@ const allowed = [
     ['the relay scope with a platform and a channel', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: 'robot-1' }],
     ['the room scope with a room slug', { q: 'hello', scope: 'room', roomSlug: 'room' }],
     ['a server slug with a channel slug', { q: 'hello', scope: 'room', serverSlug: 'server', channelSlug: 'chan' }],
-    ['the channel scope with a Live channel', { q: 'hello', scope: 'channel', channel: 'live-user' }],
     ['the global scope alone', { q: 'hello', scope: 'global' }],
+    ['a platform without the relay scope', { q: 'hello', platform: 'rs' }],
+    ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'rs' }],
 ];
 for (const [what, doc] of allowed) {
     const v = contracts.validate(id + '@1', doc);
     assert.equal(v.valid, true, what + ' is allowed: ' + JSON.stringify(v.errors));
 }
 
-console.log('chat.archive-search-request@1: the search words, the relay scope and the combinations the archive route refuses');
+// The same fixtures through both validators: Chat's archive route (origin/main 97a18c8,
+// server/archive/api.js:151-174) and this schema must answer the same way. The route's verdict is the one written
+// down here, taken from that revision; the schema's verdict is computed.
+const parity = [
+    ['the relay scope with a platform and a channel', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: 'robot-1' }, true],
+    ['a platform without a scope', { q: 'hello', platform: 'rs' }, true],
+    ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'rs' }, true],
+    ['the room scope with a room slug', { q: 'hello', scope: 'room', roomSlug: 'room' }, true],
+    ['a server slug with a channel slug', { q: 'hello', scope: 'room', serverSlug: 'server', channelSlug: 'chan' }, true],
+    ['the global scope alone', { q: 'hello', scope: 'global' }, true],
+    ['a room slug with a server slug', { q: 'hello', roomSlug: 'room', serverSlug: 'server' }, false],
+    ['a channel slug without a server slug', { q: 'hello', channelSlug: 'chan' }, false],
+    ['a relay channel without the relay scope', { q: 'hello', relayChannel: 'robot-1' }, false],
+    ['a relay channel without a platform', { q: 'hello', scope: 'relay', relayChannel: 'robot-1' }, false],
+    ['the relay scope with a room filter', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: 'robot-1', roomSlug: 'room' }, false],
+    ['the global scope with a room filter', { q: 'hello', scope: 'global', roomSlug: 'room' }, false],
+    ['the channel scope', { q: 'hello', scope: 'channel' }, false],
+    ['a Live channel name', { q: 'hello', channel: 'live-user' }, false],
+];
+for (const [what, doc, routeAccepts] of parity) {
+    const v = contracts.validate(id + '@1', doc);
+    assert.equal(v.valid, routeAccepts, what + ': Chat ' + (routeAccepts ? 'accepts' : 'refuses') + ' it, and so does the schema');
+}
+
+console.log('chat.archive-search-request@1: the search words, the relay scope, the combinations the archive route refuses and the parity with it');
