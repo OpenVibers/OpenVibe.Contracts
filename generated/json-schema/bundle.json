@@ -151864,8 +151864,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[cr][0-9]+$",
-            "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>)."
+            "pattern": "^[crl][0-9]+$",
+            "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id>, r<room message id> or l<relay log id>)."
           },
           "name": {
             "type": "string",
