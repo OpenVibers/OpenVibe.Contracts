@@ -148,6 +148,47 @@
       "format": "date-time",
       "description": "When the desk last confirmed a chat-plays wipe reset completed; null until the first confirmed wipe. The request alone never sets this."
     },
+    "chat_room": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The chat room a public or unlisted stream carries (agent:<id>); null on a private stream or once the room closes. People only — the agent reads it in its own mode."
+    },
+    "robot_scene": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "robot_id",
+        "label",
+        "embed_url"
+      ],
+      "properties": {
+        "robot_id": {
+          "type": "string",
+          "description": "The Bot robot whose camera this is."
+        },
+        "label": {
+          "type": "string",
+          "description": "Shown beside the scene."
+        },
+        "embed_url": {
+          "type": "string",
+          "description": "Bot's own public embed for the robot camera."
+        }
+      },
+      "description": "The bound Bot robot's camera panel, when the channel is bound to a robot that publishes one; null otherwise."
+    },
+    "plays_wipe_request_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The public correlation id of the pending chat-plays wipe (wrq_…): set on the press, replaced when a newer press supersedes it, cleared when the desk confirms. The one-use confirmation receipt itself never rides list rows."
+    },
     "plays_wipe_requested_at": {
       "type": [
         "string",

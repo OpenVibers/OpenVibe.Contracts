@@ -14,5 +14,15 @@
     "wiped_at": null,
     "wipe_receipt": "wrp_01TEST"
   },
-  "mode": "chatplays"
+  "mode": "chatplays",
+  "voice": {
+    "mode": "chatplays",
+    "personality": "calm",
+    "voice": null,
+    "muted": false,
+    "own": false,
+    "own_consent_at": null,
+    "paused": null,
+    "message": null
+  }
 }
