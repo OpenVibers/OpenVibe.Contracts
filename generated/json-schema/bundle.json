@@ -135639,9 +135639,50 @@
                 "type": "string",
                 "maxLength": 120
               }
+            },
+            "if": {
+              "properties": {
+                "states": {
+                  "type": "array",
+                  "contains": {
+                    "const": "secret"
+                  }
+                }
+              },
+              "required": [
+                "states"
+              ]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,6}$",
+                  "description": "A secret field: its length only."
+                }
+              }
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "diff"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "since"
+              ]
+            }
+          }
+        ]
       }
     },
     "link.desk-action": {
@@ -135706,7 +135747,7 @@
                 ]
               },
               "target": {
-                "type": "object",
+                "$ref": "desk-target.v1.json",
                 "description": "A link.desk-target@1."
               },
               "session": {
@@ -135758,7 +135799,7 @@
                 "description": "scroll, in lines."
               },
               "to": {
-                "type": "object",
+                "$ref": "desk-target.v1.json",
                 "description": "drag: the drop link.desk-target@1."
               },
               "option": {
@@ -135800,7 +135841,7 @@
                       "minimum": 0
                     },
                     "step": {
-                      "type": "object"
+                      "$ref": "#/$defs/frameStep"
                     }
                   }
                 },
@@ -135834,7 +135875,7 @@
                       ]
                     },
                     "target": {
-                      "type": "object"
+                      "$ref": "desk-target.v1.json"
                     },
                     "value": {
                       "type": "string",
@@ -135851,6 +135892,107 @@
                 "description": "Postconditions: all must hold for outcome confirmed."
               }
             }
+          },
+          "frameStep": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "act",
+              "target"
+            ],
+            "properties": {
+              "act": {
+                "enum": [
+                  "click",
+                  "type",
+                  "press",
+                  "hotkey",
+                  "scroll",
+                  "drag",
+                  "set_value",
+                  "select",
+                  "invoke",
+                  "paste",
+                  "hover",
+                  "pen"
+                ]
+              },
+              "target": {
+                "$ref": "desk-target.v1.json",
+                "description": "A link.desk-target@1."
+              },
+              "button": {
+                "enum": [
+                  "left",
+                  "right",
+                  "middle"
+                ],
+                "description": "click, drag."
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3,
+                "description": "click: 2 is a double click."
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 20000,
+                "description": "type, paste, set_value."
+              },
+              "keys": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "description": "press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key)."
+              },
+              "delta": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "description": "scroll, in lines."
+              },
+              "to": {
+                "$ref": "desk-target.v1.json",
+                "description": "drag: the drop link.desk-target@1."
+              },
+              "option": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "select: the option's name or value."
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "invoke: the element action to run (one of the element's actions)."
+              },
+              "points": {
+                "type": "array",
+                "maxItems": 2000,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "description": "pen: [x, y, pressure?] in the target's base."
+              }
+            },
+            "description": "A timeline frame's step: any act but timeline (no timeline inside a timeline), with its own target."
           }
         }
       }
@@ -136011,9 +136153,22 @@
           },
           "steps": {
             "type": "array",
+            "minItems": 1,
             "maxItems": 50,
             "items": {
-              "type": "object"
+              "allOf": [
+                {
+                  "$ref": "#"
+                },
+                {
+                  "not": {
+                    "type": "object",
+                    "required": [
+                      "steps"
+                    ]
+                  }
+                }
+              ]
             },
             "description": "A batch: one receipt per step that ran, in order (each a link.desk-receipt@1 without steps)."
           }
@@ -136045,6 +136200,28 @@
               "required": [
                 "steps"
               ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "confirmed"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "required": [
+                "verified"
+              ],
+              "properties": {
+                "verified": {
+                  "const": true
+                }
+              }
             }
           }
         ]

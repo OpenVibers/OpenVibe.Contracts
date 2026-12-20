@@ -341631,7 +341631,9 @@ export interface DeskTarget {
 /**
  * link.desk-state@1 (desk.v1, plan 5.2 Observe): one immutable observation of a root (a window, sheet, menu, browser page or terminal from roots()). Elements carry tokens that later actions target; changes(since) returns a state of kind diff holding only changed, added and removed elements. Reads (search, expand, inspect) are cached and never mutate.
  */
-export interface DeskState {
+export type DeskState = {
+  [k: string]: unknown | undefined;
+} & {
   /**
    * Names this observation; a point target in base window cites it.
    */
@@ -344821,7 +344823,7 @@ export interface DeskState {
    * @maxItems 5000
    */
   removed?: string[];
-}
+};
 
 /** link.desk-action@1.0.0 (owner: link) */
 /**
@@ -344843,10 +344845,7 @@ export type DeskAction =
         | "hover"
         | "pen"
         | "timeline";
-      /**
-       * A link.desk-target@1.
-       */
-      target: {};
+      target: DeskTarget;
       /**
        * A named session; omitted means the connection's implicit session.
        */
@@ -344885,10 +344884,7 @@ export type DeskAction =
         x?: number;
         y?: number;
       };
-      /**
-       * drag: the drop link.desk-target@1.
-       */
-      to?: {};
+      to?: DeskTarget1;
       /**
        * select: the option's name or value.
        */
@@ -344910,7 +344906,74 @@ export type DeskAction =
        */
       frames?: {
         at_ms: number;
-        step: {};
+        /**
+         * A timeline frame's step: any act but timeline (no timeline inside a timeline), with its own target.
+         */
+        step: {
+          act:
+            | "click"
+            | "type"
+            | "press"
+            | "hotkey"
+            | "scroll"
+            | "drag"
+            | "set_value"
+            | "select"
+            | "invoke"
+            | "paste"
+            | "hover"
+            | "pen";
+          target: DeskTarget2;
+          /**
+           * click, drag.
+           */
+          button?: "left" | "right" | "middle";
+          /**
+           * click: 2 is a double click.
+           */
+          count?: number;
+          /**
+           * type, paste, set_value.
+           */
+          text?: string;
+          /**
+           * press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key).
+           *
+           * @minItems 1
+           * @maxItems 8
+           */
+          keys?:
+            | [string]
+            | [string, string]
+            | [string, string, string]
+            | [string, string, string, string]
+            | [string, string, string, string, string]
+            | [string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string]
+            | [string, string, string, string, string, string, string, string];
+          /**
+           * scroll, in lines.
+           */
+          delta?: {
+            x?: number;
+            y?: number;
+          };
+          to?: DeskTarget3;
+          /**
+           * select: the option's name or value.
+           */
+          option?: string;
+          /**
+           * invoke: the element action to run (one of the element's actions).
+           */
+          action?: string;
+          /**
+           * pen: [x, y, pressure?] in the target's base.
+           *
+           * @maxItems 2000
+           */
+          points?: [number, number] | [number, number, number][];
+        };
       }[];
       /**
        * Refuse (background_unavailable) rather than take the person's foreground, cursor or clipboard.
@@ -344934,7 +344997,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             }
@@ -344950,7 +345013,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -344964,7 +345027,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             }
@@ -344980,7 +345043,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -344994,7 +345057,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345008,7 +345071,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             }
@@ -345024,7 +345087,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345038,7 +345101,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345052,7 +345115,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345066,7 +345129,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             }
@@ -345082,7 +345145,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345096,7 +345159,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345110,7 +345173,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345124,7 +345187,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345138,7 +345201,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             }
@@ -345154,7 +345217,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345168,7 +345231,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345182,7 +345245,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345196,7 +345259,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345210,7 +345273,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345224,7 +345287,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             }
@@ -345240,7 +345303,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345254,7 +345317,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345268,7 +345331,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345282,7 +345345,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345296,7 +345359,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345310,7 +345373,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345324,7 +345387,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             }
@@ -345340,7 +345403,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345354,7 +345417,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345368,7 +345431,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345382,7 +345445,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345396,7 +345459,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345410,7 +345473,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345424,7 +345487,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             },
@@ -345438,7 +345501,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: {};
+              target?: DeskTarget4;
               value?: string;
               within_ms?: number;
             }
@@ -345465,10 +345528,7 @@ export type DeskAction =
             | "hover"
             | "pen"
             | "timeline";
-          /**
-           * A link.desk-target@1.
-           */
-          target: {};
+          target: DeskTarget5;
           /**
            * A named session; omitted means the connection's implicit session.
            */
@@ -345507,10 +345567,7 @@ export type DeskAction =
             x?: number;
             y?: number;
           };
-          /**
-           * drag: the drop link.desk-target@1.
-           */
-          to?: {};
+          to?: DeskTarget6;
           /**
            * select: the option's name or value.
            */
@@ -345532,7 +345589,74 @@ export type DeskAction =
            */
           frames?: {
             at_ms: number;
-            step: {};
+            /**
+             * A timeline frame's step: any act but timeline (no timeline inside a timeline), with its own target.
+             */
+            step: {
+              act:
+                | "click"
+                | "type"
+                | "press"
+                | "hotkey"
+                | "scroll"
+                | "drag"
+                | "set_value"
+                | "select"
+                | "invoke"
+                | "paste"
+                | "hover"
+                | "pen";
+              target: DeskTarget7;
+              /**
+               * click, drag.
+               */
+              button?: "left" | "right" | "middle";
+              /**
+               * click: 2 is a double click.
+               */
+              count?: number;
+              /**
+               * type, paste, set_value.
+               */
+              text?: string;
+              /**
+               * press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key).
+               *
+               * @minItems 1
+               * @maxItems 8
+               */
+              keys?:
+                | [string]
+                | [string, string]
+                | [string, string, string]
+                | [string, string, string, string]
+                | [string, string, string, string, string]
+                | [string, string, string, string, string, string]
+                | [string, string, string, string, string, string, string]
+                | [string, string, string, string, string, string, string, string];
+              /**
+               * scroll, in lines.
+               */
+              delta?: {
+                x?: number;
+                y?: number;
+              };
+              to?: DeskTarget8;
+              /**
+               * select: the option's name or value.
+               */
+              option?: string;
+              /**
+               * invoke: the element action to run (one of the element's actions).
+               */
+              action?: string;
+              /**
+               * pen: [x, y, pressure?] in the target's base.
+               *
+               * @maxItems 2000
+               */
+              points?: [number, number] | [number, number, number][];
+            };
           }[];
           /**
            * Refuse (background_unavailable) rather than take the person's foreground, cursor or clipboard.
@@ -345556,7 +345680,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345572,7 +345696,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345586,7 +345710,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345602,7 +345726,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345616,7 +345740,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345630,7 +345754,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345646,7 +345770,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345660,7 +345784,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345674,7 +345798,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345688,7 +345812,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345704,7 +345828,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345718,7 +345842,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345732,7 +345856,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345746,7 +345870,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345760,7 +345884,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345776,7 +345900,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345790,7 +345914,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345804,7 +345928,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345818,7 +345942,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345832,7 +345956,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345846,7 +345970,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345862,7 +345986,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345876,7 +346000,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345890,7 +346014,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345904,7 +346028,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345918,7 +346042,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345932,7 +346056,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345946,7 +346070,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345962,7 +346086,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345976,7 +346100,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345990,7 +346114,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346004,7 +346128,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346018,7 +346142,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346032,7 +346156,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346046,7 +346170,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346060,7 +346184,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346081,10 +346205,7 @@ export type DeskAction =
             | "hover"
             | "pen"
             | "timeline";
-          /**
-           * A link.desk-target@1.
-           */
-          target: {};
+          target: DeskTarget5;
           /**
            * A named session; omitted means the connection's implicit session.
            */
@@ -346123,10 +346244,7 @@ export type DeskAction =
             x?: number;
             y?: number;
           };
-          /**
-           * drag: the drop link.desk-target@1.
-           */
-          to?: {};
+          to?: DeskTarget6;
           /**
            * select: the option's name or value.
            */
@@ -346148,7 +346266,74 @@ export type DeskAction =
            */
           frames?: {
             at_ms: number;
-            step: {};
+            /**
+             * A timeline frame's step: any act but timeline (no timeline inside a timeline), with its own target.
+             */
+            step: {
+              act:
+                | "click"
+                | "type"
+                | "press"
+                | "hotkey"
+                | "scroll"
+                | "drag"
+                | "set_value"
+                | "select"
+                | "invoke"
+                | "paste"
+                | "hover"
+                | "pen";
+              target: DeskTarget7;
+              /**
+               * click, drag.
+               */
+              button?: "left" | "right" | "middle";
+              /**
+               * click: 2 is a double click.
+               */
+              count?: number;
+              /**
+               * type, paste, set_value.
+               */
+              text?: string;
+              /**
+               * press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key).
+               *
+               * @minItems 1
+               * @maxItems 8
+               */
+              keys?:
+                | [string]
+                | [string, string]
+                | [string, string, string]
+                | [string, string, string, string]
+                | [string, string, string, string, string]
+                | [string, string, string, string, string, string]
+                | [string, string, string, string, string, string, string]
+                | [string, string, string, string, string, string, string, string];
+              /**
+               * scroll, in lines.
+               */
+              delta?: {
+                x?: number;
+                y?: number;
+              };
+              to?: DeskTarget8;
+              /**
+               * select: the option's name or value.
+               */
+              option?: string;
+              /**
+               * invoke: the element action to run (one of the element's actions).
+               */
+              action?: string;
+              /**
+               * pen: [x, y, pressure?] in the target's base.
+               *
+               * @maxItems 2000
+               */
+              points?: [number, number] | [number, number, number][];
+            };
           }[];
           /**
            * Refuse (background_unavailable) rather than take the person's foreground, cursor or clipboard.
@@ -346172,7 +346357,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346188,7 +346373,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346202,7 +346387,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346218,7 +346403,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346232,7 +346417,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346246,7 +346431,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346262,7 +346447,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346276,7 +346461,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346290,7 +346475,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346304,7 +346489,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346320,7 +346505,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346334,7 +346519,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346348,7 +346533,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346362,7 +346547,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346376,7 +346561,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346392,7 +346577,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346406,7 +346591,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346420,7 +346605,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346434,7 +346619,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346448,7 +346633,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346462,7 +346647,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346478,7 +346663,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346492,7 +346677,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346506,7 +346691,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346520,7 +346705,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346534,7 +346719,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346548,7 +346733,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346562,7 +346747,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346578,7 +346763,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346592,7 +346777,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346606,7 +346791,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346620,7 +346805,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346634,7 +346819,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346648,7 +346833,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346662,7 +346847,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346676,7 +346861,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: {};
+                  target?: DeskTarget4;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346788,9 +346973,17 @@ export type DeskReceipt = {
   /**
    * A batch: one receipt per step that ran, in order (each a link.desk-receipt@1 without steps).
    *
+   * @minItems 1
    * @maxItems 50
    */
-  steps?: {}[];
+  steps?: [
+    DeskReceipt & {
+      [k: string]: unknown | undefined;
+    },
+    ...(DeskReceipt & {
+      [k: string]: unknown | undefined;
+    })[]
+  ];
 };
 
 /** link.desk-session@1.0.0 (owner: link) */
