@@ -1,0 +1,28 @@
+{
+  "state_id": "state-3",
+  "kind": "diff",
+  "epoch": 3,
+  "since": 2,
+  "root": {
+    "id": "window-1",
+    "type": "window",
+    "title": "Fictional notes",
+    "app": "fixture.notes",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 480
+    }
+  },
+  "elements": [
+    {
+      "token": "item-2",
+      "role": "button",
+      "name": "Save"
+    }
+  ],
+  "removed": [
+    "item-1"
+  ]
+}

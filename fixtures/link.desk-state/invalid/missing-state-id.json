@@ -1,0 +1,17 @@
+{
+  "kind": "full",
+  "epoch": 2,
+  "root": {
+    "id": "window-1",
+    "type": "window",
+    "title": "Fictional notes",
+    "app": "fixture.notes",
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 480
+    }
+  },
+  "elements": []
+}

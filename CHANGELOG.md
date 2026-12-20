@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 0.481.0 — 2026-12-19
+
+- Register six first-party desk.v1 contracts (agent systems plan 5.2): `link.desk-target@1`,
+  `link.desk-state@1`, `link.desk-action@1`, `link.desk-receipt@1`,
+  `link.desk-session@1` and `link.desk-presence@1`. These define the wire shapes;
+  they do not change Link, Actor or Computer runtime behavior or replace `common.control-lease@1`.
+
 ## 0.480.0 — 2026-12-19
 
 - chat.archive-request@1: the message ref (`id`) accepts `l<id>`, a relay log message, as Chat's GET /api/v1/archive/messages/:id already does (0.479.0 added the refs to messages but not to the request).

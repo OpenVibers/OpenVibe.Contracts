@@ -11755,6 +11755,60 @@
       "status": "active"
     },
     {
+      "id": "link.desk-target",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/desk-target.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "link.desk-state",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/desk-state.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "link.desk-action",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/desk-action.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "link.desk-receipt",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/desk-receipt.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "link.desk-session",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/desk-session.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "link.desk-presence",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/desk-presence.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "agent.directory-entry",
       "version": "1.0.0",
       "owner": "network",
