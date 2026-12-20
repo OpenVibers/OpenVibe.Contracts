@@ -412425,3 +412425,43 @@ export interface AiActivitySummary {
     count: "a few" | number;
   }[];
 }
+
+/** network.analytics-ingest-batch@1.0.0 (owner: network) */
+/**
+ * network.analytics-ingest-batch@1: the body of POST /api/v1/analytics/ingest on OpenVibe.Network (capability network.analytics.ingest, implemented by OpenVibe.Network's /api/v1/analytics/ingest). One service submits 1 to 100 of its own finished-request analytics events, all or nothing, for its approved canonical sites. Every event carries the complete bounded request shape: route templates (never a requested URL or query), rotating hashed visitor/session pseudonyms, coarse client/device classes and at most allowlisted UTM tags; never a raw IP address, user agent, cookie, request body or other header. anonymous is true for DNT/Sec-GPC requests and then visitor, session, account, referrer_host and utm must be empty; otherwise the event may carry an active person subject in account when the service has trusted signed association. The receiver checks the send time against its 30-day-to-five-minute acceptance window, the signed service's site allowlist, duplicate event ids and the source/site mapping.
+ */
+export interface NetworkAnalyticsIngestBatch {
+  /**
+   * The request events of this batch. A batch is validated whole and stored atomically; a duplicate id is acknowledged without advancing any count.
+   *
+   * @minItems 1
+   * @maxItems 100
+   */
+  events: [
+    {
+      [k: string]: unknown | undefined;
+    },
+    ...{
+      [k: string]: unknown | undefined;
+    }[]
+  ];
+}
+
+/** network.analytics-ingest-result@1.0.0 (owner: network) */
+/**
+ * network.analytics-ingest-result@1: the 202 answer of POST /api/v1/analytics/ingest on OpenVibe.Network (capability network.analytics.ingest). A receipt is scoped to the authenticated service and write-once event id; accepted events are committed atomically with their rollups, duplicates never advance counts, and dropped events are those whose asserted person subject is absent, folded or deleted. Refusals are JSON { error } (400 analytics.invalid_batch, 401 analytics.service_token_required, 403 analytics.source_denied or analytics.site_denied, 413 analytics.batch_too_large, 415 analytics.json_required, 429 analytics.rate_limited, 503 analytics.unavailable).
+ */
+export interface NetworkAnalyticsIngestResult {
+  /**
+   * New events committed in this batch (at most 100).
+   */
+  accepted: number;
+  /**
+   * Events whose id the authenticated service already had acknowledged; they change no count.
+   */
+  duplicates: number;
+  /**
+   * Events discarded because their asserted account subject is absent, folded or deleted.
+   */
+  dropped: number;
+}

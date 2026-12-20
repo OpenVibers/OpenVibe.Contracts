@@ -13,5 +13,7 @@
   "events": [],
   "implementedBy": [
     "POST /api/v1/analytics/ingest"
-  ]
+  ],
+  "inputSchema": "network.analytics-ingest-batch@1",
+  "outputSchema": "network.analytics-ingest-result@1"
 }

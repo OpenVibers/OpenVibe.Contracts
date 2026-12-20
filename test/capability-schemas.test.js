@@ -35,4 +35,6 @@ assert.ok(ingest && ingest.owner === 'network' && ingest.status === 'active' && 
 assert.deepStrictEqual(ingest.implementedBy, ['POST /api/v1/analytics/ingest'], 'the P1 ingest route is named');
 assert.ok(contracts.services.get('network').capabilities.includes('network.analytics.ingest'),
     'the Network service manifest lists network.analytics.ingest');
+assert.strictEqual(ingest.inputSchema, 'network.analytics-ingest-batch@1', 'the ingest batch input schema is named');
+assert.strictEqual(ingest.outputSchema, 'network.analytics-ingest-result@1', 'the ingest result output schema is named');
 console.log(`capability schemas: ${complete}/${active} active capabilities complete; ${gaps.size} recorded gap(s)`);

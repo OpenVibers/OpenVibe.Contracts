@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.483.0 — 2026-12-20
+
+- Add `network.analytics-ingest-batch@1` (the bounded 1–100 event batch body of POST /api/v1/analytics/ingest: route templates, rotating visitor/session pseudonyms, coarse request facts, no raw IP/UA/URL/query/body, anonymous requests with no identity) and `network.analytics-ingest-result@1` (`{ accepted, duplicates, dropped }` 202 receipt), completing the `network.analytics.ingest` capability's input and output schemas and removing its recorded schema gap.
+
 ## 0.482.0 — 2026-12-20
 
 - Register the active internal `network.analytics.ingest` capability (plan-analytics-1219 P1, turning it on): first-party service tokens for POST /api/v1/analytics/ingest, audience openvibe.network, explicit per-service grants and deployment source/site allowlist; no schema yet (recorded in compatibility/capability-schema-gaps.json).
