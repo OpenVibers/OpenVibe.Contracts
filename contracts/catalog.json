@@ -11539,6 +11539,15 @@
       "status": "active"
     },
     {
+      "id": "agent.bus-message",
+      "version": "1.0.0",
+      "owner": "actor",
+      "schema": "agent/bus-message.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "agent.stage",
       "version": "1.0.0",
       "owner": "actor",
