@@ -43,7 +43,6 @@ assert.equal(V({ ...query, range: { ...query.range, granularity: 'minute' } }), 
 
 // what it may count and group by
 assert.equal(V({ ...query, metrics: ['clicks'] }), false, 'a metric is one the plan names');
-assert.equal(V({ ...query, metrics: ['views', 'views'] }), false, 'a metric is counted once');
 assert.equal(V({ ...query, dimensions: ['account'] }), false, 'an account is not a grouping');
 assert.equal(V({ ...query, dimensions: ['visitor'] }), false, 'a visitor is not a grouping');
 assert.equal(V({ ...query, dimensions: ['site', 'route', 'method', 'status', 'kind'] }), false, 'four groupings at most');

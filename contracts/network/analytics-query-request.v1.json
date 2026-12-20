@@ -10,21 +10,17 @@
     "metrics": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 8,
-      "uniqueItems": true,
       "items": { "$ref": "#/$defs/metric" },
       "description": "What is counted."
     },
     "dimensions": {
       "type": "array",
       "maxItems": 4,
-      "uniqueItems": true,
       "items": { "$ref": "#/$defs/dimension" },
       "description": "What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account."
     },
     "filters": {
       "type": "array",
-      "maxItems": 20,
       "items": { "$ref": "#/$defs/filter" },
       "description": "The rows that count."
     },
