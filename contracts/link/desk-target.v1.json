@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/link/desk-target.v1.json",
+  "title": "DeskTarget",
+  "description": "link.desk-target@1 (desk.v1, agent systems plan 5.2): what an action or an observation is aimed at, exactly one of a window, a browser page, an element token from a state, a point, or a terminal. A point names its coordinate base; a base that no longer matches the window fails closed (refusal stale_state), never guessed.",
+  "type": "object",
+  "additionalProperties": false,
+  "minProperties": 1,
+  "maxProperties": 1,
+  "properties": {
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["machine", "pid", "window_id"],
+      "properties": {
+        "machine": { "type": "string", "minLength": 1, "maxLength": 120, "description": "The Link machine id (lnk_…) the window is on." },
+        "pid": { "type": "integer", "minimum": 0, "description": "The owning process." },
+        "window_id": { "type": "string", "minLength": 1, "maxLength": 120, "description": "The platform's window handle as text (HWND, CGWindowID, X11/Wayland id)." }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["browser", "target_id"],
+      "properties": {
+        "browser": { "type": "string", "minLength": 1, "maxLength": 80, "description": "The browser instance the desk drives (its own id)." },
+        "target_id": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The page's DevTools target id." }
+      }
+    },
+    "element": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "An element token from a state (link.desk-state@1). Tokens die with their session (5 minutes idle) and are refused as stale_element after the element changed."
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "x", "y"],
+      "properties": {
+        "base": { "enum": ["window", "screen", "normalized1000"], "description": "window: pixels in the target window's client area at state_id; screen: physical screen pixels; normalized1000: 0-1000 across the window." },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "state_id": { "type": "string", "maxLength": 120, "description": "The state the coordinates were read from; required for base window, so a moved or resized window fails closed." }
+      },
+      "if": { "properties": { "base": { "const": "window" } } },
+      "then": { "required": ["state_id"] }
+    },
+    "terminal": { "type": "string", "minLength": 1, "maxLength": 120, "description": "A terminal the desk exposes (its id)." }
+  }
+}

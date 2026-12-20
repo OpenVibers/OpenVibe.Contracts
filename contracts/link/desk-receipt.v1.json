@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/link/desk-receipt.v1.json",
+  "title": "DeskReceipt",
+  "description": "link.desk-receipt@1 (desk.v1, plan 5.2 Receipt): what one mutation did, for every action and every batch step. outcome says how sure the desk is; a refusal carries its code and a recovery hint, and nothing happened; escalation recommends the least intrusive way that would work; the side-effect flags say whether the person's cursor, foreground or clipboard were touched.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["outcome", "duration_ms"],
+  "properties": {
+    "outcome": { "enum": ["confirmed", "unverifiable", "suspected_noop", "partial", "refused"], "description": "confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal)." },
+    "verified": { "type": "boolean", "description": "Whether the expect postconditions (or the desk's own check) held." },
+    "transport": { "enum": ["uia", "ax", "atspi", "cdp", "wm_msg", "skylight_pid", "cgevent_pid", "xtest_seat", "libei", "uinput", "sendinput", "none"], "description": "How the action reached the app." },
+    "background_safe": { "type": "boolean", "description": "Done without the person's foreground, cursor or clipboard." },
+    "cursor_moved": { "type": "boolean" },
+    "foreground_changed": { "type": "boolean" },
+    "clipboard_disturbed": { "type": "boolean" },
+    "frames": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "before": { "type": "string", "maxLength": 200 }, "after": { "type": "string", "maxLength": 200 } },
+      "description": "Frame ids before and after, when the desk captured them."
+    },
+    "state_id": { "type": "string", "maxLength": 120, "description": "The state the desk observed after acting, when it did." },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "escalation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recommended", "reason"],
+      "properties": {
+        "recommended": { "enum": ["pixel", "page", "foreground", "own_space"], "description": "pixel: coordinates on the window; page: the browser page's own protocol; foreground: take the foreground (asks the person); own_space: a desk of the agent's own." },
+        "reason": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "hint"],
+      "properties": {
+        "code": { "enum": ["stale_element", "stale_state", "target_lost", "target_ambiguous", "target_occluded", "skipped_minimized", "background_unavailable", "no_route", "self_target_blocked", "uipi_blocked", "foreground_required", "consent_required", "user_control", "control_denied", "session_owned_by_other", "session_ended", "policy_denied", "budget_exhausted"] },
+        "hint": { "type": "string", "minLength": 1, "maxLength": 300, "description": "What to do next (observe again; pick one of the named candidates; ask the person; …)." },
+        "candidates": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 120 }, "description": "target_ambiguous: the element tokens that matched." }
+      }
+    },
+    "steps": { "type": "array", "maxItems": 50, "items": { "type": "object" }, "description": "A batch: one receipt per step that ran, in order (each a link.desk-receipt@1 without steps)." }
+  },
+  "allOf": [
+    { "if": { "properties": { "outcome": { "const": "refused" } } }, "then": { "required": ["refusal"] } },
+    { "if": { "properties": { "outcome": { "const": "partial" } } }, "then": { "required": ["steps"] } }
+  ]
+}

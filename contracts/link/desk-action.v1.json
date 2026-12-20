@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/link/desk-action.v1.json",
+  "title": "DeskAction",
+  "description": "link.desk-action@1 (desk.v1, plan 5.2 Act): one mutation, or a batch of 1-50 that stops at the first failure, navigation or dialog. Each step may carry expect postconditions the desk checks before it reports confirmed. The target is link.desk-target@1. Every action answers with a link.desk-receipt@1.",
+  "oneOf": [
+    { "$ref": "#/$defs/step" },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["batch"],
+      "properties": {
+        "batch": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/step" } },
+        "session": { "type": "string", "maxLength": 120 }
+      }
+    }
+  ],
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["act", "target"],
+      "properties": {
+        "act": { "enum": ["click", "type", "press", "hotkey", "scroll", "drag", "set_value", "select", "invoke", "paste", "hover", "pen", "timeline"] },
+        "target": { "type": "object", "description": "A link.desk-target@1." },
+        "session": { "type": "string", "maxLength": 120, "description": "A named session; omitted means the connection's implicit session." },
+        "button": { "enum": ["left", "right", "middle"], "description": "click, drag." },
+        "count": { "type": "integer", "minimum": 1, "maximum": 3, "description": "click: 2 is a double click." },
+        "text": { "type": "string", "maxLength": 20000, "description": "type, paste, set_value." },
+        "keys": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 24 }, "description": "press (one key), hotkey (a chord: ctrl, shift, alt, meta, then the key)." },
+        "delta": { "type": "object", "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" } }, "description": "scroll, in lines." },
+        "to": { "type": "object", "description": "drag: the drop link.desk-target@1." },
+        "option": { "type": "string", "maxLength": 500, "description": "select: the option's name or value." },
+        "action": { "type": "string", "maxLength": 40, "description": "invoke: the element action to run (one of the element's actions)." },
+        "points": { "type": "array", "maxItems": 2000, "items": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number" } }, "description": "pen: [x, y, pressure?] in the target's base." },
+        "frames": { "type": "array", "maxItems": 500, "items": { "type": "object", "additionalProperties": false, "required": ["at_ms", "step"], "properties": { "at_ms": { "type": "integer", "minimum": 0 }, "step": { "type": "object" } } }, "description": "timeline: steps at set times from the start (a recorded gesture)." },
+        "background_only": { "type": "boolean", "default": true, "description": "Refuse (background_unavailable) rather than take the person's foreground, cursor or clipboard." },
+        "expect": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["check"],
+            "properties": {
+              "check": { "enum": ["value_is", "focused", "exists", "gone", "state_has", "url_matches", "title_matches", "text_visible"] },
+              "target": { "type": "object" },
+              "value": { "type": "string", "maxLength": 2000 },
+              "within_ms": { "type": "integer", "minimum": 0, "maximum": 30000, "default": 2000 }
+            }
+          },
+          "description": "Postconditions: all must hold for outcome confirmed."
+        }
+      }
+    }
+  }
+}
