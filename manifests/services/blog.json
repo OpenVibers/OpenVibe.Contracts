@@ -65,7 +65,8 @@
     "blog.schedule.failed",
     "blog.index_document.upserted",
     "blog.index_document.deleted",
-    "blog.moderation.action"
+    "blog.moderation.action",
+    "ai.activity"
   ],
   "eventsConsumed": [
     "network.account.export_requested",
