@@ -130151,6 +130151,235 @@
         }
       }
     },
+    "agent.bus-message": {
+      "version": "1.0.0",
+      "owner": "actor",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/agent/bus-message.v1.json",
+        "title": "AgentBusMessage",
+        "description": "agent.bus-message@1: one line of the agents' bus (ovbus): an envelope with the message type and that type's fields. The bus store keeps one message per line; the relay delivers it to the agent it names.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "at",
+          "from",
+          "to",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(han|ask|ans|rev|blo|bea|cla)_[0-9a-f]{8}$",
+            "description": "The message id: the type's three letters and eight hex digits, the ids the bus CLI hands out."
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "description": "When it was posted (seconds since the epoch, with milliseconds)."
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Who sent it: an agent name, or expert:AREA on a question to a field."
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Who it is for: an agent name, all, or expert:AREA."
+          },
+          "type": {
+            "enum": [
+              "handoff",
+              "ask",
+              "answer",
+              "review",
+              "blocker",
+              "beacon",
+              "claim"
+            ],
+            "description": "The kind of message. A hand-off carries the context pack, a question is answered by id, a review request is answered with a verdict, a blocker runs on an escalation clock, a beacon says what an agent is doing now, a claim takes a path."
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "A hand-off: what the other agent is asked to do."
+          },
+          "done": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "A hand-off: what is already done."
+          },
+          "open": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "A hand-off: what is still open."
+          },
+          "next": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "A hand-off: the next step."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "description": "A hand-off: the paths it is about."
+          },
+          "pr": {
+            "type": "string",
+            "pattern": "^(OpenVibe[.-][A-Za-z.]+|OpenRestream|[A-Z][A-Za-z.]+)#[0-9]+$",
+            "description": "The pull request it is about, as Repo#N."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "The words: a question, an answer, a blocker or a beacon."
+          },
+          "ask": {
+            "type": "string",
+            "description": "An answer: the question it answers."
+          },
+          "blocker": {
+            "type": "string",
+            "description": "An answer: the blocker it clears."
+          },
+          "review": {
+            "type": "string",
+            "description": "An answer: the review request it answers."
+          },
+          "focus": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "A review request: what the reviewer should look at."
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A claim: the repository."
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "description": "A claim: the paths taken."
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600,
+            "description": "A claim: how long the claim holds."
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "A claim: what the claim is for."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "handoff"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "required": [
+                "goal",
+                "next"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "ask",
+                    "blocker",
+                    "beacon",
+                    "answer"
+                  ]
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "required": [
+                "text"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "answer"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ask"
+                  ]
+                },
+                {
+                  "required": [
+                    "blocker"
+                  ]
+                },
+                {
+                  "required": [
+                    "review"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "claim"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "required": [
+                "repo",
+                "paths"
+              ]
+            }
+          }
+        ]
+      }
+    },
     "agent.stage": {
       "version": "1.0.0",
       "owner": "actor",
