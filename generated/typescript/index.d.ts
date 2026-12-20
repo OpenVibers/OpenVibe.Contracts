@@ -344845,6 +344845,9 @@ export type DeskAction =
         | "hover"
         | "pen"
         | "timeline";
+      /**
+       * A link.desk-target@1.
+       */
       target: DeskTarget;
       /**
        * A named session; omitted means the connection's implicit session.
@@ -344884,7 +344887,10 @@ export type DeskAction =
         x?: number;
         y?: number;
       };
-      to?: DeskTarget1;
+      /**
+       * drag: the drop link.desk-target@1.
+       */
+      to?: DeskTarget;
       /**
        * select: the option's name or value.
        */
@@ -344923,7 +344929,10 @@ export type DeskAction =
             | "paste"
             | "hover"
             | "pen";
-          target: DeskTarget2;
+          /**
+           * A link.desk-target@1.
+           */
+          target: DeskTarget;
           /**
            * click, drag.
            */
@@ -344958,7 +344967,10 @@ export type DeskAction =
             x?: number;
             y?: number;
           };
-          to?: DeskTarget3;
+          /**
+           * drag: the drop link.desk-target@1.
+           */
+          to?: DeskTarget;
           /**
            * select: the option's name or value.
            */
@@ -344997,7 +345009,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             }
@@ -345013,7 +345025,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345027,7 +345039,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             }
@@ -345043,7 +345055,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345057,7 +345069,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345071,7 +345083,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             }
@@ -345087,7 +345099,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345101,7 +345113,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345115,7 +345127,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345129,7 +345141,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             }
@@ -345145,7 +345157,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345159,7 +345171,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345173,7 +345185,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345187,7 +345199,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345201,7 +345213,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             }
@@ -345217,7 +345229,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345231,7 +345243,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345245,7 +345257,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345259,7 +345271,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345273,7 +345285,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345287,7 +345299,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             }
@@ -345303,7 +345315,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345317,7 +345329,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345331,7 +345343,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345345,7 +345357,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345359,7 +345371,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345373,7 +345385,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345387,7 +345399,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             }
@@ -345403,7 +345415,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345417,7 +345429,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345431,7 +345443,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345445,7 +345457,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345459,7 +345471,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345473,7 +345485,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345487,7 +345499,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             },
@@ -345501,7 +345513,7 @@ export type DeskAction =
                 | "url_matches"
                 | "title_matches"
                 | "text_visible";
-              target?: DeskTarget4;
+              target?: DeskTarget;
               value?: string;
               within_ms?: number;
             }
@@ -345528,7 +345540,10 @@ export type DeskAction =
             | "hover"
             | "pen"
             | "timeline";
-          target: DeskTarget5;
+          /**
+           * A link.desk-target@1.
+           */
+          target: DeskTarget;
           /**
            * A named session; omitted means the connection's implicit session.
            */
@@ -345567,7 +345582,10 @@ export type DeskAction =
             x?: number;
             y?: number;
           };
-          to?: DeskTarget6;
+          /**
+           * drag: the drop link.desk-target@1.
+           */
+          to?: DeskTarget;
           /**
            * select: the option's name or value.
            */
@@ -345606,7 +345624,10 @@ export type DeskAction =
                 | "paste"
                 | "hover"
                 | "pen";
-              target: DeskTarget7;
+              /**
+               * A link.desk-target@1.
+               */
+              target: DeskTarget;
               /**
                * click, drag.
                */
@@ -345641,7 +345662,10 @@ export type DeskAction =
                 x?: number;
                 y?: number;
               };
-              to?: DeskTarget8;
+              /**
+               * drag: the drop link.desk-target@1.
+               */
+              to?: DeskTarget;
               /**
                * select: the option's name or value.
                */
@@ -345680,7 +345704,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345696,7 +345720,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345710,7 +345734,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345726,7 +345750,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345740,7 +345764,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345754,7 +345778,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345770,7 +345794,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345784,7 +345808,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345798,7 +345822,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345812,7 +345836,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345828,7 +345852,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345842,7 +345866,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345856,7 +345880,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345870,7 +345894,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345884,7 +345908,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345900,7 +345924,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345914,7 +345938,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345928,7 +345952,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345942,7 +345966,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345956,7 +345980,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -345970,7 +345994,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -345986,7 +346010,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346000,7 +346024,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346014,7 +346038,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346028,7 +346052,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346042,7 +346066,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346056,7 +346080,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346070,7 +346094,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346086,7 +346110,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346100,7 +346124,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346114,7 +346138,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346128,7 +346152,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346142,7 +346166,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346156,7 +346180,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346170,7 +346194,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346184,7 +346208,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346205,7 +346229,10 @@ export type DeskAction =
             | "hover"
             | "pen"
             | "timeline";
-          target: DeskTarget5;
+          /**
+           * A link.desk-target@1.
+           */
+          target: DeskTarget;
           /**
            * A named session; omitted means the connection's implicit session.
            */
@@ -346244,7 +346271,10 @@ export type DeskAction =
             x?: number;
             y?: number;
           };
-          to?: DeskTarget6;
+          /**
+           * drag: the drop link.desk-target@1.
+           */
+          to?: DeskTarget;
           /**
            * select: the option's name or value.
            */
@@ -346283,7 +346313,10 @@ export type DeskAction =
                 | "paste"
                 | "hover"
                 | "pen";
-              target: DeskTarget7;
+              /**
+               * A link.desk-target@1.
+               */
+              target: DeskTarget;
               /**
                * click, drag.
                */
@@ -346318,7 +346351,10 @@ export type DeskAction =
                 x?: number;
                 y?: number;
               };
-              to?: DeskTarget8;
+              /**
+               * drag: the drop link.desk-target@1.
+               */
+              to?: DeskTarget;
               /**
                * select: the option's name or value.
                */
@@ -346357,7 +346393,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346373,7 +346409,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346387,7 +346423,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346403,7 +346439,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346417,7 +346453,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346431,7 +346467,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346447,7 +346483,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346461,7 +346497,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346475,7 +346511,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346489,7 +346525,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346505,7 +346541,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346519,7 +346555,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346533,7 +346569,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346547,7 +346583,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346561,7 +346597,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346577,7 +346613,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346591,7 +346627,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346605,7 +346641,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346619,7 +346655,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346633,7 +346669,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346647,7 +346683,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346663,7 +346699,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346677,7 +346713,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346691,7 +346727,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346705,7 +346741,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346719,7 +346755,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346733,7 +346769,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346747,7 +346783,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
@@ -346763,7 +346799,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346777,7 +346813,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346791,7 +346827,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346805,7 +346841,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346819,7 +346855,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346833,7 +346869,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346847,7 +346883,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 },
@@ -346861,7 +346897,7 @@ export type DeskAction =
                     | "url_matches"
                     | "title_matches"
                     | "text_visible";
-                  target?: DeskTarget4;
+                  target?: DeskTarget;
                   value?: string;
                   within_ms?: number;
                 }
