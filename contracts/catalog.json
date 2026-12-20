@@ -12626,6 +12626,24 @@
       "visibility": "public",
       "compatibility": "backward",
       "status": "active"
+    },
+    {
+      "id": "media.transcript.ready",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.transcript.ready.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.moment.created",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.moment.created.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
     }
   ]
 }

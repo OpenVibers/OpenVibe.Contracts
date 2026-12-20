@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.481.0 — 2026-12-19
+
+- Define the planned internal `media.transcript.ready@1` and `media.moment.created@1` Media event payloads for authorized consumers (timed transcript/caption readiness and created highlight moments): canonical media facts only, never words, speakers, URLs or raw signals.
+
 ## 0.480.0 — 2026-12-19
 
 - chat.archive-request@1: the message ref (`id`) accepts `l<id>`, a relay log message, as Chat's GET /api/v1/archive/messages/:id already does (0.479.0 added the refs to messages but not to the request).
