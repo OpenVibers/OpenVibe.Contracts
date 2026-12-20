@@ -10480,6 +10480,15 @@
       "status": "active"
     },
     {
+      "id": "live.agent-stream-state",
+      "version": "3.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-state.v3.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "live.agent-stream-curtain-request",
       "version": "1.0.0",
       "owner": "live",
