@@ -9760,6 +9760,24 @@
       "status": "active"
     },
     {
+      "id": "bench.model-optout",
+      "version": "1.0.0",
+      "owner": "bench",
+      "schema": "bench/model-optout.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "bench.model-optout-request",
+      "version": "1.0.0",
+      "owner": "bench",
+      "schema": "bench/model-optout-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "bench.judgement",
       "version": "1.0.0",
       "owner": "bench",
@@ -9868,6 +9886,15 @@
       "status": "active"
     },
     {
+      "id": "report.ai-usage-result",
+      "version": "2.0.0",
+      "owner": "report",
+      "schema": "report/ai-usage-result.v2.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "report.ai-usage-me-result",
       "version": "1.0.0",
       "owner": "report",
@@ -9881,6 +9908,15 @@
       "version": "2.0.0",
       "owner": "report",
       "schema": "report/ai-usage-me-result.v2.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "report.ai-usage-me-result",
+      "version": "3.0.0",
+      "owner": "report",
+      "schema": "report/ai-usage-me-result.v3.json",
       "visibility": "public",
       "compatibility": "backward",
       "status": "active"

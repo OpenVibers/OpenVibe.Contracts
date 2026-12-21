@@ -1040,6 +1040,7 @@ await assert.rejects(failing.getToken(), /401: invalid_client/);
 
 // ── Capability schemas (WS-C task 4): a ratchet over compatibility/capability-schema-gaps.json ──
 sub(path.join(__dirname, 'capability-schemas.test.js'));
+sub(path.join(__dirname, 'bench-model-optout.test.js'));
 
 // ── OpenAPI per service (WS-C task 6): generated/openapi valid, complete and up to date ──
 sub(path.join(__dirname, 'openapi.test.js'));
@@ -1055,6 +1056,7 @@ sub(path.join(__dirname, 'product-catalog.test.js'));
 sub(path.join(__dirname, 'zones.test.js'));
 // *.usage.recorded rollups are counts: only network, services and zone may consume one, never billing (T5 step 8).
 sub(path.join(__dirname, 'usage-topics.test.js'));
+sub(path.join(__dirname, 'report-ai-usage-effort.test.js'));
 sub(path.join(__dirname, 'billing-grace.test.js'));
 sub(path.join(__dirname, 'resources.test.js'));
 // The wait record (plan A2): a wait is a record, not a running loop.

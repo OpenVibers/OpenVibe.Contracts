@@ -3,6 +3,7 @@
 
 ## 0.483.0 — 2026-12-20
 
+- report.ai-usage-result@2 and report.ai-usage-me-result@3 (S10, Report#468): publish the effort group — effort rows carry `cost_per_call`; legacy groups, totals and `by_paid_by` keep the v1/v2 shapes, and the old majors are unchanged.
 - Add `network.analytics-ingest-batch@1` (the bounded 1–100 event batch body of POST /api/v1/analytics/ingest: route templates, rotating visitor/session pseudonyms, coarse request facts, no raw IP/UA/URL/query/body, anonymous requests with no identity) and `network.analytics-ingest-result@1` (`{ accepted, duplicates, dropped }` 202 receipt), completing the `network.analytics.ingest` capability's input and output schemas and removing its recorded schema gap.
 
 ## 0.482.0 — 2026-12-20
