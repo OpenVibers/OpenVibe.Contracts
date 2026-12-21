@@ -42,17 +42,25 @@ assert.equal(V({ buckets: [], totals: {} }), true, 'a measure the answer does no
 assert.equal(V({ buckets: [{ key: { site: 'blog' }, values: { events: 'many' } }], totals: {} }), false, 'a count is a number or nothing');
 assert.equal(V({ buckets: [{ key: { site: 'blog' }, values: { events: -1 } }], totals: {} }), false, 'a count is never negative');
 
-// the labels a row carries are canonical, never free text
+// the labels a row carries are canonical, never free text, and a label with no value is nothing
 assert.equal(V({ buckets: [{ key: { route: '/w/:space/:slug' }, values: {} }], totals: {} }), true, 'a route template');
 assert.equal(V({ buckets: [{ key: { route: '/' }, values: {} }], totals: {} }), true, 'the root path');
 assert.equal(V({ buckets: [{ key: { route: '' }, values: {} }], totals: {} }), false, 'a route is a path');
 assert.equal(V({ buckets: [{ key: { route: '/w/my space' }, values: {} }], totals: {} }), false, 'a route is not free text');
+assert.equal(V({ buckets: [{ key: { route: null }, values: {} }], totals: {} }), true, 'a request with no route template');
 assert.equal(V({ buckets: [{ key: { method: 'GET' }, values: {} }], totals: {} }), true, 'a method');
-assert.equal(V({ buckets: [{ key: { method: 'POST /admin' }, values: {} }], totals: {} }), false, 'a method is one the network answers with');
+assert.equal(V({ buckets: [{ key: { method: 'M-SEARCH' }, values: {} }], totals: {} }), true, 'and the rarer ones');
+assert.equal(V({ buckets: [{ key: { method: 'OTHER' }, values: {} }], totals: {} }), true, 'and the one the collector does not know');
+assert.equal(V({ buckets: [{ key: { method: 'POST /admin' }, values: {} }], totals: {} }), false, 'a method is a name, not a request');
 assert.equal(V({ buckets: [{ key: { country: 'DE' }, values: {} }], totals: {} }), true, 'a country by its code');
 assert.equal(V({ buckets: [{ key: { country: 'Deutschland' }, values: {} }], totals: {} }), false, 'a country is its two-letter code');
+assert.equal(V({ buckets: [{ key: { country: null }, values: {} }], totals: {} }), true, 'and nothing when the edge did not say');
 assert.equal(V({ buckets: [{ key: { referrer: 'news.example' }, values: {} }], totals: {} }), true, 'a referrer host');
 assert.equal(V({ buckets: [{ key: { referrer: 'https://news.example/post' }, values: {} }], totals: {} }), false, 'a referrer is a host, not a URL');
+assert.equal(V({ buckets: [{ key: { referrer: null }, values: {} }], totals: {} }), true, 'and nothing when the visit came from nowhere');
+assert.equal(V({ buckets: [{ key: { utm: 'launch' }, values: {} }], totals: {} }), true, 'a campaign');
+assert.equal(V({ buckets: [{ key: { utm: 'summer 2026' }, values: {} }], totals: {} }), false, 'a campaign is one word');
+assert.equal(V({ buckets: [{ key: { utm: null }, values: {} }], totals: {} }), true, 'and nothing when the visit came with none');
 assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' }, values: {} }], totals: {} }), false, 'a site is its own id');
 
 // the rows are bounded: as many as the query's limit asks for, a thousand at most

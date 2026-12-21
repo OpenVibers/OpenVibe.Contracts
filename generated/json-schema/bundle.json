@@ -35157,7 +35157,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/network/analytics-query-result.v1.json",
         "title": "NetworkAnalyticsQueryResult",
-        "description": "network.analytics-query-result@1 (plan-analytics-1219.md, module 7): the answer POST /v1/analytics/query gives. Aggregates only: counts and rates, never a person - no visitor id, no session id, no account, no address - and a count under five is hidden by the answer service, which answers null instead of the number. The buckets are the rows of the answer, one per group of the query's dimensions, and the totals are the same numbers over the whole range. The current day or hour is drawn on pace, never as finished.",
+        "description": "network.analytics-query-result@1 (plan-analytics-1219.md, module 7): the answer POST /v1/analytics/query gives. Aggregates only: counts and rates, never a person - no visitor id, no session id, no account, no address - and a count under five is hidden by the answer service, which answers null instead of the number. The buckets are the rows of the answer, one per group of the query's dimensions, and the totals are the same numbers over the whole range. The period that is still running is not in the answer: in_progress names it.",
         "type": "object",
         "required": [
           "buckets",
@@ -35199,7 +35199,7 @@
               "day",
               "hour"
             ],
-            "description": "The period of this answer that is still running: the answer carries the periods that are over, and a running one is named here so a reader knows what is not in it. The counts of a running period are on pace, never as finished. A period that is not named here is over. The week and the month are not periods this answer carries."
+            "description": "The period of this answer that is still running: the answer carries the periods that are over, so the running one is not in it and is named here - a reader that draws the answer knows what is missing and draws it on pace, never as finished. A period that is not named here is over. The week and the month are not periods this answer carries."
           },
           "next_cursor": {
             "type": "string",
@@ -35273,24 +35273,18 @@
                     "description": "The site the counts are from, by its own id (live, chat, media-hub)."
                   },
                   "route": {
-                    "type": "string",
-                    "minLength": 1,
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "maxLength": 200,
-                    "pattern": "^(/[A-Za-z0-9._~%+-]+|/:[A-Za-z][A-Za-z0-9_]*|/\\*)*/?$",
-                    "description": "The route template: a path of canonical segments (a word, a :parameter or a wildcard), never a path with anyone's data in it."
+                    "pattern": "^\\/[A-Za-z0-9_:/.*{}@+-]{0,199}$",
+                    "description": "The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template."
                   },
                   "method": {
                     "type": "string",
-                    "enum": [
-                      "GET",
-                      "POST",
-                      "PUT",
-                      "PATCH",
-                      "DELETE",
-                      "HEAD",
-                      "OPTIONS"
-                    ],
-                    "description": "The HTTP method, one of the ones the network answers with."
+                    "pattern": "^[A-Z][A-Z-]{0,19}$",
+                    "description": "The method, as the store keeps it: the name of an HTTP method, in capitals."
                   },
                   "status": {
                     "type": "integer",
@@ -35333,20 +35327,31 @@
                     "description": "The class of the device."
                   },
                   "referrer": {
-                    "type": "string",
-                    "maxLength": 120,
-                    "pattern": "^[A-Za-z0-9.-]+(:[0-9]{1,5})?$",
-                    "description": "The host the visit came from, and nothing else: a name and an optional port."
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 253,
+                    "pattern": "^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+                    "description": "The host the visit came from, as the store keeps it, and nothing when the visit came from nowhere."
                   },
                   "utm": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "maxLength": 120,
-                    "description": "The campaign the visit came with."
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_+-]{0,99}$",
+                    "description": "The campaign the visit came with, as the collector writes it: one allowlisted word. Nothing when the visit came with none."
                   },
                   "country": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 2,
                     "pattern": "^[A-Z]{2}$",
-                    "description": "The country the edge saw, by its two-letter code."
+                    "description": "The country the edge saw, by its two-letter code, and nothing when the edge did not say."
                   }
                 },
                 "description": "What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person."

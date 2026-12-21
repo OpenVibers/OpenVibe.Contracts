@@ -179966,7 +179966,7 @@ export interface MediaJobCancelledPayload {
 
 /** network.analytics-query-result@1.0.0 (owner: network) */
 /**
- * network.analytics-query-result@1 (plan-analytics-1219.md, module 7): the answer POST /v1/analytics/query gives. Aggregates only: counts and rates, never a person - no visitor id, no session id, no account, no address - and a count under five is hidden by the answer service, which answers null instead of the number. The buckets are the rows of the answer, one per group of the query's dimensions, and the totals are the same numbers over the whole range. The current day or hour is drawn on pace, never as finished.
+ * network.analytics-query-result@1 (plan-analytics-1219.md, module 7): the answer POST /v1/analytics/query gives. Aggregates only: counts and rates, never a person - no visitor id, no session id, no account, no address - and a count under five is hidden by the answer service, which answers null instead of the number. The buckets are the rows of the answer, one per group of the query's dimensions, and the totals are the same numbers over the whole range. The period that is still running is not in the answer: in_progress names it.
  */
 export interface NetworkAnalyticsQueryResult {
   /**
@@ -179992,13 +179992,13 @@ export interface NetworkAnalyticsQueryResult {
        */
       site?: string;
       /**
-       * The route template: a path of canonical segments (a word, a :parameter or a wildcard), never a path with anyone's data in it.
+       * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template.
        */
-      route?: string;
+      route?: string | null;
       /**
-       * The HTTP method, one of the ones the network answers with.
+       * The method, as the store keeps it: the name of an HTTP method, in capitals.
        */
-      method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
+      method?: string;
       /**
        * The status code.
        */
@@ -180016,17 +180016,17 @@ export interface NetworkAnalyticsQueryResult {
        */
       device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
       /**
-       * The host the visit came from, and nothing else: a name and an optional port.
+       * The host the visit came from, as the store keeps it, and nothing when the visit came from nowhere.
        */
-      referrer?: string;
+      referrer?: string | null;
       /**
-       * The campaign the visit came with.
+       * The campaign the visit came with, as the collector writes it: one allowlisted word. Nothing when the visit came with none.
        */
-      utm?: string;
+      utm?: string | null;
       /**
-       * The country the edge saw, by its two-letter code.
+       * The country the edge saw, by its two-letter code, and nothing when the edge did not say.
        */
-      country?: string;
+      country?: string | null;
     };
     /**
      * The counted measures in this row. A count under five is null: the number is not published.
@@ -180155,13 +180155,13 @@ export interface NetworkAnalyticsQueryResult {
          */
         site?: string;
         /**
-         * The route template: a path of canonical segments (a word, a :parameter or a wildcard), never a path with anyone's data in it.
+         * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template.
          */
-        route?: string;
+        route?: string | null;
         /**
-         * The HTTP method, one of the ones the network answers with.
+         * The method, as the store keeps it: the name of an HTTP method, in capitals.
          */
-        method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
+        method?: string;
         /**
          * The status code.
          */
@@ -180179,17 +180179,17 @@ export interface NetworkAnalyticsQueryResult {
          */
         device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
         /**
-         * The host the visit came from, and nothing else: a name and an optional port.
+         * The host the visit came from, as the store keeps it, and nothing when the visit came from nowhere.
          */
-        referrer?: string;
+        referrer?: string | null;
         /**
-         * The campaign the visit came with.
+         * The campaign the visit came with, as the collector writes it: one allowlisted word. Nothing when the visit came with none.
          */
-        utm?: string;
+        utm?: string | null;
         /**
-         * The country the edge saw, by its two-letter code.
+         * The country the edge saw, by its two-letter code, and nothing when the edge did not say.
          */
-        country?: string;
+        country?: string | null;
       };
       /**
        * The counted measures in this row. A count under five is null: the number is not published.
@@ -180227,7 +180227,7 @@ export interface NetworkAnalyticsQueryResult {
     }[];
   };
   /**
-   * The period of this answer that is still running: the answer carries the periods that are over, and a running one is named here so a reader knows what is not in it. The counts of a running period are on pace, never as finished. A period that is not named here is over. The week and the month are not periods this answer carries.
+   * The period of this answer that is still running: the answer carries the periods that are over, so the running one is not in it and is named here - a reader that draws the answer knows what is missing and draws it on pace, never as finished. A period that is not named here is over. The week and the month are not periods this answer carries.
    */
   in_progress?: "day" | "hour";
   /**
