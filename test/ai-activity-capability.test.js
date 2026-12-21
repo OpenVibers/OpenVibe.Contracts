@@ -60,7 +60,9 @@ assert.strictEqual(fits({ counts: { actions: 0 } }), false, 'a count of no work 
 assert.strictEqual(fits({ counts: { actions: 1, minutes: -1 } }), false, 'a negative count does not fit');
 assert.strictEqual(fits({ prompt: 'the prompt' }), false, 'free-form metadata does not fit');
 assert.strictEqual(fits({ actor: { subject_id: person } }), false, 'a person named without the consent switch does not fit');
-assert.strictEqual(fits({ actor: { subject_id: person, show_my_ai_activity: true } }), true, 'a consenting person fits');
+// The vocabulary allows a consenting subject. The publisher is stricter: OpenVibe.Events #523 refuses a named actor
+// at publish, so the consent naming never rides into the feed.
+assert.strictEqual(fits({ actor: { subject_id: person, show_my_ai_activity: true } }), true, 'a consenting person fits the contract');
 assert.strictEqual(fits({ kind: 'lending', actor: { subject_id: person, show_my_ai_activity: true } }), false, 'lending without the second switch does not fit');
 assert.strictEqual(fits({ kind: 'lending', actor: { subject_id: person, show_my_ai_activity: true, show_me_as_lender: true } }), true, 'lending with both switches fits');
 
