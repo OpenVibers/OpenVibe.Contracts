@@ -6,5 +6,15 @@
     "since": "2026-11-06T12:05:00.000Z",
     "reason": "password_field"
   },
-  "ends_at": "2026-11-06T13:00:00.000Z"
+  "ends_at": "2026-11-06T13:00:00.000Z",
+  "voice": {
+    "mode": "copilot",
+    "personality": "calm",
+    "voice": null,
+    "muted": false,
+    "own": false,
+    "own_consent_at": null,
+    "paused": null,
+    "message": null
+  }
 }
