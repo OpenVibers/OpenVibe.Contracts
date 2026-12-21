@@ -9,6 +9,13 @@
       ]
     },
     {
+      "id": "network.ai_activity.read",
+      "missing": [
+        "inputSchema",
+        "outputSchema"
+      ]
+    },
+    {
       "id": "network.analytics.ingest",
       "missing": [
         "inputSchema",
