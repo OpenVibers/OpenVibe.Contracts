@@ -3,7 +3,7 @@
     {
       "key": {
         "day": "2026-12-19",
-        "site": "openvibe.blog"
+        "site": "blog"
       },
       "values": {
         "events": 1204,
@@ -18,7 +18,7 @@
     {
       "key": {
         "day": "2026-12-19",
-        "site": "openvibe.chat"
+        "site": "chat"
       },
       "values": {
         "events": 86,
@@ -49,6 +49,7 @@
       "errors": 9
     }
   },
+  "in_progress": "day",
   "next_cursor": "eyJvIjoxMDB9",
   "truncated": false,
   "generated_at": "2026-12-20T08:00:00Z"

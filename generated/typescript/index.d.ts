@@ -179966,7 +179966,9 @@ export interface MediaJobCancelledPayload {
  */
 export interface NetworkAnalyticsQueryResult {
   /**
-   * The rows, one per group of the query's dimensions.
+   * The rows, one per group of the query's dimensions. As many rows as the query's limit asks for, a thousand at most.
+   *
+   * @maxItems 1000
    */
   buckets: {
     /**
@@ -179982,17 +179984,17 @@ export interface NetworkAnalyticsQueryResult {
        */
       hour?: string;
       /**
-       * The site the counts are from.
+       * The site the counts are from, by its own id (live, chat, media-hub).
        */
       site?: string;
       /**
-       * The route template.
+       * The route template: a path of canonical segments (a word, a :parameter or a wildcard), never a path with anyone's data in it.
        */
       route?: string;
       /**
-       * The HTTP method.
+       * The HTTP method, one of the ones the network answers with.
        */
-      method?: string;
+      method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
       /**
        * The status code.
        */
@@ -180010,7 +180012,7 @@ export interface NetworkAnalyticsQueryResult {
        */
       device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
       /**
-       * The host the visit came from.
+       * The host the visit came from, and nothing else: a name and an optional port.
        */
       referrer?: string;
       /**
@@ -180018,7 +180020,7 @@ export interface NetworkAnalyticsQueryResult {
        */
       utm?: string;
       /**
-       * The country the edge saw.
+       * The country the edge saw, by its two-letter code.
        */
       country?: string;
     };
@@ -180027,33 +180029,33 @@ export interface NetworkAnalyticsQueryResult {
      */
     values: {
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      events?: number | null;
+      events?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      views?: number | null;
+      views?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      visitors?: number | null;
+      visitors?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      sessions?: number | null;
+      sessions?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      errors?: number | null;
+      errors?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      bytes?: number | null;
+      bytes?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      duration_ms?: number | null;
+      duration_ms?: null | number;
     };
   }[];
   /**
@@ -180061,33 +180063,33 @@ export interface NetworkAnalyticsQueryResult {
    */
   totals: {
     /**
-     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
      */
-    events?: number | null;
+    events?: null | number;
     /**
-     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
      */
-    views?: number | null;
+    views?: null | number;
     /**
-     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
      */
-    visitors?: number | null;
+    visitors?: null | number;
     /**
-     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
      */
-    sessions?: number | null;
+    sessions?: null | number;
     /**
-     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
      */
-    errors?: number | null;
+    errors?: null | number;
     /**
-     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
      */
-    bytes?: number | null;
+    bytes?: null | number;
     /**
-     * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
      */
-    duration_ms?: number | null;
+    duration_ms?: null | number;
   };
   /**
    * The period the answer was compared with, when the query asked for a comparison.
@@ -180098,36 +180100,38 @@ export interface NetworkAnalyticsQueryResult {
      */
     totals?: {
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      events?: number | null;
+      events?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      views?: number | null;
+      views?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      visitors?: number | null;
+      visitors?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      sessions?: number | null;
+      sessions?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      errors?: number | null;
+      errors?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      bytes?: number | null;
+      bytes?: null | number;
       /**
-       * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
        */
-      duration_ms?: number | null;
+      duration_ms?: null | number;
     };
     /**
      * The same rows over the compared period.
+     *
+     * @maxItems 1000
      */
     buckets?: {
       /**
@@ -180143,17 +180147,17 @@ export interface NetworkAnalyticsQueryResult {
          */
         hour?: string;
         /**
-         * The site the counts are from.
+         * The site the counts are from, by its own id (live, chat, media-hub).
          */
         site?: string;
         /**
-         * The route template.
+         * The route template: a path of canonical segments (a word, a :parameter or a wildcard), never a path with anyone's data in it.
          */
         route?: string;
         /**
-         * The HTTP method.
+         * The HTTP method, one of the ones the network answers with.
          */
-        method?: string;
+        method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
         /**
          * The status code.
          */
@@ -180171,7 +180175,7 @@ export interface NetworkAnalyticsQueryResult {
          */
         device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
         /**
-         * The host the visit came from.
+         * The host the visit came from, and nothing else: a name and an optional port.
          */
         referrer?: string;
         /**
@@ -180179,7 +180183,7 @@ export interface NetworkAnalyticsQueryResult {
          */
         utm?: string;
         /**
-         * The country the edge saw.
+         * The country the edge saw, by its two-letter code.
          */
         country?: string;
       };
@@ -180188,36 +180192,40 @@ export interface NetworkAnalyticsQueryResult {
        */
       values: {
         /**
-         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
          */
-        events?: number | null;
+        events?: null | number;
         /**
-         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
          */
-        views?: number | null;
+        views?: null | number;
         /**
-         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
          */
-        visitors?: number | null;
+        visitors?: null | number;
         /**
-         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
          */
-        sessions?: number | null;
+        sessions?: null | number;
         /**
-         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
          */
-        errors?: number | null;
+        errors?: null | number;
         /**
-         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
          */
-        bytes?: number | null;
+        bytes?: null | number;
         /**
-         * A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row.
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
          */
-        duration_ms?: number | null;
+        duration_ms?: null | number;
       };
     }[];
   };
+  /**
+   * The period of this answer that is still running: the answer carries the periods that are over, and a running one is named here so a reader knows what is not in it. The counts of a running period are on pace, never as finished. A period that is not named here is over. The week and the month are not periods this answer carries.
+   */
+  in_progress?: "day" | "hour";
   /**
    * The next page, as the cursor the next request carries.
    */

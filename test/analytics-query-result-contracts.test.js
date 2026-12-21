@@ -7,6 +7,8 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const contracts = require('..');
+const Ajv2020 = require('ajv/dist/2020');
+const addFormats = require('ajv-formats');
 
 const ID = 'network.analytics-query-result@1';
 const ROOT = path.join(__dirname, '..');
@@ -25,20 +27,50 @@ assert.equal(V({ buckets: [], totals: {} }), true, 'an answer with nothing in it
 assert.equal(V({ buckets: [] }), false, 'an answer carries its totals');
 
 // a row is a group and its measures
-assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' }, values: { events: 12 } }], totals: { events: 12 } }), true, 'one row');
-assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' } }], totals: {} }), false, 'a row carries its measures');
+assert.equal(V({ buckets: [{ key: { site: 'blog' }, values: { events: 12 } }], totals: { events: 12 } }), true, 'one row');
+assert.equal(V({ buckets: [{ key: { site: 'blog' } }], totals: {} }), false, 'a row carries its measures');
 assert.equal(V({ buckets: [{ values: { events: 12 } }], totals: {} }), false, 'a row says what it is grouped by');
-assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' }, values: { events: 12 }, extra: 1 }], totals: {} }), false, 'a row carries nothing else');
+assert.equal(V({ buckets: [{ key: { site: 'blog' }, values: { events: 12 }, extra: 1 }], totals: {} }), false, 'a row carries nothing else');
 
 // a hidden count is null, never a small number
-assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' }, values: { events: null } }], totals: { events: null } }), true, 'a count under five is hidden');
-assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' }, values: { events: 4 } }], totals: { events: 4 } }), true, 'the schema allows a small count; hiding it is the answer service\'s job');
-assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' }, values: { events: 'many' } }], totals: {} }), false, 'a count is a number or nothing');
-assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' }, values: { events: -1 } }], totals: {} }), false, 'a count is never negative');
+assert.equal(V({ buckets: [{ key: { site: 'blog' }, values: { events: null } }], totals: { events: null } }), true, 'a count under five is hidden');
+assert.equal(V({ buckets: [{ key: { site: 'blog' }, values: { events: 4 } }], totals: { events: 4 } }), false, 'a small count is hidden, never published');
+assert.equal(V({ buckets: [], totals: { events: 3.5 } }), false, 'a count is a whole number');
+assert.equal(V({ buckets: [], totals: { events: 0 } }), false, 'a zero is hidden too');
+assert.equal(V({ buckets: [], totals: { events: 5 } }), true, 'a count of five is published');
+assert.equal(V({ buckets: [], totals: {} }), true, 'a measure the answer does not carry is left out');
+assert.equal(V({ buckets: [{ key: { site: 'blog' }, values: { events: 'many' } }], totals: {} }), false, 'a count is a number or nothing');
+assert.equal(V({ buckets: [{ key: { site: 'blog' }, values: { events: -1 } }], totals: {} }), false, 'a count is never negative');
+
+// the labels a row carries are canonical, never free text
+assert.equal(V({ buckets: [{ key: { route: '/w/:space/:slug' }, values: {} }], totals: {} }), true, 'a route template');
+assert.equal(V({ buckets: [{ key: { route: '/' }, values: {} }], totals: {} }), true, 'the root path');
+assert.equal(V({ buckets: [{ key: { route: '' }, values: {} }], totals: {} }), false, 'a route is a path');
+assert.equal(V({ buckets: [{ key: { route: '/w/my space' }, values: {} }], totals: {} }), false, 'a route is not free text');
+assert.equal(V({ buckets: [{ key: { method: 'GET' }, values: {} }], totals: {} }), true, 'a method');
+assert.equal(V({ buckets: [{ key: { method: 'POST /admin' }, values: {} }], totals: {} }), false, 'a method is one the network answers with');
+assert.equal(V({ buckets: [{ key: { country: 'DE' }, values: {} }], totals: {} }), true, 'a country by its code');
+assert.equal(V({ buckets: [{ key: { country: 'Deutschland' }, values: {} }], totals: {} }), false, 'a country is its two-letter code');
+assert.equal(V({ buckets: [{ key: { referrer: 'news.example' }, values: {} }], totals: {} }), true, 'a referrer host');
+assert.equal(V({ buckets: [{ key: { referrer: 'https://news.example/post' }, values: {} }], totals: {} }), false, 'a referrer is a host, not a URL');
+assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' }, values: {} }], totals: {} }), false, 'a site is its own id');
+
+// the rows are bounded: as many as the query's limit asks for, a thousand at most
+const row = { key: { site: 'blog' }, values: { events: 12 } };
+assert.equal(V({ buckets: new Array(1000).fill(row), totals: { events: 12 } }), true, 'a thousand rows are fine');
+assert.equal(V({ buckets: new Array(1001).fill(row), totals: { events: 12 } }), false, 'a thousand rows at most');
+
+// the periods: a day or an hour, and the ones that are still running
+assert.equal(V({ buckets: [{ key: { week: '2026-W51' }, values: {} }], totals: {} }), false, 'a week is not a period this answer carries');
+assert.equal(V({ buckets: [], totals: {}, in_progress: 'day' }), true, 'the day is still running');
+assert.equal(V({ buckets: [], totals: {}, in_progress: 'hour' }), true, 'and the hour with it');
+assert.equal(V({ buckets: [], totals: {}, in_progress: 'week' }), false, 'a period that is not carried');
+assert.equal(V({ buckets: [], totals: {}, in_progress: ['day'] }), false, 'the period is one, not a list');
+assert.equal(V({ buckets: [], totals: {}, in_progress: true }), false, 'and it says which one');
 
 // nothing about a person
 for (const field of ['visitor', 'session', 'account', 'account_id', 'ip', 'email', 'subject']) {
-    assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog', [field]: 'x' }, values: { events: 12 } }], totals: {} }), false, 'a row never names ' + field);
+    assert.equal(V({ buckets: [{ key: { site: 'blog', [field]: 'x' }, values: { events: 12 } }], totals: {} }), false, 'a row never names ' + field);
     assert.equal(V({ buckets: [], totals: { [field]: 12 } }), false, 'the totals never name ' + field);
 }
 
@@ -69,7 +101,24 @@ assert.equal(V({ buckets: [], totals: {}, truncated: 'yes' }), false, 'truncated
 assert.equal(V({ buckets: [], totals: {}, generated_at: '2026-12-20T08:00:00Z' }), true, 'when it was drawn');
 assert.equal(V({ buckets: [], totals: {}, generated_at: 'yesterday' }), false, 'a moment is a moment');
 assert.equal(V({ buckets: [], totals: {}, compare: { totals: { events: 12 } } }), true, 'the compared totals');
-assert.equal(V({ buckets: [], totals: {}, compare: { totals: { events: 12 }, buckets: [{ key: { site: 'openvibe.blog' }, values: { events: 12 } }] } }), true, 'the compared rows');
+assert.equal(V({ buckets: [], totals: {}, compare: { totals: { events: 12 }, buckets: [{ key: { site: 'blog' }, values: { events: 12 } }] } }), true, 'the compared rows');
 assert.equal(V({ buckets: [], totals: {}, compare: { visitors: 12 } }), false, 'the compared period carries totals and rows');
+
+// the fixtures that say so
+for (const name of ['small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method']) {
+    assert.equal(V(fixture('invalid', `${name}.json`)), false, `the invalid fixture ${name}`);
+}
+
+// the published bundle carries the same contract: a consumer that reads the generated schema must
+// refuse the same answers, or the bundle and the schema would answer differently.
+const bundle = JSON.parse(fs.readFileSync(path.join(ROOT, 'generated/json-schema/bundle.json'), 'utf8'));
+const bundleAjv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
+addFormats(bundleAjv);
+const bundled = bundleAjv.compile(bundle.contracts['network.analytics-query-result'].schema);
+const B = (value) => bundled(value) === true;
+assert.equal(B(fixture('valid', 'answer.json')), true, 'the bundle takes the valid fixture');
+for (const name of ['negative-count', 'person-dimension', 'unknown-measure', 'no-totals', 'small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method']) {
+    assert.equal(B(fixture('invalid', `${name}.json`)), false, `the bundle refuses ${name}`);
+}
 
 console.log('analytics query result: all checks passed');

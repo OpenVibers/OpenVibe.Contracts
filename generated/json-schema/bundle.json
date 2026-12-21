@@ -35163,10 +35163,11 @@
         "properties": {
           "buckets": {
             "type": "array",
+            "maxItems": 1000,
             "items": {
               "$ref": "#/$defs/bucket"
             },
-            "description": "The rows, one per group of the query's dimensions."
+            "description": "The rows, one per group of the query's dimensions. As many rows as the query's limit asks for, a thousand at most."
           },
           "totals": {
             "$ref": "#/$defs/totals"
@@ -35180,6 +35181,7 @@
               },
               "buckets": {
                 "type": "array",
+                "maxItems": 1000,
                 "items": {
                   "$ref": "#/$defs/bucket"
                 },
@@ -35187,6 +35189,13 @@
               }
             },
             "description": "The period the answer was compared with, when the query asked for a comparison."
+          },
+          "in_progress": {
+            "enum": [
+              "day",
+              "hour"
+            ],
+            "description": "The period of this answer that is still running: the answer carries the periods that are over, and a running one is named here so a reader knows what is not in it. The counts of a running period are on pace, never as finished. A period that is not named here is over. The week and the month are not periods this answer carries."
           },
           "next_cursor": {
             "type": "string",
@@ -35256,18 +35265,28 @@
                   },
                   "site": {
                     "type": "string",
-                    "maxLength": 120,
-                    "description": "The site the counts are from."
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "description": "The site the counts are from, by its own id (live, chat, media-hub)."
                   },
                   "route": {
                     "type": "string",
+                    "minLength": 1,
                     "maxLength": 200,
-                    "description": "The route template."
+                    "pattern": "^(/[A-Za-z0-9._~%+-]+|/:[A-Za-z][A-Za-z0-9_]*|/\\*)*/?$",
+                    "description": "The route template: a path of canonical segments (a word, a :parameter or a wildcard), never a path with anyone's data in it."
                   },
                   "method": {
                     "type": "string",
-                    "maxLength": 12,
-                    "description": "The HTTP method."
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE",
+                      "HEAD",
+                      "OPTIONS"
+                    ],
+                    "description": "The HTTP method, one of the ones the network answers with."
                   },
                   "status": {
                     "type": "integer",
@@ -35312,7 +35331,8 @@
                   "referrer": {
                     "type": "string",
                     "maxLength": 120,
-                    "description": "The host the visit came from."
+                    "pattern": "^[A-Za-z0-9.-]+(:[0-9]{1,5})?$",
+                    "description": "The host the visit came from, and nothing else: a name and an optional port."
                   },
                   "utm": {
                     "type": "string",
@@ -35321,8 +35341,8 @@
                   },
                   "country": {
                     "type": "string",
-                    "maxLength": 80,
-                    "description": "The country the edge saw."
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "The country the edge saw, by its two-letter code."
                   }
                 },
                 "description": "What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person."
@@ -35358,12 +35378,18 @@
             }
           },
           "count": {
-            "type": [
-              "number",
-              "null"
+            "oneOf": [
+              {
+                "type": "null",
+                "description": "The count is hidden: a count under five is not published, and a zero with it."
+              },
+              {
+                "type": "integer",
+                "minimum": 5,
+                "description": "A published count: a whole number of five or more."
+              }
             ],
-            "minimum": 0,
-            "description": "A counted measure: never negative, and null when the answer hides it (the answer service hides a count under five) or the measure does not apply to the row."
+            "description": "A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null."
           }
         }
       }
