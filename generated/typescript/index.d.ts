@@ -412725,7 +412725,7 @@ export interface ChatArchiveSearchRequest {
  */
 export type ChatArchiveRemovalRequest = {
   /**
-   * The message the request is about: the archive ref (c, r or l and the id). The archive shows it in lower case, and the id is a message that can exist: never zero, and never beyond the largest integer a number holds exactly.
+   * The message the request is about: the archive ref (c, r or l and the id), with the spaces around it as Chat trims them. The archive shows it in lower case, and the id is a message that can exist: never zero, and never beyond the largest integer a number holds exactly (9007199254740991).
    */
   ref?: string;
   /**

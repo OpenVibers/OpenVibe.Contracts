@@ -62,6 +62,12 @@ assert.equal(V({ ref: 'C7', reason: 'mine' }), true, 'the same id in capitals');
 assert.equal(V({ ref: 'c0000000000000007', reason: 'mine' }), true, 'sixteen digits is the most a ref may carry');
 assert.equal(V({ ref: 'c00000000000000007', reason: 'mine' }), false, 'one digit more than a ref may carry');
 assert.equal(V({ ref: 'c9007199254740993', reason: 'mine' }), false, 'an id beyond the integers a number holds exactly is not a message');
+assert.equal(V({ ref: 'c9007199254740991', reason: 'mine' }), true, 'the biggest id a number holds exactly is a message');
+assert.equal(V({ ref: 'c9007199254740990', reason: 'mine' }), true, 'and the one before it');
+assert.equal(V({ ref: 'c9999999999999999', reason: 'mine' }), false, 'a bigger id is not a message either');
+assert.equal(V({ ref: 'c123456789012345', reason: 'mine' }), true, 'fifteen digits is a message');
+assert.equal(V({ ref: 'c1234567890123456', reason: 'mine' }), false, 'sixteen digits that big is not');
+assert.equal(V({ ref: ' c7 ', reason: 'mine' }), true, 'the spaces around a ref are the ones Chat trims');
 
 // why it should come down: the four the plan names, under the words Chat uses
 for (const reason of ['mine', 'about_me', 'private', 'illegal']) {
@@ -109,6 +115,26 @@ assert.equal(V({ ref: 'c12345', reason: 'mine', account_id: 'usr_1' }), false, '
 assert.equal(V({ ref: 'c12345', reason: 'mine', ip: '203.0.113.7' }), false, 'no address of the machine');
 assert.equal(V({ ref: 'c12345', reason: 'mine', subject: 'usr_1' }), false, 'the request names nobody');
 assert.equal(V({ ref: 'c12345', reason: 'mine', contact: { email: 'person@example.org', token: 'x' } }), false, 'a contact carries nothing else');
+
+// the published schema on its own: a client that reads the bundle and validates with it must
+// refuse the same ids the library does
+const Ajv2020 = require('ajv/dist/2020');
+const addFormats = require('ajv-formats');
+const bundle = JSON.parse(fs.readFileSync(path.join(ROOT, 'generated/json-schema/bundle.json'), 'utf8'));
+const published = bundle.contracts['chat.archive-removal-request'].schema;
+const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
+addFormats(ajv);
+const raw = ajv.compile(published);
+assert.equal(raw({ ref: 'c9007199254740991', reason: 'mine' }), true, 'the published schema takes the biggest id a number holds exactly');
+assert.equal(raw({ ref: 'c9007199254740990', reason: 'mine' }), true, 'and the one before it');
+assert.equal(raw({ ref: 'c9007199254740993', reason: 'mine' }), false, 'and refuses the one past it');
+assert.equal(raw({ ref: 'c9999999999999999', reason: 'mine' }), false, 'and a bigger id');
+assert.equal(raw({ ref: 'c123456789012345', reason: 'mine' }), true, 'fifteen digits is a message');
+assert.equal(raw({ ref: 'c1234567890123456', reason: 'mine' }), false, 'sixteen digits that big is not');
+assert.equal(raw({ ref: 'c0', reason: 'mine' }), false, 'zero is not a message');
+assert.equal(raw({ ref: 'c007', reason: 'mine' }), true, 'a positive id with padding is the id it names');
+assert.equal(raw({ ref: 'c00000000000000007', reason: 'mine' }), false, 'one digit more than a ref may carry');
+assert.equal(raw({ ref: ' c7 ', reason: 'mine' }), true, 'the spaces around a ref are the ones Chat trims');
 
 // the client a service writes against says the same thing: the generated types are the contract in TypeScript
 const dts = fs.readFileSync(path.join(ROOT, 'generated/typescript/index.d.ts'), 'utf8');
