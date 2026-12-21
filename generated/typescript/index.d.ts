@@ -412676,7 +412676,7 @@ export type ChatArchiveSearchRequest = {
    */
   serverSlug?: string;
   /**
-   * A server channel's channel slug (with serverSlug).
+   * A server channel's channel slug (with serverSlug). A blank one names no channel, as Chat reads it: it needs no server slug.
    */
   channelSlug?: string;
   /**

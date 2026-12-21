@@ -154390,7 +154390,7 @@
           },
           "channelSlug": {
             "type": "string",
-            "description": "A server channel's channel slug (with serverSlug)."
+            "description": "A server channel's channel slug (with serverSlug). A blank one names no channel, as Chat reads it: it needs no server slug."
           },
           "person": {
             "type": "string",
@@ -154594,7 +154594,13 @@
             "if": {
               "required": [
                 "channelSlug"
-              ]
+              ],
+              "properties": {
+                "channelSlug": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
             },
             "then": {
               "required": [

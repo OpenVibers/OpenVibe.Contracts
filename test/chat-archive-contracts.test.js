@@ -66,6 +66,7 @@ const allowed = [
     ['a server slug with a channel slug', { q: 'hello', scope: 'room', serverSlug: 'server', channelSlug: 'chan' }],
     ['the global scope alone', { q: 'hello', scope: 'global' }],
     ['a platform without the relay scope', { q: 'hello', platform: 'rs' }],
+    ['a blank channel slug names no channel', { q: 'hello', channelSlug: '' }],
     ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'rs' }],
 ];
 for (const [what, doc] of allowed) {
@@ -91,6 +92,8 @@ const parity = [
     ['the global scope with a room filter', { q: 'hello', scope: 'global', roomSlug: 'room' }, false],
     ['the channel scope', { q: 'hello', scope: 'channel' }, false],
     ['a Live channel name', { q: 'hello', channel: 'live-user' }, false],
+    ['a blank channel slug names no channel', { q: 'hello', channelSlug: '' }, true],
+    ['a blank channel slug with the global scope', { q: 'hello', scope: 'global', channelSlug: '' }, false],
 ];
 for (const [what, doc, routeAccepts] of parity) {
     const v = contracts.validate(id + '@1', doc);
