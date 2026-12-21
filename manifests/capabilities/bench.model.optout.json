@@ -1,0 +1,26 @@
+{
+  "id": "bench.model.optout",
+  "version": "1.0",
+  "owner": "bench",
+  "status": "active",
+  "visibility": "first-party",
+  "description": "Opt a model out of every Bench board: POST /api/v1/models/:model/opt-out with { opt_out: true|false } and a service token. Opted-out models appear on no board, rating list or dataset aggregate.",
+  "permissions": [
+    "bench:models:optout"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "POST /api/v1/models/:model/opt-out"
+  ],
+  "routeSchemas": {
+    "POST /api/v1/models/:model/opt-out": {
+      "requestBodyRequired": true
+    }
+  },
+  "inputSchema": "bench.model-optout-request@1",
+  "outputSchema": "bench.model-optout@1"
+}
