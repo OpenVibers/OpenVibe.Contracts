@@ -412656,9 +412656,7 @@ export type ChatArchivePersonResult =
 /**
  * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a scope never carries the filters of another scope, and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search. This follows Chat's archive route as of origin/main 97a18c8 (server/archive/api.js:151-174): a platform may travel without the relay scope (the route reads the platform only for the relay scope), and the Live channel scope and the Live channel name are not in the request yet - that route answers the channel scope with "Live channel archives are not available yet".
  */
-export type ChatArchiveSearchRequest = {
-  [k: string]: unknown | undefined;
-} & {
+export interface ChatArchiveSearchRequest {
   /**
    * Search words for GET /api/v1/archive/search (whole-word full-text over the public rules). Required.
    */
@@ -412711,7 +412709,7 @@ export type ChatArchiveSearchRequest = {
    * With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel).
    */
   relayChannel?: string;
-};
+}
 
 /** ai.activity@1.0.0 (owner: ai) */
 /**

@@ -76,184 +76,205 @@
   "required": [
     "q"
   ],
-  "allOf": [
-    {
-      "if": {
-        "required": [
-          "relayChannel"
+  "not": {
+    "anyOf": [
+      {
+        "allOf": [
+          {
+            "required": [
+              "relayChannel"
+            ]
+          },
+          {
+            "not": {
+              "allOf": [
+                {
+                  "required": [
+                    "scope",
+                    "platform"
+                  ]
+                },
+                {
+                  "properties": {
+                    "scope": {
+                      "type": "string",
+                      "const": "relay"
+                    },
+                    "platform": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "relayChannel": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "pattern": "\\S"
+                    }
+                  }
+                }
+              ]
+            }
+          }
         ]
       },
-      "then": {
-        "required": [
-          "scope",
-          "platform"
-        ],
-        "properties": {
-          "scope": {
-            "type": "string",
-            "const": "relay"
+      {
+        "allOf": [
+          {
+            "required": [
+              "scope"
+            ],
+            "properties": {
+              "scope": {
+                "const": "relay"
+              }
+            }
           },
-          "platform": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "relayChannel": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120,
-            "pattern": "\\S"
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "roomSlug"
+                ]
+              },
+              {
+                "required": [
+                  "serverSlug"
+                ]
+              },
+              {
+                "required": [
+                  "channelSlug"
+                ]
+              }
+            ]
           }
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "scope"
-        ],
-        "properties": {
-          "scope": {
-            "type": "string",
-            "const": "relay"
-          }
-        }
+        ]
       },
-      "then": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "roomSlug"
-              ]
-            },
-            {
+      {
+        "allOf": [
+          {
+            "required": [
+              "scope"
+            ],
+            "properties": {
+              "scope": {
+                "const": "global"
+              }
+            }
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "roomSlug"
+                ]
+              },
+              {
+                "required": [
+                  "serverSlug"
+                ]
+              },
+              {
+                "required": [
+                  "channelSlug"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "required": [
+              "scope"
+            ],
+            "properties": {
+              "scope": {
+                "const": "channel"
+              }
+            }
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "roomSlug"
+                ]
+              },
+              {
+                "required": [
+                  "serverSlug"
+                ]
+              },
+              {
+                "required": [
+                  "channelSlug"
+                ]
+              },
+              {
+                "required": [
+                  "relayChannel"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "required": [
+              "roomSlug"
+            ],
+            "properties": {
+              "roomSlug": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "serverSlug"
+            ],
+            "properties": {
+              "serverSlug": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "required": [
+              "channelSlug"
+            ],
+            "properties": {
+              "channelSlug": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "not": {
               "required": [
                 "serverSlug"
-              ]
-            },
-            {
-              "required": [
-                "channelSlug"
-              ]
+              ],
+              "properties": {
+                "serverSlug": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
             }
-          ]
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "scope"
-        ],
-        "properties": {
-          "scope": {
-            "type": "string",
-            "const": "global"
           }
-        }
-      },
-      "then": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "roomSlug"
-              ]
-            },
-            {
-              "required": [
-                "serverSlug"
-              ]
-            },
-            {
-              "required": [
-                "channelSlug"
-              ]
-            }
-          ]
-        }
+        ]
       }
-    },
-    {
-      "if": {
-        "required": [
-          "scope"
-        ],
-        "properties": {
-          "scope": {
-            "type": "string",
-            "const": "channel"
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "roomSlug"
-              ]
-            },
-            {
-              "required": [
-                "serverSlug"
-              ]
-            },
-            {
-              "required": [
-                "channelSlug"
-              ]
-            },
-            {
-              "required": [
-                "relayChannel"
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "not": {
-        "required": [
-          "roomSlug",
-          "serverSlug"
-        ],
-        "properties": {
-          "roomSlug": {
-            "type": "string",
-            "minLength": 1
-          },
-          "serverSlug": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "channelSlug"
-        ],
-        "properties": {
-          "channelSlug": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "serverSlug"
-        ],
-        "properties": {
-          "serverSlug": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
-      }
-    }
-  ]
+    ]
+  }
 }
