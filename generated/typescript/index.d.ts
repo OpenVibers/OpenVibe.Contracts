@@ -181551,7 +181551,7 @@ export interface NetworkAnalyticsQueryRequest {
    */
   compare?: "none" | "previous_period" | "previous_year";
   /**
-   * The reader's own zone, for the buckets: a day starts where the reader's day starts. The spelling is an IANA zone name (UTC, Europe/Berlin, America/Indiana/Indianapolis, America/Port-au-Prince); the service checks that the platform knows the zone and can answer for it.
+   * The reader's own zone, for the buckets: a day starts where the reader's day starts. The spelling is an IANA zone name (UTC, Europe/Berlin, America/Indiana/Indianapolis, America/Port-au-Prince, and the one-name zones the platform still knows, Japan, EST); the service checks that the platform knows the zone and can answer for it.
    */
   timezone?: string;
   /**

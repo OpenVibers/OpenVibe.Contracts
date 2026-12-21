@@ -9,6 +9,8 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const contracts = require('..');
+const Ajv2020 = require('ajv/dist/2020');
+const addFormats = require('ajv-formats');
 
 const ID = 'network.analytics-query-request@1';
 const ROOT = path.join(__dirname, '..');
@@ -68,19 +70,38 @@ assert.equal(V({ ...query, dimensions: ['site', 'site'] }), false, 'the same gro
 assert.equal(V({ ...query, cursor: '' }), false, 'an empty cursor is no page');
 assert.equal(V({ ...query, cursor: 'a'.repeat(301) }), false, 'a cursor is at most 300 characters');
 
-// the zone the reader's day starts in: a real IANA name, and the bounds a real day and hour have.
+// the zone the reader's day starts in: the spelling of a real IANA name (which names are real is the
+// service's check, the platform's own list), and the bounds a real day and hour have.
 assert.equal(V({ ...query, timezone: 'America/Indiana/Indianapolis' }), true, 'a zone with three parts is a zone');
 assert.equal(V({ ...query, timezone: 'America/Port-au-Prince' }), true, 'a zone with a hyphen is a zone');
 assert.equal(V({ ...query, timezone: 'Etc/GMT+5' }), true, 'a zone with a number is a zone');
-assert.equal(V({ ...query, timezone: 'NotAZone' }), false, 'a zone is a name the platform knows');
+assert.equal(V({ ...query, timezone: 'Japan' }), true, 'a one-name zone the platform knows is a zone');
+assert.equal(V({ ...query, timezone: 'EST5EDT' }), true, 'a one-name zone with a number is a zone');
+assert.equal(V({ ...query, timezone: 'Not A Zone' }), false, 'a zone is one name, not two words');
+assert.equal(V({ ...query, timezone: 'Europe//Berlin' }), false, 'a zone has no empty part');
 assert.equal(V({ ...query, range: { ...query.range, from: '2026-02-30' } }), false, 'a day that does not exist');
 assert.equal(V({ ...query, range: { ...query.range, from: '2026-13-01' } }), false, 'a month that does not exist');
 assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T24:00:00Z' } }), false, 'an hour that does not exist');
 assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T00:00:00.123Z' } }), true, 'a moment with milliseconds is a moment');
+assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T00:00:00+02:00' } }), false, 'a moment is in UTC');
 
 // and the fixtures that say so
-for (const name of ['scalar-for-in', 'list-for-eq', 'duplicate-metric', 'duplicate-dimension', 'empty-cursor', 'impossible-day', 'hour-24']) {
+const REFUSED = ['scalar-for-in', 'list-for-eq', 'duplicate-metric', 'duplicate-dimension', 'empty-cursor', 'impossible-day', 'hour-24', 'offset-date-time'];
+for (const name of REFUSED) {
     assert.equal(V(fixture('invalid', `${name}.json`)), false, `the invalid fixture ${name}`);
+}
+
+// the published bundle carries the same contract: a consumer that reads the generated schema must
+// refuse the same requests, or the bundle and the schema would answer differently.
+const bundle = JSON.parse(fs.readFileSync(path.join(ROOT, 'generated/json-schema/bundle.json'), 'utf8'));
+const bundleAjv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
+addFormats(bundleAjv);
+const bundled = bundleAjv.compile(bundle.contracts['network.analytics-query-request'].schema);
+const B = (value) => bundled(value) === true;
+assert.equal(B(query), true, 'the bundle takes the request the API takes');
+assert.equal(B(fixture('valid', 'query.json')), true, 'the bundle takes the valid fixture');
+for (const name of REFUSED) {
+    assert.equal(B(fixture('invalid', `${name}.json`)), false, `the bundle refuses ${name}`);
 }
 
 console.log('analytics query request: all checks passed');

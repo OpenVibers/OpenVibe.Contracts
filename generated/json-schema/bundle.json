@@ -38136,8 +38136,8 @@
           },
           "timezone": {
             "type": "string",
-            "pattern": "^(UTC|[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)+)$",
-            "description": "The reader's own zone, for the buckets: a day starts where the reader's day starts. The spelling is an IANA zone name (UTC, Europe/Berlin, America/Indiana/Indianapolis, America/Port-au-Prince); the service checks that the platform knows the zone and can answer for it."
+            "pattern": "^(UTC|[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*)$",
+            "description": "The reader's own zone, for the buckets: a day starts where the reader's day starts. The spelling is an IANA zone name (UTC, Europe/Berlin, America/Indiana/Indianapolis, America/Port-au-Prince, and the one-name zones the platform still knows, Japan, EST); the service checks that the platform knows the zone and can answer for it."
           },
           "limit": {
             "type": "integer",
@@ -38199,7 +38199,8 @@
                   },
                   {
                     "type": "string",
-                    "format": "date-time"
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
                   }
                 ],
                 "description": "The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z). The service checks that the range does not start after it ends."
@@ -38212,7 +38213,8 @@
                   },
                   {
                     "type": "string",
-                    "format": "date-time"
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
                   }
                 ],
                 "description": "The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z). The current day and hour are drawn on pace, never as finished."
