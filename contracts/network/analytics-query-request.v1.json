@@ -10,14 +10,16 @@
     "metrics": {
       "type": "array",
       "minItems": 1,
+      "uniqueItems": true,
       "items": { "$ref": "#/$defs/metric" },
-      "description": "What is counted."
+      "description": "What is counted. The same measure twice is one measure, not two."
     },
     "dimensions": {
       "type": "array",
       "maxItems": 4,
+      "uniqueItems": true,
       "items": { "$ref": "#/$defs/dimension" },
-      "description": "What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account."
+      "description": "What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account. The same grouping twice is one grouping."
     },
     "filters": {
       "type": "array",
@@ -31,8 +33,8 @@
     },
     "timezone": {
       "type": "string",
-      "pattern": "^(UTC|[A-Za-z]+/[A-Za-z_]+)$",
-      "description": "The reader's own zone, for the buckets: a day starts where the reader's day starts."
+      "pattern": "^(UTC|[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)+)$",
+      "description": "The reader's own zone, for the buckets: a day starts where the reader's day starts. The spelling is an IANA zone name (UTC, Europe/Berlin, America/Indiana/Indianapolis, America/Port-au-Prince); the service checks that the platform knows the zone and can answer for it."
     },
     "limit": {
       "type": "integer",
@@ -42,8 +44,9 @@
     },
     "cursor": {
       "type": "string",
+      "minLength": 1,
       "maxLength": 300,
-      "description": "The next page, as the last answer's cursor."
+      "description": "The next page, as the last answer's cursor. An empty cursor is no page at all."
     }
   },
   "$defs": {
@@ -61,14 +64,18 @@
       "additionalProperties": false,
       "properties": {
         "from": {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z)?$",
-          "description": "The start of the range, a day or a UTC moment. It is not after to."
+          "oneOf": [
+            { "type": "string", "format": "date" },
+            { "type": "string", "format": "date-time" }
+          ],
+          "description": "The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z). The service checks that the range does not start after it ends."
         },
         "to": {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z)?$",
-          "description": "The end of the range, a day or a UTC moment. The current day and hour are drawn on pace, never as finished."
+          "oneOf": [
+            { "type": "string", "format": "date" },
+            { "type": "string", "format": "date-time" }
+          ],
+          "description": "The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z). The current day and hour are drawn on pace, never as finished."
         },
         "granularity": {
           "enum": ["hour", "day", "week", "month"],
@@ -77,22 +84,30 @@
       }
     },
     "filter": {
+      "oneOf": [
+        { "$ref": "#/$defs/listFilter" },
+        { "$ref": "#/$defs/scalarFilter" }
+      ],
+      "description": "The rows that count: one field compared with one value, or with a list for in and not_in."
+    },
+    "listFilter": {
       "type": "object",
       "required": ["field", "op", "value"],
       "additionalProperties": false,
       "properties": {
         "field": { "$ref": "#/$defs/dimension" },
-        "op": {
-          "enum": ["eq", "neq", "gt", "gte", "lt", "lte", "in", "not_in", "contains", "starts_with"],
-          "description": "How the value is compared."
-        },
-        "value": {
-          "oneOf": [
-            { "type": "string", "maxLength": 300 },
-            { "type": "array", "minItems": 1, "maxItems": 50, "items": { "type": "string", "maxLength": 300 } }
-          ],
-          "description": "The value the field is compared with: one value, or a list for in and not_in."
-        }
+        "op": { "enum": ["in", "not_in"], "description": "How the value is compared: with a list of values." },
+        "value": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "type": "string", "maxLength": 300 }, "description": "The values the field is compared with." }
+      }
+    },
+    "scalarFilter": {
+      "type": "object",
+      "required": ["field", "op", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "field": { "$ref": "#/$defs/dimension" },
+        "op": { "enum": ["eq", "neq", "gt", "gte", "lt", "lte", "contains", "starts_with"], "description": "How the value is compared: with one value." },
+        "value": { "type": "string", "maxLength": 300, "description": "The value the field is compared with." }
       }
     }
   }

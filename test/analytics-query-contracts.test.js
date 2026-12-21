@@ -57,4 +57,30 @@ assert.equal(V({ ...query, sql: 'select 1' }), false, 'no other field');
 assert.equal(V({ ...query, limit: 5000 }), false, 'a page holds at most a thousand rows');
 assert.equal(V({ ...query, timezone: 'Europe/Berlin!' }), false, 'a zone is a name the reader knows');
 
+// what the SDK refuses (the SDK's own request check): a scalar for in and not_in, a list for the
+// single-value operators, the same measure or grouping twice, and an empty cursor.
+assert.equal(V({ ...query, filters: [{ field: 'client', op: 'in', value: 'browser' }] }), false, 'in compares with a list');
+assert.equal(V({ ...query, filters: [{ field: 'client', op: 'not_in', value: 'browser' }] }), false, 'not_in compares with a list');
+assert.equal(V({ ...query, filters: [{ field: 'site', op: 'eq', value: ['a', 'b'] }] }), false, 'eq compares with one value');
+assert.equal(V({ ...query, filters: [{ field: 'site', op: 'contains', value: ['a'] }] }), false, 'contains compares with one value');
+assert.equal(V({ ...query, metrics: ['views', 'views'] }), false, 'the same measure twice is one measure');
+assert.equal(V({ ...query, dimensions: ['site', 'site'] }), false, 'the same grouping twice is one grouping');
+assert.equal(V({ ...query, cursor: '' }), false, 'an empty cursor is no page');
+assert.equal(V({ ...query, cursor: 'a'.repeat(301) }), false, 'a cursor is at most 300 characters');
+
+// the zone the reader's day starts in: a real IANA name, and the bounds a real day and hour have.
+assert.equal(V({ ...query, timezone: 'America/Indiana/Indianapolis' }), true, 'a zone with three parts is a zone');
+assert.equal(V({ ...query, timezone: 'America/Port-au-Prince' }), true, 'a zone with a hyphen is a zone');
+assert.equal(V({ ...query, timezone: 'Etc/GMT+5' }), true, 'a zone with a number is a zone');
+assert.equal(V({ ...query, timezone: 'NotAZone' }), false, 'a zone is a name the platform knows');
+assert.equal(V({ ...query, range: { ...query.range, from: '2026-02-30' } }), false, 'a day that does not exist');
+assert.equal(V({ ...query, range: { ...query.range, from: '2026-13-01' } }), false, 'a month that does not exist');
+assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T24:00:00Z' } }), false, 'an hour that does not exist');
+assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T00:00:00.123Z' } }), true, 'a moment with milliseconds is a moment');
+
+// and the fixtures that say so
+for (const name of ['scalar-for-in', 'list-for-eq', 'duplicate-metric', 'duplicate-dimension', 'empty-cursor', 'impossible-day', 'hour-24']) {
+    assert.equal(V(fixture('invalid', `${name}.json`)), false, `the invalid fixture ${name}`);
+}
+
 console.log('analytics query request: all checks passed');

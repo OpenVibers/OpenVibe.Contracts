@@ -181307,7 +181307,7 @@ export interface NetworkCreatorAnalyticsResult {
  */
 export interface NetworkAnalyticsQueryRequest {
   /**
-   * What is counted.
+   * What is counted. The same measure twice is one measure, not two.
    *
    * @minItems 1
    */
@@ -181316,7 +181316,7 @@ export interface NetworkAnalyticsQueryRequest {
     ...("events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms")[]
   ];
   /**
-   * What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account.
+   * What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account. The same grouping twice is one grouping.
    *
    * @maxItems 4
    */
@@ -181471,39 +181471,70 @@ export interface NetworkAnalyticsQueryRequest {
   /**
    * The rows that count.
    */
-  filters?: {
-    /**
-     * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
-     */
-    field:
-      | "site"
-      | "route"
-      | "method"
-      | "status"
-      | "kind"
-      | "client"
-      | "device"
-      | "referrer"
-      | "utm"
-      | "country"
-      | "day"
-      | "hour";
-    /**
-     * How the value is compared.
-     */
-    op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in" | "contains" | "starts_with";
-    /**
-     * The value the field is compared with: one value, or a list for in and not_in.
-     */
-    value: string | [string, ...string[]];
-  }[];
+  filters?: (
+    | {
+        /**
+         * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+         */
+        field:
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour";
+        /**
+         * How the value is compared: with a list of values.
+         */
+        op: "in" | "not_in";
+        /**
+         * The values the field is compared with.
+         *
+         * @minItems 1
+         * @maxItems 50
+         */
+        value: [string, ...string[]];
+      }
+    | {
+        /**
+         * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+         */
+        field:
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour";
+        /**
+         * How the value is compared: with one value.
+         */
+        op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "contains" | "starts_with";
+        /**
+         * The value the field is compared with.
+         */
+        value: string;
+      }
+  )[];
   range: {
     /**
-     * The start of the range, a day or a UTC moment. It is not after to.
+     * The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z). The service checks that the range does not start after it ends.
      */
     from: string;
     /**
-     * The end of the range, a day or a UTC moment. The current day and hour are drawn on pace, never as finished.
+     * The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z). The current day and hour are drawn on pace, never as finished.
      */
     to: string;
     /**
@@ -181516,7 +181547,7 @@ export interface NetworkAnalyticsQueryRequest {
    */
   compare?: "none" | "previous_period" | "previous_year";
   /**
-   * The reader's own zone, for the buckets: a day starts where the reader's day starts.
+   * The reader's own zone, for the buckets: a day starts where the reader's day starts. The spelling is an IANA zone name (UTC, Europe/Berlin, America/Indiana/Indianapolis, America/Port-au-Prince); the service checks that the platform knows the zone and can answer for it.
    */
   timezone?: string;
   /**
@@ -181524,7 +181555,7 @@ export interface NetworkAnalyticsQueryRequest {
    */
   limit?: number;
   /**
-   * The next page, as the last answer's cursor.
+   * The next page, as the last answer's cursor. An empty cursor is no page at all.
    */
   cursor?: string;
 }
