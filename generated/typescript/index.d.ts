@@ -412654,7 +412654,7 @@ export type ChatArchivePersonResult =
 
 /** chat.archive-search-request@1.0.0 (owner: chat) */
 /**
- * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a scope never carries the filters of another scope, and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search. This follows Chat's archive route as of origin/main 97a18c8 (server/archive/api.js:151-174): a platform may travel without the relay scope (the route reads the platform only for the relay scope), and the Live channel scope and the Live channel name are not in the request yet - that route answers the channel scope with "Live channel archives are not available yet".
+ * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a scope never carries the filters of another scope (the platform is not one of them: it travels with every scope and filters the rows), and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search. This follows Chat's archive route as of origin/main 97a18c8 (server/archive/api.js:151-174): a platform may travel without the relay scope (the route reads it for the rows of every scope: the global chat rows by their source platform and the relay-log rows by theirs, and a platform turns the room rows off, so a room scope answers no rows at all), and the Live channel scope and the Live channel name are not in the request yet - that route answers the channel scope with "Live channel archives are not available yet".
  */
 export interface ChatArchiveSearchRequest {
   /**
@@ -412682,7 +412682,7 @@ export interface ChatArchiveSearchRequest {
    */
   person?: string;
   /**
-   * Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing.
+   * Platform filter for the rows, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing. It travels with every scope: the global chat rows are filtered by their source platform and the relay-log rows by theirs, a platform turns the room rows off (a room scope then answers no rows at all), and with the relay scope it names the platform a relay channel belongs to.
    */
   platform?: string;
   /**

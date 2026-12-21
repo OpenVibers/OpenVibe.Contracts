@@ -6,6 +6,10 @@
  * combination the archive route refuses is refused here too, so the contract never hands a caller a request the
  * service answers with an error. The message ref and the person ref are the path inputs of the direct lookup
  * routes, not of the search.
+ *
+ * The verdicts below are Chat's, recorded from that revision (origin/main 97a18c8, server/archive/api.js:151-174)
+ * and not computed here: the route's answer to each fixture is the one written down, and this schema's answer is
+ * the one that is checked against it.
  */
 const assert = require('assert');
 const fs = require('fs');
@@ -33,7 +37,7 @@ assert.equal(relay.relayChannel, 'robot-1', 'one platform channel of that log');
 assert.equal(contracts.validate('chat.archive-request@1', { id: 'l1234' }).valid, true, 'a relay message ref opens a message');
 assert.equal(contracts.validate('chat.archive-request@1', { id: 'x1234' }).valid, false, 'an unknown ref kind is refused');
 
-// The combinations the archive route refuses are refused here too.
+// The combinations Chat's archive route refuses, recorded from that revision and refused here too.
 const refused = [
     ['a relay channel without the relay scope', { q: 'hello', relayChannel: 'robot-1' }],
     ['a relay channel without a platform', { q: 'hello', scope: 'relay', relayChannel: 'robot-1' }],
@@ -59,7 +63,7 @@ for (const [what, doc] of refused) {
     assert.equal(v.valid, false, what + ' is refused: ' + JSON.stringify(doc));
 }
 
-// The combinations the archive route accepts are accepted here too.
+// The combinations Chat's archive route accepts, recorded from that revision and accepted here too.
 const allowed = [
     ['the relay scope with a platform and a channel', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: 'robot-1' }],
     ['the room scope with a room slug', { q: 'hello', scope: 'room', roomSlug: 'room' }],
@@ -82,6 +86,7 @@ const parity = [
     ['a platform without a scope', { q: 'hello', platform: 'rs' }, true],
     ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'rs' }, true],
     ['the room scope with a room slug', { q: 'hello', scope: 'room', roomSlug: 'room' }, true],
+    ['the room scope with a platform - Chat accepts it and answers no rows, because a platform turns the room rows off', { q: 'hello', scope: 'room', roomSlug: 'room', platform: 'rs' }, true],
     ['a server slug with a channel slug', { q: 'hello', scope: 'room', serverSlug: 'server', channelSlug: 'chan' }, true],
     ['the global scope alone', { q: 'hello', scope: 'global' }, true],
     ['a room slug with a server slug', { q: 'hello', roomSlug: 'room', serverSlug: 'server' }, false],
@@ -99,5 +104,15 @@ for (const [what, doc, routeAccepts] of parity) {
     const v = contracts.validate(id + '@1', doc);
     assert.equal(v.valid, routeAccepts, what + ': Chat ' + (routeAccepts ? 'accepts' : 'refuses') + ' it, and so does the schema');
 }
+
+// The published text says what the route does with the platform: the filter travels with the rows of every
+// scope (Chat filters the global chat rows by their source platform), and not only with the relay scope.
+const published = contracts.schema(id + '@1');
+assert.ok(!/only for the relay scope/.test(published.description), 'the published description does not narrow the platform filter to the relay scope');
+assert.ok(/every scope/.test(published.description), 'the published description says the platform filter travels with every scope');
+assert.ok(!/^Relay platform filter/.test(published.properties.platform.description), 'the published platform field is not a relay-only filter');
+const bundle = JSON.parse(fs.readFileSync(path.join(ROOT, 'generated', 'json-schema', 'bundle.json'), 'utf8'));
+assert.equal(bundle.contracts[id].schema.description, published.description, 'the published bundle carries the same description');
+assert.equal(bundle.contracts[id].schema.properties.platform.description, published.properties.platform.description, 'the published bundle carries the same platform text');
 
 console.log('chat.archive-search-request@1: the search words, the relay scope, the combinations the archive route refuses and the parity with it');
