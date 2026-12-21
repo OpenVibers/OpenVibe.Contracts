@@ -1056,6 +1056,7 @@ sub(path.join(__dirname, 'product-catalog.test.js'));
 sub(path.join(__dirname, 'zones.test.js'));
 // *.usage.recorded rollups are counts: only network, services and zone may consume one, never billing (T5 step 8).
 sub(path.join(__dirname, 'usage-topics.test.js'));
+sub(path.join(__dirname, 'report-ai-usage-effort.test.js'));
 sub(path.join(__dirname, 'billing-grace.test.js'));
 sub(path.join(__dirname, 'resources.test.js'));
 // The wait record (plan A2): a wait is a record, not a running loop.

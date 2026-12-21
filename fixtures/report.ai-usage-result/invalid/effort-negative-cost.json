@@ -1,0 +1,14 @@
+{
+  "group": "effort",
+  "usage": [
+    {
+      "group": "effort", "key": "low", "calls": 1, "cost_per_call": -1, "people": "fewer than 10",
+      "input": 1, "output": 1, "reasoning": 0, "cache_read": 0, "cache_write": 0,
+      "list_cost_usd": 0, "charged_usd": 0, "fee_usd": 0, "cache_saved_usd": 0
+    }
+  ],
+  "totals": {
+    "calls": 1, "input": 1, "output": 1, "reasoning": 0, "cache_read": 0, "cache_write": 0,
+    "list_cost_usd": 0, "charged_usd": 0, "fee_usd": 0, "cache_saved_usd": 0
+  }
+}
