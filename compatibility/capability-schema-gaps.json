@@ -9,6 +9,20 @@
       ]
     },
     {
+      "id": "network.ai_activity.read",
+      "missing": [
+        "inputSchema",
+        "outputSchema"
+      ]
+    },
+    {
+      "id": "network.analytics.ingest",
+      "missing": [
+        "inputSchema",
+        "outputSchema"
+      ]
+    },
+    {
       "id": "events.agents.work",
       "missing": [
         "inputSchema",
