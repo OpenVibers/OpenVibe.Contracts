@@ -211,5 +211,67 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "group": {
+            "const": "effort"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "cost_per_call"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "calls": {
+                        "const": 0
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "cost_per_call": {
+                        "type": "null"
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "cost_per_call": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cost_per_call": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

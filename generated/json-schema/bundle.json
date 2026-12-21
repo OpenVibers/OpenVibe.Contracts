@@ -110721,7 +110721,55 @@
                   "type": "number",
                   "minimum": 0
                 }
-              }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "group": {
+                        "const": "effort"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "required": [
+                      "cost_per_call"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "calls": {
+                              "const": 0
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "cost_per_call": {
+                              "type": "null"
+                            }
+                          }
+                        },
+                        "else": {
+                          "properties": {
+                            "cost_per_call": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "else": {
+                    "type": "object",
+                    "properties": {
+                      "cost_per_call": false
+                    }
+                  }
+                }
+              ]
             }
           },
           "totals": {
@@ -110794,7 +110842,153 @@
               }
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "group": {
+                  "const": "day"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "usage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "const": "day"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "group": {
+                  "const": "site"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "usage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "const": "site"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "group": {
+                  "const": "model"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "usage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "const": "model"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "group": {
+                  "const": "effort"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "usage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "const": "effort"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "group": {
+                  "const": "system"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "usage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "const": "system"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "group": {
+                  "const": "paid_by"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "usage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "const": "paid_by"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "report.ai-usage-me-result@1": {
@@ -111335,7 +111529,69 @@
               }
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "group": {
+                  "const": "effort"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "cost_per_call"
+                    ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "calls": {
+                              "const": 0
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "cost_per_call": {
+                              "type": "null"
+                            }
+                          }
+                        },
+                        "else": {
+                          "properties": {
+                            "cost_per_call": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "cost_per_call": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "bench.benchmark": {
