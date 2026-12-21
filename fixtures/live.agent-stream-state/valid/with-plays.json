@@ -12,7 +12,8 @@
   "plays": {
     "wipe_requested_at": "2026-12-20T12:00:00.000Z",
     "wiped_at": null,
-    "wipe_receipt": "wrp_01TEST"
+    "wipe_receipt": "wrp_111111111111111111",
+    "wipe_request_id": "wrq_111111111111"
   },
   "mode": "chatplays",
   "voice": {

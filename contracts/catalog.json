@@ -10516,6 +10516,60 @@
       "status": "active"
     },
     {
+      "id": "live.agent-stream-owner-state",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-owner-state.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-control-request",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-control-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-control-result",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-control-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-route-error",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-route-error.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-plays-settings-request",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-plays-settings-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-plays-settings-result",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-plays-settings-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "live.agent-stream-curtain-request",
       "version": "1.0.0",
       "owner": "live",

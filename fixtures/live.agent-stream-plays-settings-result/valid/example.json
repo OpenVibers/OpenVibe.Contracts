@@ -1,0 +1,17 @@
+{
+  "plays": {
+    "wipe_requested_at": "2026-12-20T12:00:00.000Z",
+    "wiped_at": null,
+    "wipe_request_id": "wrq_111111111111",
+    "time_box_minutes": 10,
+    "cap_cents": 0,
+    "spent_cents": 0,
+    "armed": false,
+    "armed_at": null,
+    "queue": {
+      "requests": [],
+      "current": null,
+      "reported_at": null
+    }
+  }
+}
