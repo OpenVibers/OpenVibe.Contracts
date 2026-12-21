@@ -130283,7 +130283,8 @@
               "type": "string",
               "maxLength": 300
             },
-            "description": "A hand-off: the paths it is about."
+            "maxItems": 50,
+            "description": "A hand-off: the paths it is about, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too."
           },
           "pr": {
             "type": "string",
@@ -130324,7 +130325,8 @@
               "type": "string",
               "maxLength": 300
             },
-            "description": "A claim: the paths taken."
+            "maxItems": 50,
+            "description": "A claim: the paths taken, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too."
           },
           "minutes": {
             "type": "integer",

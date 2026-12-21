@@ -337172,7 +337172,9 @@ export type AgentBusMessage = {
    */
   next?: string;
   /**
-   * A hand-off: the paths it is about.
+   * A hand-off: the paths it is about, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too.
+   *
+   * @maxItems 50
    */
   files?: string[];
   /**
@@ -337204,7 +337206,9 @@ export type AgentBusMessage = {
    */
   repo?: string;
   /**
-   * A claim: the paths taken.
+   * A claim: the paths taken, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too.
+   *
+   * @maxItems 50
    */
   paths?: string[];
   /**

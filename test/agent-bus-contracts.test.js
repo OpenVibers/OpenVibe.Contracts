@@ -5,6 +5,8 @@
  *   node test/agent-bus-contracts.test.js
  */
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const contracts = require('..');
 
 const ID = 'agent.bus-message@1';
@@ -43,5 +45,28 @@ assert.equal(contracts.validate(ID, msg('answer', { text: 'x' })).valid, false, 
 assert.equal(contracts.validate(ID, msg('ask', { text: 'x', type: 'gossip' })).valid, false, 'the type is one of the bus types');
 assert.equal(contracts.validate(ID, msg('ask', { text: 'x', nope: 1 })).valid, false, 'no fields the bus does not know');
 assert.equal(contracts.validate(ID, msg('ask', { text: 'x', id: 'ask_ZZZ' })).valid, false, 'the id is the bus id shape');
+
+// The lists of paths a hand-off and a claim carry are bounded: the bus keeps one message per line,
+// and a list with no cap would make the line, the validation and the delivery unbounded too. The
+// real bus carries one to four files per hand-off, so fifty is generous.
+const paths = (n) => Array.from({ length: n }, (_, i) => 'server/module-' + (i + 1) + '.js');
+assert.equal(contracts.validate(ID, msg('handoff', { goal: 'g', next: 'n', files: paths(50) })).valid, true, 'a hand-off may carry fifty files');
+assert.equal(contracts.validate(ID, msg('handoff', { goal: 'g', next: 'n', files: paths(51) })).valid, false, 'and not fifty-one');
+assert.equal(contracts.validate(ID, msg('claim', { repo: 'OpenVibe.Media', paths: paths(50) })).valid, true, 'a claim may take fifty paths');
+assert.equal(contracts.validate(ID, msg('claim', { repo: 'OpenVibe.Media', paths: paths(51) })).valid, false, 'and not fifty-one');
+
+// the published schema on its own: a client that reads the bundle and validates with it must
+// refuse the same lists
+const Ajv2020 = require('ajv/dist/2020');
+const addFormats = require('ajv-formats');
+const ROOT = path.join(__dirname, '..');
+const bundle = JSON.parse(fs.readFileSync(path.join(ROOT, 'generated/json-schema/bundle.json'), 'utf8'));
+const published = bundle.contracts['agent.bus-message'].schema;
+const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
+addFormats(ajv);
+const raw = ajv.compile(published);
+assert.equal(raw(msg('handoff', { goal: 'g', next: 'n', files: paths(50) })), true, 'the published schema takes fifty files');
+assert.equal(raw(msg('handoff', { goal: 'g', next: 'n', files: paths(51) })), false, 'and refuses fifty-one');
+assert.equal(raw(msg('claim', { repo: 'OpenVibe.Media', paths: paths(51) })), false, 'and refuses fifty-one paths');
 
 console.log('agent bus message: all checks passed');

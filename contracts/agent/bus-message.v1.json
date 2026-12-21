@@ -23,7 +23,7 @@
     "done": { "type": "string", "maxLength": 2000, "description": "A hand-off: what is already done." },
     "open": { "type": "string", "maxLength": 2000, "description": "A hand-off: what is still open." },
     "next": { "type": "string", "minLength": 1, "maxLength": 2000, "description": "A hand-off: the next step." },
-    "files": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "description": "A hand-off: the paths it is about." },
+    "files": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "maxItems": 50, "description": "A hand-off: the paths it is about, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too." },
     "pr": { "type": "string", "pattern": "^(OpenVibe[.-][A-Za-z.]+|OpenRestream|[A-Z][A-Za-z.]+)#[0-9]+$", "description": "The pull request it is about, as Repo#N." },
     "text": { "type": "string", "minLength": 1, "maxLength": 4000, "description": "The words: a question, an answer, a blocker or a beacon." },
     "ask": { "type": "string", "description": "An answer: the question it answers." },
@@ -31,7 +31,7 @@
     "review": { "type": "string", "description": "An answer: the review request it answers." },
     "focus": { "type": "string", "maxLength": 1000, "description": "A review request: what the reviewer should look at." },
     "repo": { "type": "string", "minLength": 1, "description": "A claim: the repository." },
-    "paths": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "description": "A claim: the paths taken." },
+    "paths": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "maxItems": 50, "description": "A claim: the paths taken, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too." },
     "minutes": { "type": "integer", "minimum": 1, "maximum": 600, "description": "A claim: how long the claim holds." },
     "why": { "type": "string", "maxLength": 500, "description": "A claim: what the claim is for." }
   },
