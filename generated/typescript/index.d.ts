@@ -5127,13 +5127,17 @@ export interface Capability {
    */
   implementedBy?: string[];
   /**
-   * Input and output contract overrides for a route when one capability covers several operations.
+   * Route-specific input and output contract overrides and request body requirements.
    */
   routeSchemas?: {
     [k: string]:
       | {
           inputSchema?: string;
           outputSchema?: string;
+          /**
+           * Whether this route requires a request body when its input contract defines one. False or omitted leaves the body optional.
+           */
+          requestBodyRequired?: boolean;
         }
       | undefined;
   };
@@ -299527,6 +299531,26 @@ export interface BenchEntry {
   error?: string | null;
   ui_check?: {} | null;
   run_id?: string | null;
+}
+
+/** bench.model-optout@1.0.0 (owner: bench) */
+/**
+ * bench.model-optout@1: the result of setting one model's board opt-out on OpenVibe.Bench. opt_out true means the model is now excluded from every board, rating list and dataset aggregate; false means it is back in.
+ */
+export interface BenchModelOptOut {
+  model: string;
+  opt_out: boolean;
+}
+
+/** bench.model-optout-request@1.0.0 (owner: bench) */
+/**
+ * bench.model-optout-request@1: the request body of POST /api/v1/models/:model/opt-out on OpenVibe.Bench (bench.model.optout). opt_out must be an explicit boolean: true takes the model off every board, false puts it back. A missing or nonboolean opt_out is rejected with 400 by Bench, never treated as a silent opt-in or opt-out. The model itself is the :model path parameter and is not part of the body.
+ */
+export interface BenchModelOptOutRequest {
+  /**
+   * true: exclude the model from every board, rating list and dataset aggregate. false: the model is back in.
+   */
+  opt_out: boolean;
 }
 
 /** bench.judgement@1.0.0 (owner: bench) */
