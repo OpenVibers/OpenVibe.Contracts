@@ -21,6 +21,9 @@ assert.equal(V(fixture('invalid', 'unknown-reason.json')), false, 'the reason is
 assert.equal(V(fixture('invalid', 'not-an-archive-ref.json')), false, 'a message is named by its archive ref');
 assert.equal(V(fixture('invalid', 'no-target.json')), false, 'a request says what it is about');
 assert.equal(V(fixture('invalid', 'two-targets.json')), false, 'a request is about one message or one name, never both');
+assert.equal(V(fixture('invalid', 'empty-email.json')), false, 'an empty address is not an address');
+assert.equal(V(fixture('invalid', 'empty-profile-url.json')), false, 'an empty profile link is not a link');
+assert.equal(V(fixture('invalid', 'empty-proof.json')), false, 'an empty proof is not a proof');
 
 // what the request must say
 assert.equal(V({ ref: 'c12345', reason: 'mine' }), true, 'the smallest request: what and why');
@@ -55,6 +58,11 @@ assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: {} }), false,
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { proof: 'a code in my bio' } }), true, 'proof is enough');
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'https://twitch.tv/x' } }), true, 'a profile link is enough');
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: 'person@example.org' } }), true, 'an address is enough');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: 'not-an-address' } }), false, 'an address that is not one is refused');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'twitch.tv/x' } }), false, 'a profile link without a scheme is refused');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: 'person@example.org', proof: '' } }), false, 'an empty proof is refused even beside a good address');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { proof: '   ' } }), false, 'a proof of spaces is not a proof');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: '   ' } }), false, 'an address of spaces is not an address');
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine', platform: 'twitch' }), true, 'the platform a relayed name comes from');
 
 // nothing else about the person

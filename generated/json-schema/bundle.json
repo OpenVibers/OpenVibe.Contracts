@@ -153772,18 +153772,25 @@
             "properties": {
               "email": {
                 "type": "string",
+                "minLength": 3,
                 "maxLength": 200,
-                "description": "Where staff answer."
+                "format": "email",
+                "description": "Where staff answer: an address, and not an empty one."
               },
               "profile_url": {
                 "type": "string",
+                "minLength": 8,
                 "maxLength": 300,
-                "description": "The person's page on the platform the message came from."
+                "format": "uri",
+                "pattern": "^https?://\\S+$",
+                "description": "The person's page on the platform the message came from: an http or https url, and not an empty one."
               },
               "proof": {
                 "type": "string",
+                "minLength": 1,
                 "maxLength": 2000,
-                "description": "How they prove they control that page: a code in their bio, a post, a screenshot of the account's settings."
+                "pattern": ".*\\S.*",
+                "description": "How they prove they control that page: a code in their bio, a post, a screenshot of the account's settings. It says something, so it is not empty."
               }
             }
           }
