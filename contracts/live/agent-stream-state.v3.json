@@ -225,7 +225,8 @@
             "string",
             "null"
           ],
-          "format": "date-time"
+          "format": "date-time",
+          "description": "When the pending wipe was pressed; cleared on confirmation, so non-null means a wipe is still awaiting the desk's receipt. The press that supersedes stamps a newer instant under a newer wipe_request_id."
         },
         "wiped_at": {
           "type": [
@@ -240,7 +241,7 @@
             "null"
           ],
           "maxLength": 64,
-          "description": "The public correlation id of the pending wipe (wrq_…), set when the wipe is pressed and cleared when it confirms or is superseded by a newer press. Anyone who may read the state can correlate accepted, superseded and confirmed from it; the one-use receipt that confirms is never the correlation key."
+          "description": "The public correlation id of the latest wipe request (wrq_…): set on the press that acceptance returns, replaced when a newer press supersedes it, and KEPT after confirmation so a delayed poll can tell its own completed wipe (same id, wiped_at stamped) from a superseding one (newer id). Null only before the first wipe. The one-use receipt that confirms is never the correlation key and never rides a poll that is not the desk's."
         },
         "wipe_receipt": {
           "type": [

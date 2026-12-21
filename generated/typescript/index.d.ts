@@ -5138,6 +5138,10 @@ export interface Capability {
            * Whether this route requires a request body when its input contract defines one. False or omitted leaves the body optional.
            */
           requestBodyRequired?: boolean;
+          /**
+           * Whether this route also accepts the resource's own ticket credential (for example a Live publish ticket, Authorization: Bearer wpt_…) in place of a Network token. False or omitted keeps the route token-only.
+           */
+          ticketAuth?: boolean;
         }
       | undefined;
   };
@@ -308504,7 +308508,7 @@ export interface LiveAgentStream {
     embed_url: string;
   } | null;
   /**
-   * The public correlation id of the pending chat-plays wipe (wrq_…): set on the press, replaced when a newer press supersedes it, cleared when the desk confirms. The one-use confirmation receipt itself never rides list rows.
+   * The public correlation id of the latest chat-plays wipe request (wrq_…): set on the press, replaced when a newer press supersedes it, and kept after the desk confirms so a delayed reader can correlate its own completed wipe; null only before the first wipe. The one-use confirmation receipt itself never rides list rows.
    */
   plays_wipe_request_id?: string | null;
   /**
@@ -308744,10 +308748,13 @@ export interface LiveAgentStreamStateV3 {
    * The chat-plays wipe state. WIPE_REQUESTED_AT is when the wipe was pressed and WIPE_RECEIPT is its one-use receipt (the desk echoes it back as wipe_receipt when its reset is done; a consumed or superseded receipt confirms nothing). WIPED_AT stamps only the desk-confirmed completion — never the request.
    */
   plays?: {
+    /**
+     * When the pending wipe was pressed; cleared on confirmation, so non-null means a wipe is still awaiting the desk's receipt. The press that supersedes stamps a newer instant under a newer wipe_request_id.
+     */
     wipe_requested_at?: string | null;
     wiped_at?: string | null;
     /**
-     * The public correlation id of the pending wipe (wrq_…), set when the wipe is pressed and cleared when it confirms or is superseded by a newer press. Anyone who may read the state can correlate accepted, superseded and confirmed from it; the one-use receipt that confirms is never the correlation key.
+     * The public correlation id of the latest wipe request (wrq_…): set on the press that acceptance returns, replaced when a newer press supersedes it, and KEPT after confirmation so a delayed poll can tell its own completed wipe (same id, wiped_at stamped) from a superseding one (newer id). Null only before the first wipe. The one-use receipt that confirms is never the correlation key and never rides a poll that is not the desk's.
      */
     wipe_request_id?: string | null;
     /**
@@ -308755,6 +308762,17 @@ export interface LiveAgentStreamStateV3 {
      */
     wipe_receipt?: string | null;
   };
+}
+
+/** live.agent-stream-state-request@1.0.0 (owner: live) */
+/**
+ * live.agent-stream-state-request@1 (the Agent Streams plan, S4): the query of GET /api/streams/agent/:id/state on OpenVibe.Live (capability live.agent_stream.publish): the desk poll the state contract (live.agent-stream-state@3) answers. AFTER is the line-id cursor — the last line id the desk spoke — so the poll returns only the lines it has not read yet; omitted or zero reads from the beginning. The desk authenticates with the stream's publish ticket (Authorization: Bearer wpt_…) or accepts a Network token carrying the capability, per the route's ticketAuth declaration.
+ */
+export interface LiveAgentStreamStateRequest {
+  /**
+   * The last line id the desk spoke (the cursor from the previous poll's lines). Omitted reads from the beginning.
+   */
+  after?: number;
 }
 
 /** live.agent-stream-curtain-request@1.0.0 (owner: live) */

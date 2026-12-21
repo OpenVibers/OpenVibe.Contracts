@@ -2995,6 +2995,10 @@
                 "requestBodyRequired": {
                   "type": "boolean",
                   "description": "Whether this route requires a request body when its input contract defines one. False or omitted leaves the body optional."
+                },
+                "ticketAuth": {
+                  "type": "boolean",
+                  "description": "Whether this route also accepts the resource's own ticket credential (for example a Live publish ticket, Authorization: Bearer wpt_…) in place of a Network token. False or omitted keeps the route token-only."
                 }
               }
             }
@@ -116518,7 +116522,7 @@
               "string",
               "null"
             ],
-            "description": "The public correlation id of the pending chat-plays wipe (wrq_…): set on the press, replaced when a newer press supersedes it, cleared when the desk confirms. The one-use confirmation receipt itself never rides list rows."
+            "description": "The public correlation id of the latest chat-plays wipe request (wrq_…): set on the press, replaced when a newer press supersedes it, and kept after the desk confirms so a delayed reader can correlate its own completed wipe; null only before the first wipe. The one-use confirmation receipt itself never rides list rows."
           },
           "plays_wipe_requested_at": {
             "type": [
@@ -117141,7 +117145,8 @@
                   "string",
                   "null"
                 ],
-                "format": "date-time"
+                "format": "date-time",
+                "description": "When the pending wipe was pressed; cleared on confirmation, so non-null means a wipe is still awaiting the desk's receipt. The press that supersedes stamps a newer instant under a newer wipe_request_id."
               },
               "wiped_at": {
                 "type": [
@@ -117156,7 +117161,7 @@
                   "null"
                 ],
                 "maxLength": 64,
-                "description": "The public correlation id of the pending wipe (wrq_…), set when the wipe is pressed and cleared when it confirms or is superseded by a newer press. Anyone who may read the state can correlate accepted, superseded and confirmed from it; the one-use receipt that confirms is never the correlation key."
+                "description": "The public correlation id of the latest wipe request (wrq_…): set on the press that acceptance returns, replaced when a newer press supersedes it, and KEPT after confirmation so a delayed poll can tell its own completed wipe (same id, wiped_at stamped) from a superseding one (newer id). Null only before the first wipe. The one-use receipt that confirms is never the correlation key and never rides a poll that is not the desk's."
               },
               "wipe_receipt": {
                 "type": [
@@ -117167,6 +117172,26 @@
                 "description": "The one-use receipt for the pending wipe: the desk echoes it back as wipe_receipt when its sandbox reset is done, and only that echo stamps wiped_at. Null when no wipe is pending."
               }
             }
+          }
+        }
+      }
+    },
+    "live.agent-stream-state-request": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/agent-stream-state-request.v1.json",
+        "title": "LiveAgentStreamStateRequest",
+        "description": "live.agent-stream-state-request@1 (the Agent Streams plan, S4): the query of GET /api/streams/agent/:id/state on OpenVibe.Live (capability live.agent_stream.publish): the desk poll the state contract (live.agent-stream-state@3) answers. AFTER is the line-id cursor — the last line id the desk spoke — so the poll returns only the lines it has not read yet; omitted or zero reads from the beginning. The desk authenticates with the stream's publish ticket (Authorization: Bearer wpt_…) or accepts a Network token carrying the capability, per the route's ticketAuth declaration.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The last line id the desk spoke (the cursor from the previous poll's lines). Omitted reads from the beginning."
           }
         }
       }

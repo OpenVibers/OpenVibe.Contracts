@@ -187,7 +187,7 @@
         "string",
         "null"
       ],
-      "description": "The public correlation id of the pending chat-plays wipe (wrq_…): set on the press, replaced when a newer press supersedes it, cleared when the desk confirms. The one-use confirmation receipt itself never rides list rows."
+      "description": "The public correlation id of the latest chat-plays wipe request (wrq_…): set on the press, replaced when a newer press supersedes it, and kept after the desk confirms so a delayed reader can correlate its own completed wipe; null only before the first wipe. The one-use confirmation receipt itself never rides list rows."
     },
     "plays_wipe_requested_at": {
       "type": [

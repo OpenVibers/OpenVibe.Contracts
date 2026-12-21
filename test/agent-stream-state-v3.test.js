@@ -64,7 +64,17 @@ valid3(poll({ pause: { by: '@mod', role: 'moderator' } }), 'moderator pause vali
 // Wipe: none, pending (pressed, awaiting the desk's one-use receipt), confirmed (receipt consumed).
 valid3(poll({ plays: { wipe_requested_at: null, wipe_request_id: null, wipe_receipt: null, wiped_at: null } }), 'no wipe validates');
 valid3(poll({ plays: { wipe_requested_at: T1, wipe_request_id: 'wrq_9f2ab41c07', wipe_receipt: 'wrp_51cd77a209be31f0aa', wiped_at: null } }), 'pending wipe validates');
-valid3(poll({ plays: { wipe_requested_at: null, wipe_request_id: null, wipe_receipt: null, wiped_at: T2 } }), 'confirmed wipe validates');
+valid3(poll({ plays: { wipe_requested_at: null, wipe_request_id: 'wrq_9f2ab41c07', wipe_receipt: null, wiped_at: T2 } }), 'confirmed wipe validates (the correlation id persists)');
+
+// Overlapping requests and delayed polls: the id carries acceptance → confirmation, and a newer
+// press supersedes by replacing it — a poll that still shows your id with wiped_at stamped is your
+// completed wipe; a newer id means yours was superseded (or completed before the newer press).
+const R1 = 'wrq_111111111111';
+const R2 = 'wrq_222222222222';
+valid3(poll({ plays: { wipe_requested_at: T1, wipe_request_id: R1, wipe_receipt: 'wrp_aaaaaaaaaaaaaaaaaa', wiped_at: null } }), 'R1 pending validates');
+valid3(poll({ plays: { wipe_requested_at: T1, wipe_request_id: R2, wipe_receipt: 'wrp_bbbbbbbbbbbbbbbbbb', wiped_at: null } }), 'R2 supersedes R1 pending validates');
+valid3(poll({ plays: { wipe_requested_at: null, wipe_request_id: R2, wipe_receipt: null, wiped_at: T2 } }), 'delayed poll: R2 completed, id still R2');
+valid3(poll({ plays: { wipe_requested_at: null, wipe_request_id: null, wipe_receipt: null, wiped_at: null } }), 'before any wipe the id is null');
 invalid3(poll({ plays: { wipe_requested_at: null, wipe_request_id: null, wipe_receipt: null, wiped_at: null, surprise: 1 } }), 'plays stays closed: unknown fields still fail');
 
 // v1 rows: chat_room and robot_scene are real publicView output; the wipe receipt never rides a list row.
@@ -100,6 +110,16 @@ const stateRef = stateOp.responses['2XX'].content['application/json'].schema.$re
 assert.strictEqual(stateRef, '#/components/schemas/live.agent-stream-state.v3', 'OpenAPI /state answers the v3 state contract, not the publish ticket');
 assert.ok(openapi.components.schemas['live.agent-stream-state.v3'].properties.voice, 'the v3 component rides in the document');
 const queryParams = (stateOp.parameters || []).filter((p) => p.in === 'query');
-assert.deepStrictEqual(queryParams, [], 'no creation-field query parameters hang off /state');
+assert.deepStrictEqual(queryParams.map((p) => p.name), ['after'], 'the only query parameter on /state is the line cursor');
+assert.strictEqual(queryParams[0].required, false, 'the cursor is optional (omitted reads from the beginning)');
+assert.strictEqual(stateOp['x-openvibe-input'].$ref, '#/components/schemas/live.agent-stream-state-request.v1', 'the cursor rides its own request contract');
+assert.ok(openapi.components.schemas['live.agent-stream-state-request.v1'].properties.after, 'the request component declares after');
+assert.ok((stateOp.security || []).some((s) => 'publishTicket' in s), 'the desk publish ticket is declared as a caller on /state');
+assert.ok(openapi.components.securitySchemes.publishTicket, 'the publishTicket scheme is defined');
+const createOp = openapi.paths['/api/streams/agent'].post;
+assert.ok(!(createOp.security || []).some((s) => 'publishTicket' in s), 'ticket auth is scoped to /state, not the publish routes');
+assert.strictEqual(contracts.validate('live.agent-stream-state-request@1', { after: 41 }).valid, true, 'a cursor request validates');
+assert.strictEqual(contracts.validate('live.agent-stream-state-request@1', { after: -1 }).valid, false, 'a negative cursor is refused');
+assert.strictEqual(contracts.validate('live.agent-stream-state-request@1', {}).valid, true, 'an absent cursor validates');
 
 console.log('agent-stream-state v3: all modes, pauses and wipe states validate; v1 rows carry room/scene'); console.log('agent-stream-state: generated TypeScript and OpenAPI /state publish the v3 contract');

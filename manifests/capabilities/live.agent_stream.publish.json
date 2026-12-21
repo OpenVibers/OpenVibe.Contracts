@@ -9,8 +9,9 @@
   "outputSchema": "live.agent-stream-publish@1",
   "routeSchemas": {
     "GET /api/streams/agent/:id/state": {
-      "inputSchema": "common.no-body@1",
-      "outputSchema": "live.agent-stream-state@3"
+      "inputSchema": "live.agent-stream-state-request@1",
+      "outputSchema": "live.agent-stream-state@3",
+      "ticketAuth": true
     }
   },
   "permissions": [

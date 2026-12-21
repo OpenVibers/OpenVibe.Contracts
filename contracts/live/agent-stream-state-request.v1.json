@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/live/agent-stream-state-request.v1.json",
+  "title": "LiveAgentStreamStateRequest",
+  "description": "live.agent-stream-state-request@1 (the Agent Streams plan, S4): the query of GET /api/streams/agent/:id/state on OpenVibe.Live (capability live.agent_stream.publish): the desk poll the state contract (live.agent-stream-state@3) answers. AFTER is the line-id cursor — the last line id the desk spoke — so the poll returns only the lines it has not read yet; omitted or zero reads from the beginning. The desk authenticates with the stream's publish ticket (Authorization: Bearer wpt_…) or accepts a Network token carrying the capability, per the route's ticketAuth declaration.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "after": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The last line id the desk spoke (the cursor from the previous poll's lines). Omitted reads from the beginning."
+    }
+  }
+}
