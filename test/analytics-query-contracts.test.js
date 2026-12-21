@@ -41,7 +41,11 @@ assert.equal(V(without(query, 'dimensions')), false, 'a query says how it groups
 assert.equal(V(without(query, 'range')), false, 'a query says over which time');
 assert.equal(V({ ...query, range: { from: '2026-12-01', to: '2026-12-19' } }), false, 'a range has a granularity');
 assert.equal(V({ ...query, range: { from: '19-12-2026', to: '2026-12-19', granularity: 'day' } }), false, 'a range is a day or a UTC moment');
-assert.equal(V({ ...query, range: { ...query.range, granularity: 'minute' } }), false, 'a bucket is an hour, a day, a week or a month');
+assert.equal(V({ ...query, range: { ...query.range, granularity: 'minute' } }), false, 'a bucket is an hour or a day');
+assert.equal(V({ ...query, range: { ...query.range, granularity: 'week' } }), false, 'the week is not a bucket the answer carries yet');
+assert.equal(V({ ...query, range: { ...query.range, granularity: 'month' } }), false, 'and the month is not either');
+assert.equal(V({ ...query, range: { ...query.range, granularity: 'hour' } }), true, 'an hour is');
+assert.equal(V({ ...query, range: { ...query.range, granularity: 'day' } }), true, 'and a day is');
 
 // what it may count and group by
 assert.equal(V({ ...query, metrics: ['clicks'] }), false, 'a metric is one the plan names');
@@ -86,7 +90,7 @@ assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T00:00:00.1
 assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T00:00:00+02:00' } }), false, 'a moment is in UTC');
 
 // and the fixtures that say so
-const REFUSED = ['scalar-for-in', 'list-for-eq', 'duplicate-metric', 'duplicate-dimension', 'empty-cursor', 'impossible-day', 'hour-24', 'offset-date-time'];
+const REFUSED = ['scalar-for-in', 'list-for-eq', 'duplicate-metric', 'duplicate-dimension', 'empty-cursor', 'impossible-day', 'hour-24', 'offset-date-time', 'week-granularity'];
 for (const name of REFUSED) {
     assert.equal(V(fixture('invalid', `${name}.json`)), false, `the invalid fixture ${name}`);
 }

@@ -181542,9 +181542,9 @@ export interface NetworkAnalyticsQueryRequest {
      */
     to: string;
     /**
-     * The size of one bucket.
+     * The size of one bucket: an hour or a day. The week and the month are not buckets the answer carries yet - the engine refuses them - so a query that asks for one is refused here too.
      */
-    granularity: "hour" | "day" | "week" | "month";
+    granularity: "hour" | "day";
   };
   /**
    * The period the answer is compared with.

@@ -78,8 +78,8 @@
           "description": "The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z). The current day and hour are drawn on pace, never as finished."
         },
         "granularity": {
-          "enum": ["hour", "day", "week", "month"],
-          "description": "The size of one bucket."
+          "enum": ["hour", "day"],
+          "description": "The size of one bucket: an hour or a day. The week and the month are not buckets the answer carries yet - the engine refuses them - so a query that asks for one is refused here too."
         }
       }
     },
