@@ -27,9 +27,14 @@ function skipsIn(output) {
     return out;
 }
 const strict = process.argv.includes('--strict') || process.env.OV_TEST_STRICT === '1';
+// A named file runs alone: node test/run.js chat-archive-contracts runs that file and the checks around it,
+// not the whole estate (the reviewer's run of one file waited for the files before it).
+const only = process.argv.filter((a) => !a.startsWith('-')).map((w) => path.basename(w));
 const skips = [];
 /** Runs a script with its output shown, as the inherited-stdio calls did (a failure throws), and reads its skip lines. */
 function sub(file, ...args) {
+    const name = path.basename(file);
+    if (only.length && !only.some((w) => name.includes(w))) return;   // a named file runs alone
     const r = spawnSync(process.execPath, [file, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
     process.stdout.write(r.stdout || '');
     process.stderr.write(r.stderr || '');
