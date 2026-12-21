@@ -32,7 +32,8 @@
     "bench.benchmark.write",
     "bench.run.publish",
     "bench.run.read",
-    "bench.config.manage"
+    "bench.config.manage",
+    "bench.model.optout"
   ],
   "eventsProduced": [
     "bench.round.finished",

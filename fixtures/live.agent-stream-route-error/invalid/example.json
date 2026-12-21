@@ -1,0 +1,5 @@
+{
+  "error": "Wipe needs a live chatplays stream",
+  "code": "wipe_not_chatplays",
+  "wipe_receipt": "wrp_aaaaaaaaaaaaaaaaaa"
+}

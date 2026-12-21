@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/live/agent-stream-state-request.v1.json",
+  "title": "LiveAgentStreamStateRequest",
+  "description": "Query for GET /api/streams/agent/:id/state on OpenVibe.Live. An authorized owner session or permitted first-party service receives live.agent-stream-owner-state@1. A stream-bound desk publish ticket receives live.agent-stream-state@3. The same optional after cursor applies to both.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "after": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The last line id the desk spoke (the cursor from the previous poll's lines). Omitted reads from the beginning. Zero also reads from the beginning."
+    }
+  }
+}

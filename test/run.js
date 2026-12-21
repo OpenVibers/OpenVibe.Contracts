@@ -48,6 +48,7 @@ sub(path.join(ROOT, 'test/system-map.test.js'));
 sub(path.join(ROOT, 'test/streaming-contracts.test.js'));
 sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/thread-reference.test.js'));
+sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
 const files = [];
@@ -489,8 +490,10 @@ for (const id of ['events.event.publish', 'events.event.read', 'events.subscript
         ok(c && c.owner === 'media' && c.status === 'active', `${id} is an active Media payload contract`);
         ok(services.get('media').eventsProduced.includes(id), `the media manifest produces ${id}`);
     }
-    // views.milestone is the view store's event: Media produces it from server/views/unified.js for the views namespace.
-    for (const t of services.get('media').eventsProduced) ok(t.startsWith('media.') || t === 'views.milestone', `media produces ${t} inside media.*`);
+    // views.milestone is the view store's event (server/views/unified.js); ai.activity is the shared anonymous
+    // public-work rollup feed (plan-ai-activity-1217) Media produces for its verified public image work.
+    ok(services.get('media').eventsProduced.includes('ai.activity'), 'the media manifest produces ai.activity');
+    for (const t of services.get('media').eventsProduced) ok(t.startsWith('media.') || t === 'views.milestone' || t === 'ai.activity', `media produces ${t} inside media.*`);
     const warn = contracts.schema('media.provider.capacity_warning');
     ok(JSON.stringify(warn.properties.classes.items.enum) === JSON.stringify(warn.properties.previous_classes.items.enum), 'capacity_warning names the same class set before and after the loss');
     const replica = contracts.schema('media.replica.ready');
@@ -1040,7 +1043,9 @@ await assert.rejects(failing.getToken(), /401: invalid_client/);
 }
 
 // ── Capability schemas (WS-C task 4): a ratchet over compatibility/capability-schema-gaps.json ──
+sub(path.join(__dirname, 'ai-activity-capability.test.js'));
 sub(path.join(__dirname, 'capability-schemas.test.js'));
+sub(path.join(__dirname, 'bench-model-optout.test.js'));
 
 // ── OpenAPI per service (WS-C task 6): generated/openapi valid, complete and up to date ──
 sub(path.join(__dirname, 'openapi.test.js'));
@@ -1056,6 +1061,7 @@ sub(path.join(__dirname, 'product-catalog.test.js'));
 sub(path.join(__dirname, 'zones.test.js'));
 // *.usage.recorded rollups are counts: only network, services and zone may consume one, never billing (T5 step 8).
 sub(path.join(__dirname, 'usage-topics.test.js'));
+sub(path.join(__dirname, 'report-ai-usage-effort.test.js'));
 sub(path.join(__dirname, 'billing-grace.test.js'));
 sub(path.join(__dirname, 'resources.test.js'));
 // The wait record (plan A2): a wait is a record, not a running loop.
