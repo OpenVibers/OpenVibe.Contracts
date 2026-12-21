@@ -5127,13 +5127,17 @@ export interface Capability {
    */
   implementedBy?: string[];
   /**
-   * Input and output contract overrides for a route when one capability covers several operations.
+   * Route-specific input and output contract overrides and request body requirements.
    */
   routeSchemas?: {
     [k: string]:
       | {
           inputSchema?: string;
           outputSchema?: string;
+          /**
+           * Whether this route requires a request body when its input contract defines one. False or omitted leaves the body optional.
+           */
+          requestBodyRequired?: boolean;
         }
       | undefined;
   };
@@ -299788,6 +299792,26 @@ export interface BenchEntry {
   run_id?: string | null;
 }
 
+/** bench.model-optout@1.0.0 (owner: bench) */
+/**
+ * bench.model-optout@1: the result of setting one model's board opt-out on OpenVibe.Bench. opt_out true means the model is now excluded from every board, rating list and dataset aggregate; false means it is back in.
+ */
+export interface BenchModelOptOut {
+  model: string;
+  opt_out: boolean;
+}
+
+/** bench.model-optout-request@1.0.0 (owner: bench) */
+/**
+ * bench.model-optout-request@1: the request body of POST /api/v1/models/:model/opt-out on OpenVibe.Bench (bench.model.optout). opt_out must be an explicit boolean: true takes the model off every board, false puts it back. A missing or nonboolean opt_out is rejected with 400 by Bench, never treated as a silent opt-in or opt-out. The model itself is the :model path parameter and is not part of the body.
+ */
+export interface BenchModelOptOutRequest {
+  /**
+   * true: exclude the model from every board, rating list and dataset aggregate. false: the model is back in.
+   */
+  opt_out: boolean;
+}
+
 /** bench.judgement@1.0.0 (owner: bench) */
 /**
  * bench.judgement@1: a blind judgement cast on a benchmark round on OpenVibe.Bench. JUDGE names the judge (pair, rubric, automatic_grader, test_suite, game_outcome); METHOD is how the pair was decided; PAIR is the two entry ids; OUTCOME and SCORE are the result.
@@ -301246,6 +301270,54 @@ export interface ReportAiUsageResult {
   };
 }
 
+/** report.ai-usage-result@2.0.0 (owner: report) */
+/**
+ * report.ai-usage-result@2: the AI meter in groups (plan L40/L41, S10). GET /api/v1/ai/usage needs a service token with report.ai_usage.read; the rows are grouped by day, site, model, effort, system or paid_by. v2 adds the effort group: its rows carry cost_per_call (charged cost per call, null when there are no calls), the effort-versus-cost reading. Every legacy group keeps the v1 row shape with no cost_per_call. A group that fewer than ten people share reads fewer than 10 instead of counting them.
+ */
+export interface ReportAiUsageResultV2 {
+  group: "day" | "site" | "model" | "effort" | "system" | "paid_by";
+  usage: {
+    group: "day" | "site" | "model" | "effort" | "system" | "paid_by";
+    /**
+     * The name of the group: the day, the site, the model, the effort rung, the system or the payer.
+     */
+    key: string;
+    calls: number;
+    /**
+     * Effort rows only: the charged cost of one call (charged_usd / calls); absent on legacy groups, null when calls is 0.
+     */
+    cost_per_call?: number | null;
+    people: number | "fewer than 10";
+    input: number;
+    output: number;
+    reasoning: number;
+    cache_read: number;
+    cache_write: number;
+    images?: number;
+    audio_seconds?: number;
+    video_seconds?: number;
+    list_cost_usd: number;
+    charged_usd: number;
+    fee_usd: number;
+    cache_saved_usd: number;
+  }[];
+  totals: {
+    calls: number;
+    input: number;
+    output: number;
+    reasoning: number;
+    cache_read: number;
+    cache_write: number;
+    images?: number;
+    audio_seconds?: number;
+    video_seconds?: number;
+    list_cost_usd: number;
+    charged_usd: number;
+    fee_usd: number;
+    cache_saved_usd: number;
+  };
+}
+
 /** report.ai-usage-me-result@1.0.0 (owner: report) */
 /**
  * report.ai-usage-me-result@1: the AI usage of one person (plan L40/L41). GET /api/v1/me/ai/usage answers for the person themselves and nobody else: their rows, grouped by day, site, model, system or paid_by. The route answers 501 until Report has sign-in: the shape is fixed here first, so the route does not have to change when it opens.
@@ -301287,6 +301359,275 @@ export interface ReportAiUsageMeResultV2 {
      */
     key: string;
     calls: number;
+    /**
+     * The uncached input tokens.
+     */
+    input_tokens: number;
+    output_tokens: number;
+    /**
+     * The input tokens read from a provider cache.
+     */
+    cached_tokens: number;
+    /**
+     * The input tokens written to a provider cache.
+     */
+    cache_write_tokens: number;
+    /**
+     * What the tokens cost at list prices.
+     */
+    cost_usd: number;
+    fee_usd: number;
+    charged_usd: number;
+    /**
+     * What the cache saved against the plain input price.
+     */
+    saved_usd: number;
+  }[];
+  totals: {
+    calls: number;
+    /**
+     * The uncached input tokens.
+     */
+    input_tokens: number;
+    output_tokens: number;
+    /**
+     * The input tokens read from a provider cache.
+     */
+    cached_tokens: number;
+    /**
+     * The input tokens written to a provider cache.
+     */
+    cache_write_tokens: number;
+    /**
+     * What the tokens cost at list prices.
+     */
+    cost_usd: number;
+    fee_usd: number;
+    charged_usd: number;
+    /**
+     * What the cache saved against the plain input price.
+     */
+    saved_usd: number;
+  };
+  /**
+   * What each way of paying cost over the same window; a payer with no calls is absent.
+   */
+  by_paid_by: {
+    own_key?: {
+      calls: number;
+      /**
+       * The uncached input tokens.
+       */
+      input_tokens: number;
+      output_tokens: number;
+      /**
+       * The input tokens read from a provider cache.
+       */
+      cached_tokens: number;
+      /**
+       * The input tokens written to a provider cache.
+       */
+      cache_write_tokens: number;
+      /**
+       * What the tokens cost at list prices.
+       */
+      cost_usd: number;
+      fee_usd: number;
+      charged_usd: number;
+      /**
+       * What the cache saved against the plain input price.
+       */
+      saved_usd: number;
+    };
+    openvibe_key?: {
+      calls: number;
+      /**
+       * The uncached input tokens.
+       */
+      input_tokens: number;
+      output_tokens: number;
+      /**
+       * The input tokens read from a provider cache.
+       */
+      cached_tokens: number;
+      /**
+       * The input tokens written to a provider cache.
+       */
+      cache_write_tokens: number;
+      /**
+       * What the tokens cost at list prices.
+       */
+      cost_usd: number;
+      fee_usd: number;
+      charged_usd: number;
+      /**
+       * What the cache saved against the plain input price.
+       */
+      saved_usd: number;
+    };
+    plan?: {
+      calls: number;
+      /**
+       * The uncached input tokens.
+       */
+      input_tokens: number;
+      output_tokens: number;
+      /**
+       * The input tokens read from a provider cache.
+       */
+      cached_tokens: number;
+      /**
+       * The input tokens written to a provider cache.
+       */
+      cache_write_tokens: number;
+      /**
+       * What the tokens cost at list prices.
+       */
+      cost_usd: number;
+      fee_usd: number;
+      charged_usd: number;
+      /**
+       * What the cache saved against the plain input price.
+       */
+      saved_usd: number;
+    };
+    own_machine?: {
+      calls: number;
+      /**
+       * The uncached input tokens.
+       */
+      input_tokens: number;
+      output_tokens: number;
+      /**
+       * The input tokens read from a provider cache.
+       */
+      cached_tokens: number;
+      /**
+       * The input tokens written to a provider cache.
+       */
+      cache_write_tokens: number;
+      /**
+       * What the tokens cost at list prices.
+       */
+      cost_usd: number;
+      fee_usd: number;
+      charged_usd: number;
+      /**
+       * What the cache saved against the plain input price.
+       */
+      saved_usd: number;
+    };
+    free_tier?: {
+      calls: number;
+      /**
+       * The uncached input tokens.
+       */
+      input_tokens: number;
+      output_tokens: number;
+      /**
+       * The input tokens read from a provider cache.
+       */
+      cached_tokens: number;
+      /**
+       * The input tokens written to a provider cache.
+       */
+      cache_write_tokens: number;
+      /**
+       * What the tokens cost at list prices.
+       */
+      cost_usd: number;
+      fee_usd: number;
+      charged_usd: number;
+      /**
+       * What the cache saved against the plain input price.
+       */
+      saved_usd: number;
+    };
+    network_allowance?: {
+      calls: number;
+      /**
+       * The uncached input tokens.
+       */
+      input_tokens: number;
+      output_tokens: number;
+      /**
+       * The input tokens read from a provider cache.
+       */
+      cached_tokens: number;
+      /**
+       * The input tokens written to a provider cache.
+       */
+      cache_write_tokens: number;
+      /**
+       * What the tokens cost at list prices.
+       */
+      cost_usd: number;
+      fee_usd: number;
+      charged_usd: number;
+      /**
+       * What the cache saved against the plain input price.
+       */
+      saved_usd: number;
+    };
+    org_key?: {
+      calls: number;
+      /**
+       * The uncached input tokens.
+       */
+      input_tokens: number;
+      output_tokens: number;
+      /**
+       * The input tokens read from a provider cache.
+       */
+      cached_tokens: number;
+      /**
+       * The input tokens written to a provider cache.
+       */
+      cache_write_tokens: number;
+      /**
+       * What the tokens cost at list prices.
+       */
+      cost_usd: number;
+      fee_usd: number;
+      charged_usd: number;
+      /**
+       * What the cache saved against the plain input price.
+       */
+      saved_usd: number;
+    };
+  };
+  /**
+   * Two or three plain lines worked out from the numbers, one when the window has no calls; never an AI call.
+   */
+  insights: string[];
+  /**
+   * Which tables answered: raw records inside the 90-day retention, the roll-ups beyond it, or both.
+   */
+  source: "raw" | "rollups" | "raw+rollups";
+}
+
+/** report.ai-usage-me-result@3.0.0 (owner: report) */
+/**
+ * report.ai-usage-me-result@3: the AI usage of one person (plan L41 R1, S10). GET /api/v1/me/ai/usage answers for the person their session names and nobody else: the rows of one group (day, week, month, provider, model, effort, surface or paid_by), the totals, what each way of paying cost, two or three plain lines worked out from the numbers, and the source that answered (raw records, the roll-ups, or both). v3 adds the effort group: its rows carry cost_per_call (charged cost per call, null when there are no calls); totals and by_paid_by keep the v2 measure shape. The route answers 401 signed out; the subject is the session's, never the query.
+ */
+export interface ReportAiUsageMeResultV3 {
+  /**
+   * The bucket the rows are grouped by; a person may ask for any of the eight.
+   */
+  group: "day" | "week" | "month" | "provider" | "model" | "effort" | "surface" | "paid_by";
+  /**
+   * One row per bucket, sorted by key. Empty when the window has no calls.
+   */
+  rows: {
+    /**
+     * The bucket's key: a day (YYYY-MM-DD), a week (its Monday), a month (YYYY-MM), a provider, a model, an effort rung, a surface or a payer; 'unknown' when the record has no such value.
+     */
+    key: string;
+    calls: number;
+    /**
+     * Effort rows only: the charged cost of one call (charged_usd / calls); absent on legacy groups, null when calls is 0.
+     */
+    cost_per_call?: number | null;
     /**
      * The uncached input tokens.
      */

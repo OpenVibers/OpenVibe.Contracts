@@ -112,7 +112,8 @@
     "media.broadcast.interrupted",
     "media.broadcast.resumed",
     "media.broadcast.ended",
-    "media.broadcast.split"
+    "media.broadcast.split",
+    "ai.activity"
   ],
   "eventsConsumed": [
     "network.account.deleted",

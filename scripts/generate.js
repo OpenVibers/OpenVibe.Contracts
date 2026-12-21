@@ -79,15 +79,15 @@ function onlyOnce(ts, title, owned, emitted) {
 // The generator does not understand JSON Schema conditionals: nested allOf/if/then can
 // erase item properties and emit arrays of unknown records. Keep the wire field types,
 // leaving conditional pairings and bounds to the unchanged schema bundle and validate().
-function streamingTypeShape(node) {
-    if (Array.isArray(node)) return node.map(streamingTypeShape);
+function conditionalTypeShape(node) {
+    if (Array.isArray(node)) return node.map(conditionalTypeShape);
     if (!node || typeof node !== 'object') return node;
     const out = {};
     for (const [key, value] of Object.entries(node)) {
         if (key === 'allOf') {
             const staticRules = value.filter(rule => !Object.hasOwn(rule, 'if'));
-            if (staticRules.length) out[key] = streamingTypeShape(staticRules);
-        } else out[key] = streamingTypeShape(value);
+            if (staticRules.length) out[key] = conditionalTypeShape(staticRules);
+        } else out[key] = conditionalTypeShape(value);
     }
     return out;
 }
@@ -112,8 +112,10 @@ function streamingTypeShape(node) {
         bundle.contracts[bundleKey] = { version: entry.version, owner: entry.owner, status: entry.status, schema };
         // AG-UI's event union references its local protocol definitions from its public types.
         const streaming = entry.id.startsWith('streaming.');
+        const reportUsage = entry.id === 'report.ai-usage-result' || entry.id === 'report.ai-usage-me-result';
         const shape = inlineDefs(schema, file, namedRefs);
-        const ts = await compile(streaming ? streamingTypeShape(shape) : shape, schema.title, {
+        const typeShape = streaming || reportUsage ? conditionalTypeShape(shape) : shape;
+        const ts = await compile(typeShape, schema.title, {
             ignoreMinAndMaxItems: streaming,  // a bounded track/range list is still an array for callers
             bannerComment: '', cwd: path.dirname(file), declareExternallyReferenced: schema.title === 'AgentUiEvent',
             additionalProperties: false, strictIndexSignatures: true, format: true,

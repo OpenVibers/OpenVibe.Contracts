@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 0.483.0 — 2026-12-20
+
+- report.ai-usage-result@2 and report.ai-usage-me-result@3 (S10, Report#468): publish the effort group — effort rows carry `cost_per_call`; legacy groups, totals and `by_paid_by` keep the v1/v2 shapes, and the old majors are unchanged.
+
+## 0.482.0 — 2026-12-20
+
+- Register the active internal `network.analytics.ingest` capability (plan-analytics-1219 P1, turning it on): first-party service tokens for POST /api/v1/analytics/ingest, audience openvibe.network, explicit per-service grants and deployment source/site allowlist; no schema yet (recorded in compatibility/capability-schema-gaps.json).
+
 ## 0.481.0 — 2026-12-19
 
 - Register six first-party desk.v1 contracts (agent systems plan 5.2): `link.desk-target@1`,
