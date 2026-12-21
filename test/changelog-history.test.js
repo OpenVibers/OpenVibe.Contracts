@@ -32,4 +32,8 @@ for (let i = 1; i < versions.length; i++) {
     const cmp = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
     assert.ok(cmp > 0, `CHANGELOG.md is newest first: ${a.join('.')} comes before ${b.join('.')}`);
 }
+// The root lockfile carries the same version as package.json (the v0.483.0 release tagged with 0.482.0 in the lock).
+const lock = require(path.join(ROOT, 'package-lock.json'));
+assert.strictEqual(lock.version, pkg.version, 'package-lock.json root version matches package.json');
+assert.strictEqual(lock.packages[''].version, pkg.version, 'package-lock.json packages[""] version matches package.json');
 console.log(`changelog history: ${versions.length} entries, 0.${FIRST_MINOR} to ${pkg.version}`);
