@@ -4,9 +4,10 @@
 // current AI activity and lender consent check. It is separate from network.consent.read so legacy content
 // and likeness grants cannot read private settings; only approved producers receive it.
 // The producers: a service may publish an event type outside its own namespace only if its own manifest
-// declares it (OpenVibe.Events reads these manifests to build the prefixes a source may publish under, and
-// refuses anything else with events.type_not_allowed), so every service that emits the shared rollup feed
-// ai.activity has to declare it. Codes emits it for its finished, publicly shared coding tasks.
+// declares it. OpenVibe.Events reads these manifests to build what a source may publish: its own namespace as a
+// prefix, and a type declared outside it as that exact type (never as a prefix of its own); anything else is
+// refused with events.type_not_allowed. So every service that emits the shared rollup feed ai.activity has to
+// declare it. Codes emits it for its finished, publicly shared coding tasks.
 const assert = require('assert');
 const contracts = require('..');
 
@@ -45,6 +46,23 @@ assert.ok(contracts.services.get('ai').eventsProduced.includes('ai.activity'), '
 // The payload Codes publishes fits the registered contract: a coding task is work, on the codes site.
 const payload = { kind: 'coding_task', site: 'codes', at: '2026-12-20T11:17:00.000Z', counts: { actions: 1, minutes: 17 }, actor: null };
 assert.strictEqual(contracts.validate('ai.activity@1', payload).valid, true, 'the payload Codes publishes fits ai.activity@1');
+// The effective policy the publisher holds (OpenVibe.Events #530): the payload must fit ai.activity@1, so the
+// contract itself refuses every shape the feed promises never to carry - a kind or a site outside the vocabulary, a
+// time that is not rounded down to the minute, a count of no work, free-form metadata, and a person named without
+// the explicit switch (lending needs both switches).
+const fits = (patch) => contracts.validate('ai.activity@1', { ...payload, ...patch }).valid;
+const person = 'usr_01JAB2C3D4E5F6G7H8J9K0MNPQ';
+assert.strictEqual(fits({}), true, 'the payload Codes publishes fits the contract');
+assert.strictEqual(fits({ kind: 'other' }), false, 'a kind outside the vocabulary does not fit');
+assert.strictEqual(fits({ site: 'elsewhere' }), false, 'a site outside the vocabulary does not fit');
+assert.strictEqual(fits({ at: '2026-12-20T11:17:30.000Z' }), false, 'a time that is not rounded down to the minute does not fit');
+assert.strictEqual(fits({ counts: { actions: 0 } }), false, 'a count of no work does not fit');
+assert.strictEqual(fits({ counts: { actions: 1, minutes: -1 } }), false, 'a negative count does not fit');
+assert.strictEqual(fits({ prompt: 'the prompt' }), false, 'free-form metadata does not fit');
+assert.strictEqual(fits({ actor: { subject_id: person } }), false, 'a person named without the consent switch does not fit');
+assert.strictEqual(fits({ actor: { subject_id: person, show_my_ai_activity: true } }), true, 'a consenting person fits');
+assert.strictEqual(fits({ kind: 'lending', actor: { subject_id: person, show_my_ai_activity: true } }), false, 'lending without the second switch does not fit');
+assert.strictEqual(fits({ kind: 'lending', actor: { subject_id: person, show_my_ai_activity: true, show_me_as_lender: true } }), true, 'lending with both switches fits');
 
 console.log('ai-activity-capability: network.ai_activity.read registered as an active first-party Network capability');
 console.log('ai-activity-capability: Codes declares itself a producer of the shared ai.activity rollup feed');
