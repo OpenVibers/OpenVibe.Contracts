@@ -149371,6 +149371,11 @@
                     "title": {
                       "type": "string"
                     },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 280,
+                      "description": "Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup."
+                    },
                     "media": {
                       "type": [
                         "object",

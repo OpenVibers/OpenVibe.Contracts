@@ -410572,6 +410572,10 @@ export interface FeedItem {
         id: string;
         url: string;
         title: string;
+        /**
+         * Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup.
+         */
+        text?: string;
         media: {} | null;
         /**
          * What it costs now (1.1.0; deals). Optional.
@@ -410597,6 +410601,10 @@ export interface FeedItem {
         id: string;
         url: string;
         title: string;
+        /**
+         * Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup.
+         */
+        text?: string;
         media: {} | null;
         /**
          * What it costs now (1.1.0; deals). Optional.
@@ -410622,6 +410630,10 @@ export interface FeedItem {
         id: string;
         url: string;
         title: string;
+        /**
+         * Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup.
+         */
+        text?: string;
         media: {} | null;
         /**
          * What it costs now (1.1.0; deals). Optional.
