@@ -3,7 +3,6 @@
   "reason": "private",
   "note": "The message names my address.",
   "contact": {
-    "email": "person@example.org",
-    "proof": "A code in my profile bio."
+    "email": "person@example.org"
   }
 }

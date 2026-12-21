@@ -17,6 +17,8 @@ const V = (value) => contracts.validate(ID, value).valid;
 // the fixtures the repo checks
 assert.equal(V(fixture('valid', 'message.json')), true, 'a guest asks for one message to come down');
 assert.equal(V(fixture('valid', 'person.json')), true, 'a relayed user asks for the messages under a name');
+assert.equal(V(fixture('valid', 'contact-email.json')), true, 'a person who gives an address is reached at it');
+assert.equal(V(fixture('valid', 'contact-proof.json')), true, 'a person who proves the page is reached at it');
 assert.equal(V(fixture('invalid', 'unknown-reason.json')), false, 'the reason is one the plan names');
 assert.equal(V(fixture('invalid', 'not-an-archive-ref.json')), false, 'a message is named by its archive ref');
 assert.equal(V(fixture('invalid', 'no-target.json')), false, 'a request says what it is about');
@@ -24,6 +26,10 @@ assert.equal(V(fixture('invalid', 'two-targets.json')), false, 'a request is abo
 assert.equal(V(fixture('invalid', 'empty-email.json')), false, 'an empty address is not an address');
 assert.equal(V(fixture('invalid', 'empty-profile-url.json')), false, 'an empty profile link is not a link');
 assert.equal(V(fixture('invalid', 'empty-proof.json')), false, 'an empty proof is not a proof');
+assert.equal(V(fixture('invalid', 'zero-ref.json')), false, 'no message has the id zero');
+assert.equal(V(fixture('invalid', 'blank-name.json')), false, 'a name of spaces names nobody');
+assert.equal(V(fixture('invalid', 'no-host-profile-url.json')), false, 'a link without a host is not a link');
+assert.equal(V(fixture('invalid', 'two-contact-ways.json')), false, 'one way to reach the person is what the request asks for');
 
 // what the request must say
 assert.equal(V({ ref: 'c12345', reason: 'mine' }), true, 'the smallest request: what and why');
@@ -41,6 +47,22 @@ assert.equal(V({ ref: 'x12', reason: 'mine' }), false, 'not an archive ref');
 assert.equal(V({ ref: 'c12345678901234567', reason: 'mine' }), false, 'a ref is not endless');
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine' }), true, 'a name is a name');
 
+// the name the archive shows has to say something
+assert.equal(V({ person: '   ', reason: 'mine' }), false, 'a name of spaces is not a name');
+assert.equal(V({ person: '\t', reason: 'mine' }), false, 'a name of tabs is not a name');
+assert.equal(V({ person: '  RobotStreamer  ', reason: 'mine' }), true, 'a name with spaces around it is the name it carries');
+
+// the id a ref names is a message that can exist
+assert.equal(V({ ref: 'c0', reason: 'mine' }), false, 'no message has the id zero');
+assert.equal(V({ ref: 'c00', reason: 'mine' }), false, 'zero with padding is still zero');
+assert.equal(V({ ref: 'r0', reason: 'mine' }), false, 'no room message has the id zero');
+assert.equal(V({ ref: 'l0', reason: 'mine' }), false, 'no relay log message has the id zero');
+assert.equal(V({ ref: 'c007', reason: 'mine' }), true, 'a positive id with padding is the id it names');
+assert.equal(V({ ref: 'C7', reason: 'mine' }), true, 'the same id in capitals');
+assert.equal(V({ ref: 'c0000000000000007', reason: 'mine' }), true, 'sixteen digits is the most a ref may carry');
+assert.equal(V({ ref: 'c00000000000000007', reason: 'mine' }), false, 'one digit more than a ref may carry');
+assert.equal(V({ ref: 'c9007199254740993', reason: 'mine' }), false, 'an id beyond the integers a number holds exactly is not a message');
+
 // why it should come down: the four the plan names, under the words Chat uses
 for (const reason of ['mine', 'about_me', 'private', 'illegal']) {
     assert.equal(V({ ref: 'c12345', reason }), true, 'the reason ' + reason);
@@ -52,6 +74,13 @@ assert.equal(V({ ref: 'c12345', reason: 'private_information' }), false, 'the re
 assert.equal(V({ ref: 'c12345', reason: 'mine', note: 'It names my address.' }), true, 'a note is allowed');
 assert.equal(V({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(500) }), true, 'Chat keeps five hundred characters of note');
 assert.equal(V({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(501) }), false, 'one character more than Chat keeps');
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(500) + '  ' }), true, 'a note padded behind is still the five hundred it says');
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: '  ' + 'x'.repeat(500) }), true, 'a note padded in front is still the five hundred it says');
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(501) + ' ' }), false, 'five hundred and one is five hundred and one');
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: '\u{1F44D}'.repeat(250) }), true, 'Chat counts two characters for an emoji, and this is five hundred');
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: '\u{1F44D}'.repeat(251) }), false, 'Chat counts two characters for an emoji, and this is more than five hundred');
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(100) + ' '.repeat(50) + 'y'.repeat(100) }), true, 'the gaps inside a note are characters too, and this one still fits');
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(100) + ' '.repeat(1000) + 'y'.repeat(100) }), false, 'the gaps inside a note are characters too, and this one does not fit');
 
 // how staff reach the person, when staff have to
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: {} }), false, 'a contact says something');
@@ -63,12 +92,35 @@ assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: 'person@example.org', proof: '' } }), false, 'an empty proof is refused even beside a good address');
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { proof: '   ' } }), false, 'a proof of spaces is not a proof');
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: '   ' } }), false, 'an address of spaces is not an address');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: 'person@example.org', proof: 'a code in my bio' } }), false, 'one way to reach the person is what the request asks for');
 assert.equal(V({ person: 'RobotStreamer', reason: 'mine', platform: 'twitch' }), true, 'the platform a relayed name comes from');
+
+// a profile link is a link with a host, in either case of the scheme
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'HTTPS://example.com/x' } }), true, 'a scheme in capitals is still http');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'HtTp://Example.com' } }), true, 'a scheme in mixed case is still http');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'http://example.com:8443/x' } }), true, 'a host with a port is a host');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'http://' } }), false, 'a link without a host is not a link');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'http://?x' } }), false, 'a link without a host is not a link');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'http://exa mple.com' } }), false, 'a host with a space in it is not a host');
+assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'ftp://example.com' } }), false, 'a link on another scheme is not a link to a profile');
 
 // nothing else about the person
 assert.equal(V({ ref: 'c12345', reason: 'mine', account_id: 'usr_1' }), false, 'no account id');
 assert.equal(V({ ref: 'c12345', reason: 'mine', ip: '203.0.113.7' }), false, 'no address of the machine');
 assert.equal(V({ ref: 'c12345', reason: 'mine', subject: 'usr_1' }), false, 'the request names nobody');
 assert.equal(V({ ref: 'c12345', reason: 'mine', contact: { email: 'person@example.org', token: 'x' } }), false, 'a contact carries nothing else');
+
+// the client a service writes against says the same thing: the generated types are the contract in TypeScript
+const dts = fs.readFileSync(path.join(ROOT, 'generated/typescript/index.d.ts'), 'utf8');
+const start = dts.indexOf('export type ChatArchiveRemovalRequest =');
+assert.ok(start > 0, 'the generated client declares the request');
+const end = dts.indexOf('\n/** ', start);
+const type = dts.slice(start, end > 0 ? end : undefined);
+assert.ok(/ref: string;/.test(type), 'the generated client asks for the ref of the message');
+assert.ok(/person\?: never;/.test(type), 'the generated client refuses a request that names a message and a name');
+assert.ok(/ref\?: never;/.test(type), 'the generated client refuses a request that names a message and a name');
+assert.ok(/email: string;/.test(type), 'the generated client types the address a person gives');
+assert.ok(/profile_url\?: never;/.test(type), 'the generated client gives one way to reach the person');
+assert.ok(!type.includes('[k: string]: unknown'), 'the generated client takes nothing it did not ask for');
 
 console.log('chat archive removal request: all checks passed');

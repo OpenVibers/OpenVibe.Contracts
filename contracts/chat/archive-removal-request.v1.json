@@ -12,13 +12,17 @@
     "ref": {
       "type": "string",
       "pattern": "^[cCrRlL][0-9]{1,16}$",
-      "description": "The message the request is about: the archive ref (c, r or l and the id). The archive shows it in lower case."
+      "not": {
+        "pattern": "^[cCrRlL]0+$"
+      },
+      "description": "The message the request is about: the archive ref (c, r or l and the id). The archive shows it in lower case, and the id is a message that can exist: never zero, and never beyond the largest integer a number holds exactly."
     },
     "person": {
       "type": "string",
       "minLength": 1,
       "maxLength": 120,
-      "description": "The name whose messages are all asked to come down: a person, a relayed user or a guest label, as the archive shows it."
+      "pattern": "\\S",
+      "description": "The name whose messages are all asked to come down: a person, a relayed user or a guest label, as the archive shows it. A name has to say something."
     },
     "reason": {
       "enum": [
@@ -31,8 +35,8 @@
     },
     "note": {
       "type": "string",
-      "maxLength": 500,
-      "description": "The words, if there are any."
+      "pattern": "^\\s*[\\s\\S]{0,500}\\s*$",
+      "description": "The words, if there are any. Chat keeps the note trimmed and at most five hundred characters of it, so a note padded with spaces is still the five hundred characters it says."
     },
     "platform": {
       "type": "string",
@@ -41,69 +45,89 @@
     },
     "contact": {
       "type": "object",
-      "additionalProperties": false,
+      "description": "How staff reach the person: one of the three ways, and the one they give.",
       "anyOf": [
         {
+          "type": "object",
+          "additionalProperties": false,
           "required": [
             "email"
-          ]
+          ],
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200,
+              "format": "email",
+              "description": "Where staff answer: an address, and not an empty one."
+            },
+            "profile_url": false,
+            "proof": false
+          }
         },
         {
+          "type": "object",
+          "additionalProperties": false,
           "required": [
             "profile_url"
-          ]
+          ],
+          "properties": {
+            "email": false,
+            "profile_url": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 300,
+              "format": "uri",
+              "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:\\/\\/(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?[^\\s]*$",
+              "description": "The person's page on the platform the message came from: an http or https url with a host, and not an empty one."
+            },
+            "proof": false
+          }
         },
         {
+          "type": "object",
+          "additionalProperties": false,
           "required": [
             "proof"
-          ]
+          ],
+          "properties": {
+            "email": false,
+            "profile_url": false,
+            "proof": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "pattern": ".*\\S.*",
+              "description": "How they prove they control that page: a code in their bio, a post, a screenshot of the account's settings. It says something, so it is not empty."
+            }
+          }
         }
-      ],
-      "properties": {
-        "email": {
-          "type": "string",
-          "minLength": 3,
-          "maxLength": 200,
-          "format": "email",
-          "description": "Where staff answer: an address, and not an empty one."
-        },
-        "profile_url": {
-          "type": "string",
-          "minLength": 8,
-          "maxLength": 300,
-          "format": "uri",
-          "pattern": "^https?://\\S+$",
-          "description": "The person's page on the platform the message came from: an http or https url, and not an empty one."
-        },
-        "proof": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 2000,
-          "pattern": ".*\\S.*",
-          "description": "How they prove they control that page: a code in their bio, a post, a screenshot of the account's settings. It says something, so it is not empty."
-        }
-      }
+      ]
     }
   },
   "oneOf": [
     {
+      "type": "object",
       "required": [
         "ref"
       ],
-      "not": {
-        "required": [
-          "person"
-        ]
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "person": false
       }
     },
     {
+      "type": "object",
       "required": [
         "person"
       ],
-      "not": {
-        "required": [
-          "ref"
-        ]
+      "properties": {
+        "ref": false,
+        "person": {
+          "type": "string"
+        }
       }
     }
   ]

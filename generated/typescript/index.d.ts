@@ -412408,11 +412408,11 @@ export interface ChatArchiveSearchRequest {
  */
 export type ChatArchiveRemovalRequest = {
   /**
-   * The message the request is about: the archive ref (c, r or l and the id). The archive shows it in lower case.
+   * The message the request is about: the archive ref (c, r or l and the id). The archive shows it in lower case, and the id is a message that can exist: never zero, and never beyond the largest integer a number holds exactly.
    */
   ref?: string;
   /**
-   * The name whose messages are all asked to come down: a person, a relayed user or a guest label, as the archive shows it.
+   * The name whose messages are all asked to come down: a person, a relayed user or a guest label, as the archive shows it. A name has to say something.
    */
   person?: string;
   /**
@@ -412420,19 +412420,51 @@ export type ChatArchiveRemovalRequest = {
    */
   reason: "mine" | "about_me" | "private" | "illegal";
   /**
-   * The words, if there are any.
+   * The words, if there are any. Chat keeps the note trimmed and at most five hundred characters of it, so a note padded with spaces is still the five hundred characters it says.
    */
   note?: string;
   /**
    * The platform a relayed name comes from (twitch, kick, youtube, robotstreamer), when the name is a relayed one.
    */
   platform?: string;
-  contact?: {
-    [k: string]: unknown | undefined;
-  };
-} & {
-  [k: string]: unknown | undefined;
-};
+  /**
+   * How staff reach the person: one of the three ways, and the one they give.
+   */
+  contact?:
+    | {
+        /**
+         * Where staff answer: an address, and not an empty one.
+         */
+        email: string;
+        profile_url?: never;
+        proof?: never;
+      }
+    | {
+        email?: never;
+        /**
+         * The person's page on the platform the message came from: an http or https url with a host, and not an empty one.
+         */
+        profile_url: string;
+        proof?: never;
+      }
+    | {
+        email?: never;
+        profile_url?: never;
+        /**
+         * How they prove they control that page: a code in their bio, a post, a screenshot of the account's settings. It says something, so it is not empty.
+         */
+        proof: string;
+      };
+} & (
+  | {
+      ref: string;
+      person?: never;
+    }
+  | {
+      ref?: never;
+      person: string;
+    }
+);
 
 /** ai.activity@1.0.0 (owner: ai) */
 /**
