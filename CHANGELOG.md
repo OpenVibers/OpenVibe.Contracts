@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 0.485.0 — 2026-12-21
+## 0.486.0 — 2026-12-22
 
 - network.notification-upsert-request@1 1.1.0 (plan card 09, ID-05): an optional `revision` (integer, 1 or more) on
   POST /internal/notifications/upsert and /resolve. Network keeps the highest revision it applied per (recipient,
@@ -13,6 +13,12 @@
   to network.notification-upsert-request@1 / the new network.notification-upsert-result@1 (the keyed row, `created`, or
   `skipped: muted | unavailable`). The generated Network API now shows `revision` on the keyed routes. The grant
   (capability, permission, visibility, quota class) is unchanged.
+
+## 0.485.0 — 2026-12-22
+
+- live.agent-stream-state.v3: plays wipe state and pause fields (#555)
+- Contracts: Codes declares itself a producer of the shared ai.activity rollup feed (#560)
+- Contracts: carry optional material terms on grouped feed items (#561)
 
 ## 0.484.0 — 2026-12-21
 
