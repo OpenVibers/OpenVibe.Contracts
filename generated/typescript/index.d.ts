@@ -413238,3 +413238,31 @@ export interface AiActivitySummary {
     count: "a few" | number;
   }[];
 }
+
+/** media.transcript.ready@1.0.0 (owner: media) */
+/**
+ * Internal notification that a Media object's timed transcript or caption track is ready for authorized consumers, keyed to the canonical Media object and revision. Carries facts only — no transcript words, speakers, URLs, subject identity or raw signals.
+ */
+export interface MediaTranscriptReadyPayload {
+  object_id: string;
+  revision: number;
+  language: string;
+  segment_count: number;
+  duration_ms: number;
+  source?: "speech" | "captions" | "translation";
+  at?: string;
+}
+
+/** media.moment.created@1.0.0 (owner: media) */
+/**
+ * Internal notification that one highlight moment of a Media object was created for authorized consumers, keyed to the canonical Media object and revision. Carries the canonical moment id, elapsed window and score only — no words, speakers, URLs, subject identity or raw signals.
+ */
+export interface MediaMomentCreatedPayload {
+  object_id: string;
+  revision: number;
+  moment_id: string;
+  from_ms: number;
+  to_ms: number;
+  score: number;
+  at?: string;
+}
