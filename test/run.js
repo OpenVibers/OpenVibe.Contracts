@@ -27,15 +27,27 @@ function skipsIn(output) {
     return out;
 }
 const strict = process.argv.includes('--strict') || process.env.OV_TEST_STRICT === '1';
+// A named file runs alone: node test/run.js chat-archive-contracts runs that file and the checks around it,
+// not the whole estate (the reviewer's run of one file waited for the files before it). Only the words the user
+// typed are selectors - the node binary and this script's own path are not - because a selector set that is never
+// empty by accident skips nearly every sub-test and still says "checks passed".
+const { selectorsFrom, unmatched } = require('./selection');
+const only = selectorsFrom(process.argv);
 const skips = [];
+const ran = [];
+let listed = 0;
 /** Runs a script with its output shown, as the inherited-stdio calls did (a failure throws), and reads its skip lines. */
 function sub(file, ...args) {
+    const name = path.basename(file);
+    listed++;
+    if (only.length && !only.some((w) => name.includes(w))) return;   // a named file runs alone
     const r = spawnSync(process.execPath, [file, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
     process.stdout.write(r.stdout || '');
     process.stderr.write(r.stderr || '');
     if (r.error) throw r.error;
     if (r.status !== 0) throw new Error(`${path.relative(ROOT, file)} exited ${r.status ?? r.signal}`);
     for (const line of skipsIn(`${r.stdout}${r.stderr}`)) if (!skips.includes(line)) skips.push(line);
+    ran.push(name);
 }
 
 sub(path.join(ROOT, 'test/compare-comparison.test.js'));
@@ -1078,6 +1090,10 @@ sub(path.join(__dirname, 'machines.test.js'));
 sub(path.join(__dirname, 'content-labels.test.js'));
 // Documentation currency (roadmap WS-U task 3): a placeholder service with no repository yet is skipped, not a gap.
 sub(path.join(__dirname, 'docs-currency.test.js'));
+// The public chat archive request: the relay scope and the relay reference.
+sub(path.join(__dirname, 'chat-archive-contracts.test.js'));
+sub(path.join(__dirname, 'chat-archive-types.test.js'));
+sub(path.join(__dirname, 'test-runner-selection.test.js'));
 
 // ── Estate (plan T1 step 3): docs/ESTATE.md and manifests/repositories are generated ──
 // A checkout tree is read into one repository manifest and the document; --check fails on drift, and with
@@ -1385,6 +1401,16 @@ sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
         let text = fs.readFileSync(file, 'utf8').replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '');
         ok(!bad.test(text), `${path.relative(ROOT, file)} says E-STOP; write Stop`);
     }
+}
+
+// The default run runs every sub-test, and a named run runs the file it names: a selector that matched
+// nothing fails the run instead of passing quietly, and the default run says so if a sub-test was skipped.
+if (!only.length && ran.length !== listed) {
+    throw new Error(`the suite ran ${ran.length} of its ${listed} sub-tests: the default run must run them all`);
+}
+if (only.length) {
+    const missing = unmatched(only, ran);
+    if (missing.length) throw new Error(`no test file matches ${missing.map((m) => `"${m}"`).join(', ')}`);
 }
 
 console.log(skips.length
