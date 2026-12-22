@@ -132060,6 +132060,237 @@
         }
       }
     },
+    "agent.bus-message": {
+      "version": "1.0.0",
+      "owner": "actor",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/agent/bus-message.v1.json",
+        "title": "AgentBusMessage",
+        "description": "agent.bus-message@1: one line of the agents' bus (ovbus): an envelope with the message type and that type's fields. The bus store keeps one message per line; the relay delivers it to the agent it names.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "at",
+          "from",
+          "to",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(han|ask|ans|rev|blo|bea|cla)_[0-9a-f]{8}$",
+            "description": "The message id: the type's three letters and eight hex digits, the ids the bus CLI hands out."
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "description": "When it was posted (seconds since the epoch, with milliseconds)."
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Who sent it: an agent name, or expert:AREA on a question to a field."
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Who it is for: an agent name, all, or expert:AREA."
+          },
+          "type": {
+            "enum": [
+              "handoff",
+              "ask",
+              "answer",
+              "review",
+              "blocker",
+              "beacon",
+              "claim"
+            ],
+            "description": "The kind of message. A hand-off carries the context pack, a question is answered by id, a review request is answered with a verdict, a blocker runs on an escalation clock, a beacon says what an agent is doing now, a claim takes a path."
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "A hand-off: what the other agent is asked to do."
+          },
+          "done": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "A hand-off: what is already done."
+          },
+          "open": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "A hand-off: what is still open."
+          },
+          "next": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "A hand-off: the next step."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "maxItems": 50,
+            "description": "A hand-off: the paths it is about, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too."
+          },
+          "pr": {
+            "type": "string",
+            "pattern": "^(OpenVibe[.-][A-Za-z.]+|OpenRestream|[A-Z][A-Za-z.]+)#[0-9]+$",
+            "description": "The pull request it is about, as Repo#N."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "The words: a question, an answer, a blocker or a beacon."
+          },
+          "ask": {
+            "type": "string",
+            "description": "An answer: the question it answers."
+          },
+          "blocker": {
+            "type": "string",
+            "description": "An answer: the blocker it clears."
+          },
+          "review": {
+            "type": "string",
+            "description": "An answer: the review request it answers."
+          },
+          "focus": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "A review request: what the reviewer should look at."
+          },
+          "repo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A claim: the repository."
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "maxItems": 50,
+            "description": "A claim: the paths taken, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too."
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600,
+            "description": "A claim: how long the claim holds."
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "A claim: what the claim is for."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "handoff"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "required": [
+                "goal",
+                "next"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "ask",
+                    "blocker",
+                    "beacon",
+                    "answer"
+                  ]
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "required": [
+                "text"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "answer"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ask"
+                  ]
+                },
+                {
+                  "required": [
+                    "blocker"
+                  ]
+                },
+                {
+                  "required": [
+                    "review"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "claim"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "required": [
+                "repo",
+                "paths"
+              ]
+            }
+          }
+        ]
+      }
+    },
     "agent.stage": {
       "version": "1.0.0",
       "owner": "actor",
@@ -155534,23 +155765,14 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/chat/archive-search-request.v1.json",
         "title": "ChatArchiveSearchRequest",
-        "description": "chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). Identical to chat.archive-request@1 except q (the search words) is required.",
+        "description": "chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a scope never carries the filters of another scope (the platform is not one of them: it travels with every scope and filters the rows), and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search. This follows Chat's archive route as of origin/main 97a18c8 (server/archive/api.js:151-174): a platform may travel without the relay scope (the route reads it for the rows of every scope: the global chat rows by their source platform and the relay-log rows by theirs, and a platform turns the room rows off, so a room scope answers no rows at all), and the Live channel scope and the Live channel name are not in the request yet - that route answers the channel scope with \"Live channel archives are not available yet\".",
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[cr][0-9]+$",
-            "description": "Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>)."
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer."
-          },
           "q": {
             "type": "string",
             "minLength": 1,
+            "pattern": "\\S",
             "description": "Search words for GET /api/v1/archive/search (whole-word full-text over the public rules). Required."
           },
           "scope": {
@@ -155558,13 +155780,13 @@
             "enum": [
               "global",
               "room",
-              "channel"
+              "relay"
             ],
-            "description": "Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public."
+            "description": "Listing scope; omitted mixes global and room rows. Relay scope selects the external log only, and it carries no room filter. The Live channel scope is not here yet: the archive route answers it with \"Live channel archives are not available yet\" (origin/main 97a18c8)."
           },
           "roomSlug": {
             "type": "string",
-            "description": "Standalone room slug (rooms without a server)."
+            "description": "Standalone room slug (rooms without a server). It does not travel with a server slug."
           },
           "serverSlug": {
             "type": "string",
@@ -155572,11 +155794,7 @@
           },
           "channelSlug": {
             "type": "string",
-            "description": "A server channel's channel slug (with serverSlug)."
-          },
-          "channel": {
-            "type": "string",
-            "description": "Stream channel username for channel scope."
+            "description": "A server channel's channel slug (with serverSlug). A blank one names no channel, as Chat reads it: it needs no server slug."
           },
           "person": {
             "type": "string",
@@ -155584,7 +155802,7 @@
           },
           "platform": {
             "type": "string",
-            "description": "Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing."
+            "description": "Platform filter for the rows, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing. It travels with every scope: the global chat rows are filtered by their source platform and the relay-log rows by theirs, a platform turns the room rows off (a room scope then answers no rows at all), and with the relay scope it names the platform a relay channel belongs to."
           },
           "after": {
             "type": "string",
@@ -155611,11 +155829,217 @@
             "minimum": 1,
             "maximum": 200,
             "description": "Page size; the server clamps to 200."
+          },
+          "relayChannel": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel)."
           }
         },
         "required": [
           "q"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "required": [
+                    "relayChannel"
+                  ]
+                },
+                {
+                  "not": {
+                    "allOf": [
+                      {
+                        "required": [
+                          "scope",
+                          "platform"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "scope": {
+                            "type": "string",
+                            "const": "relay"
+                          },
+                          "platform": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "relayChannel": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "pattern": "\\S"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "required": [
+                    "scope"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "const": "relay"
+                    }
+                  }
+                },
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "roomSlug"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "serverSlug"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "channelSlug"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "required": [
+                    "scope"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "const": "global"
+                    }
+                  }
+                },
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "roomSlug"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "serverSlug"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "channelSlug"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "required": [
+                    "scope"
+                  ],
+                  "properties": {
+                    "scope": {
+                      "const": "channel"
+                    }
+                  }
+                },
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "roomSlug"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "serverSlug"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "channelSlug"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "relayChannel"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "required": [
+                    "roomSlug"
+                  ],
+                  "properties": {
+                    "roomSlug": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "serverSlug"
+                  ],
+                  "properties": {
+                    "serverSlug": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "required": [
+                    "channelSlug"
+                  ],
+                  "properties": {
+                    "channelSlug": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "serverSlug"
+                    ],
+                    "properties": {
+                      "serverSlug": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "ai.activity": {
@@ -155835,6 +156259,119 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "media.transcript.ready": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.transcript.ready.v1.json",
+        "title": "MediaTranscriptReadyPayload",
+        "description": "Internal notification that a Media object's timed transcript or caption track is ready for authorized consumers, keyed to the canonical Media object and revision. Carries facts only — no transcript words, speakers, URLs, subject identity or raw signals.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "revision",
+          "language",
+          "segment_count",
+          "duration_ms"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-zA-Z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+          },
+          "segment_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "source": {
+            "enum": [
+              "speech",
+              "captions",
+              "translation"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          }
+        }
+      }
+    },
+    "media.moment.created": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.moment.created.v1.json",
+        "title": "MediaMomentCreatedPayload",
+        "description": "Internal notification that one highlight moment of a Media object was created for authorized consumers, keyed to the canonical Media object and revision. Carries the canonical moment id, elapsed window and score only — no words, speakers, URLs, subject identity or raw signals.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "revision",
+          "moment_id",
+          "from_ms",
+          "to_ms",
+          "score"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "moment_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
           }
         }
       }
