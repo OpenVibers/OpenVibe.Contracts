@@ -1,0 +1,8 @@
+{
+  "id": "han_0badc0de",
+  "at": 1766300000.123,
+  "from": "minimax",
+  "to": "dot",
+  "type": "handoff",
+  "goal": "the bus answers a review by id"
+}
