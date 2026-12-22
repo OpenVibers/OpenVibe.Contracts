@@ -1,0 +1,41 @@
+{
+  "id": "g:deal:coupons:2026-12-21T21",
+  "kind": "deal",
+  "url": "https://example.test/coupons",
+  "title": "3 coupons",
+  "text": "Three current offers.",
+  "at": "2026-12-21T21:00:00.000Z",
+  "site": "coupons",
+  "site_name": "OpenVibe.Coupons",
+  "actor": null,
+  "subject": null,
+  "media": null,
+  "counts": {
+    "people": 3
+  },
+  "group": {
+    "count": 3,
+    "items": [
+      {
+        "id": "f:coupons:offer:1",
+        "url": "https://example.test/coupons/1",
+        "title": "$5 off",
+        "text": "New customers only; $25 minimum before tax.",
+        "media": null
+      },
+      {
+        "id": "f:coupons:offer:2",
+        "url": "https://example.test/coupons/2",
+        "title": "Free pickup",
+        "text": "One per order; pickup at participating stores.",
+        "media": null
+      },
+      {
+        "id": "f:coupons:offer:3",
+        "url": "https://example.test/coupons/3",
+        "title": "Sale",
+        "media": null
+      }
+    ]
+  }
+}

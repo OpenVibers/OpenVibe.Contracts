@@ -1,6 +1,18 @@
 # Changelog
 
 
+## 0.484.0 — 2026-12-21
+
+- Register the active first-party `network.ai_activity.read` capability (plan-ai-activity-1217 follow-up): approved AI activity callers (`live`, `ai`, `blog`, `bot`, `media`) recheck `show_ai_activity` and `show_me_as_lender` through `POST /internal/consent/ai-activity/check`, separate from the content/likeness `network.consent.read` grant; no schema yet (recorded in compatibility/capability-schema-gaps.json).
+
+## 0.483.0 — 2026-12-20
+
+- report.ai-usage-result@2 and report.ai-usage-me-result@3 (S10, Report#468): publish the effort group — effort rows carry `cost_per_call`; legacy groups, totals and `by_paid_by` keep the v1/v2 shapes, and the old majors are unchanged.
+
+## 0.482.0 — 2026-12-20
+
+- Register the active internal `network.analytics.ingest` capability (plan-analytics-1219 P1, turning it on): first-party service tokens for POST /api/v1/analytics/ingest, audience openvibe.network, explicit per-service grants and deployment source/site allowlist; no schema yet (recorded in compatibility/capability-schema-gaps.json).
+
 ## 0.481.0 — 2026-12-19
 
 - Define the planned internal `media.transcript.ready@1` and `media.moment.created@1` Media event payloads for authorized consumers (timed transcript/caption readiness and created highlight moments): canonical media facts only, never words, speakers, URLs or raw signals.

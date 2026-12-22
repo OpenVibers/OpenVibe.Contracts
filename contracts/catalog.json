@@ -9760,6 +9760,24 @@
       "status": "active"
     },
     {
+      "id": "bench.model-optout",
+      "version": "1.0.0",
+      "owner": "bench",
+      "schema": "bench/model-optout.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "bench.model-optout-request",
+      "version": "1.0.0",
+      "owner": "bench",
+      "schema": "bench/model-optout-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "bench.judgement",
       "version": "1.0.0",
       "owner": "bench",
@@ -9868,6 +9886,15 @@
       "status": "active"
     },
     {
+      "id": "report.ai-usage-result",
+      "version": "2.0.0",
+      "owner": "report",
+      "schema": "report/ai-usage-result.v2.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "report.ai-usage-me-result",
       "version": "1.0.0",
       "owner": "report",
@@ -9881,6 +9908,15 @@
       "version": "2.0.0",
       "owner": "report",
       "schema": "report/ai-usage-me-result.v2.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "report.ai-usage-me-result",
+      "version": "3.0.0",
+      "owner": "report",
+      "schema": "report/ai-usage-me-result.v3.json",
       "visibility": "public",
       "compatibility": "backward",
       "status": "active"
@@ -10475,6 +10511,78 @@
       "version": "2.0.0",
       "owner": "live",
       "schema": "live/agent-stream-state.v2.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-state",
+      "version": "3.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-state.v3.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-state-request",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-state-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-owner-state",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-owner-state.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-control-request",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-control-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-control-result",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-control-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-route-error",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-route-error.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-plays-settings-request",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-plays-settings-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.agent-stream-plays-settings-result",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/agent-stream-plays-settings-result.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"

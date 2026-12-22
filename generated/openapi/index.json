@@ -19,8 +19,8 @@
       "service": "bench",
       "name": "OpenVibe.Bench",
       "origin": "https://bench.openvibe.services",
-      "operations": 27,
-      "capabilities": 13
+      "operations": 28,
+      "capabilities": 14
     },
     {
       "service": "billing",
@@ -152,7 +152,7 @@
       "service": "live",
       "name": "OpenVibe.Live",
       "origin": "https://openvibe.live",
-      "operations": 49,
+      "operations": 50,
       "capabilities": 14
     },
     {
@@ -180,8 +180,8 @@
       "service": "network",
       "name": "OpenVibe.Network",
       "origin": "https://openvibe.network",
-      "operations": 78,
-      "capabilities": 47
+      "operations": 80,
+      "capabilities": 49
     },
     {
       "service": "news",

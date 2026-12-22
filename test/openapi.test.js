@@ -47,7 +47,7 @@ const ROOT = path.join(__dirname, '..');
                 operations++;
                 assert.ok(!ids.has(op.operationId), `${svc}: ${op.operationId} is unique`);
                 ids.add(op.operationId);
-                assert.ok(op.responses['2XX'] && op.responses.default, `${svc} ${m} ${p}: success and problem responses`);
+                assert.ok(Object.keys(op.responses).some((code) => /^2(?:XX|\d{2})$/.test(code)) && op.responses.default, `${svc} ${m} ${p}: success and problem responses`);
                 assert.ok(op['x-openvibe-capabilities'].length && op.security.length, `${svc} ${m} ${p}: names its capabilities`);
             }
         }
@@ -71,5 +71,50 @@ const ROOT = path.join(__dirname, '..');
             }
         }
     }
+    // A schema constrains a supplied body; only the route can require that a body be sent.
+    const optOutPath = '/api/v1/models/{model}/opt-out';
+    const benchOptOut = docs.bench.paths[optOutPath].post;
+    assert.strictEqual(benchOptOut.requestBody.required, true, 'bench opt-out: an absent request body is not allowed');
+    assert.ok(benchOptOut.requestBody.content['application/json'].schema.$ref.endsWith('bench.model-optout-request.v1'), 'bench opt-out: body schema is the published request schema');
+    for (const [svc, route] of [
+        ['actor', '/api/v1/tasks/{id}/cancel'],
+        ['live', '/api/streams/agent/{id}/ticket'],
+        ['live', '/api/streams/agent/{id}/end'],
+        ['run', '/api/v1/sessions/{id}/end'],
+    ]) {
+        const { requestBody } = docs[svc].paths[route].post;
+        assert.strictEqual(requestBody.required, false, `${svc} POST ${route}: no mandatory body`);
+        const ref = requestBody.content['application/json'].schema.$ref.split('/').pop();
+        assert.ok(docs[svc].components.schemas[ref].required.length, 'the supplied body still has required fields');
+    }
+    assert.ok(!Object.hasOwn(docs.actor.paths['/api/v1/assignments/{id}/cancel'].post, 'requestBody'), 'bodyless Actor assignment cancel has no request body');
+    assert.ok(!Object.hasOwn(docs.run.paths['/api/v1/jobs/{id}/cancel'].post, 'requestBody'), 'bodyless Run job cancel has no request body');
+
+    // With the same input schema on multiple routes, require a body only for the named route;
+    // a shared operation must also admit any capability that accepts a bodyless request.
+    const cap = src.capabilities.find((c) => c.id === 'bench.model.optout');
+    const required = 'POST /fixture/required';
+    const optional = 'POST /fixture/optional';
+    const explicitlyOptional = 'POST /fixture/explicitly-optional';
+    const bodyless = 'POST /fixture/bodyless';
+    const shared = 'POST /fixture/shared';
+    const { docs: fixture } = buildOpenApi({
+        ...src,
+        capabilities: [{
+            ...cap,
+            implementedBy: [required, optional, explicitlyOptional, bodyless, shared],
+            routeSchemas: {
+                [required]: { requestBodyRequired: true },
+                [explicitlyOptional]: { requestBodyRequired: false },
+                [bodyless]: { inputSchema: 'common.no-body@1' },
+                [shared]: { requestBodyRequired: true },
+            },
+        }, { ...cap, id: 'bench.fixture', inputSchema: 'common.no-body@1', implementedBy: [shared] }],
+    });
+    assert.strictEqual(fixture.bench.paths['/fixture/required'].post.requestBody.required, true);
+    assert.strictEqual(fixture.bench.paths['/fixture/optional'].post.requestBody.required, false);
+    assert.strictEqual(fixture.bench.paths['/fixture/explicitly-optional'].post.requestBody.required, false);
+    assert.ok(!Object.hasOwn(fixture.bench.paths['/fixture/bodyless'].post, 'requestBody'));
+    assert.strictEqual(fixture.bench.paths['/fixture/shared'].post.requestBody.required, false);
     console.log(`openapi: ${Object.keys(docs).length} services, ${operations} operations, ${refs} references, all valid OpenAPI 3.1`);
 })().catch((err) => { console.error(err); process.exit(1); });

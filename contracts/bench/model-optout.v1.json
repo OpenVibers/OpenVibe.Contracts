@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/bench/model-optout.v1.json",
+  "title": "BenchModelOptOut",
+  "description": "bench.model-optout@1: the result of setting one model's board opt-out on OpenVibe.Bench. opt_out true means the model is now excluded from every board, rating list and dataset aggregate; false means it is back in.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "model",
+    "opt_out"
+  ],
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "opt_out": {
+      "type": "boolean"
+    }
+  }
+}

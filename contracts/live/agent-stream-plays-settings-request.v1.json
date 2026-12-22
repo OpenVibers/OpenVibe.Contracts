@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/live/agent-stream-plays-settings-request.v1.json",
+  "title": "LiveAgentStreamPlaysSettingsRequest",
+  "description": "Owner settings changes only, with at least one actual change; Go arms the sandbox after authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "time_box_minutes": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 30
+    },
+    "cap_cents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "go": {
+      "type": "boolean",
+      "description": "True arms the authorized sandbox; false by itself makes no settings change."
+    }
+  },
+  "if": {
+    "not": {
+      "required": [
+        "go"
+      ],
+      "properties": {
+        "go": {
+          "const": true
+        }
+      }
+    }
+  },
+  "then": {
+    "anyOf": [
+      {
+        "required": [
+          "time_box_minutes"
+        ]
+      },
+      {
+        "required": [
+          "cap_cents"
+        ]
+      }
+    ]
+  }
+}

@@ -114,7 +114,8 @@
     "media.broadcast.ended",
     "media.broadcast.split",
     "media.transcript.ready",
-    "media.moment.created"
+    "media.moment.created",
+    "ai.activity"
   ],
   "eventsConsumed": [
     "network.account.deleted",
