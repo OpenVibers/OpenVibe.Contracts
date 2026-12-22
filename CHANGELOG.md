@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 0.487.0 — 2026-12-22
+
+- Contracts: plan ai.resource.read so Services can find AI's batches (#565)
+- Contracts: define media.transcript.ready and media.moment.created event payloads (#543)
+
 ## 0.486.0 — 2026-12-22
 
 - Network's FAQ: the Plus membership is $5 a month (#567)
