@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 0.488.0 — 2026-12-22
+
+- Contracts: the agents bus message is a published contract (#547)
+- Contracts: the archive search request carries the relay scope and the relay ref (#546)
+- network.account-export@1: name the files each service cut at its row limit (#566)
+
 ## 0.487.0 — 2026-12-22
 
 - Contracts: plan ai.resource.read so Services can find AI's batches (#565)
