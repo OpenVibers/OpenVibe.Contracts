@@ -127,8 +127,60 @@ assert.equal(V({ buckets: [], totals: {}, compare: { totals: { events: 12 } } })
 assert.equal(V({ buckets: [], totals: {}, compare: { totals: { events: 12 }, buckets: [{ key: { site: 'blog' }, values: { events: 12 } }] } }), true, 'the compared rows');
 assert.equal(V({ buckets: [], totals: {}, compare: { visitors: 12 } }), false, 'the compared period carries totals and rows');
 
+// day-hour-compare-consistency: a period is a real canonical UTC period, and an answer has one granularity - its
+// rows, the compared rows and the running period are all days or all hours (Network's engine: server/analytics/query.js
+// keys every row by the query's granularity and names that granularity as in_progress)
+const dayRow = (day, site = 'blog') => ({ key: { day, site }, values: { events: 12 } });
+const hourRow = (hour, site = 'blog') => ({ key: { hour, site }, values: { events: 12 } });
+const one = (bucket) => ({ buckets: [bucket], totals: {} });
+for (const day of ['2026-12-19', '2026-01-31', '2026-02-28', '2024-02-29', '2000-02-29', '2026-04-30', '2026-12-31']) {
+    assert.equal(V(one(dayRow(day))), true, `${day} is a day`);
+}
+for (const day of ['2026-13-01', '2026-00-10', '2026-12-00', '2026-12-32', '2026-02-29', '2026-02-30', '1900-02-29',
+    '2026-04-31', '2026-06-31', '2026-09-31', '2026-11-31', '2026-1-19', '2026-12-19T00:00:00Z', '2026-12-19 ']) {
+    assert.equal(V(one(dayRow(day))), false, `${day} is not a day`);
+}
+for (const hour of ['2026-12-19T00:00:00Z', '2026-12-19T23:00:00Z', '2024-02-29T12:00:00Z']) {
+    assert.equal(V(one(hourRow(hour))), true, `${hour} is an hour`);
+}
+for (const hour of ['2026-12-19T24:00:00Z', '2026-12-19T99:00:00Z', '2026-02-30T08:00:00Z', '2026-13-01T08:00:00Z',
+    '2026-12-19T08:30:00Z', '2026-12-19T08:00:59Z', '2026-12-19T08:00:00.000Z', '2026-12-19T08:00:00+01:00',
+    '2026-12-19T08:00:00', '2026-12-19']) {
+    assert.equal(V(one(hourRow(hour))), false, `${hour} is not a canonical UTC hour`);
+}
+for (const at of ['2026-12-20T08:00:00.123Z', '2024-02-29T23:59:59Z']) {
+    assert.equal(V({ buckets: [], totals: {}, generated_at: at }), true, `${at} is a moment`);
+}
+for (const at of ['2026-02-30T08:00:00Z', '2026-12-20T24:00:00Z', '2026-12-20T08:60:00Z', '2026-12-20T08:00:60Z', '2026-12-20T08:00:00+01:00']) {
+    assert.equal(V({ buckets: [], totals: {}, generated_at: at }), false, `${at} is not a UTC moment that exists`);
+}
+// one granularity per row
+assert.equal(V(one({ key: { day: '2026-12-19', hour: '2026-12-19T08:00:00Z' }, values: {} })), false, 'a row is a day or an hour, never both');
+// one granularity across the rows
+assert.equal(V({ buckets: [dayRow('2026-12-18'), dayRow('2026-12-19')], totals: {} }), true, 'day rows');
+assert.equal(V({ buckets: [hourRow('2026-12-19T07:00:00Z'), hourRow('2026-12-19T08:00:00Z')], totals: {} }), true, 'hour rows');
+assert.equal(V({ buckets: [dayRow('2026-12-19'), hourRow('2026-12-19T08:00:00Z')], totals: {} }), false, 'a day row and an hour row in one answer');
+assert.equal(V({ buckets: [dayRow('2026-12-19'), { key: { site: 'chat' }, values: {} }], totals: {} }), false, 'a day row and a row with no period');
+assert.equal(V({ buckets: [hourRow('2026-12-19T08:00:00Z'), { key: { site: 'chat' }, values: {} }], totals: {} }), false, 'an hour row and a row with no period');
+// the compared rows have the answer's granularity
+const withCompare = (rows, compared, extra = {}) => ({ buckets: rows, totals: {}, compare: { totals: {}, buckets: compared }, ...extra });
+assert.equal(V(withCompare([dayRow('2026-12-19')], [dayRow('2026-12-18')])), true, 'days compared with days');
+assert.equal(V(withCompare([hourRow('2026-12-19T08:00:00Z')], [hourRow('2026-12-19T07:00:00Z')])), true, 'hours compared with hours');
+assert.equal(V(withCompare([dayRow('2026-12-19')], [hourRow('2026-12-18T08:00:00Z')])), false, 'days compared with hours');
+assert.equal(V(withCompare([hourRow('2026-12-19T08:00:00Z')], [dayRow('2026-12-18')])), false, 'hours compared with days');
+assert.equal(V(withCompare([], [dayRow('2026-12-18'), hourRow('2026-12-18T08:00:00Z')])), false, 'compared rows of both periods');
+assert.equal(V(withCompare([dayRow('2026-12-19')], [{ key: { site: 'blog' }, values: {} }])), false, 'days compared with rows that have no period');
+// the running period is the answer's granularity
+assert.equal(V({ buckets: [dayRow('2026-12-19')], totals: {}, in_progress: 'day' }), true, 'a day answer with the day running');
+assert.equal(V({ buckets: [hourRow('2026-12-19T08:00:00Z')], totals: {}, in_progress: 'hour' }), true, 'an hour answer with the hour running');
+assert.equal(V({ buckets: [dayRow('2026-12-19')], totals: {}, in_progress: 'hour' }), false, 'a day answer cannot have the hour running');
+assert.equal(V({ buckets: [hourRow('2026-12-19T08:00:00Z')], totals: {}, in_progress: 'day' }), false, 'an hour answer cannot have the day running');
+assert.equal(V(withCompare([], [hourRow('2026-12-18T08:00:00Z')], { in_progress: 'day' })), false, 'nor can its compared hours');
+assert.equal(V(withCompare([], [dayRow('2026-12-18')], { in_progress: 'day' })), true, 'an empty page compared with days, the day running');
+assert.equal(V({ buckets: [{ key: { site: 'blog' }, values: {} }], totals: {}, in_progress: 'day' }), false, 'a running day names rows that are days');
+
 // the fixtures that say so
-for (const name of ['small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method', 'email-route', 'account-campaign']) {
+for (const name of ['small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method', 'email-route', 'account-campaign', 'impossible-day', 'mixed-granularity']) {
     assert.equal(V(fixture('invalid', `${name}.json`)), false, `the invalid fixture ${name}`);
 }
 
@@ -140,7 +192,7 @@ addFormats(bundleAjv);
 const bundled = bundleAjv.compile(bundle.contracts['network.analytics-query-result'].schema);
 const B = (value) => bundled(value) === true;
 assert.equal(B(fixture('valid', 'answer.json')), true, 'the bundle takes the valid fixture');
-for (const name of ['negative-count', 'person-dimension', 'unknown-measure', 'no-totals', 'small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method', 'email-route', 'account-campaign']) {
+for (const name of ['negative-count', 'person-dimension', 'unknown-measure', 'no-totals', 'small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method', 'email-route', 'account-campaign', 'impossible-day', 'mixed-granularity']) {
     assert.equal(B(fixture('invalid', `${name}.json`)), false, `the bundle refuses ${name}`);
 }
 

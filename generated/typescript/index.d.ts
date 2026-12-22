@@ -179995,11 +179995,11 @@ export interface NetworkAnalyticsQueryResult {
      */
     key: {
       /**
-       * The day the bucket covers.
+       * The UTC day the bucket covers: a day that exists on the calendar (no 13th month, no 30 February, a 29 February only in a leap year).
        */
       day?: string;
       /**
-       * The hour the bucket covers.
+       * The UTC hour the bucket covers, as its first moment: a real day, an hour of 00 to 23, and on the hour (minutes and seconds 00).
        */
       hour?: string;
       /**
@@ -180184,7 +180184,7 @@ export interface NetworkAnalyticsQueryResult {
       duration_ms?: null | number;
     };
     /**
-     * The same rows over the compared period.
+     * The same rows over the compared period, at the answer's own granularity: a day answer compares days, an hour answer hours.
      *
      * @maxItems 1000
      */
@@ -180194,11 +180194,11 @@ export interface NetworkAnalyticsQueryResult {
        */
       key: {
         /**
-         * The day the bucket covers.
+         * The UTC day the bucket covers: a day that exists on the calendar (no 13th month, no 30 February, a 29 February only in a leap year).
          */
         day?: string;
         /**
-         * The hour the bucket covers.
+         * The UTC hour the bucket covers, as its first moment: a real day, an hour of 00 to 23, and on the hour (minutes and seconds 00).
          */
         hour?: string;
         /**
@@ -180314,7 +180314,7 @@ export interface NetworkAnalyticsQueryResult {
     }[];
   };
   /**
-   * The period of this answer that is still running: the answer carries the periods that are over, so the running one is not in it and is named here - a reader that draws the answer knows what is missing and draws it on pace, never as finished. A period that is not named here is over. The week and the month are not periods this answer carries.
+   * The period of this answer that is still running: the answer carries the periods that are over, so the running one is not in it and is named here - a reader that draws the answer knows what is missing and draws it on pace, never as finished. A period that is not named here is over. It is the answer's own granularity: a day answer names the day, an hour answer the hour, and its rows are then all of that period. The week and the month are not periods this answer carries.
    */
   in_progress?: "day" | "hour";
   /**
@@ -180326,7 +180326,7 @@ export interface NetworkAnalyticsQueryResult {
    */
   truncated?: boolean;
   /**
-   * When the answer was drawn.
+   * When the answer was drawn: a UTC moment that exists - a real day, an hour of 00 to 23, a minute and a second of 00 to 59.
    */
   generated_at?: string;
 }
