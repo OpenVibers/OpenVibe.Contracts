@@ -180007,13 +180007,49 @@ export interface NetworkAnalyticsQueryResult {
        */
       site?: string;
       /**
-       * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template.
+       * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template. Never an email address and never an account id - a template names its own placeholders.
        */
       route?: string | null;
       /**
-       * The method, as the store keeps it: the name of an HTTP method, in capitals.
+       * The method, as the store keeps it: the name of an HTTP method Node knows, in capitals, and OTHER for the one the collector does not know.
        */
-      method?: string;
+      method?:
+        | "ACL"
+        | "BIND"
+        | "CHECKOUT"
+        | "CONNECT"
+        | "COPY"
+        | "DELETE"
+        | "GET"
+        | "HEAD"
+        | "LINK"
+        | "LOCK"
+        | "M-SEARCH"
+        | "MERGE"
+        | "MKACTIVITY"
+        | "MKCALENDAR"
+        | "MKCOL"
+        | "MOVE"
+        | "NOTIFY"
+        | "OPTIONS"
+        | "PATCH"
+        | "POST"
+        | "PROPFIND"
+        | "PROPPATCH"
+        | "PURGE"
+        | "PUT"
+        | "QUERY"
+        | "REBIND"
+        | "REPORT"
+        | "SEARCH"
+        | "SOURCE"
+        | "SUBSCRIBE"
+        | "TRACE"
+        | "UNBIND"
+        | "UNLINK"
+        | "UNLOCK"
+        | "UNSUBSCRIBE"
+        | "OTHER";
       /**
        * The status code.
        */
@@ -180035,11 +180071,11 @@ export interface NetworkAnalyticsQueryResult {
        */
       referrer?: string | null;
       /**
-       * The campaign the visit came with, as the collector writes it: one allowlisted word. Nothing when the visit came with none.
+       * The campaign the visit came with, as the collector writes it: one allowlisted word, never an account id. Nothing when the visit came with none.
        */
       utm?: string | null;
       /**
-       * The country the edge saw, by its two-letter code, and nothing when the edge did not say.
+       * The country the edge saw, by its two-letter code, and nothing when the edge did not say: XX, the edge's own unknown, is not a country the store keeps.
        */
       country?: string | null;
     };
@@ -180170,13 +180206,49 @@ export interface NetworkAnalyticsQueryResult {
          */
         site?: string;
         /**
-         * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template.
+         * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template. Never an email address and never an account id - a template names its own placeholders.
          */
         route?: string | null;
         /**
-         * The method, as the store keeps it: the name of an HTTP method, in capitals.
+         * The method, as the store keeps it: the name of an HTTP method Node knows, in capitals, and OTHER for the one the collector does not know.
          */
-        method?: string;
+        method?:
+          | "ACL"
+          | "BIND"
+          | "CHECKOUT"
+          | "CONNECT"
+          | "COPY"
+          | "DELETE"
+          | "GET"
+          | "HEAD"
+          | "LINK"
+          | "LOCK"
+          | "M-SEARCH"
+          | "MERGE"
+          | "MKACTIVITY"
+          | "MKCALENDAR"
+          | "MKCOL"
+          | "MOVE"
+          | "NOTIFY"
+          | "OPTIONS"
+          | "PATCH"
+          | "POST"
+          | "PROPFIND"
+          | "PROPPATCH"
+          | "PURGE"
+          | "PUT"
+          | "QUERY"
+          | "REBIND"
+          | "REPORT"
+          | "SEARCH"
+          | "SOURCE"
+          | "SUBSCRIBE"
+          | "TRACE"
+          | "UNBIND"
+          | "UNLINK"
+          | "UNLOCK"
+          | "UNSUBSCRIBE"
+          | "OTHER";
         /**
          * The status code.
          */
@@ -180198,11 +180270,11 @@ export interface NetworkAnalyticsQueryResult {
          */
         referrer?: string | null;
         /**
-         * The campaign the visit came with, as the collector writes it: one allowlisted word. Nothing when the visit came with none.
+         * The campaign the visit came with, as the collector writes it: one allowlisted word, never an account id. Nothing when the visit came with none.
          */
         utm?: string | null;
         /**
-         * The country the edge saw, by its two-letter code, and nothing when the edge did not say.
+         * The country the edge saw, by its two-letter code, and nothing when the edge did not say: XX, the edge's own unknown, is not a country the store keeps.
          */
         country?: string | null;
       };

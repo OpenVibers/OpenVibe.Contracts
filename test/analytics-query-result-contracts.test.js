@@ -63,6 +63,21 @@ assert.equal(V({ buckets: [{ key: { utm: 'summer 2026' }, values: {} }], totals:
 assert.equal(V({ buckets: [{ key: { utm: null }, values: {} }], totals: {} }), true, 'and nothing when the visit came with none');
 assert.equal(V({ buckets: [{ key: { site: 'openvibe.blog' }, values: {} }], totals: {} }), false, 'a site is its own id');
 
+// a label never carries a person: no email address in a route, no account id in a route or a campaign, whatever
+// the counts say; and a method and a country are the ones the store keeps
+assert.equal(V({ buckets: [{ key: { route: '/users/alice@example.org' }, values: {} }], totals: {} }), false, 'a route never carries an email address');
+assert.equal(V({ buckets: [{ key: { route: '/users/alice@example.org' }, values: { events: null } }], totals: { events: null } }), false, 'and not with every count hidden');
+assert.equal(V({ buckets: [{ key: { route: '/u/alice+news@mail.example.co.uk/edit' }, values: {} }], totals: {} }), false, 'nor an address with a plus and a subdomain');
+assert.equal(V({ buckets: [{ key: { route: '/pkg/:name@1.2.3' }, values: {} }], totals: {} }), true, 'a version after an at sign is not an address');
+assert.equal(V({ buckets: [{ key: { route: '/@alice' }, values: {} }], totals: {} }), true, 'a handle route is a route');
+assert.equal(V({ buckets: [{ key: { route: '/@:username' }, values: {} }], totals: {} }), true, 'and so is its template');
+assert.equal(V({ buckets: [{ key: { route: '/users/usr_01ARZ3NDEKTSV4RRFFQ69G5FAV' }, values: {} }], totals: {} }), false, 'a route never carries an account id');
+assert.equal(V({ buckets: [{ key: { utm: 'usr_01ARZ3NDEKTSV4RRFFQ69G5FAV' }, values: {} }], totals: {} }), false, 'a campaign is never an account id');
+assert.equal(V({ buckets: [{ key: { utm: 'usr_01ARZ3NDEKTSV4RRFFQ69G5FAV' }, values: { events: null } }], totals: { events: null } }), false, 'and not with every count hidden');
+assert.equal(V({ buckets: [{ key: { utm: 'usr_launch' }, values: {} }], totals: {} }), true, 'a word that only starts like an account is a campaign');
+assert.equal(V({ buckets: [{ key: { method: 'ALICE' }, values: {} }], totals: {} }), false, 'a method is one the collector knows');
+assert.equal(V({ buckets: [{ key: { country: 'XX' }, values: {} }], totals: {} }), false, 'the unknown country is not a country');
+
 // the rows are bounded: as many as the query's limit asks for, a thousand at most
 const row = { key: { site: 'blog' }, values: { events: 12 } };
 assert.equal(V({ buckets: new Array(1000).fill(row), totals: { events: 12 } }), true, 'a thousand rows are fine');
@@ -113,7 +128,7 @@ assert.equal(V({ buckets: [], totals: {}, compare: { totals: { events: 12 }, buc
 assert.equal(V({ buckets: [], totals: {}, compare: { visitors: 12 } }), false, 'the compared period carries totals and rows');
 
 // the fixtures that say so
-for (const name of ['small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method']) {
+for (const name of ['small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method', 'email-route', 'account-campaign']) {
     assert.equal(V(fixture('invalid', `${name}.json`)), false, `the invalid fixture ${name}`);
 }
 
@@ -125,7 +140,7 @@ addFormats(bundleAjv);
 const bundled = bundleAjv.compile(bundle.contracts['network.analytics-query-result'].schema);
 const B = (value) => bundled(value) === true;
 assert.equal(B(fixture('valid', 'answer.json')), true, 'the bundle takes the valid fixture');
-for (const name of ['negative-count', 'person-dimension', 'unknown-measure', 'no-totals', 'small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method']) {
+for (const name of ['negative-count', 'person-dimension', 'unknown-measure', 'no-totals', 'small-count', 'fractional-count', 'free-text-route', 'free-text-country', 'bad-method', 'email-route', 'account-campaign']) {
     assert.equal(B(fixture('invalid', `${name}.json`)), false, `the bundle refuses ${name}`);
 }
 

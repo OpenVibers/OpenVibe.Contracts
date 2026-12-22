@@ -35305,12 +35305,53 @@
                     ],
                     "maxLength": 200,
                     "pattern": "^\\/[A-Za-z0-9_:/.*{}@+-]{0,199}$",
-                    "description": "The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template."
+                    "not": {
+                      "type": "string",
+                      "pattern": "[^/{}*:@]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}|usr_[0-9A-HJKMNP-TV-Z]{26}"
+                    },
+                    "description": "The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template. Never an email address and never an account id - a template names its own placeholders."
                   },
                   "method": {
                     "type": "string",
-                    "pattern": "^[A-Z][A-Z-]{0,19}$",
-                    "description": "The method, as the store keeps it: the name of an HTTP method, in capitals."
+                    "enum": [
+                      "ACL",
+                      "BIND",
+                      "CHECKOUT",
+                      "CONNECT",
+                      "COPY",
+                      "DELETE",
+                      "GET",
+                      "HEAD",
+                      "LINK",
+                      "LOCK",
+                      "M-SEARCH",
+                      "MERGE",
+                      "MKACTIVITY",
+                      "MKCALENDAR",
+                      "MKCOL",
+                      "MOVE",
+                      "NOTIFY",
+                      "OPTIONS",
+                      "PATCH",
+                      "POST",
+                      "PROPFIND",
+                      "PROPPATCH",
+                      "PURGE",
+                      "PUT",
+                      "QUERY",
+                      "REBIND",
+                      "REPORT",
+                      "SEARCH",
+                      "SOURCE",
+                      "SUBSCRIBE",
+                      "TRACE",
+                      "UNBIND",
+                      "UNLINK",
+                      "UNLOCK",
+                      "UNSUBSCRIBE",
+                      "OTHER"
+                    ],
+                    "description": "The method, as the store keeps it: the name of an HTTP method Node knows, in capitals, and OTHER for the one the collector does not know."
                   },
                   "status": {
                     "type": "integer",
@@ -35368,7 +35409,11 @@
                     ],
                     "maxLength": 120,
                     "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_+-]{0,99}$",
-                    "description": "The campaign the visit came with, as the collector writes it: one allowlisted word. Nothing when the visit came with none."
+                    "not": {
+                      "type": "string",
+                      "pattern": "usr_[0-9A-HJKMNP-TV-Z]{26}"
+                    },
+                    "description": "The campaign the visit came with, as the collector writes it: one allowlisted word, never an account id. Nothing when the visit came with none."
                   },
                   "country": {
                     "type": [
@@ -35377,7 +35422,10 @@
                     ],
                     "maxLength": 2,
                     "pattern": "^[A-Z]{2}$",
-                    "description": "The country the edge saw, by its two-letter code, and nothing when the edge did not say."
+                    "not": {
+                      "const": "XX"
+                    },
+                    "description": "The country the edge saw, by its two-letter code, and nothing when the edge did not say: XX, the edge's own unknown, is not a country the store keeps."
                   }
                 },
                 "description": "What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person."
