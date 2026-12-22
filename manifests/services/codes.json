@@ -54,7 +54,8 @@
     "codes.task.succeeded",
     "codes.task.failed",
     "codes.task.cancelled",
-    "codes.task.updated"
+    "codes.task.updated",
+    "ai.activity"
   ],
   "eventsConsumed": [
     "run.job.queued",

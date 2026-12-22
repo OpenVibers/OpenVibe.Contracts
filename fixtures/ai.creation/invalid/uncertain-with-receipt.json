@@ -1,0 +1,22 @@
+{
+  "id": "blog-post",
+  "product": "blog",
+  "name": "Write a blog post",
+  "gives": "A topic.",
+  "returns": "A draft.",
+  "workflow": "blog.draft_post",
+  "task": null,
+  "access": {
+    "guest": false,
+    "signed_in": true,
+    "floor_18": false
+  },
+  "costs_coins": true,
+  "start_url": "https://openvibe.blog/write",
+  "evidence": {
+    "status": "uncertain",
+    "check": "openvibe.ai test/creations.test.js",
+    "checked_at": "2026-12-22T00:00:00Z",
+    "note": "Waits for the owner to confirm."
+  }
+}
