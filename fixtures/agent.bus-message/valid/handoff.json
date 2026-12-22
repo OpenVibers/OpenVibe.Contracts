@@ -1,0 +1,12 @@
+{
+  "id": "han_1a2b3c4d",
+  "at": 1766300000.123,
+  "from": "minimax",
+  "to": "dot",
+  "type": "handoff",
+  "goal": "the bus answers a review by id",
+  "done": "the CLI lands it",
+  "next": "the reviewer answers with a verdict",
+  "files": ["tools/ovbus.py"],
+  "pr": "OpenVibe.Agents#231"
+}

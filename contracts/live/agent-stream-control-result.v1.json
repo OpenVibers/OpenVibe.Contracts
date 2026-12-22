@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/live/agent-stream-control-result.v1.json",
+  "title": "LiveAgentStreamControlResult",
+  "description": "HTTP 200 result of an authorized control. A successful wipe returns only the accepted request’s public ID, not completion and not the internal desktop receipt. Use the same stream and matching ID to correlate a later poll.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "control",
+    "paused",
+    "paused_by",
+    "curtain",
+    "muted",
+    "state"
+  ],
+  "properties": {
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "control",
+        "by",
+        "at",
+        "stream",
+        "paused_by"
+      ],
+      "properties": {
+        "control": {
+          "enum": [
+            "pause",
+            "curtain",
+            "mute",
+            "end",
+            "wipe"
+          ]
+        },
+        "by": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "handle",
+            "role"
+          ],
+          "properties": {
+            "handle": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{2,32}$"
+            },
+            "role": {
+              "enum": [
+                "owner",
+                "moderator"
+              ]
+            }
+          }
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "stream": {
+          "type": "string",
+          "pattern": "^ags_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "paused_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "paused": {
+      "type": "boolean"
+    },
+    "paused_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "curtain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "up"
+      ],
+      "properties": {
+        "up": {
+          "type": "boolean"
+        }
+      }
+    },
+    "muted": {
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "idle",
+        "live",
+        "ended"
+      ]
+    },
+    "wipe_request_id": {
+      "type": "string",
+      "pattern": "^wrq_[0-9a-f]{12}$",
+      "description": "Public ID of the accepted wipe; present only on a successful wipe control and never null. Poll the same stream to learn the outcome."
+    }
+  },
+  "if": {
+    "properties": {
+      "control": {
+        "type": "object",
+        "properties": {
+          "control": {
+            "const": "wipe"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "wipe_request_id"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "wipe_request_id"
+      ]
+    }
+  }
+}

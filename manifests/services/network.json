@@ -75,7 +75,7 @@
       },
       {
         "question": "What do the Plus and Pro memberships give?",
-        "answer": "Plus is $4.99 a month: 100 GB of storage, restreaming to 5 places, $2.50 of AI each month, and a short name with a second email address. Pro is $10 a month: 250 GB, restreaming everywhere, $6 of AI each month and up to 10 email addresses. The AI credit is spent before your Vibes and does not carry over. Join or cancel in your wallet (openvibe.network/wallet); a cancelled membership lasts to the end of its month."
+        "answer": "Plus is $5 a month: 100 GB of storage, restreaming to 5 places, $2.50 of AI each month, and a short name with a second email address. Pro is $10 a month: 250 GB, restreaming everywhere, $6 of AI each month and up to 10 email addresses. The AI credit is spent before your Vibes and does not carry over. Join or cancel in your wallet (openvibe.network/wallet); a cancelled membership lasts to the end of its month."
       }
     ],
     "neighbourhood": "talk"
@@ -91,6 +91,7 @@
     "mods.grant.manage",
     "network.account.deletion.confirm",
     "network.account.export.contribute",
+    "network.ai_activity.read",
     "network.analytics.creator.read",
     "network.analytics.ingest",
     "network.avatar.write",
