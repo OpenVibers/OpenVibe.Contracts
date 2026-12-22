@@ -66,7 +66,7 @@ assert.equal(V({ ref: 'c9007199254740991', reason: 'mine' }), true, 'the biggest
 assert.equal(V({ ref: 'c9007199254740990', reason: 'mine' }), true, 'and the one before it');
 assert.equal(V({ ref: 'c9999999999999999', reason: 'mine' }), false, 'a bigger id is not a message either');
 assert.equal(V({ ref: 'c123456789012345', reason: 'mine' }), true, 'fifteen digits is a message');
-assert.equal(V({ ref: 'c1234567890123456', reason: 'mine' }), false, 'sixteen digits that big is not');
+assert.equal(V({ ref: 'c1234567890123456', reason: 'mine' }), true, 'an in-range sixteen-digit id is a message');
 assert.equal(V({ ref: ' c7 ', reason: 'mine' }), true, 'the spaces around a ref are the ones Chat trims');
 
 // why it should come down: the four the plan names, under the words Chat uses
@@ -130,7 +130,7 @@ assert.equal(raw({ ref: 'c9007199254740990', reason: 'mine' }), true, 'and the o
 assert.equal(raw({ ref: 'c9007199254740993', reason: 'mine' }), false, 'and refuses the one past it');
 assert.equal(raw({ ref: 'c9999999999999999', reason: 'mine' }), false, 'and a bigger id');
 assert.equal(raw({ ref: 'c123456789012345', reason: 'mine' }), true, 'fifteen digits is a message');
-assert.equal(raw({ ref: 'c1234567890123456', reason: 'mine' }), false, 'sixteen digits that big is not');
+assert.equal(raw({ ref: 'c1234567890123456', reason: 'mine' }), true, 'an in-range sixteen-digit id is a message');
 assert.equal(raw({ ref: 'c0', reason: 'mine' }), false, 'zero is not a message');
 assert.equal(raw({ ref: 'c007', reason: 'mine' }), true, 'a positive id with padding is the id it names');
 assert.equal(raw({ ref: 'c00000000000000007', reason: 'mine' }), false, 'one digit more than a ref may carry');
@@ -149,4 +149,31 @@ assert.ok(/email: string;/.test(type), 'the generated client types the address a
 assert.ok(/profile_url\?: never;/.test(type), 'the generated client gives one way to reach the person');
 assert.ok(!type.includes('[k: string]: unknown'), 'the generated client takes nothing it did not ask for');
 
+// Review fixes: safe range ends (a 16-digit id up to MAX_SAFE_INTEGER is a message), safe note pattern
+// timing on padded/oversized input, and strict profile URL hosts/ports.
+for (const [ref, ok] of [
+    ['c1000000000000000', true], ['c9007199254740989', true], ['c9007199254740991', true],
+    ['c9007199254740992', false], ['c0000000000000001', true], ['c00000000000000001', false],
+]) {
+    assert.equal(V({ ref, reason: 'mine' }), ok, `ref boundary ${ref}`);
+    assert.equal(raw({ ref, reason: 'mine' }), ok, `published schema ref boundary ${ref}`);
+}
+const hugeNote = ' '.repeat(4000) + 'x'.repeat(501);
+const startAt = Date.now();
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: hugeNote }), false, 'oversized padded note is refused');
+assert.ok(Date.now() - startAt < 500, `padded note validation stays bounded (${Date.now() - startAt} ms)`);
+for (const bad of [
+    'http://exa_mple.com',
+    'http://bad-.com',
+    'http://example..com',
+    'http://example.com:123456',
+    'http://example.com:abc',
+    'https://twitch.tv@evil.example',
+]) {
+    assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: bad } }), false, `bad profile URL refused: ${bad}`);
+    assert.equal(raw({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: bad } }), false, `published schema refuses bad profile URL: ${bad}`);
+}
+for (const good of ['https://example.com/x', 'http://example.com:8443/x', 'https://twitch.tv/someone', 'https://[::1]:8080/x']) {
+    assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: good } }), true, `good profile URL accepted: ${good}`);
+}
 console.log('chat archive removal request: all checks passed');
