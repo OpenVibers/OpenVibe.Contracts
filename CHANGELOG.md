@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 0.488.0 — 2026-12-22
+## 0.489.0 — 2026-12-22
 
 - network.notification-upsert-request@1 1.1.0 (plan card 09, ID-05): an optional `revision` (integer, 1 or more) on
   POST /internal/notifications/upsert and /resolve. Network keeps the highest revision it applied per (recipient,
@@ -13,6 +13,12 @@
   to network.notification-upsert-request@1 / the new network.notification-upsert-result@1 (the keyed row, `created`, or
   `skipped: muted | unavailable`). The generated Network API now shows `revision` on the keyed routes. The grant
   (capability, permission, visibility, quota class) is unchanged.
+
+## 0.488.0 — 2026-12-22
+
+- Contracts: the agents bus message is a published contract (#547)
+- Contracts: the archive search request carries the relay scope and the relay ref (#546)
+- network.account-export@1: name the files each service cut at its row limit (#566)
 
 ## 0.487.0 — 2026-12-22
 
