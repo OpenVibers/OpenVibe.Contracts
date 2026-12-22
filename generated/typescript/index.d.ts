@@ -180506,6 +180506,8 @@ export interface NetworkAccountExport {
   expires_at?: string;
   size_bytes?: number;
   /**
+   * Each expected service's state. A missing service did not answer and a waiting one has not yet; neither carries truncated. A received service with a non-empty truncated list reported those datasets incomplete in its part; with an empty list it reported none incomplete; without the list it reported nothing either way.
+   *
    * @maxItems 64
    */
   services: {
@@ -180513,6 +180515,12 @@ export interface NetworkAccountExport {
     status: "received" | "waiting" | "missing";
     files?: number;
     bytes?: number;
+    /**
+     * Only on a received service, and only when its part carried a truncated list (network.account-export-part@1 truncated): that list as the service sent it, each name once. Each name is a dataset the service reported incomplete in its part, for whatever reason it reports: rows cut at its own row limit, a dataset left out at its size budget, or rows carried inside another file of the part (such as other.json); a name says which dataset, not that a file of that name is in the archive. An empty list means the service sent the list and reported nothing incomplete. An absent list means nothing was reported: the part carried no truncated list, or the export was built before this field; it says neither that the part is whole nor that it is cut, and is never written as an empty list.
+     *
+     * @maxItems 64
+     */
+    truncated?: string[];
   }[];
 }
 
@@ -180541,7 +180549,7 @@ export interface NetworkAccountExportPart {
     };
   }[];
   /**
-   * Files cut at the service's own row limit, named so the README says so.
+   * The service's datasets that are incomplete in this part, named <dataset>.json so the README says so: rows cut at the service's own row limit, a dataset left out at its size budget, or rows carried inside another file (such as other.json). A name says which dataset, not that a file of that name is in the part. An empty list reports nothing incomplete; leaving the list out reports nothing either way.
    *
    * @maxItems 64
    */
@@ -336781,7 +336789,7 @@ export interface AiTaskV1 {
   workflow?: string;
 }
 
-/** ai.creation@1.0.0 (owner: ai) */
+/** ai.creation@1.1.0 (owner: ai) */
 /**
  * ai.creation@1: one thing AI can make on OpenVibe, as the catalogue lists it. GET /api/v1/creations (public, cached, CORS open) answers every creation that is live now, built from OpenVibe.AI's registered workflows and tasks: a creation appears only while the workflow or task behind it is active, so a paused or retired workflow leaves the list. `gives` and `returns` are the person-facing sentences, not the workflow's JSON schema. `workflow` names the AI workflow that does the work; `task` names a registered AI task when the creation is a task rather than a workflow (the task's own workflow still does the work). At least one of them is set. `access` says who may start it: a guest, a signed-in person, and whether the 18+ floor applies. `costs_coins` says a run may charge the person's OpenVibe balance after their free allowance. `start_url` is where a person starts it.
  */
@@ -336862,6 +336870,117 @@ export type AiCreation = (
    * Where a person starts it.
    */
   start_url: string;
+  /**
+   * Optional (1.1.0): the kind of thing that comes back, typed so a person or an agent can filter the catalogue without reading `returns`. Kinds AI does not make today (a video, a sound) are left out on purpose and are added when a creation of that kind ships: a proof for one kind (a photo edit) never stands in for another (a video trim).
+   */
+  artifact_type?:
+    | "post"
+    | "article"
+    | "outline"
+    | "image"
+    | "icon"
+    | "caption"
+    | "alt_text"
+    | "summary"
+    | "comparison"
+    | "analysis"
+    | "documentation"
+    | "app"
+    | "recipe"
+    | "check"
+    | "text";
+  /**
+   * Optional (1.1.0): what must be true before a person can start it, beyond what `access` already says. Empty or absent when nothing else is needed.
+   */
+  prerequisites?: {
+    /**
+     * sign_in: a signed-in account. age_18: the 18+ confirmation. coins: enough OpenVibe balance once the free allowance is spent. product_role: a role in the product (an editor, a project member). connected_account: an outside account linked first (a code host). own_item: the thing it works on must be the person's own (their project, game world or listing).
+     */
+    code: "sign_in" | "age_18" | "coins" | "product_role" | "connected_account" | "own_item";
+    /**
+     * The same need in plain words a person reads.
+     */
+    text: string;
+  }[];
+  /**
+   * Optional (1.1.0): where the result goes. AI never publishes: the product named here decides what is published.
+   */
+  destination?: {
+    /**
+     * The product that keeps the result.
+     */
+    product:
+      | "ai"
+      | "blog"
+      | "codes"
+      | "community"
+      | "design"
+      | "food"
+      | "games"
+      | "live"
+      | "media"
+      | "meme"
+      | "news"
+      | "pics"
+      | "quest"
+      | "rent"
+      | "reviews"
+      | "space"
+      | "tools"
+      | "trade"
+      | "wiki";
+    /**
+     * draft: saved as the person's own draft to edit and publish. proposal: filed for a person in the product to review. saved: stored in the product as the person's own (a picture, a space). shown: shown to the person and not kept.
+     */
+    lands_as: "draft" | "proposal" | "saved" | "shown";
+    /**
+     * Where it is found, in plain words ("Your drafts").
+     */
+    place?: string;
+    /**
+     * The page where it is found.
+     */
+    url?: string;
+  };
+  /**
+   * Optional (1.1.0): the proof that this exact creation makes this kind of artifact, in one of two states. verified names the check that produced it (a non-blank `check` is required, and `checked_at` may say when). uncertain means it has no proof of its own yet and waits for an owner to confirm: it carries no check and no checked_at, because a receipt on an unproven entry would read as proof. A catalogue answers only public, supported creations: a private, internal or unsupported one is never listed, and an uncertain one must not be shown as supported. Absent on entries written before 1.1.0.
+   */
+  evidence?:
+    | {
+        /**
+         * verified: `check` produced this artifact.
+         */
+        status: "verified";
+        /**
+         * The named check that produced the artifact: a repository and test, or a run receipt ("openvibe.ai test/blog-draft.test.js"). Never blank: it starts and ends with a visible character.
+         */
+        check: string;
+        /**
+         * The contract the artifact follows ("ai.file@1"), when it has one.
+         */
+        result_contract?: string;
+        /**
+         * When the check last produced it.
+         */
+        checked_at?: string;
+        note?: never;
+      }
+    | {
+        /**
+         * uncertain: no proof of its own (a neighbouring tool's proof does not count).
+         */
+        status: "uncertain";
+        /**
+         * The contract the artifact is meant to follow ("ai.file@1"), when it has one.
+         */
+        result_contract?: string;
+        /**
+         * What is still unknown, in plain words.
+         */
+        note?: string;
+        check?: never;
+        checked_at?: never;
+      };
 };
 
 /** ai.creation-list@1.0.0 (owner: ai) */
@@ -338256,6 +338375,99 @@ export interface AgentGoal {
     check_output?: string;
   };
 }
+
+/** agent.bus-message@1.0.0 (owner: actor) */
+/**
+ * agent.bus-message@1: one line of the agents' bus (ovbus): an envelope with the message type and that type's fields. The bus store keeps one message per line; the relay delivers it to the agent it names.
+ */
+export type AgentBusMessage = {
+  [k: string]: unknown | undefined;
+} & {
+  /**
+   * The message id: the type's three letters and eight hex digits, the ids the bus CLI hands out.
+   */
+  id: string;
+  /**
+   * When it was posted (seconds since the epoch, with milliseconds).
+   */
+  at: number;
+  /**
+   * Who sent it: an agent name, or expert:AREA on a question to a field.
+   */
+  from: string;
+  /**
+   * Who it is for: an agent name, all, or expert:AREA.
+   */
+  to: string;
+  /**
+   * The kind of message. A hand-off carries the context pack, a question is answered by id, a review request is answered with a verdict, a blocker runs on an escalation clock, a beacon says what an agent is doing now, a claim takes a path.
+   */
+  type: "handoff" | "ask" | "answer" | "review" | "blocker" | "beacon" | "claim";
+  /**
+   * A hand-off: what the other agent is asked to do.
+   */
+  goal?: string;
+  /**
+   * A hand-off: what is already done.
+   */
+  done?: string;
+  /**
+   * A hand-off: what is still open.
+   */
+  open?: string;
+  /**
+   * A hand-off: the next step.
+   */
+  next?: string;
+  /**
+   * A hand-off: the paths it is about, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too.
+   *
+   * @maxItems 50
+   */
+  files?: string[];
+  /**
+   * The pull request it is about, as Repo#N.
+   */
+  pr?: string;
+  /**
+   * The words: a question, an answer, a blocker or a beacon.
+   */
+  text?: string;
+  /**
+   * An answer: the question it answers.
+   */
+  ask?: string;
+  /**
+   * An answer: the blocker it clears.
+   */
+  blocker?: string;
+  /**
+   * An answer: the review request it answers.
+   */
+  review?: string;
+  /**
+   * A review request: what the reviewer should look at.
+   */
+  focus?: string;
+  /**
+   * A claim: the repository.
+   */
+  repo?: string;
+  /**
+   * A claim: the paths taken, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too.
+   *
+   * @maxItems 50
+   */
+  paths?: string[];
+  /**
+   * A claim: how long the claim holds.
+   */
+  minutes?: number;
+  /**
+   * A claim: what the claim is for.
+   */
+  why?: string;
+};
 
 /** agent.stage@1.0.0 (owner: actor) */
 /**
@@ -413478,27 +413690,19 @@ export type ChatArchivePersonResult =
 
 /** chat.archive-search-request@1.0.0 (owner: chat) */
 /**
- * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). Identical to chat.archive-request@1 except q (the search words) is required.
+ * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a scope never carries the filters of another scope (the platform is not one of them: it travels with every scope and filters the rows), and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search. This follows Chat's archive route as of origin/main 97a18c8 (server/archive/api.js:151-174): a platform may travel without the relay scope (the route reads it for the rows of every scope: the global chat rows by their source platform and the relay-log rows by theirs, and a platform turns the room rows off, so a room scope answers no rows at all), and the Live channel scope and the Live channel name are not in the request yet - that route answers the channel scope with "Live channel archives are not available yet".
  */
 export interface ChatArchiveSearchRequest {
-  /**
-   * Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>).
-   */
-  id?: string;
-  /**
-   * Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer.
-   */
-  name?: string;
   /**
    * Search words for GET /api/v1/archive/search (whole-word full-text over the public rules). Required.
    */
   q: string;
   /**
-   * Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public.
+   * Listing scope; omitted mixes global and room rows. Relay scope selects the external log only, and it carries no room filter. The Live channel scope is not here yet: the archive route answers it with "Live channel archives are not available yet" (origin/main 97a18c8).
    */
-  scope?: "global" | "room" | "channel";
+  scope?: "global" | "room" | "relay";
   /**
-   * Standalone room slug (rooms without a server).
+   * Standalone room slug (rooms without a server). It does not travel with a server slug.
    */
   roomSlug?: string;
   /**
@@ -413506,19 +413710,15 @@ export interface ChatArchiveSearchRequest {
    */
   serverSlug?: string;
   /**
-   * A server channel's channel slug (with serverSlug).
+   * A server channel's channel slug (with serverSlug). A blank one names no channel, as Chat reads it: it needs no server slug.
    */
   channelSlug?: string;
-  /**
-   * Stream channel username for channel scope.
-   */
-  channel?: string;
   /**
    * Only this person's messages (username, display name, relay name or subject id).
    */
   person?: string;
   /**
-   * Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing.
+   * Platform filter for the rows, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing. It travels with every scope: the global chat rows are filtered by their source platform and the relay-log rows by theirs, a platform turns the room rows off (a room scope then answers no rows at all), and with the relay scope it names the platform a relay channel belongs to.
    */
   platform?: string;
   /**
@@ -413541,6 +413741,10 @@ export interface ChatArchiveSearchRequest {
    * Page size; the server clamps to 200.
    */
   limit?: number;
+  /**
+   * With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel).
+   */
+  relayChannel?: string;
 }
 
 /** ai.activity@1.0.0 (owner: ai) */
@@ -413589,4 +413793,32 @@ export interface AiActivitySummary {
     hour: string;
     count: "a few" | number;
   }[];
+}
+
+/** media.transcript.ready@1.0.0 (owner: media) */
+/**
+ * Internal notification that a Media object's timed transcript or caption track is ready for authorized consumers, keyed to the canonical Media object and revision. Carries facts only — no transcript words, speakers, URLs, subject identity or raw signals.
+ */
+export interface MediaTranscriptReadyPayload {
+  object_id: string;
+  revision: number;
+  language: string;
+  segment_count: number;
+  duration_ms: number;
+  source?: "speech" | "captions" | "translation";
+  at?: string;
+}
+
+/** media.moment.created@1.0.0 (owner: media) */
+/**
+ * Internal notification that one highlight moment of a Media object was created for authorized consumers, keyed to the canonical Media object and revision. Carries the canonical moment id, elapsed window and score only — no words, speakers, URLs, subject identity or raw signals.
+ */
+export interface MediaMomentCreatedPayload {
+  object_id: string;
+  revision: number;
+  moment_id: string;
+  from_ms: number;
+  to_ms: number;
+  score: number;
+  at?: string;
 }

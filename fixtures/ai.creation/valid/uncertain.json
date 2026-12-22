@@ -1,0 +1,16 @@
+{
+  "id": "wiki-research",
+  "product": "wiki",
+  "name": "Research and write a wiki article",
+  "gives": "A subject and the sources to read.",
+  "returns": "A cited article as sentences you can check, filed as a proposal for a person to review.",
+  "workflow": "content.wiki",
+  "task": null,
+  "access": { "guest": false, "signed_in": true, "floor_18": false },
+  "costs_coins": true,
+  "start_url": "https://openvibe.wiki/new",
+  "artifact_type": "article",
+  "prerequisites": [],
+  "destination": { "product": "wiki", "lands_as": "proposal" },
+  "evidence": { "status": "uncertain", "note": "No check of its own yet; waits for the owner to confirm." }
+}

@@ -1,6 +1,27 @@
 # Changelog
 
 
+## 0.488.0 — 2026-12-22
+
+- Contracts: the agents bus message is a published contract (#547)
+- Contracts: the archive search request carries the relay scope and the relay ref (#546)
+- network.account-export@1: name the files each service cut at its row limit (#566)
+
+## 0.487.0 — 2026-12-22
+
+- Contracts: plan ai.resource.read so Services can find AI's batches (#565)
+- Contracts: define media.transcript.ready and media.moment.created event payloads (#543)
+
+## 0.486.0 — 2026-12-22
+
+- Network's FAQ: the Plus membership is $5 a month (#567)
+
+## 0.485.0 — 2026-12-22
+
+- live.agent-stream-state.v3: plays wipe state and pause fields (#555)
+- Contracts: Codes declares itself a producer of the shared ai.activity rollup feed (#560)
+- Contracts: carry optional material terms on grouped feed items (#561)
+
 ## 0.484.0 — 2026-12-21
 
 - Register the active first-party `network.ai_activity.read` capability (plan-ai-activity-1217 follow-up): approved AI activity callers (`live`, `ai`, `blog`, `bot`, `media`) recheck `show_ai_activity` and `show_me_as_lender` through `POST /internal/consent/ai-activity/check`, separate from the content/likeness `network.consent.read` grant; no schema yet (recorded in compatibility/capability-schema-gaps.json).
@@ -15,6 +36,7 @@
 
 ## 0.481.0 — 2026-12-19
 
+- Define the planned internal `media.transcript.ready@1` and `media.moment.created@1` Media event payloads for authorized consumers (timed transcript/caption readiness and created highlight moments): canonical media facts only, never words, speakers, URLs or raw signals.
 - Register six first-party desk.v1 contracts (agent systems plan 5.2): `link.desk-target@1`,
   `link.desk-state@1`, `link.desk-action@1`, `link.desk-receipt@1`,
   `link.desk-session@1` and `link.desk-presence@1`. These define the wire shapes;
