@@ -43,6 +43,21 @@ assert.match(stream.id, /^std_[0-9A-HJKMNP-TV-Z]{26}$/);
 assert.ok(c.validate('common.resource-summary@1', stream).valid);
 assert.strictEqual(c.resources.nameOf(stream), null);
 
+// AI's batches (plan item 212): ai.resource.read is planned and first-party, owned by AI and listed in its manifest, so
+// Services' registry (listed AND active) leaves AI out until AI serves its index and a release turns it on.
+const aiRead = c.capabilities.get('ai.resource.read');
+assert.ok(aiRead && aiRead.owner === 'ai' && aiRead.status === 'planned' && aiRead.visibility === 'first-party', 'ai.resource.read is a planned first-party capability of AI');
+assert.deepStrictEqual([aiRead.inputSchema, aiRead.outputSchema], ['common.no-body@1', 'common.resource-list-result@1']);
+assert.deepStrictEqual(aiRead.implementedBy, ['GET /api/v1/resources', 'GET /api/v1/resources/:ovrn']);
+assert.ok(c.services.manifests.find((m) => m.id === 'ai').capabilities.includes('ai.resource.read'), 'the AI manifest lists it');
+// An app's batch carries its project but a bat_<hex> id, so it is listed and never named; a person's own has no project.
+const batch = { id: 'bat_0123456789abcdef01234567', kind: 'ai.batch', service: 'ai', project_id: 'prj_01K6R2Z8C4V7M9Q3T5W1X2Y3Z4', owner: { type: 'app', id: 'app_01K6R2Z8C4V7M9Q3T5W1X2Y3Z4' }, name: '12 prompts', state: 'running', created_at: '2026-12-22T12:00:00Z' };
+assert.ok(c.validate('common.resource-summary@1', batch).valid, 'an app batch summary is valid');
+assert.strictEqual(c.resources.nameOf(batch), null, 'and has no OVRN');
+const { project_id: _project, ...appless } = batch;
+const ownBatch = { ...appless, owner: { type: 'user', id: 'usr_01K6R2Z8C4V7M9Q3T5W1X2Y3Z4' }, state: 'cancelled' };
+assert.ok(c.validate('common.resource-summary@1', ownBatch).valid, 'a person\'s own batch summary is valid');
+
 // Control requests: the schema passes these, the cross-field rules refuse them.
 for (const f of ['other-project.json', 'create-with-resource.json']) {
     const q = fx('common.resource-control-request', 'invalid', f);

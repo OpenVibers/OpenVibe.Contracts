@@ -1,6 +1,48 @@
 # Changelog
 
 
+## 0.489.0 — 2026-12-22
+
+- network.notification-upsert-request@1 1.1.0 (plan card 09, ID-05): an optional `revision` (integer, 1 or more) on
+  POST /internal/notifications/upsert and /resolve. Network keeps the highest revision it applied per (recipient,
+  service, key): a repeat or a late body (revision not larger) changes nothing and sends nothing, and a larger one
+  edits the notice in place without making it unread again. Without `revision` nothing changes. Fixtures and
+  test/notification-upsert-revision.test.js.
+- network.notifications.push names the five routes Network mounts behind it instead of the
+  `POST /internal/notifications/*` wildcard, each bound to its own schemas: push and push-bulk to
+  network.notification-push-request@1 / -result@1, upsert and resolve to network.notification-upsert-request@1 / the
+  new network.notification-upsert-result@1 (the keyed row, `created`, or `skipped: muted | unavailable`), and
+  mark-read to the new network.notification-mark-read-request@1 / -result@1 (`{ user_id, type, url_pattern? }` →
+  `{ ok, marked }`). The generated Network API now shows `revision` on the keyed routes. The grant (capability,
+  permission, visibility, quota class) is unchanged.
+- New network.notification-route-error@1: the plain JSON errors of those routes (`{ error }`, and
+  `{ ok: false, error, detail? }` on upsert/resolve). Each route's default response now documents it as
+  application/json beside the token guard's application/problem+json (errors.problem@1), through the new opt-in
+  routeSchemas `problemErrors` flag in capabilities.capability@1 and lib/openapi.js; routes without the flag are
+  generated as before. network.notification-push-request@1 1.0.1 corrects its description, which still said
+  mark-read was outside the capability.
+
+## 0.488.0 — 2026-12-22
+
+- Contracts: the agents bus message is a published contract (#547)
+- Contracts: the archive search request carries the relay scope and the relay ref (#546)
+- network.account-export@1: name the files each service cut at its row limit (#566)
+
+## 0.487.0 — 2026-12-22
+
+- Contracts: plan ai.resource.read so Services can find AI's batches (#565)
+- Contracts: define media.transcript.ready and media.moment.created event payloads (#543)
+
+## 0.486.0 — 2026-12-22
+
+- Network's FAQ: the Plus membership is $5 a month (#567)
+
+## 0.485.0 — 2026-12-22
+
+- live.agent-stream-state.v3: plays wipe state and pause fields (#555)
+- Contracts: Codes declares itself a producer of the shared ai.activity rollup feed (#560)
+- Contracts: carry optional material terms on grouped feed items (#561)
+
 ## 0.484.0 — 2026-12-21
 
 - Register the active first-party `network.ai_activity.read` capability (plan-ai-activity-1217 follow-up): approved AI activity callers (`live`, `ai`, `blog`, `bot`, `media`) recheck `show_ai_activity` and `show_me_as_lender` through `POST /internal/consent/ai-activity/check`, separate from the content/likeness `network.consent.read` grant; no schema yet (recorded in compatibility/capability-schema-gaps.json).
@@ -15,6 +57,7 @@
 
 ## 0.481.0 — 2026-12-19
 
+- Define the planned internal `media.transcript.ready@1` and `media.moment.created@1` Media event payloads for authorized consumers (timed transcript/caption readiness and created highlight moments): canonical media facts only, never words, speakers, URLs or raw signals.
 - Register six first-party desk.v1 contracts (agent systems plan 5.2): `link.desk-target@1`,
   `link.desk-state@1`, `link.desk-action@1`, `link.desk-receipt@1`,
   `link.desk-session@1` and `link.desk-presence@1`. These define the wire shapes;

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/notification-mark-read-result.v1.json",
+  "title": "NetworkNotificationMarkReadResult",
+  "description": "network.notification-mark-read-result@1: the 200 answer of POST /internal/notifications/mark-read on OpenVibe.Network: { ok: true, marked } where marked is how many unread notifications became read (0 when none matched).",
+  "type": "object",
+  "required": [
+    "ok",
+    "marked"
+  ],
+  "properties": {
+    "ok": {
+      "const": true
+    },
+    "marked": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

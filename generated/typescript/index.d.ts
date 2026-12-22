@@ -6631,6 +6631,10 @@ export interface Capability {
           description?: string;
           successStatus?: number;
           errorSchema?: string;
+          /**
+           * With errorSchema: the route also answers RFC 9457 problem details (errors.problem@1, application/problem+json), for example its token guard's 401 and 403. False or omitted documents errorSchema alone.
+           */
+          problemErrors?: boolean;
         }
       | undefined;
   };
@@ -181632,6 +181636,8 @@ export interface NetworkAccountExport {
   expires_at?: string;
   size_bytes?: number;
   /**
+   * Each expected service's state. A missing service did not answer and a waiting one has not yet; neither carries truncated. A received service with a non-empty truncated list reported those datasets incomplete in its part; with an empty list it reported none incomplete; without the list it reported nothing either way.
+   *
    * @maxItems 64
    */
   services: {
@@ -181639,6 +181645,12 @@ export interface NetworkAccountExport {
     status: "received" | "waiting" | "missing";
     files?: number;
     bytes?: number;
+    /**
+     * Only on a received service, and only when its part carried a truncated list (network.account-export-part@1 truncated): that list as the service sent it, each name once. Each name is a dataset the service reported incomplete in its part, for whatever reason it reports: rows cut at its own row limit, a dataset left out at its size budget, or rows carried inside another file of the part (such as other.json); a name says which dataset, not that a file of that name is in the archive. An empty list means the service sent the list and reported nothing incomplete. An absent list means nothing was reported: the part carried no truncated list, or the export was built before this field; it says neither that the part is whole nor that it is cut, and is never written as an empty list.
+     *
+     * @maxItems 64
+     */
+    truncated?: string[];
   }[];
 }
 
@@ -181667,7 +181679,7 @@ export interface NetworkAccountExportPart {
     };
   }[];
   /**
-   * Files cut at the service's own row limit, named so the README says so.
+   * The service's datasets that are incomplete in this part, named <dataset>.json so the README says so: rows cut at the service's own row limit, a dataset left out at its size budget, or rows carried inside another file (such as other.json). A name says which dataset, not that a file of that name is in the part. An empty list reports nothing incomplete; leaving the list out reports nothing either way.
    *
    * @maxItems 64
    */
@@ -182240,9 +182252,9 @@ export interface NetworkGithubTokenResult {
   source: "env" | "database" | "unset";
 }
 
-/** network.notification-push-request@1.0.0 (owner: network) */
+/** network.notification-push-request@1.0.1 (owner: network) */
 /**
- * network.notification-push-request@1: bodies of network.notifications.push on OpenVibe.Network (a service token holding the capability). POST /internal/notifications/push: { user_id | subject, type?, title?, message?, … } creates one notification (400 without user_id or subject; 404 for an unknown subject). POST /internal/notifications/push-bulk: { user_ids | subjects, …same fields } creates it for each recipient (400 without a non-empty user_ids or subjects, or with more than 1000). Recipients are Network user ids or canonical usr_ subjects; a subject resolves to its account, so a service that knows the person by subject (Vision's consent request, Cam's event alert) need not hold the numeric id. Unknown fields are ignored; 503 when the notification service is not running. The other /internal/notifications/* routes (unread, mark-read, resolve-users) take the internal key only and are not part of this capability.
+ * network.notification-push-request@1: bodies of network.notifications.push on OpenVibe.Network (a service token holding the capability). POST /internal/notifications/push: { user_id | subject, type?, title?, message?, … } creates one notification (400 without user_id or subject; 404 for an unknown subject). POST /internal/notifications/push-bulk: { user_ids | subjects, …same fields } creates it for each recipient (400 without a non-empty user_ids or subjects, or with more than 1000). Recipients are Network user ids or canonical usr_ subjects; a subject resolves to its account, so a service that knows the person by subject (Vision's consent request, Cam's event alert) need not hold the numeric id. Unknown fields are ignored; 503 when the notification service is not running. The same capability also guards POST /internal/notifications/upsert and /resolve (network.notification-upsert-request@1) and POST /internal/notifications/mark-read (network.notification-mark-read-request@1); errors are network.notification-route-error@1 bodies.
  */
 export type NetworkNotificationPushRequest =
   | {
@@ -182490,9 +182502,9 @@ export type NetworkNotificationPushRequest =
       subjects: [string, ...string[]];
     };
 
-/** network.notification-upsert-request@1.0.0 (owner: network) */
+/** network.notification-upsert-request@1.1.0 (owner: network) */
 /**
- * network.notification-upsert-request@1: bodies of POST /internal/notifications/upsert and POST /internal/notifications/resolve on OpenVibe.Network (a service token holding network.notifications.push, its own namespace only). A keyed notification upserts per recipient: the same (recipient, key) is the same row, updated in place (count and last_at move, first_at stays), so a repeating condition (Live's "no sound" for a channel) is one alert that keeps its place instead of N rows. Upsert body: the push fields (user_id or subject, type, title, message, icon, sender_*, service, url, priority, category, rich_content, expires_at) plus key (required), state (active by default; an upsert reactivates a resolved row), severity, and actions. Resolve body: { user_id | subject, key, expires_at? } — marks the row resolved (shown resolved, read, fading), optionally expiring it later. Muted keys/types (the recipient's own "Don't remind me") skip upserts entirely; resolves still land. Updates announce network.notification.created like inserts (the badge re-reads; the payload stays badge-only) but never re-push to the browser: only a first creation pushes.
+ * network.notification-upsert-request@1: bodies of POST /internal/notifications/upsert and POST /internal/notifications/resolve on OpenVibe.Network (a service token holding network.notifications.push, its own namespace only). A keyed notification upserts per recipient: the same (recipient, key) is the same row, updated in place (count and last_at move, first_at stays), so a repeating condition (Live's "no sound" for a channel) is one alert that keeps its place instead of N rows. Upsert body: the push fields (user_id or subject, type, title, message, icon, sender_*, service, url, priority, category, rich_content, expires_at) plus key (required), state (active by default; an upsert reactivates a resolved row), severity, and actions. Resolve body: { user_id | subject, key, expires_at? } — marks the row resolved (shown resolved, read, fading), optionally expiring it later. Muted keys/types (the recipient's own "Don't remind me") skip upserts entirely; resolves still land. Updates announce network.notification.created like inserts (the badge re-reads; the payload stays badge-only) but never re-push to the browser: only a first creation pushes. REVISION (1.1.0, optional, on both routes): the producer's own counter for this (recipient, key), larger for each later change of the same event. Network keeps the highest revision it applied; a body whose revision is not larger than the stored one (a repeat or a late delivery) changes nothing, announces nothing and pushes nothing. A larger revision edits the row in place and keeps the person's read, seen and dismissed state as it was (count and first_at stay too): an edit never makes a notice unread again. Resolving still marks it read. A truly new event takes a new key. Without revision every upsert behaves as in 1.0.0.
  */
 export type NetworkNotificationUpsertRequest = {
   /**
@@ -182511,6 +182523,10 @@ export type NetworkNotificationUpsertRequest = {
    * active (default) or resolved. Resolving through upsert sets resolved_at and marks read.
    */
   state?: "active" | "resolved";
+  /**
+   * Optional (1.1.0). The producer's increasing counter for this event (a sequence number or a millisecond timestamp). Not larger than the stored one: ignored as a repeat or a late delivery. Larger: an in-place edit that leaves read, seen and dismissed state alone. Absent: the 1.0.0 behaviour.
+   */
+  revision?: number;
   /**
    * How much it matters, for styling (distinct from delivery priority).
    */
@@ -182711,6 +182727,121 @@ export type NetworkNotificationUpsertRequest = {
 } & {
   [k: string]: unknown | undefined;
 };
+
+/** network.notification-upsert-result@1.0.0 (owner: network) */
+/**
+ * network.notification-upsert-result@1: answers of the keyed routes of network.notifications.push on OpenVibe.Network. POST /internal/notifications/upsert → 201 { ok: true, notification, created: true } on the first sighting of a (recipient, key), 200 { ok: true, notification, created: false } when the row was updated in place, 200 { ok: true, skipped: 'muted', key } when the recipient muted the key or type, or 200 { ok: true, skipped: 'unavailable' } when nothing was stored (the recipient switched the category off or blocked the actor). POST /internal/notifications/resolve → 200 { ok: true, notification } (the resolved row, read). notification is the stored keyed row; Network may add fields. Errors are not this contract: they are network.notification-route-error@1 bodies ({ ok: false, error, detail? }, or { error } for the early 503).
+ */
+export type NetworkNotificationUpsertResult =
+  | {
+      ok: true;
+      /**
+       * Upsert only: true when this body inserted the row, false when it updated it. Absent on resolve.
+       */
+      created?: boolean;
+      notification: {
+        id: string;
+        user_id: number | string;
+        /**
+         * The producer's upsert key, as sent.
+         */
+        key: string;
+        /**
+         * The caller's own namespace (svc:live -> live); the row belongs to it.
+         */
+        service?: string;
+        state: "active" | "resolved";
+        /**
+         * How many sightings this row has had.
+         */
+        count?: number;
+        first_at?: string;
+        last_at?: string;
+        resolved_at?: string | null;
+        is_read?: number | boolean;
+        type?: string;
+        category?: string;
+        priority?: string;
+        title?: string;
+        message?: string | null;
+        icon?: string | null;
+        url?: string | null;
+        severity?: "info" | "warning" | "error" | null;
+        /**
+         * As sent (network.notification-upsert-request@1 actions).
+         */
+        actions?: unknown[] | null;
+        /**
+         * As sent.
+         */
+        rich_content?: {
+          [k: string]: unknown | undefined;
+        };
+        expires_at?: string | null;
+      };
+    }
+  | {
+      ok: true;
+      /**
+       * muted: the recipient muted this key or type; unavailable: nothing was stored (category off, actor blocked).
+       */
+      skipped: "muted" | "unavailable";
+      /**
+       * With skipped: muted, the key that was muted.
+       */
+      key?: string;
+    };
+
+/** network.notification-mark-read-request@1.0.0 (owner: network) */
+/**
+ * network.notification-mark-read-request@1: the body of POST /internal/notifications/mark-read on OpenVibe.Network, a route of network.notifications.push (a service token holding the capability). Marks every unread notification of one type for one Network user as read, optionally only those whose url matches url_pattern (an SQL LIKE pattern, % for any run of characters). 400 without user_id or type. Unknown fields are ignored.
+ */
+export interface NetworkNotificationMarkReadRequest {
+  /**
+   * A Network user id (already translated from the caller's own ids).
+   */
+  user_id: number | string;
+  /**
+   * The notification type to mark read (FOLLOW, MENTION, …).
+   */
+  type: string;
+  /**
+   * Only notifications whose url matches this SQL LIKE pattern; null or absent marks every notification of the type.
+   */
+  url_pattern?: string | null;
+}
+
+/** network.notification-mark-read-result@1.0.0 (owner: network) */
+/**
+ * network.notification-mark-read-result@1: the 200 answer of POST /internal/notifications/mark-read on OpenVibe.Network: { ok: true, marked } where marked is how many unread notifications became read (0 when none matched).
+ */
+export interface NetworkNotificationMarkReadResult {
+  ok: true;
+  marked: number;
+}
+
+/** network.notification-route-error@1.0.0 (owner: network) */
+/**
+ * network.notification-route-error@1: the ordinary JSON error bodies (application/json) of the network.notifications.push routes on OpenVibe.Network, which are not RFC 9457 problem details. POST /internal/notifications/push, /push-bulk and /mark-read answer { error } (400 missing recipient or field, 404 'no such person', 500 with the failure's message), and every route answers 503 { error: 'Notification service unavailable' } when the notification service is not running. POST /internal/notifications/upsert and /resolve answer { ok: false, error, detail? }: 400 invalid_request (detail lists the schema errors) or bad_request, or 'user_id or subject is required'; 404 unknown_subject or not_found; 500 internal; 503 contract_unavailable. The token guard in front of every route still answers 401 and 403 as application/problem+json (errors.problem@1).
+ */
+export type NetworkNotificationRouteError =
+  | {
+      /**
+       * What went wrong, in words.
+       */
+      error: string;
+    }
+  | {
+      ok: false;
+      /**
+       * invalid_request, bad_request, unknown_subject, not_found, internal, contract_unavailable, or 'user_id or subject is required'.
+       */
+      error: string;
+      /**
+       * A message, or for invalid_request up to five schema errors.
+       */
+      detail?: string | unknown[];
+    };
 
 /** network.notification-push-result@1.0.0 (owner: network) */
 /**
@@ -337907,7 +338038,7 @@ export interface AiTaskV1 {
   workflow?: string;
 }
 
-/** ai.creation@1.0.0 (owner: ai) */
+/** ai.creation@1.1.0 (owner: ai) */
 /**
  * ai.creation@1: one thing AI can make on OpenVibe, as the catalogue lists it. GET /api/v1/creations (public, cached, CORS open) answers every creation that is live now, built from OpenVibe.AI's registered workflows and tasks: a creation appears only while the workflow or task behind it is active, so a paused or retired workflow leaves the list. `gives` and `returns` are the person-facing sentences, not the workflow's JSON schema. `workflow` names the AI workflow that does the work; `task` names a registered AI task when the creation is a task rather than a workflow (the task's own workflow still does the work). At least one of them is set. `access` says who may start it: a guest, a signed-in person, and whether the 18+ floor applies. `costs_coins` says a run may charge the person's OpenVibe balance after their free allowance. `start_url` is where a person starts it.
  */
@@ -337988,6 +338119,117 @@ export type AiCreation = (
    * Where a person starts it.
    */
   start_url: string;
+  /**
+   * Optional (1.1.0): the kind of thing that comes back, typed so a person or an agent can filter the catalogue without reading `returns`. Kinds AI does not make today (a video, a sound) are left out on purpose and are added when a creation of that kind ships: a proof for one kind (a photo edit) never stands in for another (a video trim).
+   */
+  artifact_type?:
+    | "post"
+    | "article"
+    | "outline"
+    | "image"
+    | "icon"
+    | "caption"
+    | "alt_text"
+    | "summary"
+    | "comparison"
+    | "analysis"
+    | "documentation"
+    | "app"
+    | "recipe"
+    | "check"
+    | "text";
+  /**
+   * Optional (1.1.0): what must be true before a person can start it, beyond what `access` already says. Empty or absent when nothing else is needed.
+   */
+  prerequisites?: {
+    /**
+     * sign_in: a signed-in account. age_18: the 18+ confirmation. coins: enough OpenVibe balance once the free allowance is spent. product_role: a role in the product (an editor, a project member). connected_account: an outside account linked first (a code host). own_item: the thing it works on must be the person's own (their project, game world or listing).
+     */
+    code: "sign_in" | "age_18" | "coins" | "product_role" | "connected_account" | "own_item";
+    /**
+     * The same need in plain words a person reads.
+     */
+    text: string;
+  }[];
+  /**
+   * Optional (1.1.0): where the result goes. AI never publishes: the product named here decides what is published.
+   */
+  destination?: {
+    /**
+     * The product that keeps the result.
+     */
+    product:
+      | "ai"
+      | "blog"
+      | "codes"
+      | "community"
+      | "design"
+      | "food"
+      | "games"
+      | "live"
+      | "media"
+      | "meme"
+      | "news"
+      | "pics"
+      | "quest"
+      | "rent"
+      | "reviews"
+      | "space"
+      | "tools"
+      | "trade"
+      | "wiki";
+    /**
+     * draft: saved as the person's own draft to edit and publish. proposal: filed for a person in the product to review. saved: stored in the product as the person's own (a picture, a space). shown: shown to the person and not kept.
+     */
+    lands_as: "draft" | "proposal" | "saved" | "shown";
+    /**
+     * Where it is found, in plain words ("Your drafts").
+     */
+    place?: string;
+    /**
+     * The page where it is found.
+     */
+    url?: string;
+  };
+  /**
+   * Optional (1.1.0): the proof that this exact creation makes this kind of artifact, in one of two states. verified names the check that produced it (a non-blank `check` is required, and `checked_at` may say when). uncertain means it has no proof of its own yet and waits for an owner to confirm: it carries no check and no checked_at, because a receipt on an unproven entry would read as proof. A catalogue answers only public, supported creations: a private, internal or unsupported one is never listed, and an uncertain one must not be shown as supported. Absent on entries written before 1.1.0.
+   */
+  evidence?:
+    | {
+        /**
+         * verified: `check` produced this artifact.
+         */
+        status: "verified";
+        /**
+         * The named check that produced the artifact: a repository and test, or a run receipt ("openvibe.ai test/blog-draft.test.js"). Never blank: it starts and ends with a visible character.
+         */
+        check: string;
+        /**
+         * The contract the artifact follows ("ai.file@1"), when it has one.
+         */
+        result_contract?: string;
+        /**
+         * When the check last produced it.
+         */
+        checked_at?: string;
+        note?: never;
+      }
+    | {
+        /**
+         * uncertain: no proof of its own (a neighbouring tool's proof does not count).
+         */
+        status: "uncertain";
+        /**
+         * The contract the artifact is meant to follow ("ai.file@1"), when it has one.
+         */
+        result_contract?: string;
+        /**
+         * What is still unknown, in plain words.
+         */
+        note?: string;
+        check?: never;
+        checked_at?: never;
+      };
 };
 
 /** ai.creation-list@1.0.0 (owner: ai) */
@@ -339382,6 +339624,99 @@ export interface AgentGoal {
     check_output?: string;
   };
 }
+
+/** agent.bus-message@1.0.0 (owner: actor) */
+/**
+ * agent.bus-message@1: one line of the agents' bus (ovbus): an envelope with the message type and that type's fields. The bus store keeps one message per line; the relay delivers it to the agent it names.
+ */
+export type AgentBusMessage = {
+  [k: string]: unknown | undefined;
+} & {
+  /**
+   * The message id: the type's three letters and eight hex digits, the ids the bus CLI hands out.
+   */
+  id: string;
+  /**
+   * When it was posted (seconds since the epoch, with milliseconds).
+   */
+  at: number;
+  /**
+   * Who sent it: an agent name, or expert:AREA on a question to a field.
+   */
+  from: string;
+  /**
+   * Who it is for: an agent name, all, or expert:AREA.
+   */
+  to: string;
+  /**
+   * The kind of message. A hand-off carries the context pack, a question is answered by id, a review request is answered with a verdict, a blocker runs on an escalation clock, a beacon says what an agent is doing now, a claim takes a path.
+   */
+  type: "handoff" | "ask" | "answer" | "review" | "blocker" | "beacon" | "claim";
+  /**
+   * A hand-off: what the other agent is asked to do.
+   */
+  goal?: string;
+  /**
+   * A hand-off: what is already done.
+   */
+  done?: string;
+  /**
+   * A hand-off: what is still open.
+   */
+  open?: string;
+  /**
+   * A hand-off: the next step.
+   */
+  next?: string;
+  /**
+   * A hand-off: the paths it is about, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too.
+   *
+   * @maxItems 50
+   */
+  files?: string[];
+  /**
+   * The pull request it is about, as Repo#N.
+   */
+  pr?: string;
+  /**
+   * The words: a question, an answer, a blocker or a beacon.
+   */
+  text?: string;
+  /**
+   * An answer: the question it answers.
+   */
+  ask?: string;
+  /**
+   * An answer: the blocker it clears.
+   */
+  blocker?: string;
+  /**
+   * An answer: the review request it answers.
+   */
+  review?: string;
+  /**
+   * A review request: what the reviewer should look at.
+   */
+  focus?: string;
+  /**
+   * A claim: the repository.
+   */
+  repo?: string;
+  /**
+   * A claim: the paths taken, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too.
+   *
+   * @maxItems 50
+   */
+  paths?: string[];
+  /**
+   * A claim: how long the claim holds.
+   */
+  minutes?: number;
+  /**
+   * A claim: what the claim is for.
+   */
+  why?: string;
+};
 
 /** agent.stage@1.0.0 (owner: actor) */
 /**
@@ -412050,6 +412385,10 @@ export interface FeedItem {
         id: string;
         url: string;
         title: string;
+        /**
+         * Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup.
+         */
+        text?: string;
         media: {} | null;
         /**
          * What it costs now (1.1.0; deals). Optional.
@@ -412075,6 +412414,10 @@ export interface FeedItem {
         id: string;
         url: string;
         title: string;
+        /**
+         * Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup.
+         */
+        text?: string;
         media: {} | null;
         /**
          * What it costs now (1.1.0; deals). Optional.
@@ -412100,6 +412443,10 @@ export interface FeedItem {
         id: string;
         url: string;
         title: string;
+        /**
+         * Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup.
+         */
+        text?: string;
         media: {} | null;
         /**
          * What it costs now (1.1.0; deals). Optional.
@@ -414592,27 +414939,19 @@ export type ChatArchivePersonResult =
 
 /** chat.archive-search-request@1.0.0 (owner: chat) */
 /**
- * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). Identical to chat.archive-request@1 except q (the search words) is required.
+ * chat.archive-search-request@1: query parameters for GET /api/v1/archive/search (capability chat.archive.read). The search words (q) are required and have to hold a word. Every other field is one chat.archive-request@1 names for the listing routes, and the combinations the archive route refuses are refused here too: a relay channel needs scope relay with a platform, a scope never carries the filters of another scope (the platform is not one of them: it travels with every scope and filters the rows), and a room slug and a server slug do not travel together. The message ref (id) and the person ref (name) are the path inputs of the direct lookup routes, not of the search. This follows Chat's archive route as of origin/main 97a18c8 (server/archive/api.js:151-174): a platform may travel without the relay scope (the route reads it for the rows of every scope: the global chat rows by their source platform and the relay-log rows by theirs, and a platform turns the room rows off, so a room scope answers no rows at all), and the Live channel scope and the Live channel name are not in the request yet - that route answers the channel scope with "Live channel archives are not available yet".
  */
 export interface ChatArchiveSearchRequest {
-  /**
-   * Message ref for GET /api/v1/archive/messages/:id (c<chat id> or r<room message id>).
-   */
-  id?: string;
-  /**
-   * Person ref for GET /api/v1/archive/people/:name: a username, display name, relay name or subject id, resolved by the archive layer.
-   */
-  name?: string;
   /**
    * Search words for GET /api/v1/archive/search (whole-word full-text over the public rules). Required.
    */
   q: string;
   /**
-   * Listing scope; omitted mixes global and room rows. Channel scope is empty until Live confirms which streams are public.
+   * Listing scope; omitted mixes global and room rows. Relay scope selects the external log only, and it carries no room filter. The Live channel scope is not here yet: the archive route answers it with "Live channel archives are not available yet" (origin/main 97a18c8).
    */
-  scope?: "global" | "room" | "channel";
+  scope?: "global" | "room" | "relay";
   /**
-   * Standalone room slug (rooms without a server).
+   * Standalone room slug (rooms without a server). It does not travel with a server slug.
    */
   roomSlug?: string;
   /**
@@ -414620,19 +414959,15 @@ export interface ChatArchiveSearchRequest {
    */
   serverSlug?: string;
   /**
-   * A server channel's channel slug (with serverSlug).
+   * A server channel's channel slug (with serverSlug). A blank one names no channel, as Chat reads it: it needs no server slug.
    */
   channelSlug?: string;
-  /**
-   * Stream channel username for channel scope.
-   */
-  channel?: string;
   /**
    * Only this person's messages (username, display name, relay name or subject id).
    */
   person?: string;
   /**
-   * Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing.
+   * Platform filter for the rows, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing. It travels with every scope: the global chat rows are filtered by their source platform and the relay-log rows by theirs, a platform turns the room rows off (a room scope then answers no rows at all), and with the relay scope it names the platform a relay channel belongs to.
    */
   platform?: string;
   /**
@@ -414655,6 +414990,10 @@ export interface ChatArchiveSearchRequest {
    * Page size; the server clamps to 200.
    */
   limit?: number;
+  /**
+   * With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel).
+   */
+  relayChannel?: string;
 }
 
 /** ai.activity@1.0.0 (owner: ai) */
@@ -414703,4 +415042,32 @@ export interface AiActivitySummary {
     hour: string;
     count: "a few" | number;
   }[];
+}
+
+/** media.transcript.ready@1.0.0 (owner: media) */
+/**
+ * Internal notification that a Media object's timed transcript or caption track is ready for authorized consumers, keyed to the canonical Media object and revision. Carries facts only — no transcript words, speakers, URLs, subject identity or raw signals.
+ */
+export interface MediaTranscriptReadyPayload {
+  object_id: string;
+  revision: number;
+  language: string;
+  segment_count: number;
+  duration_ms: number;
+  source?: "speech" | "captions" | "translation";
+  at?: string;
+}
+
+/** media.moment.created@1.0.0 (owner: media) */
+/**
+ * Internal notification that one highlight moment of a Media object was created for authorized consumers, keyed to the canonical Media object and revision. Carries the canonical moment id, elapsed window and score only — no words, speakers, URLs, subject identity or raw signals.
+ */
+export interface MediaMomentCreatedPayload {
+  object_id: string;
+  revision: number;
+  moment_id: string;
+  from_ms: number;
+  to_ms: number;
+  score: number;
+  at?: string;
 }
