@@ -37,6 +37,8 @@ assert.strictEqual(contracts.capabilities.check({ cap: ['network:*'] }, 'network
 const codes = contracts.services.get('codes');
 assert.ok(codes, 'the Codes service manifest is registered');
 assert.ok(codes.eventsProduced.includes('ai.activity'), 'the Codes manifest lists ai.activity in eventsProduced');
+const hub = contracts.services.get('media-hub');
+assert.ok(hub.eventsProduced.includes('ai.activity'), 'the MediaHub manifest lists ai.activity in eventsProduced');
 assert.ok(codes.eventsProduced.includes('codes.task.succeeded') && codes.eventsProduced.includes('codes.task.failed'),
     'the Codes manifest still produces its own codes.task.* events');
 const activity = contracts.catalog.find(c => c.id === 'ai.activity');
