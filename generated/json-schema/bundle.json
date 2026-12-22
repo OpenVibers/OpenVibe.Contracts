@@ -1444,7 +1444,102 @@
               "media-grid",
               "feed"
             ],
-            "description": "The view this place opens in when the reader has not chosen."
+            "description": "The view this place opens in when the reader has not chosen. When views is supplied, it must be one of them."
+          }
+        },
+        "dependentSchemas": {
+          "views": {
+            "description": "When views is supplied, preferred_view (if any) must be one of its members.",
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "preferred_view"
+                  ],
+                  "properties": {
+                    "preferred_view": {
+                      "const": "channel"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "views": {
+                      "type": "array",
+                      "contains": {
+                        "const": "channel"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "preferred_view"
+                  ],
+                  "properties": {
+                    "preferred_view": {
+                      "const": "forum"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "views": {
+                      "type": "array",
+                      "contains": {
+                        "const": "forum"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "preferred_view"
+                  ],
+                  "properties": {
+                    "preferred_view": {
+                      "const": "media-grid"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "views": {
+                      "type": "array",
+                      "contains": {
+                        "const": "media-grid"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "preferred_view"
+                  ],
+                  "properties": {
+                    "preferred_view": {
+                      "const": "feed"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "views": {
+                      "type": "array",
+                      "contains": {
+                        "const": "feed"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "$defs": {

@@ -2491,7 +2491,7 @@ export interface ThreadReference {
         "channel" | "forum" | "media-grid" | "feed"
       ];
   /**
-   * The view this place opens in when the reader has not chosen.
+   * The view this place opens in when the reader has not chosen. When views is supplied, it must be one of them.
    */
   preferred_view?: "channel" | "forum" | "media-grid" | "feed";
 }

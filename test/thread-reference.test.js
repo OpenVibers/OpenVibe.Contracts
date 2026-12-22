@@ -33,4 +33,29 @@ for (const kind of ['valid', 'invalid']) {
         checks++;
     }
 }
+// preferred-view-membership: when a views list is supplied, preferred_view must be one of its
+// members; a list that omits it (or an empty list) names a skin the place cannot be shown in.
+{
+    const base = { id: 'thr_01ARZ3NDEKTSV4RRFFQ69G5FAV', kind: 'channel', owner: { service: 'chat', type: 'channel', id: 'general' } };
+    const views = schema.properties.preferred_view.enum;
+    for (const preferred of views) {
+        for (const list of [[], views.filter((v) => v !== preferred)]) {
+            const r = contracts.validate(REF, { ...base, views: list, preferred_view: preferred });
+            assert.equal(r.valid, false, `preferred-view-membership: views ${JSON.stringify(list)} with preferred_view '${preferred}' must fail`);
+            checks++;
+        }
+        for (const list of [[preferred], views]) {
+            const r = contracts.validate(REF, { ...base, views: list, preferred_view: preferred });
+            assert.equal(r.valid, true, `preferred-view-membership: views ${JSON.stringify(list)} with preferred_view '${preferred}': ${JSON.stringify(r.errors)}`);
+            checks++;
+        }
+        const alone = contracts.validate(REF, { ...base, preferred_view: preferred });
+        assert.equal(alone.valid, true, `preferred-view-membership: preferred_view '${preferred}' without a views list: ${JSON.stringify(alone.errors)}`);
+        checks++;
+    }
+    const exact = contracts.validate(REF, { ...base, views: ['feed'], preferred_view: 'forum' });
+    assert.equal(exact.valid, false, "preferred-view-membership: views ['feed'] with preferred_view 'forum' must fail");
+    checks++;
+}
+
 console.log(`thread-reference: ${checks} checks passed`);
