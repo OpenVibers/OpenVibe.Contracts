@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/live/agent-stream-plays-settings-result.v1.json",
+  "title": "LiveAgentStreamPlaysSettingsResult",
+  "description": "Owner settings result. Public wipe status is separate from the internal desk receipt; the settings response never exposes that receipt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "plays"
+  ],
+  "properties": {
+    "plays": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wipe_requested_at",
+        "wiped_at",
+        "wipe_request_id",
+        "time_box_minutes",
+        "cap_cents",
+        "spent_cents",
+        "armed",
+        "armed_at",
+        "queue"
+      ],
+      "properties": {
+        "wipe_requested_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Pending request time; null on confirmation. While pending, wiped_at may still be from an older request."
+        },
+        "wiped_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Time of the last confirmed reset, never an acceptance. A legacy timestamp without a public ID proves no particular request."
+        },
+        "wipe_request_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^wrq_[0-9a-f]{12}$",
+          "description": "Public ID of the latest accepted wipe; unchanged on confirmation; null before an ID exists, including legacy timestamp-only rows."
+        },
+        "time_box_minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 30
+        },
+        "cap_cents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spent_cents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "armed": {
+          "type": "boolean"
+        },
+        "armed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "queue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requests",
+            "current",
+            "reported_at"
+          ],
+          "properties": {
+            "requests": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "current": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "reported_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "wipe_requested_at": {
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "wipe_request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "wipe_request_id": {
+              "type": "string"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "wiped_at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

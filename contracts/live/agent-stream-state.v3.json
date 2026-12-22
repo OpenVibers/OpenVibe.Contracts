@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/live/agent-stream-state.v3.json",
+  "title": "LiveAgentStreamStateV3",
+  "description": "live.agent-stream-state@3: the state poll for a stream-bound desk publishing ticket. Optional pause and plays fields extend legacy state. The pending desk receipt is internal: it does not go to an owner session, a view ticket or any public/list/relay response. The desk echoes it only after its own reset succeeds; confirmation must atomically consume the latest matching receipt while the stream is live chatplays.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "viewers",
+    "encode",
+    "curtain",
+    "ends_at"
+  ],
+  "properties": {
+    "viewers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "encode": {
+      "type": "boolean"
+    },
+    "mode": {
+      "enum": [
+        "watch",
+        "narrated",
+        "copilot",
+        "chatplays"
+      ],
+      "description": "The stream mode. chatplays is the S6 mode whose runs the sandbox worker executes and the wipe applies to."
+    },
+    "curtain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "up"
+      ],
+      "properties": {
+        "up": {
+          "type": "boolean"
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "reason": {
+          "enum": [
+            "password_field",
+            "secret_file",
+            "env_print",
+            "manual",
+            "site",
+            "detector"
+          ],
+          "description": "Why the curtain is up. The owner view only; a viewer never sees it. The password_field reason is the one that silences the agent voice: a line spoken over a password field would put words where a secret is."
+        }
+      }
+    },
+    "ends_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "lines": {
+      "type": "array",
+      "description": "The lines the agent said, oldest first. The desk asks for the lines after the last id it spoke.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "at",
+          "text",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The line id: the desk cursor."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 220,
+            "description": "The line, at most 220 characters. It passed the house text filters before it was written."
+          },
+          "kind": {
+            "enum": [
+              "step",
+              "failure",
+              "result",
+              "idle"
+            ],
+            "description": "What the line is about: a step that started, a step that failed, a result that landed, or an idle line."
+          },
+          "personality": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "calm",
+              "hype",
+              "dry",
+              "roast",
+              null
+            ]
+          },
+          "voice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64,
+            "description": "The Chat voice the line is to be spoken in."
+          }
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "personality",
+        "muted"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "watch",
+            "narrated",
+            "copilot",
+            "chatplays"
+          ],
+          "description": "Watch is the quiet mode; narrated is the one where the agent says what it is doing; copilot reads a task digest it may act on; chatplays works the chat-plays queue in its sandbox worker."
+        },
+        "personality": {
+          "enum": [
+            "calm",
+            "hype",
+            "dry",
+            "roast"
+          ]
+        },
+        "voice": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64,
+          "description": "The Chat voice the agent speaks in. Null is the site default."
+        },
+        "muted": {
+          "type": "boolean",
+          "description": "The kill switch: the owner or a channel moderator. It takes effect on the desk at once."
+        },
+        "own": {
+          "type": "boolean",
+          "description": "The agent speaks in the person own cloned voice. Only with the person own consent."
+        },
+        "own_consent_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "When the person consented to their own cloned voice. The owner view only."
+        },
+        "paused": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why the voice is paused, or null: allowance_spent when the person allowance ran out."
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the owner is told about the pause, for example voice paused: allowance spent."
+        }
+      }
+    },
+    "captions_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Where the recording captions live: the WebVTT a VOD player can attach as a text track. The voice itself is mixed into the stream before the recording, so the recording keeps the voice; the captions are the track beside it."
+    },
+    "paused": {
+      "type": "boolean",
+      "description": "The pause control: while true the desk stops at the next safe point. Optional in v3 readers that predate it; absent means not paused."
+    },
+    "paused_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Who paused the stream (a subject), or null when not paused."
+    },
+    "paused_by_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The role that paused the stream (owner, moderator), or null when not paused."
+    },
+    "plays": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wipe_requested_at",
+        "wiped_at",
+        "wipe_request_id",
+        "wipe_receipt"
+      ],
+      "properties": {
+        "wipe_requested_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Pending request time; null on confirmation. While pending, wiped_at may still be from an older request."
+        },
+        "wiped_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Time of the last confirmed reset, never an acceptance. A legacy timestamp without a public ID proves no particular request."
+        },
+        "wipe_request_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^wrq_[0-9a-f]{12}$",
+          "description": "Public ID of the latest accepted wipe; unchanged on confirmation; null before an ID exists, including legacy timestamp-only rows."
+        },
+        "wipe_receipt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^wrp_[0-9a-f]{18}$",
+          "description": "Internal one-use desk receipt only. Non-null exactly while the latest wipe is pending; cleared by atomic confirmation. Never use it as the public request ID."
+        }
+      },
+      "description": "Public correlation only. For the same stream, only a poll with the accepted ID, null pending timestamp and non-null confirmed timestamp confirms that request. A different ID never confirms it; it may have been superseded, or completed before the newer request arrived. Only the desk also receives the internal receipt while a request is pending.",
+      "if": {
+        "properties": {
+          "wipe_requested_at": {
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "wipe_request_id": {
+            "type": "string"
+          },
+          "wipe_receipt": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "wipe_request_id": {
+              "type": "string"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "wiped_at": {
+              "type": "string"
+            }
+          }
+        },
+        "properties": {
+          "wipe_receipt": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}

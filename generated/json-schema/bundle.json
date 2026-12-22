@@ -2995,6 +2995,32 @@
                 "requestBodyRequired": {
                   "type": "boolean",
                   "description": "Whether this route requires a request body when its input contract defines one. False or omitted leaves the body optional."
+                },
+                "ticketAuth": {
+                  "type": "boolean",
+                  "description": "Whether this route also accepts the resource's own ticket credential (for example a Live publish ticket, Authorization: Bearer wpt_…) in place of a Network token. False or omitted keeps the route token-only."
+                },
+                "ticketOutputSchema": {
+                  "type": "string",
+                  "description": "Success schema only for a resource ticket; outputSchema remains the response to ordinary credentials."
+                },
+                "personAuth": {
+                  "enum": [
+                    "additional",
+                    "only"
+                  ],
+                  "description": "Accept the person’s bearer or session cookie alongside capability authentication, or only these person credentials."
+                },
+                "description": {
+                  "type": "string"
+                },
+                "successStatus": {
+                  "type": "integer",
+                  "minimum": 200,
+                  "maximum": 299
+                },
+                "errorSchema": {
+                  "type": "string"
                 }
               }
             }
@@ -117160,6 +117186,63 @@
           "label": {
             "const": "AI agent",
             "description": "Always shown, so a viewer knows whose stream this is."
+          },
+          "plays_wiped_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the desk last confirmed a chat-plays wipe reset completed; null until the first confirmed wipe. The request alone never sets this."
+          },
+          "chat_room": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The chat room a public or unlisted stream carries (agent:<id>); null on a private stream or once the room closes. People only — the agent reads it in its own mode."
+          },
+          "robot_scene": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "robot_id",
+              "label",
+              "embed_url"
+            ],
+            "properties": {
+              "robot_id": {
+                "type": "string",
+                "description": "The Bot robot whose camera this is."
+              },
+              "label": {
+                "type": "string",
+                "description": "Shown beside the scene."
+              },
+              "embed_url": {
+                "type": "string",
+                "description": "Bot's own public embed for the robot camera."
+              }
+            },
+            "description": "The bound Bot robot's camera panel, when the channel is bound to a robot that publishes one; null otherwise."
+          },
+          "plays_wipe_request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The public correlation id of the latest chat-plays wipe request (wrq_…): set on the press, replaced when a newer press supersedes it, and kept after the desk confirms so a delayed reader can correlate its own completed wipe; null before a correlation ID exists, including legacy timestamp-only rows. The one-use confirmation receipt itself never rides list rows."
+          },
+          "plays_wipe_requested_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When a chat-plays wipe was last requested and is awaiting the desk's confirmation receipt; null when no wipe is pending."
           }
         },
         "$defs": {
@@ -117355,7 +117438,7 @@
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/live/agent-stream-state.v2.json",
-        "title": "LiveAgentStreamState",
+        "title": "LiveAgentStreamStateV2",
         "description": "live.agent-stream-state@2 (the Agent Streams plan, S4): what the desk reads every ten seconds, GET /api/streams/agent/:id/state on OpenVibe.Live (with the publish ticket). VIEWERS is how many people watch. ENCODE says whether Live wants video: it is true while anyone watches or the stream is public, and while it is false the desk stops encoding and sends a snapshot every five seconds (PUT /api/streams/agent/:id/frame, JPEG or WebP, at most 200 KB, with the ticket). CURTAIN is the desk privacy screen (the reason is the owner only). ENDS_AT is when the stream ends. LINES are the lines the agent said, oldest first, each with its id: the desk asks for the lines after the last id it spoke (the ?after parameter) and speaks them in the person own voice. VOICE is the voice the agent speaks in (the mode, the personality, the voice, the mute and, when the person allowance ran out, the pause message). The v2 shape adds LINES and VOICE to the v1 shape (both optional, so a v1 reader keeps working); the v1 fields keep their meaning. CAPTIONS_URL is where the recording captions live: the WebVTT a VOD player can attach as a text track.",
         "type": "object",
         "additionalProperties": false,
@@ -117539,6 +117622,1068 @@
               "null"
             ],
             "description": "Where the recording captions live: the WebVTT a VOD player can attach as a text track. The voice itself is mixed into the stream before the recording, so the recording keeps the voice; the captions are the track beside it."
+          }
+        }
+      }
+    },
+    "live.agent-stream-state@3": {
+      "version": "3.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/agent-stream-state.v3.json",
+        "title": "LiveAgentStreamStateV3",
+        "description": "live.agent-stream-state@3: the state poll for a stream-bound desk publishing ticket. Optional pause and plays fields extend legacy state. The pending desk receipt is internal: it does not go to an owner session, a view ticket or any public/list/relay response. The desk echoes it only after its own reset succeeds; confirmation must atomically consume the latest matching receipt while the stream is live chatplays.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "viewers",
+          "encode",
+          "curtain",
+          "ends_at"
+        ],
+        "properties": {
+          "viewers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "encode": {
+            "type": "boolean"
+          },
+          "mode": {
+            "enum": [
+              "watch",
+              "narrated",
+              "copilot",
+              "chatplays"
+            ],
+            "description": "The stream mode. chatplays is the S6 mode whose runs the sandbox worker executes and the wipe applies to."
+          },
+          "curtain": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "up"
+            ],
+            "properties": {
+              "up": {
+                "type": "boolean"
+              },
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "reason": {
+                "enum": [
+                  "password_field",
+                  "secret_file",
+                  "env_print",
+                  "manual",
+                  "site",
+                  "detector"
+                ],
+                "description": "Why the curtain is up. The owner view only; a viewer never sees it. The password_field reason is the one that silences the agent voice: a line spoken over a password field would put words where a secret is."
+              }
+            }
+          },
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "description": "The lines the agent said, oldest first. The desk asks for the lines after the last id it spoke.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "at",
+                "text",
+                "kind"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "The line id: the desk cursor."
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 220,
+                  "description": "The line, at most 220 characters. It passed the house text filters before it was written."
+                },
+                "kind": {
+                  "enum": [
+                    "step",
+                    "failure",
+                    "result",
+                    "idle"
+                  ],
+                  "description": "What the line is about: a step that started, a step that failed, a result that landed, or an idle line."
+                },
+                "personality": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "calm",
+                    "hype",
+                    "dry",
+                    "roast",
+                    null
+                  ]
+                },
+                "voice": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 64,
+                  "description": "The Chat voice the line is to be spoken in."
+                }
+              }
+            }
+          },
+          "voice": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "personality",
+              "muted"
+            ],
+            "properties": {
+              "mode": {
+                "enum": [
+                  "watch",
+                  "narrated",
+                  "copilot",
+                  "chatplays"
+                ],
+                "description": "Watch is the quiet mode; narrated is the one where the agent says what it is doing; copilot reads a task digest it may act on; chatplays works the chat-plays queue in its sandbox worker."
+              },
+              "personality": {
+                "enum": [
+                  "calm",
+                  "hype",
+                  "dry",
+                  "roast"
+                ]
+              },
+              "voice": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 64,
+                "description": "The Chat voice the agent speaks in. Null is the site default."
+              },
+              "muted": {
+                "type": "boolean",
+                "description": "The kill switch: the owner or a channel moderator. It takes effect on the desk at once."
+              },
+              "own": {
+                "type": "boolean",
+                "description": "The agent speaks in the person own cloned voice. Only with the person own consent."
+              },
+              "own_consent_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When the person consented to their own cloned voice. The owner view only."
+              },
+              "paused": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why the voice is paused, or null: allowance_spent when the person allowance ran out."
+              },
+              "message": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What the owner is told about the pause, for example voice paused: allowance spent."
+              }
+            }
+          },
+          "captions_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where the recording captions live: the WebVTT a VOD player can attach as a text track. The voice itself is mixed into the stream before the recording, so the recording keeps the voice; the captions are the track beside it."
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "The pause control: while true the desk stops at the next safe point. Optional in v3 readers that predate it; absent means not paused."
+          },
+          "paused_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who paused the stream (a subject), or null when not paused."
+          },
+          "paused_by_role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The role that paused the stream (owner, moderator), or null when not paused."
+          },
+          "plays": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "wipe_requested_at",
+              "wiped_at",
+              "wipe_request_id",
+              "wipe_receipt"
+            ],
+            "properties": {
+              "wipe_requested_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Pending request time; null on confirmation. While pending, wiped_at may still be from an older request."
+              },
+              "wiped_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Time of the last confirmed reset, never an acceptance. A legacy timestamp without a public ID proves no particular request."
+              },
+              "wipe_request_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^wrq_[0-9a-f]{12}$",
+                "description": "Public ID of the latest accepted wipe; unchanged on confirmation; null before an ID exists, including legacy timestamp-only rows."
+              },
+              "wipe_receipt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^wrp_[0-9a-f]{18}$",
+                "description": "Internal one-use desk receipt only. Non-null exactly while the latest wipe is pending; cleared by atomic confirmation. Never use it as the public request ID."
+              }
+            },
+            "description": "Public correlation only. For the same stream, only a poll with the accepted ID, null pending timestamp and non-null confirmed timestamp confirms that request. A different ID never confirms it; it may have been superseded, or completed before the newer request arrived. Only the desk also receives the internal receipt while a request is pending.",
+            "if": {
+              "properties": {
+                "wipe_requested_at": {
+                  "type": "string"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "wipe_request_id": {
+                  "type": "string"
+                },
+                "wipe_receipt": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "properties": {
+                  "wipe_request_id": {
+                    "type": "string"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "wiped_at": {
+                    "type": "string"
+                  }
+                }
+              },
+              "properties": {
+                "wipe_receipt": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "live.agent-stream-state-request": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/agent-stream-state-request.v1.json",
+        "title": "LiveAgentStreamStateRequest",
+        "description": "Query for GET /api/streams/agent/:id/state on OpenVibe.Live. An authorized owner session or permitted first-party service receives live.agent-stream-owner-state@1. A stream-bound desk publish ticket receives live.agent-stream-state@3. The same optional after cursor applies to both.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The last line id the desk spoke (the cursor from the previous poll's lines). Omitted reads from the beginning. Zero also reads from the beginning."
+          }
+        }
+      }
+    },
+    "live.agent-stream-owner-state": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/agent-stream-owner-state.v1.json",
+        "title": "LiveAgentStreamOwnerState",
+        "description": "live.agent-stream-owner-state@1: the same state snapshot and optional after cursor under an authenticated owner session or an authorized first-party service acting for that owner. The owner receives public correlation fields only, never the internal desk confirmation receipt.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "viewers",
+          "encode",
+          "curtain",
+          "ends_at"
+        ],
+        "properties": {
+          "viewers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "encode": {
+            "type": "boolean"
+          },
+          "mode": {
+            "enum": [
+              "watch",
+              "narrated",
+              "copilot",
+              "chatplays"
+            ],
+            "description": "The stream mode. chatplays is the S6 mode whose runs the sandbox worker executes and the wipe applies to."
+          },
+          "curtain": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "up"
+            ],
+            "properties": {
+              "up": {
+                "type": "boolean"
+              },
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "reason": {
+                "enum": [
+                  "password_field",
+                  "secret_file",
+                  "env_print",
+                  "manual",
+                  "site",
+                  "detector"
+                ],
+                "description": "Why the curtain is up. The owner view only; a viewer never sees it. The password_field reason is the one that silences the agent voice: a line spoken over a password field would put words where a secret is."
+              }
+            }
+          },
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "description": "The lines the agent said, oldest first. The desk asks for the lines after the last id it spoke.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "at",
+                "text",
+                "kind"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "The line id: the desk cursor."
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 220,
+                  "description": "The line, at most 220 characters. It passed the house text filters before it was written."
+                },
+                "kind": {
+                  "enum": [
+                    "step",
+                    "failure",
+                    "result",
+                    "idle"
+                  ],
+                  "description": "What the line is about: a step that started, a step that failed, a result that landed, or an idle line."
+                },
+                "personality": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "calm",
+                    "hype",
+                    "dry",
+                    "roast",
+                    null
+                  ]
+                },
+                "voice": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 64,
+                  "description": "The Chat voice the line is to be spoken in."
+                }
+              }
+            }
+          },
+          "voice": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "personality",
+              "muted"
+            ],
+            "properties": {
+              "mode": {
+                "enum": [
+                  "watch",
+                  "narrated",
+                  "copilot",
+                  "chatplays"
+                ],
+                "description": "Watch is the quiet mode; narrated is the one where the agent says what it is doing; copilot reads a task digest it may act on; chatplays works the chat-plays queue in its sandbox worker."
+              },
+              "personality": {
+                "enum": [
+                  "calm",
+                  "hype",
+                  "dry",
+                  "roast"
+                ]
+              },
+              "voice": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 64,
+                "description": "The Chat voice the agent speaks in. Null is the site default."
+              },
+              "muted": {
+                "type": "boolean",
+                "description": "The kill switch: the owner or a channel moderator. It takes effect on the desk at once."
+              },
+              "own": {
+                "type": "boolean",
+                "description": "The agent speaks in the person own cloned voice. Only with the person own consent."
+              },
+              "own_consent_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When the person consented to their own cloned voice. The owner view only."
+              },
+              "paused": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why the voice is paused, or null: allowance_spent when the person allowance ran out."
+              },
+              "message": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What the owner is told about the pause, for example voice paused: allowance spent."
+              }
+            }
+          },
+          "captions_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where the recording captions live: the WebVTT a VOD player can attach as a text track. The voice itself is mixed into the stream before the recording, so the recording keeps the voice; the captions are the track beside it."
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "The pause control: while true the desk stops at the next safe point. Optional in v3 readers that predate it; absent means not paused."
+          },
+          "paused_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who paused the stream (a subject), or null when not paused."
+          },
+          "paused_by_role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The role that paused the stream (owner, moderator), or null when not paused."
+          },
+          "plays": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "wipe_requested_at",
+              "wiped_at",
+              "wipe_request_id"
+            ],
+            "properties": {
+              "wipe_requested_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Pending request time; null on confirmation. While pending, wiped_at may still be from an older request."
+              },
+              "wiped_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Time of the last confirmed reset, never an acceptance. A legacy timestamp without a public ID proves no particular request."
+              },
+              "wipe_request_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^wrq_[0-9a-f]{12}$",
+                "description": "Public ID of the latest accepted wipe; unchanged on confirmation; null before an ID exists, including legacy timestamp-only rows."
+              }
+            },
+            "description": "Public correlation only. For the same stream, only a poll with the accepted ID, null pending timestamp and non-null confirmed timestamp confirms that request. A different ID never confirms it; it may have been superseded, or completed before the newer request arrived.",
+            "if": {
+              "properties": {
+                "wipe_requested_at": {
+                  "type": "string"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "wipe_request_id": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "properties": {
+                  "wipe_request_id": {
+                    "type": "string"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "wiped_at": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "live.agent-stream-control-request": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/agent-stream-control-request.v1.json",
+        "title": "LiveAgentStreamControlRequest",
+        "description": "Owner or channel moderator JSON control request. Missing paused, up or muted toggles the current setting. Wipe accepts only a live chatplays stream and is not confirmation.",
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "control"
+            ],
+            "properties": {
+              "control": {
+                "const": "pause"
+              },
+              "paused": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "control"
+            ],
+            "properties": {
+              "control": {
+                "const": "curtain"
+              },
+              "up": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "control"
+            ],
+            "properties": {
+              "control": {
+                "const": "mute"
+              },
+              "muted": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "control"
+            ],
+            "properties": {
+              "control": {
+                "const": "end"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "control"
+            ],
+            "properties": {
+              "control": {
+                "const": "wipe"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "live.agent-stream-control-result": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/agent-stream-control-result.v1.json",
+        "title": "LiveAgentStreamControlResult",
+        "description": "HTTP 200 result of an authorized control. A successful wipe returns only the accepted request’s public ID, not completion and not the internal desktop receipt. Use the same stream and matching ID to correlate a later poll.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "control",
+          "paused",
+          "paused_by",
+          "curtain",
+          "muted",
+          "state"
+        ],
+        "properties": {
+          "control": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "control",
+              "by",
+              "at",
+              "stream",
+              "paused_by"
+            ],
+            "properties": {
+              "control": {
+                "enum": [
+                  "pause",
+                  "curtain",
+                  "mute",
+                  "end",
+                  "wipe"
+                ]
+              },
+              "by": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "handle",
+                  "role"
+                ],
+                "properties": {
+                  "handle": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]{2,32}$"
+                  },
+                  "role": {
+                    "enum": [
+                      "owner",
+                      "moderator"
+                    ]
+                  }
+                }
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "stream": {
+                "type": "string",
+                "pattern": "^ags_[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "paused_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "paused_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "curtain": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "up"
+            ],
+            "properties": {
+              "up": {
+                "type": "boolean"
+              }
+            }
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "idle",
+              "live",
+              "ended"
+            ]
+          },
+          "wipe_request_id": {
+            "type": "string",
+            "pattern": "^wrq_[0-9a-f]{12}$",
+            "description": "Public ID of the accepted wipe; present only on a successful wipe control and never null. Poll the same stream to learn the outcome."
+          }
+        },
+        "if": {
+          "properties": {
+            "control": {
+              "type": "object",
+              "properties": {
+                "control": {
+                  "const": "wipe"
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "wipe_request_id"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "wipe_request_id"
+            ]
+          }
+        }
+      }
+    },
+    "live.agent-stream-route-error": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/agent-stream-route-error.v1.json",
+        "title": "LiveAgentStreamRouteError",
+        "description": "Live’s agent stream routes currently return this JSON error envelope, not a publish ticket or a successful control.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error",
+          "code"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "live.agent-stream-plays-settings-request": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/agent-stream-plays-settings-request.v1.json",
+        "title": "LiveAgentStreamPlaysSettingsRequest",
+        "description": "Owner settings changes only, with at least one actual change; Go arms the sandbox after authorization.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "time_box_minutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 30
+          },
+          "cap_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "go": {
+            "type": "boolean",
+            "description": "True arms the authorized sandbox; false by itself makes no settings change."
+          }
+        },
+        "if": {
+          "not": {
+            "required": [
+              "go"
+            ],
+            "properties": {
+              "go": {
+                "const": true
+              }
+            }
+          }
+        },
+        "then": {
+          "anyOf": [
+            {
+              "required": [
+                "time_box_minutes"
+              ]
+            },
+            {
+              "required": [
+                "cap_cents"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "live.agent-stream-plays-settings-result": {
+      "version": "1.0.0",
+      "owner": "live",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/live/agent-stream-plays-settings-result.v1.json",
+        "title": "LiveAgentStreamPlaysSettingsResult",
+        "description": "Owner settings result. Public wipe status is separate from the internal desk receipt; the settings response never exposes that receipt.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "plays"
+        ],
+        "properties": {
+          "plays": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "wipe_requested_at",
+              "wiped_at",
+              "wipe_request_id",
+              "time_box_minutes",
+              "cap_cents",
+              "spent_cents",
+              "armed",
+              "armed_at",
+              "queue"
+            ],
+            "properties": {
+              "wipe_requested_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Pending request time; null on confirmation. While pending, wiped_at may still be from an older request."
+              },
+              "wiped_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Time of the last confirmed reset, never an acceptance. A legacy timestamp without a public ID proves no particular request."
+              },
+              "wipe_request_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^wrq_[0-9a-f]{12}$",
+                "description": "Public ID of the latest accepted wipe; unchanged on confirmation; null before an ID exists, including legacy timestamp-only rows."
+              },
+              "time_box_minutes": {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 30
+              },
+              "cap_cents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "spent_cents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "armed": {
+                "type": "boolean"
+              },
+              "armed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "queue": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "requests",
+                  "current",
+                  "reported_at"
+                ],
+                "properties": {
+                  "requests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "current": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "reported_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  }
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "wipe_requested_at": {
+                  "type": "string"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "wipe_request_id": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "properties": {
+                  "wipe_request_id": {
+                    "type": "string"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "wiped_at": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -148225,6 +149370,11 @@
                     },
                     "title": {
                       "type": "string"
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 280,
+                      "description": "Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup."
                     },
                     "media": {
                       "type": [

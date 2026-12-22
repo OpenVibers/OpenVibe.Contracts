@@ -1,8 +1,18 @@
 # Changelog
 
-## 0.485.0 — 2026-12-21
+## 0.487.0 — 2026-12-22
 
 - Add `network.analytics-ingest-batch@1` (the bounded 1–100 event batch body of POST /api/v1/analytics/ingest: route templates, rotating visitor/session pseudonyms, coarse request facts, no raw IP/UA/URL/query/body, anonymous requests with no identity) and `network.analytics-ingest-result@1` (`{ accepted, duplicates, dropped }` 202 receipt), completing the `network.analytics.ingest` capability's input and output schemas and removing its recorded schema gap.
+
+## 0.486.0 — 2026-12-22
+
+- Network's FAQ: the Plus membership is $5 a month (#567)
+
+## 0.485.0 — 2026-12-22
+
+- live.agent-stream-state.v3: plays wipe state and pause fields (#555)
+- Contracts: Codes declares itself a producer of the shared ai.activity rollup feed (#560)
+- Contracts: carry optional material terms on grouped feed items (#561)
 
 ## 0.484.0 — 2026-12-21
 

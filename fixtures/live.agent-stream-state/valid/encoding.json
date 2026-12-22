@@ -4,5 +4,15 @@
   "curtain": {
     "up": false
   },
-  "ends_at": null
+  "ends_at": null,
+  "voice": {
+    "mode": "watch",
+    "personality": "calm",
+    "voice": null,
+    "muted": false,
+    "own": false,
+    "own_consent_at": null,
+    "paused": null,
+    "message": null
+  }
 }

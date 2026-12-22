@@ -47,7 +47,7 @@ const ROOT = path.join(__dirname, '..');
                 operations++;
                 assert.ok(!ids.has(op.operationId), `${svc}: ${op.operationId} is unique`);
                 ids.add(op.operationId);
-                assert.ok(op.responses['2XX'] && op.responses.default, `${svc} ${m} ${p}: success and problem responses`);
+                assert.ok(Object.keys(op.responses).some((code) => /^2(?:XX|\d{2})$/.test(code)) && op.responses.default, `${svc} ${m} ${p}: success and problem responses`);
                 assert.ok(op['x-openvibe-capabilities'].length && op.security.length, `${svc} ${m} ${p}: names its capabilities`);
             }
         }
