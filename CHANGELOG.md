@@ -8,6 +8,11 @@
   service, key): a repeat or a late body (revision not larger) changes nothing and sends nothing, and a larger one
   edits the notice in place without making it unread again. Without `revision` nothing changes. Fixtures and
   test/notification-upsert-revision.test.js.
+- network.notifications.push names its four routes instead of the `POST /internal/notifications/*` wildcard, each
+  bound to its own schemas: push and push-bulk to network.notification-push-request@1 / -result@1, upsert and resolve
+  to network.notification-upsert-request@1 / the new network.notification-upsert-result@1 (the keyed row, `created`, or
+  `skipped: muted | unavailable`). The generated Network API now shows `revision` on the keyed routes. The grant
+  (capability, permission, visibility, quota class) is unchanged.
 
 ## 0.484.0 — 2026-12-21
 

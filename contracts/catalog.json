@@ -3528,6 +3528,15 @@
       "status": "active"
     },
     {
+      "id": "network.notification-upsert-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/notification-upsert-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "network.notification-push-result",
       "version": "1.0.0",
       "owner": "network",

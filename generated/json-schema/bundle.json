@@ -37820,6 +37820,176 @@
         ]
       }
     },
+    "network.notification-upsert-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/notification-upsert-result.v1.json",
+        "title": "NetworkNotificationUpsertResult",
+        "description": "network.notification-upsert-result@1: answers of the keyed routes of network.notifications.push on OpenVibe.Network. POST /internal/notifications/upsert → 201 { ok: true, notification, created: true } on the first sighting of a (recipient, key), 200 { ok: true, notification, created: false } when the row was updated in place, 200 { ok: true, skipped: 'muted', key } when the recipient muted the key or type, or 200 { ok: true, skipped: 'unavailable' } when nothing was stored (the recipient switched the category off or blocked the actor). POST /internal/notifications/resolve → 200 { ok: true, notification } (the resolved row, read). notification is the stored keyed row; Network may add fields. Errors are { ok: false, error, detail? } bodies (400 invalid_request or bad_request, 404 unknown_subject or not_found, 500, 503).",
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "ok",
+              "notification"
+            ],
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "created": {
+                "type": "boolean",
+                "description": "Upsert only: true when this body inserted the row, false when it updated it. Absent on resolve."
+              },
+              "notification": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "user_id",
+                  "key",
+                  "state"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "user_id": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ]
+                  },
+                  "key": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9:._-]{0,127}$",
+                    "description": "The producer's upsert key, as sent."
+                  },
+                  "service": {
+                    "type": "string",
+                    "description": "The caller's own namespace (svc:live -> live); the row belongs to it."
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "resolved"
+                    ]
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "How many sightings this row has had."
+                  },
+                  "first_at": {
+                    "type": "string"
+                  },
+                  "last_at": {
+                    "type": "string"
+                  },
+                  "resolved_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "is_read": {
+                    "type": [
+                      "integer",
+                      "boolean"
+                    ]
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "icon": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "severity": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "info",
+                      "warning",
+                      "error",
+                      null
+                    ]
+                  },
+                  "actions": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "description": "As sent (network.notification-upsert-request@1 actions)."
+                  },
+                  "rich_content": {
+                    "description": "As sent."
+                  },
+                  "expires_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "ok",
+              "skipped"
+            ],
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "skipped": {
+                "enum": [
+                  "muted",
+                  "unavailable"
+                ],
+                "description": "muted: the recipient muted this key or type; unavailable: nothing was stored (category off, actor blocked)."
+              },
+              "key": {
+                "type": "string",
+                "description": "With skipped: muted, the key that was muted."
+              }
+            }
+          }
+        ]
+      }
+    },
     "network.notification-push-result": {
       "version": "1.0.0",
       "owner": "network",

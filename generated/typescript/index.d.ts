@@ -181238,6 +181238,70 @@ export type NetworkNotificationUpsertRequest = {
   [k: string]: unknown | undefined;
 };
 
+/** network.notification-upsert-result@1.0.0 (owner: network) */
+/**
+ * network.notification-upsert-result@1: answers of the keyed routes of network.notifications.push on OpenVibe.Network. POST /internal/notifications/upsert → 201 { ok: true, notification, created: true } on the first sighting of a (recipient, key), 200 { ok: true, notification, created: false } when the row was updated in place, 200 { ok: true, skipped: 'muted', key } when the recipient muted the key or type, or 200 { ok: true, skipped: 'unavailable' } when nothing was stored (the recipient switched the category off or blocked the actor). POST /internal/notifications/resolve → 200 { ok: true, notification } (the resolved row, read). notification is the stored keyed row; Network may add fields. Errors are { ok: false, error, detail? } bodies (400 invalid_request or bad_request, 404 unknown_subject or not_found, 500, 503).
+ */
+export type NetworkNotificationUpsertResult =
+  | {
+      ok: true;
+      /**
+       * Upsert only: true when this body inserted the row, false when it updated it. Absent on resolve.
+       */
+      created?: boolean;
+      notification: {
+        id: string;
+        user_id: number | string;
+        /**
+         * The producer's upsert key, as sent.
+         */
+        key: string;
+        /**
+         * The caller's own namespace (svc:live -> live); the row belongs to it.
+         */
+        service?: string;
+        state: "active" | "resolved";
+        /**
+         * How many sightings this row has had.
+         */
+        count?: number;
+        first_at?: string;
+        last_at?: string;
+        resolved_at?: string | null;
+        is_read?: number | boolean;
+        type?: string;
+        category?: string;
+        priority?: string;
+        title?: string;
+        message?: string | null;
+        icon?: string | null;
+        url?: string | null;
+        severity?: "info" | "warning" | "error" | null;
+        /**
+         * As sent (network.notification-upsert-request@1 actions).
+         */
+        actions?: unknown[] | null;
+        /**
+         * As sent.
+         */
+        rich_content?: {
+          [k: string]: unknown | undefined;
+        };
+        expires_at?: string | null;
+      };
+    }
+  | {
+      ok: true;
+      /**
+       * muted: the recipient muted this key or type; unavailable: nothing was stored (category off, actor blocked).
+       */
+      skipped: "muted" | "unavailable";
+      /**
+       * With skipped: muted, the key that was muted.
+       */
+      key?: string;
+    };
+
 /** network.notification-push-result@1.0.0 (owner: network) */
 /**
  * network.notification-push-result@1: answers of network.notifications.push on OpenVibe.Network. POST /internal/notifications/push → { ok: true, notification } (the stored notification), or { ok: true, skipped: true, reason } when nothing was created (the recipient switched the category off, blocked the actor, or already got a go-live notification from the same streamer within the hour). POST /internal/notifications/push-bulk → { ok: true, sent, total } (sent: notifications created; total: recipients named). Errors are { error } bodies (400, 500; 503 when the notification service is not running).

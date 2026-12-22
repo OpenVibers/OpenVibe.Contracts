@@ -4,7 +4,7 @@
   "owner": "network",
   "status": "active",
   "visibility": "internal",
-  "description": "Create a notification for Network users (ids already translated).",
+  "description": "Create a notification for Network users (ids already translated): push and push-bulk, and the keyed upsert and resolve that update one row per (recipient, key).",
   "permissions": [
     "notifications:write"
   ],
@@ -14,8 +14,33 @@
   "quotaClass": "notify",
   "events": [],
   "implementedBy": [
-    "POST /internal/notifications/*"
+    "POST /internal/notifications/push",
+    "POST /internal/notifications/push-bulk",
+    "POST /internal/notifications/upsert",
+    "POST /internal/notifications/resolve"
   ],
   "inputSchema": "network.notification-push-request@1",
-  "outputSchema": "network.notification-push-result@1"
+  "outputSchema": "network.notification-push-result@1",
+  "routeSchemas": {
+    "POST /internal/notifications/push": {
+      "inputSchema": "network.notification-push-request@1",
+      "outputSchema": "network.notification-push-result@1",
+      "requestBodyRequired": true
+    },
+    "POST /internal/notifications/push-bulk": {
+      "inputSchema": "network.notification-push-request@1",
+      "outputSchema": "network.notification-push-result@1",
+      "requestBodyRequired": true
+    },
+    "POST /internal/notifications/upsert": {
+      "inputSchema": "network.notification-upsert-request@1",
+      "outputSchema": "network.notification-upsert-result@1",
+      "requestBodyRequired": true
+    },
+    "POST /internal/notifications/resolve": {
+      "inputSchema": "network.notification-upsert-request@1",
+      "outputSchema": "network.notification-upsert-result@1",
+      "requestBodyRequired": true
+    }
+  }
 }
