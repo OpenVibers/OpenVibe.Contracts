@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 0.489.0 — 2026-12-22
+
+- Contracts: declare MediaHub as an ai.activity producer (#572)
+- Contracts: type the AI creation catalogue (ai.creation@1 1.1.0) (#564)
+
 ## 0.488.0 — 2026-12-22
 
 - Contracts: the agents bus message is a published contract (#547)
