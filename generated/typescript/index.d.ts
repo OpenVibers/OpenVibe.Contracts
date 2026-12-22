@@ -337905,6 +337905,99 @@ export interface AgentGoal {
   };
 }
 
+/** agent.bus-message@1.0.0 (owner: actor) */
+/**
+ * agent.bus-message@1: one line of the agents' bus (ovbus): an envelope with the message type and that type's fields. The bus store keeps one message per line; the relay delivers it to the agent it names.
+ */
+export type AgentBusMessage = {
+  [k: string]: unknown | undefined;
+} & {
+  /**
+   * The message id: the type's three letters and eight hex digits, the ids the bus CLI hands out.
+   */
+  id: string;
+  /**
+   * When it was posted (seconds since the epoch, with milliseconds).
+   */
+  at: number;
+  /**
+   * Who sent it: an agent name, or expert:AREA on a question to a field.
+   */
+  from: string;
+  /**
+   * Who it is for: an agent name, all, or expert:AREA.
+   */
+  to: string;
+  /**
+   * The kind of message. A hand-off carries the context pack, a question is answered by id, a review request is answered with a verdict, a blocker runs on an escalation clock, a beacon says what an agent is doing now, a claim takes a path.
+   */
+  type: "handoff" | "ask" | "answer" | "review" | "blocker" | "beacon" | "claim";
+  /**
+   * A hand-off: what the other agent is asked to do.
+   */
+  goal?: string;
+  /**
+   * A hand-off: what is already done.
+   */
+  done?: string;
+  /**
+   * A hand-off: what is still open.
+   */
+  open?: string;
+  /**
+   * A hand-off: the next step.
+   */
+  next?: string;
+  /**
+   * A hand-off: the paths it is about, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too.
+   *
+   * @maxItems 50
+   */
+  files?: string[];
+  /**
+   * The pull request it is about, as Repo#N.
+   */
+  pr?: string;
+  /**
+   * The words: a question, an answer, a blocker or a beacon.
+   */
+  text?: string;
+  /**
+   * An answer: the question it answers.
+   */
+  ask?: string;
+  /**
+   * An answer: the blocker it clears.
+   */
+  blocker?: string;
+  /**
+   * An answer: the review request it answers.
+   */
+  review?: string;
+  /**
+   * A review request: what the reviewer should look at.
+   */
+  focus?: string;
+  /**
+   * A claim: the repository.
+   */
+  repo?: string;
+  /**
+   * A claim: the paths taken, at most 50 of them. The bus keeps one message per line, so an unbounded list would make the line, the validation and the delivery unbounded too.
+   *
+   * @maxItems 50
+   */
+  paths?: string[];
+  /**
+   * A claim: how long the claim holds.
+   */
+  minutes?: number;
+  /**
+   * A claim: what the claim is for.
+   */
+  why?: string;
+};
+
 /** agent.stage@1.0.0 (owner: actor) */
 /**
  * Closed open-ticket stages. First matching row wins: delivery failure, attention, ready report, blocked/failed report without a later human input, absent/pending assignment, waiting report/ended assignment, working. Labels and conditions: docs/agent-work.md.
