@@ -1,0 +1,22 @@
+{
+  "id": "ai.resource.read",
+  "version": "1.0",
+  "owner": "ai",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "Read OpenVibe.AI's resource index (ADR-048, plan item 212: OpenVibe.Services finds each product's resources while the product keeps its data and its own checks): GET /api/v1/resources lists the batches AI keeps as a page of common.resource-summary@1 (common.resource-list-result@1). Kind ai.batch, id the batch's bat_ id, named by its size (\"12 prompts\"), state its status (queued, running, succeeded, failed, expired, cancelled), owner the subject that made it (a user, an app or a service). An app's batch carries its project_id; a person's own batch has none. A batch id is not a ULID, so a batch carries no OVRN and GET /api/v1/resources/:ovrn answers 404 for every name. The summary is metadata only: never a prompt, an answer, a model or a price. Planned: Services reads AI once this is active.",
+  "permissions": [
+    "resources:read"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/resources",
+    "GET /api/v1/resources/:ovrn"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "common.resource-list-result@1"
+}
