@@ -336583,30 +336583,41 @@ export type AiCreation = (
     url?: string;
   };
   /**
-   * Optional (1.1.0): the proof that this exact creation makes this kind of artifact. verified names the check that produced it; uncertain means it has no proof of its own yet and waits for an owner to confirm. A catalogue answers only public, supported creations: a private, internal or unsupported one is never listed, and an uncertain one must not be shown as supported.
+   * Optional (1.1.0): the proof that this exact creation makes this kind of artifact, in one of two states. verified names the check that produced it (a non-blank `check` is required, and `checked_at` may say when). uncertain means it has no proof of its own yet and waits for an owner to confirm: it carries no check and no checked_at, because a receipt on an unproven entry would read as proof. A catalogue answers only public, supported creations: a private, internal or unsupported one is never listed, and an uncertain one must not be shown as supported. Absent on entries written before 1.1.0.
    */
-  evidence?: {
-    /**
-     * verified: `check` produced this artifact. uncertain: no proof of its own (a neighbouring tool's proof does not count).
-     */
-    status: "verified" | "uncertain";
-    /**
-     * The named check that produced the artifact: a repository and test, or a run receipt ("openvibe.ai test/blog-draft.test.js").
-     */
-    check?: string;
-    /**
-     * The contract the artifact follows ("ai.file@1"), when it has one.
-     */
-    result_contract?: string;
-    /**
-     * When the check last produced it.
-     */
-    checked_at?: string;
-    /**
-     * What is still unknown, in plain words, for an uncertain entry.
-     */
-    note?: string;
-  };
+  evidence?:
+    | {
+        /**
+         * verified: `check` produced this artifact.
+         */
+        status: "verified";
+        /**
+         * The named check that produced the artifact: a repository and test, or a run receipt ("openvibe.ai test/blog-draft.test.js"). Never blank: it starts and ends with a visible character.
+         */
+        check: string;
+        /**
+         * The contract the artifact follows ("ai.file@1"), when it has one.
+         */
+        result_contract?: string;
+        /**
+         * When the check last produced it.
+         */
+        checked_at?: string;
+      }
+    | {
+        /**
+         * uncertain: no proof of its own (a neighbouring tool's proof does not count).
+         */
+        status: "uncertain";
+        /**
+         * The contract the artifact is meant to follow ("ai.file@1"), when it has one.
+         */
+        result_contract?: string;
+        /**
+         * What is still unknown, in plain words.
+         */
+        note?: string;
+      };
 };
 
 /** ai.creation-list@1.0.0 (owner: ai) */

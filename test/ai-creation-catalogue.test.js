@@ -4,6 +4,8 @@
 // before 1.1.0 stay valid; a "verified" entry must name its check, and a kind AI does not make
 // (a video) is refused rather than borrowed from a neighbouring proof.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { validate, catalog } = require('..');
 const legacy = require('../fixtures/ai.creation/valid/blog-post.json');
 const typed = require('../fixtures/ai.creation/valid/blog-post-typed.json');
@@ -39,6 +41,40 @@ check(edit(typed, (v) => { v.evidence.result_contract = 'ai.file@1'; }), true, '
 check(edit(typed, (v) => { v.evidence.result_contract = 'ai.file'; }), false, 'a result contract without its major', '/evidence/result_contract');
 check(edit(typed, (v) => { v.evidence.extra = true; }), false, 'an unknown evidence field', '/evidence');
 check(edit(uncertain, (v) => { v.evidence.note = ''; }), false, 'an empty note', '/evidence/note');
+
+// The two proof states are exclusive: verified carries a real check, uncertain carries no receipt.
+for (const blank of ['   ', ' \t\n', '\u00a0\u00a0\u00a0', ' openvibe.ai ', 'openvibe.ai test.js ']) {
+    check(edit(typed, (v) => { v.evidence.check = blank; }), false, `a blank or padded check ${JSON.stringify(blank)}`, '/evidence');
+}
+check(edit(typed, (v) => { v.evidence = { status: 'verified', check: 'a b' }; }), true, 'the shortest real check');
+check(edit(typed, (v) => { v.evidence.note = 'Still unsure.'; }), false, 'a verified entry with an uncertain note', '/evidence');
+check(edit(uncertain, (v) => { v.evidence.check = 'openvibe.ai test/creations.test.js'; }), false, 'an uncertain entry with a check', '/evidence');
+check(edit(uncertain, (v) => { v.evidence.checked_at = '2026-12-22T00:00:00Z'; }), false, 'an uncertain entry with a checked_at', '/evidence');
+check(edit(uncertain, (v) => { v.evidence.result_contract = 'ai.file@1'; }), true, 'an uncertain entry naming its intended contract');
+check(edit(uncertain, (v) => { v.evidence = { status: 'uncertain' }; }), true, 'a bare uncertain entry');
+check(edit(typed, (v) => { v.evidence = {}; }), false, 'evidence without a status', '/evidence');
+check(edit(typed, (v) => { v.evidence = null; }), false, 'a null evidence (omit it instead)', '/evidence');
+for (const [file, valid] of [['invalid/verified-blank-check.json', false], ['invalid/uncertain-with-receipt.json', false], ['invalid/verified-without-check.json', false]]) {
+    check(require(`../fixtures/ai.creation/${file}`), valid, file, '/evidence');
+}
+
+// The generated TypeScript says the same: evidence is a union keyed on status, verified needs its
+// check, and the uncertain branch has no check or checked_at to carry.
+const dts = fs.readFileSync(path.join(__dirname, '../generated/typescript/index.d.ts'), 'utf8');
+const start = dts.indexOf('export type AiCreation = (');
+assert.ok(start >= 0, 'AiCreation is declared');
+const decl = dts.slice(start, dts.indexOf('\n};\n', start));
+const evidence = decl.slice(decl.indexOf('  evidence?:'));
+assert.ok(evidence.length > 12, 'AiCreation declares evidence as optional');
+const branches = evidence.split(/\n {4}\| \{/).slice(1).map((b) => b.replace(/\/\*\*[\s\S]*?\*\//g, ''));
+assert.equal(branches.length, 2, `evidence is a union of two states: ${evidence}`);
+const [verifiedTs, uncertainTs] = branches;
+assert.match(verifiedTs, /\bstatus: "verified";/, 'the first state is verified');
+assert.match(verifiedTs, /\bcheck: string;/, 'a verified state requires its check in TypeScript');
+assert.match(uncertainTs, /\bstatus: "uncertain";/, 'the second state is uncertain');
+assert.doesNotMatch(uncertainTs, /\bcheck\??:|\bchecked_at\??:/, 'an uncertain state has no check or checked_at in TypeScript');
+assert.doesNotMatch(evidence, /"verified" \| "uncertain"/, 'status is not a loose enum beside optional receipts');
+n += 6;
 
 // Type: only kinds AI makes today.
 for (const kind of ['post', 'article', 'outline', 'image', 'icon', 'caption', 'alt_text', 'summary', 'comparison', 'analysis', 'documentation', 'app', 'recipe', 'check', 'text']) {
