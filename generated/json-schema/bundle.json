@@ -35695,9 +35695,32 @@
                 "bytes": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "truncated": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "description": "Only on a received service: the files of its part that were cut at the service's own row limit (network.account-export-part@1 truncated). An empty list means the service reported nothing cut; an absent list means the export was built before this field and says nothing either way."
+                }
+              },
+              "if": {
+                "required": [
+                  "truncated"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "received"
+                  }
                 }
               }
-            }
+            },
+            "description": "Each expected service's state. A missing service did not answer; a received service with a non-empty truncated list sent a part with files cut at its row limit; a received service with an empty truncated list sent its whole part."
           }
         }
       }

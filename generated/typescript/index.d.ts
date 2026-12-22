@@ -180154,6 +180154,8 @@ export interface NetworkAccountExport {
   expires_at?: string;
   size_bytes?: number;
   /**
+   * Each expected service's state. A missing service did not answer; a received service with a non-empty truncated list sent a part with files cut at its row limit; a received service with an empty truncated list sent its whole part.
+   *
    * @maxItems 64
    */
   services: {
@@ -180161,6 +180163,12 @@ export interface NetworkAccountExport {
     status: "received" | "waiting" | "missing";
     files?: number;
     bytes?: number;
+    /**
+     * Only on a received service: the files of its part that were cut at the service's own row limit (network.account-export-part@1 truncated). An empty list means the service reported nothing cut; an absent list means the export was built before this field and says nothing either way.
+     *
+     * @maxItems 64
+     */
+    truncated?: string[];
   }[];
 }
 
