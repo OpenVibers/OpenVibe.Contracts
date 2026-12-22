@@ -158,10 +158,25 @@ for (const [ref, ok] of [
     assert.equal(V({ ref, reason: 'mine' }), ok, `ref boundary ${ref}`);
     assert.equal(raw({ ref, reason: 'mine' }), ok, `published schema ref boundary ${ref}`);
 }
-const hugeNote = ' '.repeat(4000) + 'x'.repeat(501);
-const startAt = Date.now();
-assert.equal(V({ ref: 'c12345', reason: 'mine', note: hugeNote }), false, 'oversized padded note is refused');
-assert.ok(Date.now() - startAt < 500, `padded note validation stays bounded (${Date.now() - startAt} ms)`);
+// The note is capped at 500 trimmed characters; padded oversized input must fail linearly
+// (50k spaces + 501 chars used to backtrack for seconds in the regex before Ajv's schema pass).
+const hugeNote = ' '.repeat(50000) + 'x'.repeat(501);
+let startAt = Date.now();
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: hugeNote }), false, 'oversized padded note is refused (library)');
+assert.ok(Date.now() - startAt < 500, `padded note library validation stays bounded (${Date.now() - startAt} ms)`);
+startAt = Date.now();
+assert.equal(raw({ ref: 'c12345', reason: 'mine', note: hugeNote }), false, 'oversized padded note is refused (published schema)');
+assert.ok(Date.now() - startAt < 500, `padded note published-schema validation stays bounded (${Date.now() - startAt} ms)`);
+// A padded note that passes maxLength but fails the trimmed 500-character check is also linear.
+const paddedOverLimit = ' '.repeat(3500) + 'x'.repeat(501);
+startAt = Date.now();
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: paddedOverLimit }), false, 'padded note whose trimmed part exceeds 500 is refused');
+assert.ok(Date.now() - startAt < 500, `trimmed-limit validation stays bounded (${Date.now() - startAt} ms)`);
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: ' '.repeat(3500) + 'x'.repeat(500) }), true, 'a 500-character note with large padding still fits');
+assert.equal(V({ ref: 'c12345', reason: 'mine', note: ' '.repeat(4096) + 'x' }), false, 'raw note longer than the 4096-character field cap is refused');
+assert.equal(raw({ ref: 'c12345', reason: 'mine', note: ' '.repeat(4096) + 'x' }), false, 'published schema refuses a note over the raw field cap');
+assert.equal(raw({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(500) }), true, 'published schema accepts a 500-character note');
+assert.equal(raw({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(501) }), false, 'published schema refuses a 501-character note');
 for (const bad of [
     'http://exa_mple.com',
     'http://bad-.com',
@@ -169,11 +184,18 @@ for (const bad of [
     'http://example.com:123456',
     'http://example.com:abc',
     'https://twitch.tv@evil.example',
+    'https://[:::]',
+    'https://999.999.999.999',
+    'http://example.com:0',
+    'http://localhost',
+    'https://example.com:65536',
+    'https://[::1]:0/x',
 ]) {
     assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: bad } }), false, `bad profile URL refused: ${bad}`);
     assert.equal(raw({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: bad } }), false, `published schema refuses bad profile URL: ${bad}`);
 }
-for (const good of ['https://example.com/x', 'http://example.com:8443/x', 'https://twitch.tv/someone', 'https://[::1]:8080/x']) {
+for (const good of ['https://example.com/x', 'http://example.com:8443/x', 'https://twitch.tv/someone', 'https://[::1]:8080/x', 'https://[2001:db8::1]:443/x', 'http://127.0.0.1:8080/x']) {
     assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: good } }), true, `good profile URL accepted: ${good}`);
+    assert.equal(raw({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: good } }), true, `published schema accepts good profile URL: ${good}`);
 }
 console.log('chat archive removal request: all checks passed');
