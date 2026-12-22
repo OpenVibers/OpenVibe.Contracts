@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 0.487.0 — 2026-12-22
+## 0.488.0 — 2026-12-22
 
 - network.notification-upsert-request@1 1.1.0 (plan card 09, ID-05): an optional `revision` (integer, 1 or more) on
   POST /internal/notifications/upsert and /resolve. Network keeps the highest revision it applied per (recipient,
@@ -13,6 +13,11 @@
   to network.notification-upsert-request@1 / the new network.notification-upsert-result@1 (the keyed row, `created`, or
   `skipped: muted | unavailable`). The generated Network API now shows `revision` on the keyed routes. The grant
   (capability, permission, visibility, quota class) is unchanged.
+
+## 0.487.0 — 2026-12-22
+
+- Contracts: plan ai.resource.read so Services can find AI's batches (#565)
+- Contracts: define media.transcript.ready and media.moment.created event payloads (#543)
 
 ## 0.486.0 — 2026-12-22
 
@@ -38,6 +43,7 @@
 
 ## 0.481.0 — 2026-12-19
 
+- Define the planned internal `media.transcript.ready@1` and `media.moment.created@1` Media event payloads for authorized consumers (timed transcript/caption readiness and created highlight moments): canonical media facts only, never words, speakers, URLs or raw signals.
 - Register six first-party desk.v1 contracts (agent systems plan 5.2): `link.desk-target@1`,
   `link.desk-state@1`, `link.desk-action@1`, `link.desk-receipt@1`,
   `link.desk-session@1` and `link.desk-presence@1`. These define the wire shapes;
