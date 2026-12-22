@@ -1,0 +1,13 @@
+{
+  "id": "video-trim",
+  "product": "media",
+  "name": "Trim a video",
+  "gives": "A video and where to cut.",
+  "returns": "The trimmed video.",
+  "workflow": "media.trim",
+  "task": null,
+  "access": { "guest": false, "signed_in": true, "floor_18": false },
+  "costs_coins": true,
+  "start_url": "https://openvibe.media/trim",
+  "artifact_type": "video"
+}

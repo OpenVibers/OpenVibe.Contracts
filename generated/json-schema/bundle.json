@@ -129388,7 +129388,7 @@
       }
     },
     "ai.creation": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "status": "active",
       "schema": {
@@ -129528,6 +129528,165 @@
             "format": "uri",
             "pattern": "^https://",
             "description": "Where a person starts it."
+          },
+          "artifact_type": {
+            "enum": [
+              "post",
+              "article",
+              "outline",
+              "image",
+              "icon",
+              "caption",
+              "alt_text",
+              "summary",
+              "comparison",
+              "analysis",
+              "documentation",
+              "app",
+              "recipe",
+              "check",
+              "text"
+            ],
+            "description": "Optional (1.1.0): the kind of thing that comes back, typed so a person or an agent can filter the catalogue without reading `returns`. Kinds AI does not make today (a video, a sound) are left out on purpose and are added when a creation of that kind ships: a proof for one kind (a photo edit) never stands in for another (a video trim)."
+          },
+          "prerequisites": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Optional (1.1.0): what must be true before a person can start it, beyond what `access` already says. Empty or absent when nothing else is needed.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "text"
+              ],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "sign_in",
+                    "age_18",
+                    "coins",
+                    "product_role",
+                    "connected_account",
+                    "own_item"
+                  ],
+                  "description": "sign_in: a signed-in account. age_18: the 18+ confirmation. coins: enough OpenVibe balance once the free allowance is spent. product_role: a role in the product (an editor, a project member). connected_account: an outside account linked first (a code host). own_item: the thing it works on must be the person's own (their project, game world or listing)."
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 160,
+                  "description": "The same need in plain words a person reads."
+                }
+              }
+            }
+          },
+          "destination": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "product",
+              "lands_as"
+            ],
+            "description": "Optional (1.1.0): where the result goes. AI never publishes: the product named here decides what is published.",
+            "properties": {
+              "product": {
+                "enum": [
+                  "ai",
+                  "blog",
+                  "codes",
+                  "community",
+                  "design",
+                  "food",
+                  "games",
+                  "live",
+                  "media",
+                  "meme",
+                  "news",
+                  "pics",
+                  "quest",
+                  "rent",
+                  "reviews",
+                  "space",
+                  "tools",
+                  "trade",
+                  "wiki"
+                ],
+                "description": "The product that keeps the result."
+              },
+              "lands_as": {
+                "enum": [
+                  "draft",
+                  "proposal",
+                  "saved",
+                  "shown"
+                ],
+                "description": "draft: saved as the person's own draft to edit and publish. proposal: filed for a person in the product to review. saved: stored in the product as the person's own (a picture, a space). shown: shown to the person and not kept."
+              },
+              "place": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "description": "Where it is found, in plain words (\"Your drafts\")."
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://",
+                "description": "The page where it is found."
+              }
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status"
+            ],
+            "description": "Optional (1.1.0): the proof that this exact creation makes this kind of artifact. verified names the check that produced it; uncertain means it has no proof of its own yet and waits for an owner to confirm. A catalogue answers only public, supported creations: a private, internal or unsupported one is never listed, and an uncertain one must not be shown as supported.",
+            "properties": {
+              "status": {
+                "enum": [
+                  "verified",
+                  "uncertain"
+                ],
+                "description": "verified: `check` produced this artifact. uncertain: no proof of its own (a neighbouring tool's proof does not count)."
+              },
+              "check": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 200,
+                "description": "The named check that produced the artifact: a repository and test, or a run receipt (\"openvibe.ai test/blog-draft.test.js\")."
+              },
+              "result_contract": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+@[0-9]+$",
+                "description": "The contract the artifact follows (\"ai.file@1\"), when it has one."
+              },
+              "checked_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the check last produced it."
+              },
+              "note": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 200,
+                "description": "What is still unknown, in plain words, for an uncertain entry."
+              }
+            },
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "verified"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "check"
+              ]
+            }
           }
         }
       }

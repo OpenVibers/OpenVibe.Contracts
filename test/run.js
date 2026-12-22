@@ -39,6 +39,7 @@ function sub(file, ...args) {
 }
 
 sub(path.join(ROOT, 'test/compare-comparison.test.js'));
+sub(path.join(ROOT, 'test/ai-creation-catalogue.test.js'));
 sub(path.join(ROOT, 'test/feed-group-item-text.test.js'));
 sub(path.join(ROOT, 'test/link-brand.test.js'));
 sub(path.join(ROOT, 'test/usernames.test.js'));
