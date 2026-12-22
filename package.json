@@ -29,7 +29,8 @@
   },
   "devDependencies": {
     "@seriousme/openapi-schema-validator": "^2.11.0",
-    "json-schema-to-typescript": "^15.0.4"
+    "json-schema-to-typescript": "^15.0.4",
+    "typescript": "~5.9.3"
   },
   "bin": {
     "openvibe-contracts-check": "bin/check-service.js"

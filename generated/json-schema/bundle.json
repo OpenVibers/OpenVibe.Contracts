@@ -129691,7 +129691,8 @@
                     "type": "string",
                     "format": "date-time",
                     "description": "When the check last produced it."
-                  }
+                  },
+                  "note": false
                 }
               },
               {
@@ -129715,7 +129716,9 @@
                     "minLength": 3,
                     "maxLength": 200,
                     "description": "What is still unknown, in plain words."
-                  }
+                  },
+                  "check": false,
+                  "checked_at": false
                 }
               }
             ]

@@ -336611,6 +336611,7 @@ export type AiCreation = (
          * When the check last produced it.
          */
         checked_at?: string;
+        note?: never;
       }
     | {
         /**
@@ -336625,6 +336626,8 @@ export type AiCreation = (
          * What is still unknown, in plain words.
          */
         note?: string;
+        check?: never;
+        checked_at?: never;
       };
 };
 
