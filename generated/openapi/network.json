@@ -6342,7 +6342,7 @@
        "type": "string",
        "maxLength": 64
       },
-      "description": "Files cut at the service's own row limit, named so the README says so."
+      "description": "The service's datasets that are incomplete in this part, named <dataset>.json so the README says so: rows cut at the service's own row limit, a dataset left out at its size budget, or rows carried inside another file (such as other.json). A name says which dataset, not that a file of that name is in the part. An empty list reports nothing incomplete; leaving the list out reports nothing either way."
      },
      "note": {
       "type": "string",
