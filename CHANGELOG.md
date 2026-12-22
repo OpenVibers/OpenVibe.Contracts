@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.486.0 — 2026-12-22
+
+- Network's FAQ: the Plus membership is $5 a month (#567)
+
 ## 0.485.0 — 2026-12-22
 
 - live.agent-stream-state.v3: plays wipe state and pause fields (#555)
