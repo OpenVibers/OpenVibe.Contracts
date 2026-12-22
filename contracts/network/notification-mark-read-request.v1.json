@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/notification-mark-read-request.v1.json",
+  "title": "NetworkNotificationMarkReadRequest",
+  "description": "network.notification-mark-read-request@1: the body of POST /internal/notifications/mark-read on OpenVibe.Network, a route of network.notifications.push (a service token holding the capability). Marks every unread notification of one type for one Network user as read, optionally only those whose url matches url_pattern (an SQL LIKE pattern, % for any run of characters). 400 without user_id or type. Unknown fields are ignored.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "type"
+  ],
+  "properties": {
+    "user_id": {
+      "anyOf": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "string", "pattern": "^[1-9][0-9]*$" }
+      ],
+      "description": "A Network user id (already translated from the caller's own ids)."
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The notification type to mark read (FOLLOW, MENTION, …)."
+    },
+    "url_pattern": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Only notifications whose url matches this SQL LIKE pattern; null or absent marks every notification of the type."
+    }
+  }
+}

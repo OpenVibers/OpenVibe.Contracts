@@ -5153,6 +5153,10 @@ export interface Capability {
           description?: string;
           successStatus?: number;
           errorSchema?: string;
+          /**
+           * With errorSchema: the route also answers RFC 9457 problem details (errors.problem@1, application/problem+json), for example its token guard's 401 and 403. False or omitted documents errorSchema alone.
+           */
+          problemErrors?: boolean;
         }
       | undefined;
   };
@@ -180770,9 +180774,9 @@ export interface NetworkGithubTokenResult {
   source: "env" | "database" | "unset";
 }
 
-/** network.notification-push-request@1.0.0 (owner: network) */
+/** network.notification-push-request@1.0.1 (owner: network) */
 /**
- * network.notification-push-request@1: bodies of network.notifications.push on OpenVibe.Network (a service token holding the capability). POST /internal/notifications/push: { user_id | subject, type?, title?, message?, … } creates one notification (400 without user_id or subject; 404 for an unknown subject). POST /internal/notifications/push-bulk: { user_ids | subjects, …same fields } creates it for each recipient (400 without a non-empty user_ids or subjects, or with more than 1000). Recipients are Network user ids or canonical usr_ subjects; a subject resolves to its account, so a service that knows the person by subject (Vision's consent request, Cam's event alert) need not hold the numeric id. Unknown fields are ignored; 503 when the notification service is not running. The other /internal/notifications/* routes (unread, mark-read, resolve-users) take the internal key only and are not part of this capability.
+ * network.notification-push-request@1: bodies of network.notifications.push on OpenVibe.Network (a service token holding the capability). POST /internal/notifications/push: { user_id | subject, type?, title?, message?, … } creates one notification (400 without user_id or subject; 404 for an unknown subject). POST /internal/notifications/push-bulk: { user_ids | subjects, …same fields } creates it for each recipient (400 without a non-empty user_ids or subjects, or with more than 1000). Recipients are Network user ids or canonical usr_ subjects; a subject resolves to its account, so a service that knows the person by subject (Vision's consent request, Cam's event alert) need not hold the numeric id. Unknown fields are ignored; 503 when the notification service is not running. The same capability also guards POST /internal/notifications/upsert and /resolve (network.notification-upsert-request@1) and POST /internal/notifications/mark-read (network.notification-mark-read-request@1); errors are network.notification-route-error@1 bodies.
  */
 export type NetworkNotificationPushRequest =
   | {
@@ -181020,9 +181024,9 @@ export type NetworkNotificationPushRequest =
       subjects: [string, ...string[]];
     };
 
-/** network.notification-upsert-request@1.0.0 (owner: network) */
+/** network.notification-upsert-request@1.1.0 (owner: network) */
 /**
- * network.notification-upsert-request@1: bodies of POST /internal/notifications/upsert and POST /internal/notifications/resolve on OpenVibe.Network (a service token holding network.notifications.push, its own namespace only). A keyed notification upserts per recipient: the same (recipient, key) is the same row, updated in place (count and last_at move, first_at stays), so a repeating condition (Live's "no sound" for a channel) is one alert that keeps its place instead of N rows. Upsert body: the push fields (user_id or subject, type, title, message, icon, sender_*, service, url, priority, category, rich_content, expires_at) plus key (required), state (active by default; an upsert reactivates a resolved row), severity, and actions. Resolve body: { user_id | subject, key, expires_at? } — marks the row resolved (shown resolved, read, fading), optionally expiring it later. Muted keys/types (the recipient's own "Don't remind me") skip upserts entirely; resolves still land. Updates announce network.notification.created like inserts (the badge re-reads; the payload stays badge-only) but never re-push to the browser: only a first creation pushes.
+ * network.notification-upsert-request@1: bodies of POST /internal/notifications/upsert and POST /internal/notifications/resolve on OpenVibe.Network (a service token holding network.notifications.push, its own namespace only). A keyed notification upserts per recipient: the same (recipient, key) is the same row, updated in place (count and last_at move, first_at stays), so a repeating condition (Live's "no sound" for a channel) is one alert that keeps its place instead of N rows. Upsert body: the push fields (user_id or subject, type, title, message, icon, sender_*, service, url, priority, category, rich_content, expires_at) plus key (required), state (active by default; an upsert reactivates a resolved row), severity, and actions. Resolve body: { user_id | subject, key, expires_at? } — marks the row resolved (shown resolved, read, fading), optionally expiring it later. Muted keys/types (the recipient's own "Don't remind me") skip upserts entirely; resolves still land. Updates announce network.notification.created like inserts (the badge re-reads; the payload stays badge-only) but never re-push to the browser: only a first creation pushes. REVISION (1.1.0, optional, on both routes): the producer's own counter for this (recipient, key), larger for each later change of the same event. Network keeps the highest revision it applied; a body whose revision is not larger than the stored one (a repeat or a late delivery) changes nothing, announces nothing and pushes nothing. A larger revision edits the row in place and keeps the person's read, seen and dismissed state as it was (count and first_at stay too): an edit never makes a notice unread again. Resolving still marks it read. A truly new event takes a new key. Without revision every upsert behaves as in 1.0.0.
  */
 export type NetworkNotificationUpsertRequest = {
   /**
@@ -181041,6 +181045,10 @@ export type NetworkNotificationUpsertRequest = {
    * active (default) or resolved. Resolving through upsert sets resolved_at and marks read.
    */
   state?: "active" | "resolved";
+  /**
+   * Optional (1.1.0). The producer's increasing counter for this event (a sequence number or a millisecond timestamp). Not larger than the stored one: ignored as a repeat or a late delivery. Larger: an in-place edit that leaves read, seen and dismissed state alone. Absent: the 1.0.0 behaviour.
+   */
+  revision?: number;
   /**
    * How much it matters, for styling (distinct from delivery priority).
    */
@@ -181241,6 +181249,121 @@ export type NetworkNotificationUpsertRequest = {
 } & {
   [k: string]: unknown | undefined;
 };
+
+/** network.notification-upsert-result@1.0.0 (owner: network) */
+/**
+ * network.notification-upsert-result@1: answers of the keyed routes of network.notifications.push on OpenVibe.Network. POST /internal/notifications/upsert → 201 { ok: true, notification, created: true } on the first sighting of a (recipient, key), 200 { ok: true, notification, created: false } when the row was updated in place, 200 { ok: true, skipped: 'muted', key } when the recipient muted the key or type, or 200 { ok: true, skipped: 'unavailable' } when nothing was stored (the recipient switched the category off or blocked the actor). POST /internal/notifications/resolve → 200 { ok: true, notification } (the resolved row, read). notification is the stored keyed row; Network may add fields. Errors are not this contract: they are network.notification-route-error@1 bodies ({ ok: false, error, detail? }, or { error } for the early 503).
+ */
+export type NetworkNotificationUpsertResult =
+  | {
+      ok: true;
+      /**
+       * Upsert only: true when this body inserted the row, false when it updated it. Absent on resolve.
+       */
+      created?: boolean;
+      notification: {
+        id: string;
+        user_id: number | string;
+        /**
+         * The producer's upsert key, as sent.
+         */
+        key: string;
+        /**
+         * The caller's own namespace (svc:live -> live); the row belongs to it.
+         */
+        service?: string;
+        state: "active" | "resolved";
+        /**
+         * How many sightings this row has had.
+         */
+        count?: number;
+        first_at?: string;
+        last_at?: string;
+        resolved_at?: string | null;
+        is_read?: number | boolean;
+        type?: string;
+        category?: string;
+        priority?: string;
+        title?: string;
+        message?: string | null;
+        icon?: string | null;
+        url?: string | null;
+        severity?: "info" | "warning" | "error" | null;
+        /**
+         * As sent (network.notification-upsert-request@1 actions).
+         */
+        actions?: unknown[] | null;
+        /**
+         * As sent.
+         */
+        rich_content?: {
+          [k: string]: unknown | undefined;
+        };
+        expires_at?: string | null;
+      };
+    }
+  | {
+      ok: true;
+      /**
+       * muted: the recipient muted this key or type; unavailable: nothing was stored (category off, actor blocked).
+       */
+      skipped: "muted" | "unavailable";
+      /**
+       * With skipped: muted, the key that was muted.
+       */
+      key?: string;
+    };
+
+/** network.notification-mark-read-request@1.0.0 (owner: network) */
+/**
+ * network.notification-mark-read-request@1: the body of POST /internal/notifications/mark-read on OpenVibe.Network, a route of network.notifications.push (a service token holding the capability). Marks every unread notification of one type for one Network user as read, optionally only those whose url matches url_pattern (an SQL LIKE pattern, % for any run of characters). 400 without user_id or type. Unknown fields are ignored.
+ */
+export interface NetworkNotificationMarkReadRequest {
+  /**
+   * A Network user id (already translated from the caller's own ids).
+   */
+  user_id: number | string;
+  /**
+   * The notification type to mark read (FOLLOW, MENTION, …).
+   */
+  type: string;
+  /**
+   * Only notifications whose url matches this SQL LIKE pattern; null or absent marks every notification of the type.
+   */
+  url_pattern?: string | null;
+}
+
+/** network.notification-mark-read-result@1.0.0 (owner: network) */
+/**
+ * network.notification-mark-read-result@1: the 200 answer of POST /internal/notifications/mark-read on OpenVibe.Network: { ok: true, marked } where marked is how many unread notifications became read (0 when none matched).
+ */
+export interface NetworkNotificationMarkReadResult {
+  ok: true;
+  marked: number;
+}
+
+/** network.notification-route-error@1.0.0 (owner: network) */
+/**
+ * network.notification-route-error@1: the ordinary JSON error bodies (application/json) of the network.notifications.push routes on OpenVibe.Network, which are not RFC 9457 problem details. POST /internal/notifications/push, /push-bulk and /mark-read answer { error } (400 missing recipient or field, 404 'no such person', 500 with the failure's message), and every route answers 503 { error: 'Notification service unavailable' } when the notification service is not running. POST /internal/notifications/upsert and /resolve answer { ok: false, error, detail? }: 400 invalid_request (detail lists the schema errors) or bad_request, or 'user_id or subject is required'; 404 unknown_subject or not_found; 500 internal; 503 contract_unavailable. The token guard in front of every route still answers 401 and 403 as application/problem+json (errors.problem@1).
+ */
+export type NetworkNotificationRouteError =
+  | {
+      /**
+       * What went wrong, in words.
+       */
+      error: string;
+    }
+  | {
+      ok: false;
+      /**
+       * invalid_request, bad_request, unknown_subject, not_found, internal, contract_unavailable, or 'user_id or subject is required'.
+       */
+      error: string;
+      /**
+       * A message, or for invalid_request up to five schema errors.
+       */
+      detail?: string | unknown[];
+    };
 
 /** network.notification-push-result@1.0.0 (owner: network) */
 /**
