@@ -89,8 +89,21 @@ assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T24:00:00Z'
 assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T00:00:00.123Z' } }), true, 'a moment with milliseconds is a moment');
 assert.equal(V({ ...query, range: { ...query.range, from: '2026-12-01T00:00:00+02:00' } }), false, 'a moment is in UTC');
 
+// seconds-boundary: a second is 00 to 59, a fraction allowed. The SDK reads a moment with Date.parse, which
+// has no leap second, so 23:59:60 is refused there; the contract refuses it too, at either end of the range.
+const SECONDS_REFUSED = ['2026-12-01T23:59:60Z', '2026-12-31T23:59:60Z', '2026-06-30T23:59:60.5Z', '2026-12-01T12:00:60Z', '2026-12-01T23:59:61Z', '2026-12-01T23:60:00Z'];
+const SECONDS_TAKEN = ['2026-12-01T23:59:59Z', '2026-12-01T23:59:59.999Z', '2026-12-01T23:59:59.9995Z', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00.5Z', '2026-12-01T12:34:56Z'];
+for (const at of SECONDS_REFUSED) {
+    assert.equal(V({ ...query, range: { ...query.range, from: at } }), false, `a range does not start at ${at}`);
+    assert.equal(V({ ...query, range: { ...query.range, from: '2026-11-01', to: at } }), false, `a range does not end at ${at}`);
+}
+for (const at of SECONDS_TAKEN) {
+    assert.equal(V({ ...query, range: { ...query.range, from: at } }), true, `a range starts at ${at}`);
+    assert.equal(V({ ...query, range: { ...query.range, from: '2026-11-01', to: at } }), true, `a range ends at ${at}`);
+}
+
 // and the fixtures that say so
-const REFUSED = ['scalar-for-in', 'list-for-eq', 'duplicate-metric', 'duplicate-dimension', 'empty-cursor', 'impossible-day', 'hour-24', 'offset-date-time', 'week-granularity'];
+const REFUSED = ['scalar-for-in', 'list-for-eq', 'duplicate-metric', 'duplicate-dimension', 'empty-cursor', 'impossible-day', 'hour-24', 'leap-second', 'offset-date-time', 'week-granularity'];
 for (const name of REFUSED) {
     assert.equal(V(fixture('invalid', `${name}.json`)), false, `the invalid fixture ${name}`);
 }
@@ -106,6 +119,13 @@ assert.equal(B(query), true, 'the bundle takes the request the API takes');
 assert.equal(B(fixture('valid', 'query.json')), true, 'the bundle takes the valid fixture');
 for (const name of REFUSED) {
     assert.equal(B(fixture('invalid', `${name}.json`)), false, `the bundle refuses ${name}`);
+}
+for (const at of SECONDS_REFUSED) {
+    assert.equal(B({ ...query, range: { ...query.range, from: at } }), false, `the bundle refuses a range that starts at ${at}`);
+    assert.equal(B({ ...query, range: { ...query.range, from: '2026-11-01', to: at } }), false, `the bundle refuses a range that ends at ${at}`);
+}
+for (const at of SECONDS_TAKEN) {
+    assert.equal(B({ ...query, range: { ...query.range, from: at } }), true, `the bundle takes a range that starts at ${at}`);
 }
 
 console.log('analytics query request: all checks passed');

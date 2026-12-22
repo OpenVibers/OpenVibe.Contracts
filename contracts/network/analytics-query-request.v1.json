@@ -66,16 +66,16 @@
         "from": {
           "oneOf": [
             { "type": "string", "format": "date" },
-            { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$" }
+            { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?Z$" }
           ],
-          "description": "The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z). The service checks that the range does not start after it ends."
+          "description": "The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The service checks that the range does not start after it ends."
         },
         "to": {
           "oneOf": [
             { "type": "string", "format": "date" },
-            { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$" }
+            { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?Z$" }
           ],
-          "description": "The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z). The current day and hour are drawn on pace, never as finished."
+          "description": "The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The current day and hour are drawn on pace, never as finished."
         },
         "granularity": {
           "enum": ["hour", "day"],

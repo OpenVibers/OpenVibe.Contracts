@@ -181557,11 +181557,11 @@ export interface NetworkAnalyticsQueryRequest {
   )[];
   range: {
     /**
-     * The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z). The service checks that the range does not start after it ends.
+     * The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The service checks that the range does not start after it ends.
      */
     from: string;
     /**
-     * The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z). The current day and hour are drawn on pace, never as finished.
+     * The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The current day and hour are drawn on pace, never as finished.
      */
     to: string;
     /**
