@@ -4,7 +4,7 @@
   "owner": "network",
   "status": "active",
   "visibility": "internal",
-  "description": "Create a notification for Network users (ids already translated): push and push-bulk, and the keyed upsert and resolve that update one row per (recipient, key).",
+  "description": "Create and clear notifications for Network users (ids already translated). push and push-bulk create them, the keyed upsert and resolve update one row per (recipient, key), and mark-read marks one user's unread notifications of a type as read.",
   "permissions": [
     "notifications:write"
   ],
@@ -17,7 +17,8 @@
     "POST /internal/notifications/push",
     "POST /internal/notifications/push-bulk",
     "POST /internal/notifications/upsert",
-    "POST /internal/notifications/resolve"
+    "POST /internal/notifications/resolve",
+    "POST /internal/notifications/mark-read"
   ],
   "inputSchema": "network.notification-push-request@1",
   "outputSchema": "network.notification-push-result@1",
@@ -25,22 +26,37 @@
     "POST /internal/notifications/push": {
       "inputSchema": "network.notification-push-request@1",
       "outputSchema": "network.notification-push-result@1",
-      "requestBodyRequired": true
+      "requestBodyRequired": true,
+      "errorSchema": "network.notification-route-error@1",
+      "problemErrors": true
     },
     "POST /internal/notifications/push-bulk": {
       "inputSchema": "network.notification-push-request@1",
       "outputSchema": "network.notification-push-result@1",
-      "requestBodyRequired": true
+      "requestBodyRequired": true,
+      "errorSchema": "network.notification-route-error@1",
+      "problemErrors": true
     },
     "POST /internal/notifications/upsert": {
       "inputSchema": "network.notification-upsert-request@1",
       "outputSchema": "network.notification-upsert-result@1",
-      "requestBodyRequired": true
+      "requestBodyRequired": true,
+      "errorSchema": "network.notification-route-error@1",
+      "problemErrors": true
     },
     "POST /internal/notifications/resolve": {
       "inputSchema": "network.notification-upsert-request@1",
       "outputSchema": "network.notification-upsert-result@1",
-      "requestBodyRequired": true
+      "requestBodyRequired": true,
+      "errorSchema": "network.notification-route-error@1",
+      "problemErrors": true
+    },
+    "POST /internal/notifications/mark-read": {
+      "inputSchema": "network.notification-mark-read-request@1",
+      "outputSchema": "network.notification-mark-read-result@1",
+      "requestBodyRequired": true,
+      "errorSchema": "network.notification-route-error@1",
+      "problemErrors": true
     }
   }
 }

@@ -8,11 +8,19 @@
   service, key): a repeat or a late body (revision not larger) changes nothing and sends nothing, and a larger one
   edits the notice in place without making it unread again. Without `revision` nothing changes. Fixtures and
   test/notification-upsert-revision.test.js.
-- network.notifications.push names its four routes instead of the `POST /internal/notifications/*` wildcard, each
-  bound to its own schemas: push and push-bulk to network.notification-push-request@1 / -result@1, upsert and resolve
-  to network.notification-upsert-request@1 / the new network.notification-upsert-result@1 (the keyed row, `created`, or
-  `skipped: muted | unavailable`). The generated Network API now shows `revision` on the keyed routes. The grant
-  (capability, permission, visibility, quota class) is unchanged.
+- network.notifications.push names the five routes Network mounts behind it instead of the
+  `POST /internal/notifications/*` wildcard, each bound to its own schemas: push and push-bulk to
+  network.notification-push-request@1 / -result@1, upsert and resolve to network.notification-upsert-request@1 / the
+  new network.notification-upsert-result@1 (the keyed row, `created`, or `skipped: muted | unavailable`), and
+  mark-read to the new network.notification-mark-read-request@1 / -result@1 (`{ user_id, type, url_pattern? }` →
+  `{ ok, marked }`). The generated Network API now shows `revision` on the keyed routes. The grant (capability,
+  permission, visibility, quota class) is unchanged.
+- New network.notification-route-error@1: the plain JSON errors of those routes (`{ error }`, and
+  `{ ok: false, error, detail? }` on upsert/resolve). Each route's default response now documents it as
+  application/json beside the token guard's application/problem+json (errors.problem@1), through the new opt-in
+  routeSchemas `problemErrors` flag in capabilities.capability@1 and lib/openapi.js; routes without the flag are
+  generated as before. network.notification-push-request@1 1.0.1 corrects its description, which still said
+  mark-read was outside the capability.
 
 ## 0.488.0 — 2026-12-22
 
