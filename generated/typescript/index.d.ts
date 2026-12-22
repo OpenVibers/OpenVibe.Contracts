@@ -336437,7 +336437,7 @@ export interface AiTaskV1 {
   workflow?: string;
 }
 
-/** ai.creation@1.0.0 (owner: ai) */
+/** ai.creation@1.1.0 (owner: ai) */
 /**
  * ai.creation@1: one thing AI can make on OpenVibe, as the catalogue lists it. GET /api/v1/creations (public, cached, CORS open) answers every creation that is live now, built from OpenVibe.AI's registered workflows and tasks: a creation appears only while the workflow or task behind it is active, so a paused or retired workflow leaves the list. `gives` and `returns` are the person-facing sentences, not the workflow's JSON schema. `workflow` names the AI workflow that does the work; `task` names a registered AI task when the creation is a task rather than a workflow (the task's own workflow still does the work). At least one of them is set. `access` says who may start it: a guest, a signed-in person, and whether the 18+ floor applies. `costs_coins` says a run may charge the person's OpenVibe balance after their free allowance. `start_url` is where a person starts it.
  */
@@ -336518,6 +336518,117 @@ export type AiCreation = (
    * Where a person starts it.
    */
   start_url: string;
+  /**
+   * Optional (1.1.0): the kind of thing that comes back, typed so a person or an agent can filter the catalogue without reading `returns`. Kinds AI does not make today (a video, a sound) are left out on purpose and are added when a creation of that kind ships: a proof for one kind (a photo edit) never stands in for another (a video trim).
+   */
+  artifact_type?:
+    | "post"
+    | "article"
+    | "outline"
+    | "image"
+    | "icon"
+    | "caption"
+    | "alt_text"
+    | "summary"
+    | "comparison"
+    | "analysis"
+    | "documentation"
+    | "app"
+    | "recipe"
+    | "check"
+    | "text";
+  /**
+   * Optional (1.1.0): what must be true before a person can start it, beyond what `access` already says. Empty or absent when nothing else is needed.
+   */
+  prerequisites?: {
+    /**
+     * sign_in: a signed-in account. age_18: the 18+ confirmation. coins: enough OpenVibe balance once the free allowance is spent. product_role: a role in the product (an editor, a project member). connected_account: an outside account linked first (a code host). own_item: the thing it works on must be the person's own (their project, game world or listing).
+     */
+    code: "sign_in" | "age_18" | "coins" | "product_role" | "connected_account" | "own_item";
+    /**
+     * The same need in plain words a person reads.
+     */
+    text: string;
+  }[];
+  /**
+   * Optional (1.1.0): where the result goes. AI never publishes: the product named here decides what is published.
+   */
+  destination?: {
+    /**
+     * The product that keeps the result.
+     */
+    product:
+      | "ai"
+      | "blog"
+      | "codes"
+      | "community"
+      | "design"
+      | "food"
+      | "games"
+      | "live"
+      | "media"
+      | "meme"
+      | "news"
+      | "pics"
+      | "quest"
+      | "rent"
+      | "reviews"
+      | "space"
+      | "tools"
+      | "trade"
+      | "wiki";
+    /**
+     * draft: saved as the person's own draft to edit and publish. proposal: filed for a person in the product to review. saved: stored in the product as the person's own (a picture, a space). shown: shown to the person and not kept.
+     */
+    lands_as: "draft" | "proposal" | "saved" | "shown";
+    /**
+     * Where it is found, in plain words ("Your drafts").
+     */
+    place?: string;
+    /**
+     * The page where it is found.
+     */
+    url?: string;
+  };
+  /**
+   * Optional (1.1.0): the proof that this exact creation makes this kind of artifact, in one of two states. verified names the check that produced it (a non-blank `check` is required, and `checked_at` may say when). uncertain means it has no proof of its own yet and waits for an owner to confirm: it carries no check and no checked_at, because a receipt on an unproven entry would read as proof. A catalogue answers only public, supported creations: a private, internal or unsupported one is never listed, and an uncertain one must not be shown as supported. Absent on entries written before 1.1.0.
+   */
+  evidence?:
+    | {
+        /**
+         * verified: `check` produced this artifact.
+         */
+        status: "verified";
+        /**
+         * The named check that produced the artifact: a repository and test, or a run receipt ("openvibe.ai test/blog-draft.test.js"). Never blank: it starts and ends with a visible character.
+         */
+        check: string;
+        /**
+         * The contract the artifact follows ("ai.file@1"), when it has one.
+         */
+        result_contract?: string;
+        /**
+         * When the check last produced it.
+         */
+        checked_at?: string;
+        note?: never;
+      }
+    | {
+        /**
+         * uncertain: no proof of its own (a neighbouring tool's proof does not count).
+         */
+        status: "uncertain";
+        /**
+         * The contract the artifact is meant to follow ("ai.file@1"), when it has one.
+         */
+        result_contract?: string;
+        /**
+         * What is still unknown, in plain words.
+         */
+        note?: string;
+        check?: never;
+        checked_at?: never;
+      };
 };
 
 /** ai.creation-list@1.0.0 (owner: ai) */
