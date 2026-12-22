@@ -1,0 +1,29 @@
+{
+  "viewers": 12,
+  "encode": true,
+  "curtain": {
+    "up": false,
+    "since": null
+  },
+  "ends_at": null,
+  "paused": true,
+  "paused_by": "usr_01JAB2C3D4E5F6G7H8J9K0MNPQ",
+  "paused_by_role": "owner",
+  "plays": {
+    "wipe_requested_at": "2026-12-20T12:00:00.000Z",
+    "wiped_at": null,
+    "wipe_receipt": "wrp_111111111111111111",
+    "wipe_request_id": "wrq_111111111111"
+  },
+  "mode": "chatplays",
+  "voice": {
+    "mode": "chatplays",
+    "personality": "calm",
+    "voice": null,
+    "muted": false,
+    "own": false,
+    "own_consent_at": null,
+    "paused": null,
+    "message": null
+  }
+}

@@ -5138,6 +5138,21 @@ export interface Capability {
            * Whether this route requires a request body when its input contract defines one. False or omitted leaves the body optional.
            */
           requestBodyRequired?: boolean;
+          /**
+           * Whether this route also accepts the resource's own ticket credential (for example a Live publish ticket, Authorization: Bearer wpt_…) in place of a Network token. False or omitted keeps the route token-only.
+           */
+          ticketAuth?: boolean;
+          /**
+           * Success schema only for a resource ticket; outputSchema remains the response to ordinary credentials.
+           */
+          ticketOutputSchema?: string;
+          /**
+           * Accept the person’s bearer or session cookie alongside capability authentication, or only these person credentials.
+           */
+          personAuth?: "additional" | "only";
+          description?: string;
+          successStatus?: number;
+          errorSchema?: string;
         }
       | undefined;
   };
@@ -309075,6 +309090,39 @@ export interface LiveAgentStream {
    * Always shown, so a viewer knows whose stream this is.
    */
   label: "AI agent";
+  /**
+   * When the desk last confirmed a chat-plays wipe reset completed; null until the first confirmed wipe. The request alone never sets this.
+   */
+  plays_wiped_at?: string | null;
+  /**
+   * The chat room a public or unlisted stream carries (agent:<id>); null on a private stream or once the room closes. People only — the agent reads it in its own mode.
+   */
+  chat_room?: string | null;
+  /**
+   * The bound Bot robot's camera panel, when the channel is bound to a robot that publishes one; null otherwise.
+   */
+  robot_scene?: {
+    /**
+     * The Bot robot whose camera this is.
+     */
+    robot_id: string;
+    /**
+     * Shown beside the scene.
+     */
+    label: string;
+    /**
+     * Bot's own public embed for the robot camera.
+     */
+    embed_url: string;
+  } | null;
+  /**
+   * The public correlation id of the latest chat-plays wipe request (wrq_…): set on the press, replaced when a newer press supersedes it, and kept after the desk confirms so a delayed reader can correlate its own completed wipe; null before a correlation ID exists, including legacy timestamp-only rows. The one-use confirmation receipt itself never rides list rows.
+   */
+  plays_wipe_request_id?: string | null;
+  /**
+   * When a chat-plays wipe was last requested and is awaiting the desk's confirmation receipt; null when no wipe is pending.
+   */
+  plays_wipe_requested_at?: string | null;
 }
 
 /** live.agent-stream-create-request@1.0.0 (owner: live) */
@@ -309139,6 +309187,418 @@ export interface LiveAgentStreamState {
 }
 
 /** live.agent-stream-state@2.0.0 (owner: live) */
+/**
+ * live.agent-stream-state@2 (the Agent Streams plan, S4): what the desk reads every ten seconds, GET /api/streams/agent/:id/state on OpenVibe.Live (with the publish ticket). VIEWERS is how many people watch. ENCODE says whether Live wants video: it is true while anyone watches or the stream is public, and while it is false the desk stops encoding and sends a snapshot every five seconds (PUT /api/streams/agent/:id/frame, JPEG or WebP, at most 200 KB, with the ticket). CURTAIN is the desk privacy screen (the reason is the owner only). ENDS_AT is when the stream ends. LINES are the lines the agent said, oldest first, each with its id: the desk asks for the lines after the last id it spoke (the ?after parameter) and speaks them in the person own voice. VOICE is the voice the agent speaks in (the mode, the personality, the voice, the mute and, when the person allowance ran out, the pause message). The v2 shape adds LINES and VOICE to the v1 shape (both optional, so a v1 reader keeps working); the v1 fields keep their meaning. CAPTIONS_URL is where the recording captions live: the WebVTT a VOD player can attach as a text track.
+ */
+export interface LiveAgentStreamStateV2 {
+  viewers: number;
+  encode: boolean;
+  curtain: {
+    up: boolean;
+    since?: string | null;
+    /**
+     * Why the curtain is up. The owner view only; a viewer never sees it. The password_field reason is the one that silences the agent voice: a line spoken over a password field would put words where a secret is.
+     */
+    reason?: "password_field" | "secret_file" | "env_print" | "manual" | "site" | "detector";
+  };
+  ends_at: string | null;
+  /**
+   * The lines the agent said, oldest first. The desk asks for the lines after the last id it spoke.
+   */
+  lines?: {
+    /**
+     * The line id: the desk cursor.
+     */
+    id: number;
+    at: string;
+    /**
+     * The line, at most 220 characters. It passed the house text filters before it was written.
+     */
+    text: string;
+    /**
+     * What the line is about: a step that started, a step that failed, a result that landed, or an idle line.
+     */
+    kind: "step" | "failure" | "result" | "idle";
+    personality?: "calm" | "hype" | "dry" | "roast" | null;
+    /**
+     * The Chat voice the line is to be spoken in.
+     */
+    voice?: string | null;
+  }[];
+  voice?: {
+    /**
+     * Watch is the quiet mode; narrated is the one where the agent says what it is doing.
+     */
+    mode: "watch" | "narrated";
+    personality: "calm" | "hype" | "dry" | "roast";
+    /**
+     * The Chat voice the agent speaks in. Null is the site default.
+     */
+    voice?: string | null;
+    /**
+     * The kill switch: the owner or a channel moderator. It takes effect on the desk at once.
+     */
+    muted: boolean;
+    /**
+     * The agent speaks in the person own cloned voice. Only with the person own consent.
+     */
+    own?: boolean;
+    /**
+     * When the person consented to their own cloned voice. The owner view only.
+     */
+    own_consent_at?: string | null;
+    /**
+     * Why the voice is paused, or null: allowance_spent when the person allowance ran out.
+     */
+    paused?: string | null;
+    /**
+     * What the owner is told about the pause, for example voice paused: allowance spent.
+     */
+    message?: string | null;
+  };
+  /**
+   * Where the recording captions live: the WebVTT a VOD player can attach as a text track. The voice itself is mixed into the stream before the recording, so the recording keeps the voice; the captions are the track beside it.
+   */
+  captions_url?: string | null;
+}
+
+/** live.agent-stream-state@3.0.0 (owner: live) */
+/**
+ * live.agent-stream-state@3: the state poll for a stream-bound desk publishing ticket. Optional pause and plays fields extend legacy state. The pending desk receipt is internal: it does not go to an owner session, a view ticket or any public/list/relay response. The desk echoes it only after its own reset succeeds; confirmation must atomically consume the latest matching receipt while the stream is live chatplays.
+ */
+export interface LiveAgentStreamStateV3 {
+  viewers: number;
+  encode: boolean;
+  /**
+   * The stream mode. chatplays is the S6 mode whose runs the sandbox worker executes and the wipe applies to.
+   */
+  mode?: "watch" | "narrated" | "copilot" | "chatplays";
+  curtain: {
+    up: boolean;
+    since?: string | null;
+    /**
+     * Why the curtain is up. The owner view only; a viewer never sees it. The password_field reason is the one that silences the agent voice: a line spoken over a password field would put words where a secret is.
+     */
+    reason?: "password_field" | "secret_file" | "env_print" | "manual" | "site" | "detector";
+  };
+  ends_at: string | null;
+  /**
+   * The lines the agent said, oldest first. The desk asks for the lines after the last id it spoke.
+   */
+  lines?: {
+    /**
+     * The line id: the desk cursor.
+     */
+    id: number;
+    at: string;
+    /**
+     * The line, at most 220 characters. It passed the house text filters before it was written.
+     */
+    text: string;
+    /**
+     * What the line is about: a step that started, a step that failed, a result that landed, or an idle line.
+     */
+    kind: "step" | "failure" | "result" | "idle";
+    personality?: "calm" | "hype" | "dry" | "roast" | null;
+    /**
+     * The Chat voice the line is to be spoken in.
+     */
+    voice?: string | null;
+  }[];
+  voice?: {
+    /**
+     * Watch is the quiet mode; narrated is the one where the agent says what it is doing; copilot reads a task digest it may act on; chatplays works the chat-plays queue in its sandbox worker.
+     */
+    mode: "watch" | "narrated" | "copilot" | "chatplays";
+    personality: "calm" | "hype" | "dry" | "roast";
+    /**
+     * The Chat voice the agent speaks in. Null is the site default.
+     */
+    voice?: string | null;
+    /**
+     * The kill switch: the owner or a channel moderator. It takes effect on the desk at once.
+     */
+    muted: boolean;
+    /**
+     * The agent speaks in the person own cloned voice. Only with the person own consent.
+     */
+    own?: boolean;
+    /**
+     * When the person consented to their own cloned voice. The owner view only.
+     */
+    own_consent_at?: string | null;
+    /**
+     * Why the voice is paused, or null: allowance_spent when the person allowance ran out.
+     */
+    paused?: string | null;
+    /**
+     * What the owner is told about the pause, for example voice paused: allowance spent.
+     */
+    message?: string | null;
+  };
+  /**
+   * Where the recording captions live: the WebVTT a VOD player can attach as a text track. The voice itself is mixed into the stream before the recording, so the recording keeps the voice; the captions are the track beside it.
+   */
+  captions_url?: string | null;
+  /**
+   * The pause control: while true the desk stops at the next safe point. Optional in v3 readers that predate it; absent means not paused.
+   */
+  paused?: boolean;
+  /**
+   * Who paused the stream (a subject), or null when not paused.
+   */
+  paused_by?: string | null;
+  /**
+   * The role that paused the stream (owner, moderator), or null when not paused.
+   */
+  paused_by_role?: string | null;
+  /**
+   * Public correlation only. For the same stream, only a poll with the accepted ID, null pending timestamp and non-null confirmed timestamp confirms that request. A different ID never confirms it; it may have been superseded, or completed before the newer request arrived. Only the desk also receives the internal receipt while a request is pending.
+   */
+  plays?: {
+    /**
+     * Pending request time; null on confirmation. While pending, wiped_at may still be from an older request.
+     */
+    wipe_requested_at: string | null;
+    /**
+     * Time of the last confirmed reset, never an acceptance. A legacy timestamp without a public ID proves no particular request.
+     */
+    wiped_at: string | null;
+    /**
+     * Public ID of the latest accepted wipe; unchanged on confirmation; null before an ID exists, including legacy timestamp-only rows.
+     */
+    wipe_request_id: string | null;
+    /**
+     * Internal one-use desk receipt only. Non-null exactly while the latest wipe is pending; cleared by atomic confirmation. Never use it as the public request ID.
+     */
+    wipe_receipt: string | null;
+  };
+}
+
+/** live.agent-stream-state-request@1.0.0 (owner: live) */
+/**
+ * Query for GET /api/streams/agent/:id/state on OpenVibe.Live. An authorized owner session or permitted first-party service receives live.agent-stream-owner-state@1. A stream-bound desk publish ticket receives live.agent-stream-state@3. The same optional after cursor applies to both.
+ */
+export interface LiveAgentStreamStateRequest {
+  /**
+   * The last line id the desk spoke (the cursor from the previous poll's lines). Omitted reads from the beginning. Zero also reads from the beginning.
+   */
+  after?: number;
+}
+
+/** live.agent-stream-owner-state@1.0.0 (owner: live) */
+/**
+ * live.agent-stream-owner-state@1: the same state snapshot and optional after cursor under an authenticated owner session or an authorized first-party service acting for that owner. The owner receives public correlation fields only, never the internal desk confirmation receipt.
+ */
+export interface LiveAgentStreamOwnerState {
+  viewers: number;
+  encode: boolean;
+  /**
+   * The stream mode. chatplays is the S6 mode whose runs the sandbox worker executes and the wipe applies to.
+   */
+  mode?: "watch" | "narrated" | "copilot" | "chatplays";
+  curtain: {
+    up: boolean;
+    since?: string | null;
+    /**
+     * Why the curtain is up. The owner view only; a viewer never sees it. The password_field reason is the one that silences the agent voice: a line spoken over a password field would put words where a secret is.
+     */
+    reason?: "password_field" | "secret_file" | "env_print" | "manual" | "site" | "detector";
+  };
+  ends_at: string | null;
+  /**
+   * The lines the agent said, oldest first. The desk asks for the lines after the last id it spoke.
+   */
+  lines?: {
+    /**
+     * The line id: the desk cursor.
+     */
+    id: number;
+    at: string;
+    /**
+     * The line, at most 220 characters. It passed the house text filters before it was written.
+     */
+    text: string;
+    /**
+     * What the line is about: a step that started, a step that failed, a result that landed, or an idle line.
+     */
+    kind: "step" | "failure" | "result" | "idle";
+    personality?: "calm" | "hype" | "dry" | "roast" | null;
+    /**
+     * The Chat voice the line is to be spoken in.
+     */
+    voice?: string | null;
+  }[];
+  voice?: {
+    /**
+     * Watch is the quiet mode; narrated is the one where the agent says what it is doing; copilot reads a task digest it may act on; chatplays works the chat-plays queue in its sandbox worker.
+     */
+    mode: "watch" | "narrated" | "copilot" | "chatplays";
+    personality: "calm" | "hype" | "dry" | "roast";
+    /**
+     * The Chat voice the agent speaks in. Null is the site default.
+     */
+    voice?: string | null;
+    /**
+     * The kill switch: the owner or a channel moderator. It takes effect on the desk at once.
+     */
+    muted: boolean;
+    /**
+     * The agent speaks in the person own cloned voice. Only with the person own consent.
+     */
+    own?: boolean;
+    /**
+     * When the person consented to their own cloned voice. The owner view only.
+     */
+    own_consent_at?: string | null;
+    /**
+     * Why the voice is paused, or null: allowance_spent when the person allowance ran out.
+     */
+    paused?: string | null;
+    /**
+     * What the owner is told about the pause, for example voice paused: allowance spent.
+     */
+    message?: string | null;
+  };
+  /**
+   * Where the recording captions live: the WebVTT a VOD player can attach as a text track. The voice itself is mixed into the stream before the recording, so the recording keeps the voice; the captions are the track beside it.
+   */
+  captions_url?: string | null;
+  /**
+   * The pause control: while true the desk stops at the next safe point. Optional in v3 readers that predate it; absent means not paused.
+   */
+  paused?: boolean;
+  /**
+   * Who paused the stream (a subject), or null when not paused.
+   */
+  paused_by?: string | null;
+  /**
+   * The role that paused the stream (owner, moderator), or null when not paused.
+   */
+  paused_by_role?: string | null;
+  /**
+   * Public correlation only. For the same stream, only a poll with the accepted ID, null pending timestamp and non-null confirmed timestamp confirms that request. A different ID never confirms it; it may have been superseded, or completed before the newer request arrived.
+   */
+  plays?: {
+    /**
+     * Pending request time; null on confirmation. While pending, wiped_at may still be from an older request.
+     */
+    wipe_requested_at: string | null;
+    /**
+     * Time of the last confirmed reset, never an acceptance. A legacy timestamp without a public ID proves no particular request.
+     */
+    wiped_at: string | null;
+    /**
+     * Public ID of the latest accepted wipe; unchanged on confirmation; null before an ID exists, including legacy timestamp-only rows.
+     */
+    wipe_request_id: string | null;
+  };
+}
+
+/** live.agent-stream-control-request@1.0.0 (owner: live) */
+/**
+ * Owner or channel moderator JSON control request. Missing paused, up or muted toggles the current setting. Wipe accepts only a live chatplays stream and is not confirmation.
+ */
+export type LiveAgentStreamControlRequest =
+  | {
+      control: "pause";
+      paused?: boolean;
+    }
+  | {
+      control: "curtain";
+      up?: boolean;
+    }
+  | {
+      control: "mute";
+      muted?: boolean;
+    }
+  | {
+      control: "end";
+    }
+  | {
+      control: "wipe";
+    };
+
+/** live.agent-stream-control-result@1.0.0 (owner: live) */
+/**
+ * HTTP 200 result of an authorized control. A successful wipe returns only the accepted request’s public ID, not completion and not the internal desktop receipt. Use the same stream and matching ID to correlate a later poll.
+ */
+export interface LiveAgentStreamControlResult {
+  control: {
+    control: "pause" | "curtain" | "mute" | "end" | "wipe";
+    by: {
+      handle: string;
+      role: "owner" | "moderator";
+    };
+    at: string;
+    stream: string;
+    paused_by: string | null;
+  };
+  paused: boolean;
+  paused_by: string | null;
+  curtain: {
+    up: boolean;
+  };
+  muted: boolean;
+  state: "idle" | "live" | "ended";
+  /**
+   * Public ID of the accepted wipe; present only on a successful wipe control and never null. Poll the same stream to learn the outcome.
+   */
+  wipe_request_id?: string;
+}
+
+/** live.agent-stream-route-error@1.0.0 (owner: live) */
+/**
+ * Live’s agent stream routes currently return this JSON error envelope, not a publish ticket or a successful control.
+ */
+export interface LiveAgentStreamRouteError {
+  error: string;
+  code: string;
+}
+
+/** live.agent-stream-plays-settings-request@1.0.0 (owner: live) */
+/**
+ * Owner settings changes only, with at least one actual change; Go arms the sandbox after authorization.
+ */
+export interface LiveAgentStreamPlaysSettingsRequest {
+  time_box_minutes?: number;
+  cap_cents?: number;
+  /**
+   * True arms the authorized sandbox; false by itself makes no settings change.
+   */
+  go?: boolean;
+}
+
+/** live.agent-stream-plays-settings-result@1.0.0 (owner: live) */
+/**
+ * Owner settings result. Public wipe status is separate from the internal desk receipt; the settings response never exposes that receipt.
+ */
+export interface LiveAgentStreamPlaysSettingsResult {
+  plays: {
+    /**
+     * Pending request time; null on confirmation. While pending, wiped_at may still be from an older request.
+     */
+    wipe_requested_at: string | null;
+    /**
+     * Time of the last confirmed reset, never an acceptance. A legacy timestamp without a public ID proves no particular request.
+     */
+    wiped_at: string | null;
+    /**
+     * Public ID of the latest accepted wipe; unchanged on confirmation; null before an ID exists, including legacy timestamp-only rows.
+     */
+    wipe_request_id: string | null;
+    time_box_minutes: number;
+    cap_cents: number;
+    spent_cents: number;
+    armed: boolean;
+    armed_at: string | null;
+    queue: {
+      requests: {}[];
+      current: {} | null;
+      reported_at: string | null;
+    };
+  };
+}
 
 /** live.agent-stream-curtain-request@1.0.0 (owner: live) */
 /**
@@ -410392,6 +410852,10 @@ export interface FeedItem {
         id: string;
         url: string;
         title: string;
+        /**
+         * Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup.
+         */
+        text?: string;
         media: {} | null;
         /**
          * What it costs now (1.1.0; deals). Optional.
@@ -410417,6 +410881,10 @@ export interface FeedItem {
         id: string;
         url: string;
         title: string;
+        /**
+         * Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup.
+         */
+        text?: string;
         media: {} | null;
         /**
          * What it costs now (1.1.0; deals). Optional.
@@ -410442,6 +410910,10 @@ export interface FeedItem {
         id: string;
         url: string;
         title: string;
+        /**
+         * Plain-text material terms for this item, such as coupon eligibility or minimum purchase. Optional; render as text, not markup.
+         */
+        text?: string;
         media: {} | null;
         /**
          * What it costs now (1.1.0; deals). Optional.

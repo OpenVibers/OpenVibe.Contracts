@@ -39,6 +39,7 @@ function sub(file, ...args) {
 }
 
 sub(path.join(ROOT, 'test/compare-comparison.test.js'));
+sub(path.join(ROOT, 'test/feed-group-item-text.test.js'));
 sub(path.join(ROOT, 'test/link-brand.test.js'));
 sub(path.join(ROOT, 'test/usernames.test.js'));
 sub(path.join(ROOT, 'test/link-compute.test.js'));
@@ -47,6 +48,7 @@ sub(path.join(ROOT, 'test/elements.test.js'));
 sub(path.join(ROOT, 'test/system-map.test.js'));
 sub(path.join(ROOT, 'test/streaming-contracts.test.js'));
 sub(path.join(ROOT, 'test/desk-target-types.test.js'));
+sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
 const files = [];

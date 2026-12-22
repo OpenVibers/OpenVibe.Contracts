@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/live/agent-stream-route-error.v1.json",
+  "title": "LiveAgentStreamRouteError",
+  "description": "Live’s agent stream routes currently return this JSON error envelope, not a publish ticket or a successful control.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "error",
+    "code"
+  ],
+  "properties": {
+    "error": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
