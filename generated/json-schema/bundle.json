@@ -37637,14 +37637,14 @@
       }
     },
     "network.notification-upsert-request": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "network",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/network/notification-upsert-request.v1.json",
         "title": "NetworkNotificationUpsertRequest",
-        "description": "network.notification-upsert-request@1: bodies of POST /internal/notifications/upsert and POST /internal/notifications/resolve on OpenVibe.Network (a service token holding network.notifications.push, its own namespace only). A keyed notification upserts per recipient: the same (recipient, key) is the same row, updated in place (count and last_at move, first_at stays), so a repeating condition (Live's \"no sound\" for a channel) is one alert that keeps its place instead of N rows. Upsert body: the push fields (user_id or subject, type, title, message, icon, sender_*, service, url, priority, category, rich_content, expires_at) plus key (required), state (active by default; an upsert reactivates a resolved row), severity, and actions. Resolve body: { user_id | subject, key, expires_at? } — marks the row resolved (shown resolved, read, fading), optionally expiring it later. Muted keys/types (the recipient's own \"Don't remind me\") skip upserts entirely; resolves still land. Updates announce network.notification.created like inserts (the badge re-reads; the payload stays badge-only) but never re-push to the browser: only a first creation pushes.",
+        "description": "network.notification-upsert-request@1: bodies of POST /internal/notifications/upsert and POST /internal/notifications/resolve on OpenVibe.Network (a service token holding network.notifications.push, its own namespace only). A keyed notification upserts per recipient: the same (recipient, key) is the same row, updated in place (count and last_at move, first_at stays), so a repeating condition (Live's \"no sound\" for a channel) is one alert that keeps its place instead of N rows. Upsert body: the push fields (user_id or subject, type, title, message, icon, sender_*, service, url, priority, category, rich_content, expires_at) plus key (required), state (active by default; an upsert reactivates a resolved row), severity, and actions. Resolve body: { user_id | subject, key, expires_at? } — marks the row resolved (shown resolved, read, fading), optionally expiring it later. Muted keys/types (the recipient's own \"Don't remind me\") skip upserts entirely; resolves still land. Updates announce network.notification.created like inserts (the badge re-reads; the payload stays badge-only) but never re-push to the browser: only a first creation pushes. REVISION (1.1.0, optional, on both routes): the producer's own counter for this (recipient, key), larger for each later change of the same event. Network keeps the highest revision it applied; a body whose revision is not larger than the stored one (a repeat or a late delivery) changes nothing, announces nothing and pushes nothing. A larger revision edits the row in place and keeps the person's read, seen and dismissed state as it was (count and first_at stay too): an edit never makes a notice unread again. Resolving still marks it read. A truly new event takes a new key. Without revision every upsert behaves as in 1.0.0.",
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -37672,6 +37672,12 @@
               "resolved"
             ],
             "description": "active (default) or resolved. Resolving through upsert sets resolved_at and marks read."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Optional (1.1.0). The producer's increasing counter for this event (a sequence number or a millisecond timestamp). Not larger than the stored one: ignored as a repeat or a late delivery. Larger: an in-place edit that leaves read, seen and dismissed state alone. Absent: the 1.0.0 behaviour."
           },
           "severity": {
             "type": [

@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 0.485.0 — 2026-12-21
+
+- network.notification-upsert-request@1 1.1.0 (plan card 09, ID-05): an optional `revision` (integer, 1 or more) on
+  POST /internal/notifications/upsert and /resolve. Network keeps the highest revision it applied per (recipient,
+  service, key): a repeat or a late body (revision not larger) changes nothing and sends nothing, and a larger one
+  edits the notice in place without making it unread again. Without `revision` nothing changes. Fixtures and
+  test/notification-upsert-revision.test.js.
+
 ## 0.484.0 — 2026-12-21
 
 - Register the active first-party `network.ai_activity.read` capability (plan-ai-activity-1217 follow-up): approved AI activity callers (`live`, `ai`, `blog`, `bot`, `media`) recheck `show_ai_activity` and `show_me_as_lender` through `POST /internal/consent/ai-activity/check`, separate from the content/likeness `network.consent.read` grant; no schema yet (recorded in compatibility/capability-schema-gaps.json).
