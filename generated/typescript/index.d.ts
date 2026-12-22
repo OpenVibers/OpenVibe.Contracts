@@ -180154,6 +180154,8 @@ export interface NetworkAccountExport {
   expires_at?: string;
   size_bytes?: number;
   /**
+   * Each expected service's state. A missing service did not answer and a waiting one has not yet; neither carries truncated. A received service with a non-empty truncated list reported those datasets incomplete in its part; with an empty list it reported none incomplete; without the list it reported nothing either way.
+   *
    * @maxItems 64
    */
   services: {
@@ -180161,6 +180163,12 @@ export interface NetworkAccountExport {
     status: "received" | "waiting" | "missing";
     files?: number;
     bytes?: number;
+    /**
+     * Only on a received service, and only when its part carried a truncated list (network.account-export-part@1 truncated): that list as the service sent it, each name once. Each name is a dataset the service reported incomplete in its part, for whatever reason it reports: rows cut at its own row limit, a dataset left out at its size budget, or rows carried inside another file of the part (such as other.json); a name says which dataset, not that a file of that name is in the archive. An empty list means the service sent the list and reported nothing incomplete. An absent list means nothing was reported: the part carried no truncated list, or the export was built before this field; it says neither that the part is whole nor that it is cut, and is never written as an empty list.
+     *
+     * @maxItems 64
+     */
+    truncated?: string[];
   }[];
 }
 
@@ -180189,7 +180197,7 @@ export interface NetworkAccountExportPart {
     };
   }[];
   /**
-   * Files cut at the service's own row limit, named so the README says so.
+   * The service's datasets that are incomplete in this part, named <dataset>.json so the README says so: rows cut at the service's own row limit, a dataset left out at its size budget, or rows carried inside another file (such as other.json). A name says which dataset, not that a file of that name is in the part. An empty list reports nothing incomplete; leaving the list out reports nothing either way.
    *
    * @maxItems 64
    */
