@@ -2,10 +2,10 @@
   "id": "network.routes.manage",
   "version": "1.0",
   "owner": "network",
-  "status": "active",
+  "status": "planned",
   "visibility": "first-party",
   "sensitive": true,
-  "description": "Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location. Staff admins hold it through their session; a first-party service may hold it for operations. Never grantable to apps. Every change reaches every site within seconds through network.route.changed, with no deploy.",
+  "description": "PLANNED (plan routes 12-22; Network serves it from piece R2). Set up routes and their locations in the admin panel: create, change, pause, resume and delete a route, order its locations, add, drain and switch off a location. Staff admins hold it through their session; a first-party service may hold it for operations. Never grantable to apps. Every change reaches every site within seconds through network.route.changed, with no deploy.",
   "permissions": [
     "routes:manage"
   ],

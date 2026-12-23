@@ -1,1 +1,1 @@
-{"name":"chat.twitch","title":"Twitch chat","project":null,"allow":[{"host":"10.0.0.1","ports":[443]}],"kind":"tunnel","strategy":"failover","when_none":"direct","enabled":true,"pool":[]}
+{"name":"chat.twitch","title":"Twitch chat","project":null,"allow":[{"host":"10.0.0.1","ports":[443]}],"kind":"tunnel","strategy":"failover","when_none":"direct","enabled":true,"locations":[],"revision":3}

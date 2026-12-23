@@ -6943,7 +6943,7 @@
       "schema": "network/route.v1.json",
       "visibility": "public",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.route-caps",
@@ -6952,7 +6952,7 @@
       "schema": "network/route-caps.v1.json",
       "visibility": "public",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.route-location",
@@ -6961,7 +6961,7 @@
       "schema": "network/route-location.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.route-location-list-result",
@@ -6970,7 +6970,7 @@
       "schema": "network/route-location-list-result.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.route-list-result",
@@ -6979,7 +6979,16 @@
       "schema": "network/route-list-result.v1.json",
       "visibility": "public",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
+    },
+    {
+      "id": "network.route-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
     },
     {
       "id": "network.route-open-request",
@@ -6988,7 +6997,7 @@
       "schema": "network/route-open-request.v1.json",
       "visibility": "public",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.route-open-result",
@@ -6997,7 +7006,7 @@
       "schema": "network/route-open-result.v1.json",
       "visibility": "public",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.route-health-request",
@@ -7006,7 +7015,7 @@
       "schema": "network/route-health-request.v1.json",
       "visibility": "public",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.route-health-result",
@@ -7015,7 +7024,7 @@
       "schema": "network/route-health-result.v1.json",
       "visibility": "public",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.route-manage-request",
@@ -7024,7 +7033,7 @@
       "schema": "network/route-manage-request.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.machine-pairing",
@@ -7069,7 +7078,7 @@
       "schema": "events/payloads/network.route.changed.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.route.refused",
@@ -7078,7 +7087,7 @@
       "schema": "events/payloads/network.route.refused.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
-      "status": "active"
+      "status": "planned"
     },
     {
       "id": "network.machine.roles_changed",

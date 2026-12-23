@@ -2,236 +2,43 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/network/route.v1.json",
   "title": "NetworkRoute",
-  "description": "network.route@1 (plan routes 12-22, R1): what one kind of outgoing connection is for (relay.robotstreamer, chat.twitch), the hosts and ports it may reach, and an ordered pool of locations it may leave from. A route belongs to a developer project (prj_…) or, when project is null, to OpenVibe's own services. A refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route: paused is set and no location is tried to get around it until an admin resumes it. Failover is only for locations that broke.",
+  "description": "network.route@1 (plan routes 12-22, R1; planned, nothing serves it yet): what one kind of outgoing connection is for (relay.robotstreamer, chat.twitch), the hosts and ports it may reach, and an ordered list of locations it may leave from. A route belongs to a developer project (prj_…) or, when project is null, to OpenVibe's own services. A refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route: paused is set, says why, and no location is tried to get around it until an admin resumes it. Failover is only for locations that broke. Each change raises revision and sends network.route.changed.",
   "type": "object",
-  "required": [
-    "name",
-    "title",
-    "project",
-    "allow",
-    "kind",
-    "strategy",
-    "when_none",
-    "enabled",
-    "pool"
-  ],
+  "required": ["name", "title", "project", "allow", "kind", "strategy", "when_none", "enabled", "locations", "revision"],
   "additionalProperties": false,
   "properties": {
-    "name": {
-      "type": "string",
-      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
-      "maxLength": 64,
-      "description": "The route's name, for example relay.robotstreamer."
-    },
-    "title": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 80,
-      "description": "Plain words for the admin panel."
-    },
-    "project": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$",
-      "description": "The developer project whose apps may use the route; null for OpenVibe's own services."
-    },
-    "allow": {
-      "$ref": "#/$defs/allow"
-    },
-    "kind": {
-      "type": "string",
-      "enum": [
-        "tunnel",
-        "connector"
-      ],
-      "description": "tunnel: the site keeps the connection and the location only carries it (TCP, TLS end to end). connector: a worker at the location holds it and hands events and media to OpenVibe."
-    },
-    "strategy": {
-      "type": "string",
-      "enum": [
-        "failover",
-        "rolling",
-        "nearest",
-        "sticky",
-        "spread"
-      ],
-      "description": "failover: in order. rolling: move on a schedule, the new connection up before the old one closes. nearest: lowest connect time. sticky: the same location for one key. spread: by weight."
-    },
-    "when_none": {
-      "type": "string",
-      "enum": [
-        "direct",
-        "wait"
-      ],
-      "description": "What happens when no location is healthy: connect from the site's own server, or wait."
-    },
-    "signed_in": {
-      "type": "boolean",
-      "description": "The route carries signed-in traffic (tokens, stream keys), so only official locations are used."
-    },
-    "caps": {
-      "$ref": "route-caps.v1.json"
-    },
-    "enabled": {
-      "type": "boolean",
-      "description": "Off: open answers 403 route.disabled."
-    },
+    "name": { "type": "string", "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$", "maxLength": 64, "description": "The route's name, for example relay.robotstreamer." },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Plain words for the admin panel." },
+    "project": { "type": ["string", "null"], "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$", "description": "The developer project whose apps may use the route; null for OpenVibe's own services." },
+    "allow": { "$ref": "#/$defs/allow" },
+    "kind": { "type": "string", "enum": ["tunnel", "connector"], "description": "tunnel: the site keeps the connection and the location only carries it (TCP, TLS end to end). connector: a worker at the location holds it and hands events and media to OpenVibe." },
+    "strategy": { "type": "string", "enum": ["failover", "rolling", "nearest", "sticky", "spread"], "description": "failover: in order. rolling: move on a schedule, the new connection up before the old one closes. nearest: lowest connect time. sticky: the same location for one key. spread: by weight." },
+    "roll_minutes": { "type": "integer", "minimum": 1, "maximum": 1440, "description": "How often a rolling route moves on (the SDK uses 30 when absent). Only with strategy rolling." },
+    "when_none": { "type": "string", "enum": ["direct", "wait"], "description": "What happens when no location is healthy: connect from the site's own server, or wait." },
+    "official_only": { "type": "boolean", "default": false, "description": "The route carries signed-in traffic (tokens, stream keys), so only official locations and direct are used." },
+    "caps": { "$ref": "route-caps.v1.json" },
+    "enabled": { "type": "boolean", "description": "Off: open answers 403 route.disabled. A new route starts off." },
     "paused": {
-      "type": [
-        "object",
-        "null"
-      ],
-      "required": [
-        "code",
-        "at"
-      ],
+      "type": ["object", "null"],
+      "required": ["code", "reason", "at"],
       "additionalProperties": false,
-      "description": "Set when the other side refused. Null or absent while the route runs.",
+      "description": "Set when the other side refused or an admin paused the route. Null or absent while the route runs.",
       "properties": {
-        "code": {
-          "type": "string",
-          "enum": [
-            "refused",
-            "banned",
-            "stopped",
-            "admin"
-          ]
-        },
-        "status": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 100,
-          "maximum": 599,
-          "description": "The HTTP status the other side answered, when there was one."
-        },
-        "location": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
-          "description": "Where the refusal was seen."
-        },
-        "at": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "code": { "type": "string", "enum": ["refused", "banned", "stopped", "admin"] },
+        "reason": { "$ref": "#/$defs/reason" },
+        "status": { "type": ["integer", "null"], "minimum": 100, "maximum": 599, "description": "The HTTP status the other side answered, when there was one." },
+        "location": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "Where the refusal was seen." },
+        "at": { "type": "string", "format": "date-time" }
       }
     },
-    "pool": {
-      "type": "array",
-      "maxItems": 32,
-      "description": "The locations in order, each with its state on this route.",
-      "items": {
-        "type": "object",
-        "required": [
-          "location",
-          "kind",
-          "label",
-          "region",
-          "state"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "location": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "node",
-              "hosted",
-              "direct"
-            ]
-          },
-          "label": {
-            "type": "string",
-            "enum": [
-              "official",
-              "community",
-              "yours"
-            ]
-          },
-          "region": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,31}$"
-          },
-          "weight": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1000,
-            "description": "For spread."
-          },
-          "drain": {
-            "type": "boolean"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "ok",
-              "slow",
-              "down",
-              "refused"
-            ],
-            "description": "From health reports: three failures open the breaker for 1 minute, then 2, 4, up to 30."
-          },
-          "breaker_until": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "connect_ms": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0
-          }
-        }
-      }
-    },
-    "updated_at": {
-      "type": "string",
-      "format": "date-time"
-    }
+    "locations": { "type": "array", "maxItems": 32, "description": "The locations in order, each with its state on this route. A caller sees a location only as these fields: never its node, its address or the person behind it.", "items": { "type": "object", "required": ["id", "kind", "label", "region", "state"], "additionalProperties": false, "properties": { "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" }, "kind": { "type": "string", "enum": ["node", "hosted", "direct"] }, "label": { "type": "string", "enum": ["official", "community", "yours"] }, "region": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" }, "weight": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "For spread." }, "drain": { "type": "boolean", "description": "Finish what is open and take nothing new." }, "state": { "type": "string", "enum": ["ok", "slow", "down", "refused"], "description": "From health reports: three failures in 10 minutes open the breaker for 1 minute, then 2, 4, up to 30." }, "breaker_until": { "type": ["string", "null"], "format": "date-time" }, "connect_ms": { "type": ["integer", "null"], "minimum": 0 } } } },
+    "revision": { "type": "integer", "minimum": 1, "description": "Raised on every change; network.route.changed carries it, so a cache knows it is behind." },
+    "updated_at": { "type": "string", "format": "date-time" }
   },
+  "if": { "required": ["roll_minutes"] },
+  "then": { "properties": { "strategy": { "const": "rolling" } } },
   "$defs": {
-    "allow": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 32,
-      "description": "Only these hosts and ports. Public addresses only, resolved and checked at the location.",
-      "items": {
-        "type": "object",
-        "required": [
-          "host",
-          "ports"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "host": {
-            "type": "string",
-            "maxLength": 253,
-            "pattern": "^(?:\\*\\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
-            "description": "A host, or *. and a domain for every host below it."
-          },
-          "ports": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 32,
-            "uniqueItems": true,
-            "items": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 65535
-            }
-          }
-        }
-      }
-    }
+    "allow": { "type": "array", "minItems": 1, "maxItems": 32, "description": "Only these hosts and ports. Public addresses only, resolved and checked at the location.", "items": { "type": "object", "required": ["host", "ports"], "additionalProperties": false, "properties": { "host": { "type": "string", "maxLength": 253, "pattern": "^(?:\\*\\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$", "description": "A host, or *. and a domain for every host below it. Never an address." }, "ports": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "type": "integer", "minimum": 1, "maximum": 65535 } } } } },
+    "reason": { "type": "string", "minLength": 1, "maxLength": 500, "description": "Why, in plain words: what the other side said or what the admin wrote, never a token or a key." }
   }
 }

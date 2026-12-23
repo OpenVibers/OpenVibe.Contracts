@@ -2,7 +2,9 @@
 // Routes (plan routes 12-22, R1): choose where OpenVibe's outgoing connections leave from. A route names what a
 // connection is for, the hosts and ports it may reach and an ordered pool of locations. The schemas carry the shapes;
 // the rules they cannot say alone are held here: a caller never sees a location's node, a credential exists only
-// with a location, a refusal is an answer (it pauses the route), and the words are only route, location and node.
+// with a location, a refusal is an answer (it pauses the route and says why), and the words are only route, location
+// and node. Nothing serves them yet, so every one is planned. The shapes fit what openvibe-sdk/routes (SDK #426) sends
+// and reads, held below with the exact objects it builds.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,10 +18,10 @@ const no = (ref, v, label) => assert.ok(!c.validate(ref, v).valid, label);
 const SCHEMAS = ['network.route', 'network.route-caps', 'network.route-location', 'network.route-list-result',
     'network.route-open-request', 'network.route-open-result', 'network.route-health-request',
     'network.route-health-result', 'network.route-manage-request', 'network.route-location-list-result',
-    'network.route.changed', 'network.route.refused'];
+    'network.route-result', 'network.route.changed', 'network.route.refused'];
 for (const id of SCHEMAS) {
     const entry = c.catalog.find((e) => e.id === id);
-    assert.ok(entry && entry.owner === 'network' && entry.status === 'active', `${id} is in the catalog, owned by network`);
+    assert.ok(entry && entry.owner === 'network' && entry.status === 'planned', `${id} is in the catalog, owned by network, planned`);
     // The fixtures: each valid one validates, each invalid one does not.
     for (const kind of ['valid', 'invalid']) {
         const dir = path.join(ROOT, 'fixtures', id, kind);
@@ -46,10 +48,12 @@ assert.equal(cap('network.routes.use').sensitive, true, 'opening a connection ac
 assert.equal(cap('network.routes.manage').visibility, 'first-party');
 assert.deepEqual(cap('network.routes.read').resourceConstraints, ['project'], 'an app reads its own project\'s routes');
 assert.deepEqual(cap('network.routes.use').resourceConstraints, ['project'], 'an app opens its own project\'s routes');
-assert.deepEqual(cap('network.routes.use').events, ['network.route.refused']);
+assert.deepEqual(cap('network.routes.use').events, ['network.route.refused', 'network.route.changed'], 'a refusal pauses the route, which is a change');
 assert.deepEqual(cap('network.routes.manage').events, ['network.route.changed']);
 for (const id of ['network.routes.read', 'network.routes.use', 'network.routes.manage']) {
     assert.ok(c.capabilities.get(id), `${id} is a known capability`);
+    assert.equal(cap(id).status, 'planned', `${id} is planned: nothing serves it yet`);
+    assert.match(cap(id).description, /^PLANNED /, `${id} says it is planned first`);
     for (const r of Object.keys(cap(id).routeSchemas || {})) assert.ok(cap(id).implementedBy.includes(r), `${id}: ${r} is implemented`);
 }
 assert.deepEqual(cap('network.routes.use').implementedBy, ['POST /api/v1/routes/:name/open', 'POST /api/v1/routes/:name/health']);
@@ -67,14 +71,14 @@ ok(manage.routeSchemas['DELETE /api/v1/admin/route-locations/:id'].outputSchema,
 no(manage.routeSchemas['GET /api/v1/admin/route-locations'].outputSchema, { routes: [] }, 'the location list is not a route list');
 assert.equal(c.catalog.find((e) => e.id === 'network.route-location-list-result').visibility, 'first-party', 'the node-bearing list is never public');
 const network = c.services.manifests.find((m) => m.id === 'network');
-for (const id of ['network.routes.read', 'network.routes.use', 'network.routes.manage']) assert.ok(network.capabilities.includes(id), `network serves ${id}`);
+for (const id of ['network.routes.read', 'network.routes.use', 'network.routes.manage']) assert.ok(!network.capabilities.includes(id), `network does not serve ${id} yet`);
 for (const e of ['network.route.changed', 'network.route.refused']) assert.ok(network.eventsProduced.includes(e), `network produces ${e}`);
 
 // A caller sees a location as id, kind, label, region and state: never its node (the address and the person behind
 // a community location stay hidden). Only the admin's location record carries node_id.
 const route = c.schema('network.route@1');
-assert.ok(!('node_id' in route.properties.pool.items.properties), 'a route\'s pool never names a node');
-assert.equal(route.properties.pool.items.additionalProperties, false);
+assert.ok(!('node_id' in route.properties.locations.items.properties), 'a route\'s locations never name a node');
+assert.equal(route.properties.locations.items.additionalProperties, false);
 const open = c.schema('network.route-open-result@1');
 assert.ok(!('node_id' in open.properties.location.properties), 'an open answer never names a node');
 assert.equal(open.properties.location.additionalProperties, false);
@@ -84,9 +88,13 @@ assert.ok('node_id' in c.schema('network.route-location@1').properties, 'the adm
 const loc = { id: 'ov-node-01', kind: 'node', label: 'official', region: 'eu-central' };
 const cred = 'A'.repeat(43);
 const ses = 'ses_01JFZ8Q7S9W2XK3M4N5P6R7T8V';
-ok('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', location: loc, session_id: ses, credential: cred, expires_at: '2026-12-22T18:05:00Z' }, 'a location answer');
-no('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', location: loc, session_id: ses, credential: 'short', expires_at: '2026-12-22T18:05:00Z' }, 'a short credential');
-no('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', location: loc, session_id: ses, credential: cred }, 'a credential without an expiry');
+const relay = 'wss://n-01.openvibe.link/__ov_egress';
+ok('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', location: loc, session_id: ses, credential: cred, relay_url: relay, expires_at: '2026-12-22T18:05:00Z' }, 'a location answer');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', location: loc, session_id: ses, credential: 'short', relay_url: relay, expires_at: '2026-12-22T18:05:00Z' }, 'a short credential');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', location: loc, session_id: ses, credential: cred, relay_url: relay }, 'a credential without an expiry');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', location: loc, session_id: ses, credential: cred, expires_at: '2026-12-22T18:05:00Z' }, 'a credential without the relay it is for');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', location: { ...loc, id: 'direct', kind: 'direct' }, session_id: ses, credential: cred, relay_url: relay, expires_at: '2026-12-22T18:05:00Z' }, 'direct never comes with a credential');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct', retry_after: 5 }, 'direct does not wait');
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait', session_id: ses, retry_after: 5 }, 'wait carries no session');
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait' }, 'wait says when to ask again');
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'retry-elsewhere' }, 'no mode goes around a refusal');
@@ -100,17 +108,49 @@ no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait', retry_af
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct', relay_url: 'wss://n1.openvibe.link/r' }, 'direct carries no relay');
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait', retry_after: 5, expires_at: '2026-12-22T18:05:00Z' }, 'wait carries no expiry');
 
-// A refusal is an answer: the health report names it, the route carries the pause, and the event says it.
-ok('network.route-health-request@1', { location: 'ov-node-01', outcome: 'refused', status: 401 }, 'a 401');
-ok('network.route-health-request@1', { location: 'ov-node-01', outcome: 'refused', code: 'stopped' }, 'a stop');
+// A refusal is an answer, and it says why: the health report names it, the route carries the pause, the event says it.
+ok('network.route-health-request@1', { location: 'ov-node-01', state: 'refused', connect_ms: 90, detail: 'the other side answered 401', status: 401 }, 'a 401');
+ok('network.route-health-request@1', { location: 'ov-node-01', state: 'refused', detail: 'stop', code: 'stopped' }, 'a stop');
+no('network.route-health-request@1', { location: 'ov-node-01', state: 'refused', status: 401 }, 'a refusal without why');
+no('network.route-health-request@1', { location: 'ov-node-01', state: 'refused', detail: '' }, 'an empty why');
+no('network.route-health-request@1', { location: 'ov-node-01', state: 'slow', code: 'banned' }, 'a ban is only a refusal');
 assert.deepEqual(route.properties.paused.properties.code.enum, ['refused', 'banned', 'stopped', 'admin']);
-assert.deepEqual(c.schema('network.route-health-request@1').properties.outcome.enum, ['ok', 'slow', 'failed', 'refused']);
+assert.deepEqual(route.properties.paused.required, ['code', 'reason', 'at'], 'a pause says why');
+assert.ok(c.schema('network.route.refused@1').required.includes('reason'), 'the refused event says why');
+assert.deepEqual(c.schema('network.route-health-request@1').properties.state.enum, ['ok', 'slow', 'down', 'refused']);
+assert.deepEqual(route.properties.locations.items.properties.state.enum, ['ok', 'slow', 'down', 'refused'], 'a report and the state it sets use the same words');
+
+// What openvibe-sdk/routes (SDK #426, src/routes.js) sends and reads, object for object.
+// It reads GET /api/v1/routes/:name as { route } and uses route.enabled, paused, allow, strategy, roll_minutes,
+// when_none and locations[] { id, label, region, drain, weight }.
+assert.equal(cap('network.routes.read').routeSchemas['GET /api/v1/routes/:name'].outputSchema, 'network.route-result@1', 'one route answers { route }');
+const sdkRoute = { name: 'relay.robotstreamer', title: 'RobotStreamer relay', project: null, allow: [{ host: '*.robotstreamer.com', ports: [443] }],
+    kind: 'tunnel', strategy: 'rolling', roll_minutes: 30, when_none: 'direct', official_only: false, enabled: true, paused: null, revision: 7,
+    locations: [{ id: 'direct', kind: 'direct', label: 'official', region: 'eu-central', state: 'ok' },
+        { id: 'ov-node-01', kind: 'node', label: 'official', region: 'eu-central', weight: 2, drain: true, state: 'down', breaker_until: '2026-12-22T18:02:00Z', connect_ms: null }] };
+ok('network.route-result@1', { route: sdkRoute }, 'the route the SDK reads');
+for (const k of ['id', 'label', 'region', 'drain', 'weight']) assert.ok(k in route.properties.locations.items.properties, `a location carries ${k}, which the SDK reads`);
+no('network.route@1', { ...sdkRoute, strategy: 'failover' }, 'roll_minutes only with rolling');
+no('network.route@1', (({ revision, ...x }) => x)(sdkRoute), 'every route has its revision');
+// POST /open: { location, host, port } for a location the SDK chose (never direct, which needs no credential).
+ok('network.route-open-request@1', { location: 'ov-node-01', host: 'chat.robotstreamer.com', port: 443 }, 'the SDK\'s open');
+no('network.route-open-request@1', { location: 'direct', host: 'chat.robotstreamer.com', port: 443 }, 'no credential for direct');
+// POST /health: { location, state, connect_ms, detail } as report() builds it.
+for (const [state, connect_ms, detail] of [['ok', 84, null], ['slow', 2500, null], ['down', null, 'connect ETIMEDOUT'], ['refused', 84, 'the other side answered 429']]) {
+    ok('network.route-health-request@1', { location: 'ov-node-01', state, connect_ms, detail }, `the SDK's ${state} report`);
+}
+// The events it handles: route.changed by name (with the revision), route.refused by name with a reason.
+ok('network.route.changed@1', { name: 'relay.robotstreamer', change: 'paused', revision: 8, at: '2026-12-22T18:00:00Z' }, 'changed');
+ok('network.route.refused@1', { name: 'relay.robotstreamer', location: 'ov-node-01', code: 'banned', reason: 'banned from chat', at: '2026-12-22T18:00:00Z' }, 'refused');
 
 // Only hosts, never addresses; ports 1 to 65535; a new route starts off.
 no('network.route-open-request@1', { host: '192.168.1.1', port: 443 }, 'an address is not a host');
 no('network.route-open-request@1', { host: 'localhost', port: 443 }, 'localhost is not a public host');
 no('network.route-open-request@1', { host: 'twitch.tv', port: 70000 }, 'a port past 65535');
 assert.equal(c.schema('network.route-manage-request@1').properties.enabled.default, false, 'a new route starts off');
+assert.equal(c.schema('network.route-manage-request@1').properties.official_only.default, false, 'official_only is a switch that starts off');
+assert.equal(c.schema('network.route-location@1').properties.enabled.default, false, 'a new location starts off');
+assert.equal(c.schema('network.route-location@1').properties.drain.default, false, 'drain starts off');
 for (const s of ['failover', 'rolling', 'nearest', 'sticky', 'spread']) {
     assert.ok(route.properties.strategy.enum.includes(s), `the ${s} strategy`);
 }

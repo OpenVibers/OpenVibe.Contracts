@@ -135,10 +135,7 @@
     "network.link.access.request",
     "network.agents.register",
     "network.agents.relay",
-    "network.layout.read",
-    "network.routes.manage",
-    "network.routes.read",
-    "network.routes.use"
+    "network.layout.read"
   ],
   "eventsProduced": [
     "network.account.deleted",

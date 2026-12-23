@@ -1,1 +1,0 @@
-{"name":"chat.twitch","title":"Twitch chat","project":null,"allow":[{"host":"twitch.tv","ports":[443]}],"kind":"tunnel","strategy":"failover","when_none":"direct","enabled":true,"pool":[{"location":"home-pc","kind":"node","label":"community","region":"us-east","state":"ok","node_id":"lnk_01JFZ8Q7S9W2XK3M4N5P6R7T8V"}]}

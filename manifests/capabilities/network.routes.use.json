@@ -2,10 +2,10 @@
   "id": "network.routes.use",
   "version": "1.0",
   "owner": "network",
-  "status": "active",
+  "status": "planned",
   "visibility": "public",
   "sensitive": true,
-  "description": "Open connections on a route and report how they went (plan routes 12-22). open picks a healthy location by the route's strategy and answers a short credential that Network keeps only as a hash; only the route's hosts and ports, only within its caps, and a route that carries signed-in traffic uses official locations only. health reports one connection's outcome: failures open a location's breaker, and a refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route, never moves it to another location. A developer project's app uses its own project's routes only.",
+  "description": "PLANNED (plan routes 12-22; Network serves it from piece R2). Open connections on a route and report how they went. open gives a short credential for the location the caller chose (openvibe-sdk/routes orders them itself), or picks a healthy location by the route's strategy; Network keeps the credential only as a hash; only the route's hosts and ports, only within its caps, and a route that carries signed-in traffic uses official locations only. health reports a location's state: down opens a location's breaker, and a refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route, never moves it to another location. A pause raises the route's revision and sends network.route.changed too. A developer project's app uses its own project's routes only.",
   "permissions": [
     "routes:open",
     "routes:report"
@@ -15,7 +15,8 @@
   ],
   "quotaClass": "network-write",
   "events": [
-    "network.route.refused"
+    "network.route.refused",
+    "network.route.changed"
   ],
   "implementedBy": [
     "POST /api/v1/routes/:name/open",

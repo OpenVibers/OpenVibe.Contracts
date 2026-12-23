@@ -1,1 +1,1 @@
-{"title":"RobotStreamer relay","project":null,"allow":[{"host":"*.robotstreamer.com","ports":[443]}],"kind":"tunnel","strategy":"failover","when_none":"direct","signed_in":true,"caps":{"connections":50},"enabled":false,"pool":[{"location":"direct"},{"location":"ov-node-01","weight":2}]}
+{"title":"RobotStreamer relay","project":null,"allow":[{"host":"*.robotstreamer.com","ports":[443]}],"kind":"tunnel","strategy":"failover","when_none":"direct","caps":{"connections":50},"enabled":false,"locations":[{"id":"direct"},{"id":"ov-node-01","weight":2}],"official_only":true}
