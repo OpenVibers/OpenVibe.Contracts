@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-location-record.v1.json",
+  "title": "NetworkRouteLocationRecord",
+  "description": "network.route-location-record@1 (plan routes 12-22, R1; planned, nothing serves it yet): a location as Network answers it to an admin (GET /api/v1/admin/route-locations, and the answer to PUT and DELETE /api/v1/admin/route-locations/:id, capability network.routes.manage). It is network.route-location@1 with its revision always present, so the admin who reads it can send that revision back in the next PUT (a stale one is 412 revision.conflict); only a create leaves the revision out.",
+  "type": "object",
+  "allOf": [{ "$ref": "route-location.v1.json" }],
+  "required": ["revision"]
+}

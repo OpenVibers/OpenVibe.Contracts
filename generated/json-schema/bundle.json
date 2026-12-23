@@ -79047,6 +79047,1181 @@
         }
       }
     },
+    "network.route": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route.v1.json",
+        "title": "NetworkRoute",
+        "description": "network.route@1 (plan routes 12-22, R1; planned, nothing serves it yet): what one kind of outgoing connection is for (relay.robotstreamer, chat.twitch), the hosts and ports it may reach, and an ordered list of locations it may leave from. A route belongs to a developer project (prj_…) or, when project is null, to OpenVibe's own services. A refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route: paused is set, says why, and no location is tried to get around it until an admin resumes it. Failover is only for locations that broke. Each change raises revision and sends network.route.changed.",
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "project",
+          "allow",
+          "kind",
+          "strategy",
+          "when_none",
+          "enabled",
+          "locations",
+          "revision"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64,
+            "description": "The route's name, for example relay.robotstreamer."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Plain words for the admin panel."
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The developer project whose apps may use the route; null for OpenVibe's own services."
+          },
+          "allow": {
+            "$ref": "#/$defs/allow"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tunnel",
+              "connector"
+            ],
+            "description": "tunnel: the site keeps the connection and the location only carries it (TCP, TLS end to end). connector: a worker at the location holds it and hands events and media to OpenVibe."
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "failover",
+              "rolling",
+              "nearest",
+              "sticky",
+              "spread"
+            ],
+            "description": "failover: in order. rolling: move on a schedule, the new connection up before the old one closes. nearest: lowest connect time. sticky: the same location for one key. spread: by weight."
+          },
+          "roll_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "How often a rolling route moves on (the SDK uses 30 when absent). Only with strategy rolling."
+          },
+          "when_none": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "wait"
+            ],
+            "description": "What happens when no location is healthy: connect from the site's own server, or wait."
+          },
+          "official_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "The route carries signed-in traffic (tokens, stream keys), so only official locations and direct are used."
+          },
+          "caps": {
+            "$ref": "route-caps.v1.json"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Off: open answers 403 route.disabled. A new route starts off."
+          },
+          "paused": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "code",
+              "reason",
+              "at"
+            ],
+            "additionalProperties": false,
+            "description": "Set when the other side refused or an admin paused the route. Null or absent while the route runs.",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "refused",
+                  "banned",
+                  "stopped",
+                  "admin"
+                ]
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 100,
+                "maximum": 599,
+                "description": "The HTTP status the other side answered, when there was one."
+              },
+              "location": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                "description": "Where the refusal was seen."
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "locations": {
+            "type": "array",
+            "maxItems": 32,
+            "description": "The locations in order, each with its state on this route. A caller sees a location only as these fields: never its node, its address or the person behind it. direct is one location: its id and its kind are both direct or neither is (openvibe-sdk/routes knows it by id, Network by kind), and it is official.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "label",
+                "region",
+                "state"
+              ],
+              "additionalProperties": false,
+              "if": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "id": {
+                        "const": "direct"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "direct"
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "id": {
+                    "const": "direct"
+                  },
+                  "kind": {
+                    "const": "direct"
+                  },
+                  "label": {
+                    "const": "official"
+                  }
+                },
+                "not": {
+                  "required": [
+                    "node_id"
+                  ]
+                }
+              },
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "node",
+                    "hosted",
+                    "direct"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "enum": [
+                    "official",
+                    "community",
+                    "yours"
+                  ]
+                },
+                "region": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,31}$"
+                },
+                "weight": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000,
+                  "description": "For spread."
+                },
+                "drain": {
+                  "type": "boolean",
+                  "description": "Finish what is open and take nothing new."
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "slow",
+                    "down",
+                    "refused"
+                  ],
+                  "description": "From health reports: three failures in 10 minutes open the breaker for 1 minute, then 2, 4, up to 30."
+                },
+                "breaker_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "connect_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Raised on every change; network.route.changed carries it, so a cache knows it is behind."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "if": {
+          "required": [
+            "roll_minutes"
+          ]
+        },
+        "then": {
+          "properties": {
+            "strategy": {
+              "const": "rolling"
+            }
+          }
+        },
+        "$defs": {
+          "allow": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "description": "Only these hosts and ports. Public addresses only, resolved and checked at the location.",
+            "items": {
+              "type": "object",
+              "required": [
+                "host",
+                "ports"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "maxLength": 253,
+                  "pattern": "^(?:\\*\\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+                  "description": "A host, or *. and a domain for every host below it. Never an address."
+                },
+                "ports": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  }
+                }
+              }
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Why, in plain words: what the other side said or what the admin wrote, never a token or a key."
+          }
+        }
+      }
+    },
+    "network.route-caps": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-caps.v1.json",
+        "title": "NetworkRouteCaps",
+        "description": "network.route-caps@1 (plan routes 12-22, R1; planned, nothing serves it yet): the limits of a route or of a location. A field that is absent has no limit. A connection over a cap is refused with 429 route.cap_reached; nothing moves to another location to get around a cap.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "connections": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "How many credentials may be open at once."
+          },
+          "bytes_per_month": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000000,
+            "description": "Bytes carried in one calendar month (UTC)."
+          }
+        }
+      }
+    },
+    "network.route-location": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-location.v1.json",
+        "title": "NetworkRouteLocation",
+        "description": "network.route-location@1 (plan routes 12-22, R1; planned, nothing serves it yet): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on: its id and its kind are both direct or neither is, it is official and no node carries it). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.",
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "region"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "anyOf": [
+            {
+              "properties": {
+                "id": {
+                  "const": "direct"
+                }
+              }
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "direct"
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "properties": {
+            "id": {
+              "const": "direct"
+            },
+            "kind": {
+              "const": "direct"
+            },
+            "label": {
+              "const": "official"
+            }
+          },
+          "not": {
+            "required": [
+              "node_id"
+            ]
+          }
+        },
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "description": "The location's own short name, for example ov-node-01 or direct."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "node",
+              "hosted",
+              "direct"
+            ],
+            "description": "node: a paired machine carries the connection. hosted: a location OpenVibe rents. direct: the site's own server, no other address."
+          },
+          "node_id": {
+            "type": "string",
+            "pattern": "^lnk_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The node principal that carries a node location (admin view only). A revoked node carries nothing."
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "official",
+              "community",
+              "yours"
+            ],
+            "description": "official: run by OpenVibe; only these carry signed-in traffic (tokens, stream keys). community: someone else's machine that its owner opened. yours: the caller's own."
+          },
+          "region": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,31}$",
+            "description": "Where it is, roughly, for example eu-central."
+          },
+          "ports": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 32,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "description": "The ports this location permits (admin view). Absent: the ports of each route that uses it."
+          },
+          "caps": {
+            "$ref": "route-caps.v1.json"
+          },
+          "drain": {
+            "type": "boolean",
+            "description": "Finish what is open and take nothing new.",
+            "default": false
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Off: the location takes nothing and every route skips it. A new location starts off; a community location stays off until its owner switches it on.",
+            "default": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location. Every answer carries it (network.route-location-record@1)."
+          }
+        }
+      }
+    },
+    "network.route-location-record": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-location-record.v1.json",
+        "title": "NetworkRouteLocationRecord",
+        "description": "network.route-location-record@1 (plan routes 12-22, R1; planned, nothing serves it yet): a location as Network answers it to an admin (GET /api/v1/admin/route-locations, and the answer to PUT and DELETE /api/v1/admin/route-locations/:id, capability network.routes.manage). It is network.route-location@1 with its revision always present, so the admin who reads it can send that revision back in the next PUT (a stale one is 412 revision.conflict); only a create leaves the revision out.",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "route-location.v1.json"
+          }
+        ],
+        "required": [
+          "revision"
+        ]
+      }
+    },
+    "network.route-location-list-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-location-list-result.v1.json",
+        "title": "NetworkRouteLocationListResult",
+        "description": "network.route-location-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/admin/route-locations (capability network.routes.manage). Every location in the admin view (network.route-location-record@1, node included), each with the revision a PUT must name. Never answered to a caller of network.routes.read or network.routes.use.",
+        "type": "object",
+        "required": [
+          "locations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "route-location-record.v1.json"
+            }
+          }
+        }
+      }
+    },
+    "network.route-list-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-list-result.v1.json",
+        "title": "NetworkRouteListResult",
+        "description": "network.route-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/routes and GET /api/v1/routes/:name (capability network.routes.read). The routes the caller may use: its own project's, or OpenVibe's own for a first-party service. Locations appear as id, kind, label, region and state only.",
+        "type": "object",
+        "required": [
+          "routes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "route.v1.json"
+            }
+          }
+        }
+      }
+    },
+    "network.route-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-result.v1.json",
+        "title": "NetworkRouteResult",
+        "description": "network.route-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/routes/:name (capability network.routes.read), the one route openvibe-sdk/routes reads before it connects. 404 when the caller's project has no route by that name.",
+        "type": "object",
+        "required": [
+          "route"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "$ref": "route.v1.json"
+          }
+        }
+      }
+    },
+    "network.route-open-request": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-open-request.v1.json",
+        "title": "NetworkRouteOpenRequest",
+        "description": "network.route-open-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/open (capability network.routes.use). Ask for a short credential for one connection on a route. With location, the caller (openvibe-sdk/routes) has ordered the route's locations itself: Network answers for that location only, or a problem answer, and never picks another. Without it, Network picks a healthy location by the route's strategy (network.route-open-result@1).",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "description": "The location the caller chose. Not direct: direct needs no credential.",
+            "not": {
+              "const": "direct"
+            }
+          },
+          "host": {
+            "type": "string",
+            "maxLength": 253,
+            "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+            "description": "Where the connection goes. Refused with 403 route.host_not_allowed unless the route lists it."
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "For sticky: the same key gets the same location while it is healthy."
+          },
+          "avoid": {
+            "type": "array",
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+            },
+            "description": "Locations the caller just saw break (a roll or a failover). Never used to get around a refusal: a refusal pauses the route."
+          }
+        },
+        "required": [
+          "host",
+          "port"
+        ]
+      }
+    },
+    "network.route-open-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-open-result.v1.json",
+        "title": "NetworkRouteOpenResult",
+        "description": "network.route-open-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to POST /api/v1/routes/:name/open. mode location: connect through the location at relay_url with session_id and credential; the location is never direct; the credential is random, shown once, stored only as a hash, valid until expires_at and rechecked each time the location opens a connection. mode direct: no location is healthy and the route says direct, so connect from the site's own server; a direct answer names only the direct location, a wait answer none, and neither a relay, session, credential or expiry. mode wait: no location is healthy and the route says wait; ask again after retry_after seconds. A paused or disabled route, a reached cap or a host the route does not list is a problem answer (403 or 429), never one of these.",
+        "type": "object",
+        "required": [
+          "route",
+          "mode"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "location",
+              "direct",
+              "wait"
+            ]
+          },
+          "location": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "label",
+              "region"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "id": {
+                      "const": "direct"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "direct"
+                    }
+                  }
+                }
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "direct"
+                },
+                "kind": {
+                  "const": "direct"
+                },
+                "label": {
+                  "const": "official"
+                }
+              },
+              "not": {
+                "required": [
+                  "node_id"
+                ]
+              }
+            },
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "node",
+                  "hosted",
+                  "direct"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "enum": [
+                  "official",
+                  "community",
+                  "yours"
+                ]
+              },
+              "region": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,31}$"
+              }
+            }
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "credential": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "256 random bits, base64url. Shown once; Network keeps only its SHA-256."
+          },
+          "relay_url": {
+            "type": "string",
+            "pattern": "^wss://[a-z0-9-]+\\.openvibe\\.link/"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "retry_after": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "location"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "location",
+                "session_id",
+                "credential",
+                "relay_url",
+                "expires_at"
+              ],
+              "not": {
+                "required": [
+                  "retry_after"
+                ]
+              },
+              "properties": {
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "not": {
+                        "const": "direct"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "direct",
+                    "wait"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "credential"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "session_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "relay_url"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "expires_at"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "direct"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "direct"
+                    }
+                  }
+                }
+              },
+              "not": {
+                "required": [
+                  "retry_after"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "wait"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "retry_after"
+              ],
+              "not": {
+                "required": [
+                  "location"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "network.route-health-request": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-health-request.v1.json",
+        "title": "NetworkRouteHealthRequest",
+        "description": "network.route-health-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/health (capability network.routes.use), what openvibe-sdk/routes sends when a location's state on the route changes. state refused (the other side answered 401, 403 or 429, banned or said stop) pauses the whole route at once and must say why in detail; a report whose status is 401, 403 or 429 is always refused, never down or slow, so no location is tried to get around it; down counts toward the location's breaker (three in 10 minutes open it for 1 minute, then 2, 4, up to 30).",
+        "type": "object",
+        "required": [
+          "location",
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "slow",
+              "down",
+              "refused"
+            ]
+          },
+          "connect_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 600000,
+            "description": "The last connect time; null before any connection got through."
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "What went wrong, in the other side's words where it said any; never a token or a key."
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599,
+            "description": "The HTTP status the other side answered, when there was one."
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "refused",
+              "banned",
+              "stopped"
+            ],
+            "description": "Only with state refused: a plain refusal, a ban, or a stop from the other side."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "refused"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "detail"
+              ],
+              "properties": {
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    401,
+                    403,
+                    429
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "state": {
+                  "const": "refused"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "network.route-health-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-health-result.v1.json",
+        "title": "NetworkRouteHealthResult",
+        "description": "network.route-health-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to a health report. The location's state on the route after it, and whether the route is paused. A refused state always comes with paused true: a refusal pauses the whole route, it is never a failed location to go around.",
+        "type": "object",
+        "required": [
+          "route",
+          "location",
+          "state",
+          "paused"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "location": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "slow",
+              "down",
+              "refused"
+            ]
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "breaker_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "if": {
+          "properties": {
+            "state": {
+              "const": "refused"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "paused": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "network.route-manage-request": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-manage-request.v1.json",
+        "title": "NetworkRouteManageRequest",
+        "description": "network.route-manage-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. locations names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. pause sets paused { code: admin, reason } in the admin's words and sends network.route.changed (change paused). resume: true clears a pause after the admin has looked at the refusal: it names expected_revision, the revision the admin read, so a refusal that came after it is never cleared unseen. expected_revision: a stale one is 412 revision.conflict and nothing changes; an existing route changed without it is 428 revision.expected_required; absent only to create a route.",
+        "type": "object",
+        "required": [
+          "title",
+          "allow",
+          "kind",
+          "locations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "allow": {
+            "$ref": "route.v1.json#/$defs/allow"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tunnel",
+              "connector"
+            ]
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "failover",
+              "rolling",
+              "nearest",
+              "sticky",
+              "spread"
+            ],
+            "default": "failover"
+          },
+          "roll_minutes": {
+            "$ref": "route.v1.json#/properties/roll_minutes"
+          },
+          "when_none": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "wait"
+            ],
+            "default": "direct"
+          },
+          "official_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only official locations and direct carry it (signed-in traffic)."
+          },
+          "caps": {
+            "$ref": "route-caps.v1.json"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "A new route starts off."
+          },
+          "resume": {
+            "type": "boolean"
+          },
+          "pause": {
+            "$ref": "route.v1.json#/$defs/reason"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "locations": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+                },
+                "weight": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              }
+            }
+          }
+        },
+        "if": {
+          "required": [
+            "roll_minutes"
+          ]
+        },
+        "then": {
+          "required": [
+            "strategy"
+          ],
+          "properties": {
+            "strategy": {
+              "const": "rolling"
+            }
+          }
+        },
+        "dependentSchemas": {
+          "resume": {
+            "type": "object",
+            "if": {
+              "properties": {
+                "resume": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "expected_revision"
+              ],
+              "not": {
+                "required": [
+                  "pause"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "network.machine-pairing": {
       "version": "1.0.0",
       "owner": "network",
@@ -79199,6 +80374,109 @@
             "type": "string",
             "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
             "description": "The person the machine belongs to."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "network.route.changed": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/network.route.changed.v1.json",
+        "title": "NetworkRouteChangedPayload",
+        "description": "network.route.changed v1 (plan routes 12-22, R1; planned, nothing sends it yet): a route or its locations changed, so every site reads it again within seconds, with no deploy. Carries the name and the new revision only: readers fetch GET /api/v1/routes/:name. Envelope: subject { type: route, id: <name> }, visibility internal, actor service:network.",
+        "type": "object",
+        "required": [
+          "name",
+          "change",
+          "revision",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "created",
+              "updated",
+              "deleted",
+              "paused",
+              "resumed",
+              "location"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The route's revision after the change; a cache at this revision or above is current."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "network.route.refused": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/network.route.refused.v1.json",
+        "title": "NetworkRouteRefusedPayload",
+        "description": "network.route.refused v1 (plan routes 12-22, R1; planned, nothing sends it yet): the other side refused a connection (401, 403, 429, a ban or a stop), so the whole route is paused, and reason says why, until an admin resumes it. No location is tried to get around it. Envelope: subject { type: route, id: <name> }, visibility internal, actor service:network.",
+        "type": "object",
+        "required": [
+          "name",
+          "location",
+          "code",
+          "reason",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "location": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "refused",
+              "banned",
+              "stopped"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Why, in plain words: what the other side said, never a token or a key."
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 100,
+            "maximum": 599
           },
           "at": {
             "type": "string",
