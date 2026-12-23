@@ -26,8 +26,8 @@
     },
     "what": {
       "type": "string",
-      "maxLength": 280,
-      "description": "What happened, in plain words. May be empty when who says it all."
+      "maxLength": 2000,
+      "description": "What happened, in plain words. May be empty when who says it all. Up to 2000 characters: Chat keeps a step's summary at that length and its owner may show up to 1320 of it."
     },
     "count": {
       "type": "integer",
@@ -36,10 +36,10 @@
       "default": 1,
       "description": "How many times in a row it happened; the feed shows ×N above 1 and counts up when it grows."
     },
-    "detail": {
+    "arg": {
       "type": "string",
-      "maxLength": 200,
-      "description": "A short extra word beside what, such as a tool call's argument preview."
+      "maxLength": 2000,
+      "description": "An extra word beside what, such as a tool call's argument preview; empty when there is none. Chat's vibe-coding rows always carry it (feed-view.js entryOf) and draw it as code."
     },
     "icon": {
       "type": "string",

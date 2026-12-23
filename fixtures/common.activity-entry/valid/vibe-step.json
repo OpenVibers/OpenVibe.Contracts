@@ -3,6 +3,6 @@
   "at": "2026-12-22T21:05:02.418Z",
   "who": "read_file",
   "what": "Read the page's layout",
-  "detail": "public/js/app.js",
+  "arg": "public/js/app.js",
   "count": 1
 }

@@ -332582,7 +332582,7 @@ export interface ActivityEntry {
    */
   who: string;
   /**
-   * What happened, in plain words. May be empty when who says it all.
+   * What happened, in plain words. May be empty when who says it all. Up to 2000 characters: Chat keeps a step's summary at that length and its owner may show up to 1320 of it.
    */
   what: string;
   /**
@@ -332590,9 +332590,9 @@ export interface ActivityEntry {
    */
   count?: number;
   /**
-   * A short extra word beside what, such as a tool call's argument preview.
+   * An extra word beside what, such as a tool call's argument preview; empty when there is none. Chat's vibe-coding rows always carry it (feed-view.js entryOf) and draw it as code.
    */
-  detail?: string;
+  arg?: string;
   /**
    * A data-ov-icon name drawn before what.
    */
