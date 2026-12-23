@@ -65,6 +65,7 @@ sub(path.join(ROOT, 'test/streaming-contracts.test.js'));
 sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
 sub(path.join(ROOT, 'test/chat-event-retired-frames.test.js'));
+sub(path.join(ROOT, 'test/routes.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
 const files = [];

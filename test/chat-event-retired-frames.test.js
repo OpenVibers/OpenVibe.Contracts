@@ -50,7 +50,7 @@ for (const t of RETIRED) assert.ok(!schema.properties.frame.properties.type.enum
 const cap = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifests/capabilities/chat.event.publish.json'), 'utf8'));
 assert.doesNotMatch(cap.description, /call invites|one person/, 'the capability no longer promises call invites to one person');
 const corrected = JSON.parse(fs.readFileSync(path.join(ROOT, 'compatibility/corrections.json'), 'utf8')).corrections;
-assert.ok(corrected.some(c => c.id === 'chat.event-request' && c.base === 'v0.490.0'), 'the narrowing is a recorded correction');
+assert.ok(corrected.some(c => c.id === 'chat.event-request' && c.base === 'v0.491.0'), 'the narrowing is a recorded correction against the newest release');
 n += RETIRED.length + 3;
 
 console.log(`chat event retired frames: ${n} checks passed`);

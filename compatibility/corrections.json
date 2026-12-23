@@ -99,9 +99,9 @@
     },
     {
       "id": "chat.event-request",
-      "base": "v0.490.0",
-      "fixedIn": "0.491.0",
-      "reason": "chat.event-request@1 up to 0.490.0 still listed the frame types voice-channels, vibe-coding, vc-call-invite and vc-call-response and the user target. Chat's POST /internal/chat/events, the only reader of this request, refuses every one of them with 400 (server/chat/internal-ingress.js FRAMES and TARGETS, Chat origin/main bfb8e91): Chat's own call server pushes the call frames and Chat's feeds send the vibe-coding steps. Live, the only producer, no longer sends any of them (Live origin/main b6d4486 has no vc-call or user-target event call). The schema accepted what the route refuses, so it is corrected in place to the route: the four frame types, their field rules, the user target and its target rules leave; every frame Chat accepts is unchanged."
+      "base": "v0.491.0",
+      "fixedIn": "0.492.0",
+      "reason": "chat.event-request@1 up to 0.491.0 still listed the frame types voice-channels, vibe-coding, vc-call-invite and vc-call-response and the user target. Chat's POST /internal/chat/events, the only reader of this request, refuses every one of them with 400 (server/chat/internal-ingress.js FRAMES and TARGETS, Chat origin/main bfb8e91): Chat's own call server pushes the call frames and Chat's feeds send the vibe-coding steps. Live, the only producer, no longer sends any of them (Live origin/main b6d4486 has no vc-call or user-target event call). The schema accepted what the route refuses, so it is corrected in place to the route: the four frame types, their field rules, the user target and its target rules leave; every frame Chat accepts is unchanged."
     }
   ]
 }
