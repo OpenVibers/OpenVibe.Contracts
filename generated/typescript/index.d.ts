@@ -306047,7 +306047,7 @@ export interface AiKnowCard {
          */
         ai_read: boolean;
         /**
-         * AI may propose a new revision; it lands unreviewed.
+         * AI may propose a new revision; it lands unreviewed. `knowCard.compare` reports an AI revision of a card that does not allow it, or one that moves the boundary, as a conflict for the owner, never a replacement.
          */
         ai_write: boolean;
       }
@@ -306069,7 +306069,7 @@ export interface AiKnowCard {
      */
     origin: "imported" | "tool" | "person" | "ai";
     /**
-     * The adapter, tool or service it came from (chatgpt, claude-code, cursor, know, …), as in ai.memory-export@1.
+     * Never an email or an account id (no @, no part starting with usr_, gst_, agt_, app_ or mod_, in any case). The adapter, tool or service it came from (chatgpt, claude-code, cursor, know, …), as in ai.memory-export@1.
      */
     source: string;
     /**
@@ -306077,7 +306077,7 @@ export interface AiKnowCard {
      */
     source_ref?: {
       /**
-       * The file path relative to the root the owner chose to scan. Never absolute, never a home folder, never above the root.
+       * The file path relative to the root the owner chose to scan. Never absolute (nor a file:// or other URL), never a home folder (nor $HOME, %USERPROFILE% or any other variable a reader would expand), never above the root.
        */
       path?: string;
       heading?: string;
@@ -306092,7 +306092,7 @@ export interface AiKnowCard {
        */
       by: "person" | "ai" | "tool";
       /**
-       * The tool that wrote it (openvibe.ai, cursor, …).
+       * The tool that wrote it (openvibe.ai, cursor, …). Never an email or an account id, as for source.
        */
       tool: string;
       at: string;

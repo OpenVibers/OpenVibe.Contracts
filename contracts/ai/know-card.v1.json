@@ -132,7 +132,7 @@
             },
             "ai_write": {
               "type": "boolean",
-              "description": "AI may propose a new revision; it lands unreviewed."
+              "description": "AI may propose a new revision; it lands unreviewed. `knowCard.compare` reports an AI revision of a card that does not allow it, or one that moves the boundary, as a conflict for the owner, never a replacement."
             }
           }
         },
@@ -184,7 +184,8 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 100,
-          "description": "The adapter, tool or service it came from (chatgpt, claude-code, cursor, know, …), as in ai.memory-export@1."
+          "pattern": "^(?![\\s\\S]*@)(?!(?:[\\s\\S]*[^A-Za-z0-9])?(?:[Uu][Ss][Rr]|[Gg][Ss][Tt]|[Aa][Gg][Tt]|[Aa][Pp][Pp]|[Mm][Oo][Dd])_)",
+          "description": "Never an email or an account id (no @, no part starting with usr_, gst_, agt_, app_ or mod_, in any case). The adapter, tool or service it came from (chatgpt, claude-code, cursor, know, …), as in ai.memory-export@1."
         },
         "source_ref": {
           "type": "object",
@@ -194,8 +195,8 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^(?![/\\\\~])(?![A-Za-z]:)(?!(.*[/\\\\])?\\.\\.([/\\\\]|$)).+$",
-              "description": "The file path relative to the root the owner chose to scan. Never absolute, never a home folder, never above the root."
+              "pattern": "^(?![/\\\\~$])(?![A-Za-z]:)(?![A-Za-z][A-Za-z0-9+.-]*:[/\\\\])(?!%[^%/\\\\]*%)(?!(.*[/\\\\])?\\.\\.([/\\\\]|$)).+$",
+              "description": "The file path relative to the root the owner chose to scan. Never absolute (nor a file:// or other URL), never a home folder (nor $HOME, %USERPROFILE% or any other variable a reader would expand), never above the root."
             },
             "heading": {
               "type": "string",
@@ -231,7 +232,8 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 100,
-              "description": "The tool that wrote it (openvibe.ai, cursor, …)."
+              "pattern": "^(?![\\s\\S]*@)(?!(?:[\\s\\S]*[^A-Za-z0-9])?(?:[Uu][Ss][Rr]|[Gg][Ss][Tt]|[Aa][Gg][Tt]|[Aa][Pp][Pp]|[Mm][Oo][Dd])_)",
+              "description": "The tool that wrote it (openvibe.ai, cursor, …). Never an email or an account id, as for source."
             },
             "at": {
               "type": "string",
