@@ -53,6 +53,7 @@ function sub(file, ...args) {
 sub(path.join(ROOT, 'test/compare-comparison.test.js'));
 sub(path.join(ROOT, 'test/ai-creation-catalogue.test.js'));
 sub(path.join(ROOT, 'test/feed-group-item-text.test.js'));
+sub(path.join(ROOT, 'test/notification-upsert-revision.test.js'));
 sub(path.join(ROOT, 'test/account-export-truncated.test.js'));
 sub(path.join(ROOT, 'test/link-brand.test.js'));
 sub(path.join(ROOT, 'test/usernames.test.js'));
@@ -1085,6 +1086,8 @@ sub(path.join(__dirname, 'batching-latency.test.js'));
 sub(path.join(__dirname, 'agent-ui-event.test.js'));
 // The agents' bus message: the envelope and what each type carries.
 sub(path.join(__dirname, 'agent-bus-contracts.test.js'));
+// The agent sheet's Access: routes under actor.agent.manage and display-only access in actor.agent-sheet@1.
+sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
 sub(path.join(__dirname, 'network-consent.test.js'));
 // The cross-site analytics query: metrics by dimensions over a time range (plan-analytics-1219.md, module 7).
 sub(path.join(__dirname, 'analytics-query-contracts.test.js'));

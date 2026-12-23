@@ -3511,7 +3511,7 @@
     },
     {
       "id": "network.notification-push-request",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "schema": "network/notification-push-request.v1.json",
       "visibility": "first-party",
@@ -3520,9 +3520,45 @@
     },
     {
       "id": "network.notification-upsert-request",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "network",
       "schema": "network/notification-upsert-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.notification-upsert-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/notification-upsert-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.notification-mark-read-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/notification-mark-read-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.notification-mark-read-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/notification-mark-read-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.notification-route-error",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/notification-route-error.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"
@@ -11828,7 +11864,7 @@
     },
     {
       "id": "actor.agent-sheet",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "actor",
       "schema": "actor/agent-sheet.v1.json",
       "visibility": "public",

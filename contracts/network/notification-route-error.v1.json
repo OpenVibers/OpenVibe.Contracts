@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/notification-route-error.v1.json",
+  "title": "NetworkNotificationRouteError",
+  "description": "network.notification-route-error@1: the ordinary JSON error bodies (application/json) of the network.notifications.push routes on OpenVibe.Network, which are not RFC 9457 problem details. POST /internal/notifications/push, /push-bulk and /mark-read answer { error } (400 missing recipient or field, 404 'no such person', 500 with the failure's message), and every route answers 503 { error: 'Notification service unavailable' } when the notification service is not running. POST /internal/notifications/upsert and /resolve answer { ok: false, error, detail? }: 400 invalid_request (detail lists the schema errors) or bad_request, or 'user_id or subject is required'; 404 unknown_subject or not_found; 500 internal; 503 contract_unavailable. The token guard in front of every route still answers 401 and 403 as application/problem+json (errors.problem@1).",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": [
+        "error"
+      ],
+      "not": {
+        "required": [
+          "ok"
+        ]
+      },
+      "properties": {
+        "error": {
+          "type": "string",
+          "description": "What went wrong, in words."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "ok",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "description": "invalid_request, bad_request, unknown_subject, not_found, internal, contract_unavailable, or 'user_id or subject is required'."
+        },
+        "detail": {
+          "type": [
+            "string",
+            "array"
+          ],
+          "description": "A message, or for invalid_request up to five schema errors."
+        }
+      }
+    }
+  ]
+}
