@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "seq": 75,
+  "ts": 1759600000000,
+  "type": "command",
+  "id": "op-75",
+  "kind": "input",
+  "value": {
+    "action": "click",
+    "x": 320,
+    "y": 200,
+    "seq": 0,
+    "desk": "desk-research"
+  }
+}

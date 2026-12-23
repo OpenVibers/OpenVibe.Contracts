@@ -402,6 +402,12 @@
                 "maximum": 16384,
                 "description": "the height of the picture y is measured in"
               },
+              "seq": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "description": "1.2.0, on a desk (desk-<name> or private): the frame.seq of the desk picture (the screen kind's answer) that x and y were aimed at, so the Link maps them with that picture's own size and acts only while the desk still shows it. With seq, width and height may be left out; give them when that picture was answered at more than one size. When the desk has shown another picture since (or its run ended), the Link answers nack with the fault code expired and nothing moves: take a new picture (screen) and send the input again, aimed at it and naming its seq. That nack is not result expired (no answer in time), which may already have run and is never repeated blindly. Only for a point (move, click, double_click, right_click, or scroll at x, y), never on the person's own screen (main); a Link before plan item 170 answers no frame, so a caller has no seq to send it. Without seq, input works as before."
+              },
               "dy": {
                 "type": "integer",
                 "minimum": -20,
@@ -425,6 +431,34 @@
                 "type": "string",
                 "pattern": "^(main|private|desk-[a-z0-9][a-z0-9-]{0,23})$",
                 "description": "which display: the person's own screen (main, the default), the machine's first private desk (private) or a named desk (desk-<name>, Link v0.19.0: one per agent task); start the desk first"
+              }
+            },
+            "if": {
+              "required": [
+                "seq"
+              ]
+            },
+            "then": {
+              "required": [
+                "x",
+                "y",
+                "desk"
+              ],
+              "properties": {
+                "action": {
+                  "enum": [
+                    "move",
+                    "click",
+                    "double_click",
+                    "right_click",
+                    "scroll"
+                  ]
+                },
+                "desk": {
+                  "not": {
+                    "const": "main"
+                  }
+                }
               }
             }
           }
