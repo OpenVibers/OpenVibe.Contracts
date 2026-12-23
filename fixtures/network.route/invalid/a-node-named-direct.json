@@ -1,0 +1,1 @@
+{"name":"relay.robotstreamer","title":"RobotStreamer relay","project":null,"allow":[{"host":"robotstreamer.com","ports":[443]}],"kind":"tunnel","strategy":"failover","when_none":"direct","enabled":true,"revision":3,"locations":[{"id":"direct","kind":"node","label":"community","region":"eu-central","state":"ok"}]}
