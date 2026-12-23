@@ -1085,6 +1085,8 @@ sub(path.join(__dirname, 'resources.test.js'));
 // The wait record (plan A2): a wait is a record, not a running loop.
 sub(path.join(__dirname, 'actor-wait.test.js'));
 sub(path.join(__dirname, 'actor-ask.test.js'));
+// actor.assignment@1's effective level (plan 246): a child is capped at its parent's level.
+sub(path.join(__dirname, 'actor-assignment-level.test.js'));
 sub(path.join(__dirname, 'batching-latency.test.js'));
 sub(path.join(__dirname, 'agent-ui-event.test.js'));
 // The agents' bus message: the envelope and what each type carries.
