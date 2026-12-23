@@ -83,6 +83,15 @@ const quote = read('media.sound-quote-result', 'valid', 'plan-4-3-quote');
 ok('media.sound-quote-result', { ...quote, speaker: null, sound: undefined, snapped: { start: 'word', end: 'word+quiet' } });
 refused('media.sound-quote-result', { ...quote, to_ms: 3722140 }, /^\/to_ms$/);
 refused('media.sound-quote-result', { ...quote, words: [] });
+// The moment names the range exactly: a zero-padded one is another string for every consumer that keys on it.
+const quoteSrc = quote.moment.split(':')[0];
+refused('media.sound-quote-result', { ...quote, moment: `${quoteSrc}:0${quote.from_ms}-0${quote.to_ms}` }, /^\/moment$/);
+// A quote's rendered sound (render:true) holds the sound's own rules, as it does answered alone.
+const shortRecipe = withPart({ ...part, to_ms: part.from_ms + 100 });
+ok('media.sound-quote-result', { ...quote, sound: stitched });
+refused('media.sound-quote-result', { ...quote, sound: { ...stitched, recipe: shortRecipe } }, /^\/sound\/recipe\/parts\/0$/, /at least 250 ms/);
+refused('media.sound-quote-result', { ...quote, sound: { ...stitched, moments: [`${stitched.moments[0].split(':')[0]}:500-500`] } }, /^\/sound\/moments\/0$/);
+refused('media.sound-quote-result', { ...quote, sound: { ...stitched, cuts: [...stitched.cuts].reverse() } }, /^\/sound\/cuts\/1\/at_ms$/);
 // Speakers stay anonymous everywhere a speaker appears.
 const analysis = read('media.sound-analysis', 'valid', 'every-kind');
 const turn = analysis.analyses.speakers.turns[0];
