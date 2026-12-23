@@ -12907,6 +12907,24 @@
       "status": "planned"
     },
     {
+      "id": "media.sound-create-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-create-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-live-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-live-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "media.sound.rendered",
       "version": "1.0.0",
       "owner": "media",

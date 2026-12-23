@@ -413994,6 +413994,26 @@ export interface MediaFramesBatchResult {
   budget_ms_used: number;
 }
 
+/** media.sound-create-request@1.0.0 (owner: media) */
+/**
+ * media.sound-create-request@1 (plan audio 1222 §4.2): the body of POST /api/v2/:app/sounds, which makes a sound from a recipe and answers media.sound@1 with status rendering. visibility absent means private, and Media never makes a sound more visible than its least visible source, whatever is asked. contracts.validate also applies every media.sound-recipe@1 rule to recipe. Who may read each source is checked by Media, never here.
+ */
+export interface MediaSoundCreateRequest {
+  title?: string;
+  visibility?: "public" | "unlisted" | "private";
+  recipe: MediaSoundRecipe;
+}
+
+/** media.sound-live-result@1.0.0 (owner: media) */
+/**
+ * media.sound-live-result@1 (plan audio 1222 §4.2): Media's answer to a live cut, a sound made from the last stretch of a broadcast while it is still live. sound is the new sound, usually only its id and status rendering. range is the stretch that was cut, as <med id>:<from>-<to> in the broadcast object's own ms, so it names the same moment as the sound's one part. behind_live_ms is how far range's end sits behind the live edge when the cut was made (0 at the edge), so a player can show it. contracts.validate also checks range is 250 ms to 30 min long, the same bounds as a recipe part, and that the sound's moments, when present, are exactly [range].
+ */
+export interface MediaSoundLiveResult {
+  sound: MediaSound;
+  range: string;
+  behind_live_ms: number;
+}
+
 /** media.sound.rendered@1.0.0 (owner: media) */
 /**
  * media.sound.rendered v1 (plan audio 1222 §4.6): one recipe version of a sound finished rendering in one format, written to the outbox in the transaction that records the render. Ids, state and an ISO time only: never the recipe body, the title, the sources, a URL or an error (the same rule as media.job.*). Read the sound with a token that may hear it. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.
