@@ -59,5 +59,23 @@ refused('media.sound-live-result', { ...live, behind_live_ms: 1.5 }, /^\/behind_
 refused('media.sound-live-result', { ...live, sound: { id: live.sound.id, status: 'deleted' } }, /^\/sound\/status$/);
 refused('media.sound-live-result', { ...live, sound: { ...live.sound, moments: [live.range, live.range] } }, /^\/sound\/moments$/, /exactly \[range\]/);
 refused('media.sound-live-result', { ...live, sound: { ...live.sound, cuts: [{ at_ms: 10, kind: 'join', from: 'med_01JFA6X2Q8M4T7VBN3K9R5WZCD:1' }, { at_ms: 5, kind: 'join', from: 'med_01JFA6X2Q8M4T7VBN3K9R5WZCD:2' }] } }, /^\/sound\/cuts\/1\/at_ms$/);
+// Past 2^53 - 1 a double rounds the ms, so a 249 ms or a 30 min + 1 ms cut measured as 250 ms or 30 min;
+// a recipe part cannot name such a ms either.
+refused('media.sound-live-result', range('9999999999999001', '9999999999999250'), /^\/range$/, /at most at 9007199254740991/);
+refused('media.sound-live-result', range('9999999998000000', String(9999999998000000 + 30 * 60000 + 1)), /^\/range$/);
+refused('media.sound-live-result', range('9007199254740991', '9007199254741241'), /^\/range$/);
+assert.ok(check('media.sound-live-result', range(Number.MAX_SAFE_INTEGER - 250, Number.MAX_SAFE_INTEGER)).valid, 'the last safe ms is a part ms');
+// The sound's one moment is the range as a number, not as text: 01000 is 1000.
+const S = 'med_01JFA6X2Q8M4T7VBN3K9R5WZCD';
+assert.ok(check('media.sound-live-result', { ...range('01000', '01250'), sound: { ...live.sound, moments: [`${S}:1000-1250`] } }).valid, 'the same stretch written with a leading zero');
+refused('media.sound-live-result', { ...range(1000, 1250), sound: { ...live.sound, moments: [`${S}:1000-1251`] } }, /^\/sound\/moments$/);
+refused('media.sound-live-result', { ...range(1000, 1250), sound: { ...live.sound, moments: ['med_01JFA6X2Q8M4T7VBN3K9R5WZCE:1000-1250'] } }, /^\/sound\/moments$/);
+refused('media.sound-live-result', { ...range(1000, 1250), sound: { ...live.sound, moments: [] } }, /^\/sound\/moments$/);
+// The sound's recipe, when it is there, is the one part the range names.
+const cut = { src: S, from_ms: 3690000, to_ms: 3720000 };
+assert.ok(check('media.sound-live-result', { ...live, sound: { ...live.sound, recipe: { v: 1, parts: [cut] } } }).valid, 'the recipe is the range');
+refused('media.sound-live-result', { ...live, sound: { ...live.sound, recipe: { v: 1, parts: [{ ...cut, from_ms: 3600000 }] } } }, /^\/sound\/recipe\/parts$/);
+refused('media.sound-live-result', { ...live, sound: { ...live.sound, recipe: { v: 1, parts: [{ ...cut, src: 'med_01JFA6X2Q8M4T7VBN3K9R5WZCE' }] } } }, /^\/sound\/recipe\/parts$/);
+refused('media.sound-live-result', { ...live, sound: { ...live.sound, recipe: { v: 1, parts: [cut, { ...cut, from_ms: 3700000 }] } } }, /^\/sound\/recipe\/parts$/);
 
 console.log('media-sound-bodies: the sound create request and the live-cut result hold');
