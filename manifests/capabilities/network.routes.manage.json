@@ -1,0 +1,57 @@
+{
+  "id": "network.routes.manage",
+  "version": "1.0",
+  "owner": "network",
+  "status": "planned",
+  "visibility": "first-party",
+  "sensitive": true,
+  "description": "PLANNED (plan routes 12-22; Network serves it from piece R2). Set up routes and their locations in the admin panel: create, change, pause, resume and delete a route, order its locations, add, drain and switch off a location. Staff admins hold it through their session; a first-party service may hold it for operations. Never grantable to apps. Every change reaches every site within seconds through network.route.changed, with no deploy.",
+  "permissions": [
+    "routes:manage"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "network-write",
+  "events": [
+    "network.route.changed"
+  ],
+  "implementedBy": [
+    "GET /api/v1/admin/routes",
+    "PUT /api/v1/admin/routes/:name",
+    "DELETE /api/v1/admin/routes/:name",
+    "GET /api/v1/admin/route-locations",
+    "PUT /api/v1/admin/route-locations/:id",
+    "DELETE /api/v1/admin/route-locations/:id"
+  ],
+  "inputSchema": "network.route-manage-request@1",
+  "outputSchema": "network.route@1",
+  "routeSchemas": {
+    "GET /api/v1/admin/routes": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "network.route-list-result@1"
+    },
+    "PUT /api/v1/admin/routes/:name": {
+      "inputSchema": "network.route-manage-request@1",
+      "outputSchema": "network.route@1",
+      "requestBodyRequired": true
+    },
+    "DELETE /api/v1/admin/routes/:name": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "network.route@1"
+    },
+    "GET /api/v1/admin/route-locations": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "network.route-location-list-result@1"
+    },
+    "PUT /api/v1/admin/route-locations/:id": {
+      "inputSchema": "network.route-location@1",
+      "outputSchema": "network.route-location-record@1",
+      "requestBodyRequired": true
+    },
+    "DELETE /api/v1/admin/route-locations/:id": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "network.route-location-record@1"
+    }
+  }
+}

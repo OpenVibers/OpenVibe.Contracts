@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/sound-recipe.v1.json",
+  "title": "MediaSoundRecipe",
+  "description": "media.sound-recipe@1 (plan audio 1222 §3.1): a small, re-renderable edit over moments of Media sources. Times are always the source's own milliseconds, half-open [from_ms, to_ms); a part's mute ranges are in the part's own time (0 = the part's from_ms), so moving a part moves its bleep with it. The output format is chosen at render time, never here. Refused with no override, so no field exists for them: pitch or formant shifting, voice conversion, text-to-speech, reversing a part. contracts.validate also holds what JSON Schema cannot: every part and mute range has from_ms < to_ms, a part lasts 250 ms to 30 min (very short parts are how words get spliced), a mute range lies inside its part, the first part has no join, a crossfade is shorter than both parts it joins, at most 16 distinct sources (the bed included) and a body of at most 32 KB. Output length (≤ 60 min, ≤ 4 h when one person owns every source) depends on who asks and is checked by Media.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "parts"],
+  "properties": {
+    "v": { "const": 1 },
+    "parts": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/part" } },
+    "bed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src"],
+      "description": "Music or room tone under the parts; ducked under them when duck is set.",
+      "properties": {
+        "src": { "$ref": "#/$defs/src" },
+        "from_ms": { "$ref": "#/$defs/ms" },
+        "loop": { "type": "boolean" },
+        "gain_db": { "type": "number", "minimum": -60, "maximum": 0 },
+        "duck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["amount_db"],
+          "properties": {
+            "amount_db": { "type": "number", "minimum": 0, "maximum": 40 },
+            "attack_ms": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "release_ms": { "type": "integer", "minimum": 1, "maximum": 5000 }
+          }
+        }
+      }
+    },
+    "clean": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "denoise": { "enum": ["voice", "light"], "description": "voice: arnndn with the shipped RNNoise model; light: afftdn." },
+        "trim_silence": { "enum": ["edges", "all"], "description": "silenceremove at -45 dB, at least 300 ms." }
+      }
+    },
+    "out": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "loudness_lufs": { "enum": [-23, -16, -14], "description": "Two-pass EBU R128 target: -16 podcast (Media's default), -14 music, -23 broadcast." },
+        "channels": { "enum": [1, 2] }
+      }
+    }
+  },
+  "$defs": {
+    "ms": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "src": { "type": "string", "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "fade": { "type": "integer", "minimum": 0, "maximum": 10000 },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "from_ms", "to_ms"],
+      "properties": {
+        "src": { "$ref": "#/$defs/src" },
+        "from_ms": { "$ref": "#/$defs/ms" },
+        "to_ms": { "$ref": "#/$defs/ms" },
+        "fade_in_ms": { "$ref": "#/$defs/fade" },
+        "fade_out_ms": { "$ref": "#/$defs/fade" },
+        "join": {
+          "description": "How this part meets the one before it: a crossfade (shortens the total) or a gap of silence (lengthens it). Absent: a hard join.",
+          "oneOf": [
+            { "type": "object", "additionalProperties": false, "required": ["crossfade_ms"], "properties": { "crossfade_ms": { "type": "integer", "minimum": 1, "maximum": 10000 } } },
+            { "type": "object", "additionalProperties": false, "required": ["gap_ms"], "properties": { "gap_ms": { "type": "integer", "minimum": 1, "maximum": 60000 } } }
+          ]
+        },
+        "mute": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from_ms", "to_ms", "with"],
+            "properties": {
+              "from_ms": { "$ref": "#/$defs/ms" },
+              "to_ms": { "$ref": "#/$defs/ms" },
+              "with": { "enum": ["bleep", "silence"], "description": "bleep: a 1 kHz tone; silence: volume 0." }
+            }
+          }
+        },
+        "take": { "enum": ["voice", "rest"], "description": "Read the source's separated stems instead of its mix." },
+        "speed": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "atempo; the pitch is kept." }
+      }
+    }
+  }
+}

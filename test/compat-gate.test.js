@@ -1,7 +1,7 @@
 'use strict';
 // scripts/compat.js compares each contract with its file at the previous release tag. A property schema may be
 // the boolean false (ai.creation@1's evidence forbids `note` on a verified proof): an unchanged false is no
-// change, while turning an allowed property into false, or dropping it, still breaks. The gate runs here in a
+// change, while turning an allowed property into false, or dropping any declared key, still breaks. The gate runs here in a
 // throwaway git repository holding one contract, released as a tag and then edited in the next commit.
 const assert = require('assert');
 const fs = require('fs');
@@ -56,8 +56,10 @@ try {
     r = gate(schema({ check: { type: 'string' }, note: false, checked_at: { type: 'string' } }, { note: { type: 'string' }, check: false }));
     assert.strictEqual(r.status, 0, `an added property beside a false one passes: ${r.stderr}`);
 
+    // main's rule (test/compat-false-property.test.js): a false key that goes away is still reported removed.
     r = gate(schema({ check: { type: 'string' } }, { note: { type: 'string' }, check: false }));
-    assert.strictEqual(r.status, 0, `dropping a false entry under additionalProperties: false still forbids it: ${r.stderr}`);
+    assert.strictEqual(r.status, 1, 'dropping a false entry is reported');
+    assert.match(r.stderr, /x\.thing \.evidence\|0: property "note" removed/);
 
     r = gate(schema({ check: false, note: false }, { note: { type: 'string' }, check: false }));
     assert.strictEqual(r.status, 1, 'forbidding an allowed property fails');

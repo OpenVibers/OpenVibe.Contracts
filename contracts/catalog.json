@@ -3189,6 +3189,15 @@
       "adr": "ADR-004"
     },
     {
+      "id": "network.analytics-query-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/analytics-query-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "network.module.updated",
       "version": "1.0.0",
       "owner": "network",
@@ -6928,6 +6937,114 @@
       "status": "active"
     },
     {
+      "id": "network.route",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-caps",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-caps.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-location",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-location.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-location-record",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-location-record.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-location-list-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-location-list-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-list-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-list-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-open-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-open-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-open-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-open-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-health-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-health-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-health-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-health-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-manage-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-manage-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "network.machine-pairing",
       "version": "1.0.0",
       "owner": "network",
@@ -6962,6 +7079,24 @@
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"
+    },
+    {
+      "id": "network.route.changed",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.route.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route.refused",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.route.refused.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
     },
     {
       "id": "network.machine.roles_changed",
@@ -12849,6 +12984,87 @@
       "owner": "media",
       "schema": "events/payloads/media.moment.created.v1.json",
       "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-recipe",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-recipe.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-peaks",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-peaks.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-analysis",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-analysis.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-quote-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-quote-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-batch-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-batch-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound.rendered",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.sound.rendered.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound.analyzed",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.sound.analyzed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound.withdrawn",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.sound.withdrawn.v1.json",
+      "visibility": "first-party",
       "compatibility": "backward",
       "status": "planned"
     }
