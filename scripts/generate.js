@@ -113,8 +113,10 @@ function conditionalTypeShape(node) {
         // AG-UI's event union references its local protocol definitions from its public types.
         const streaming = entry.id.startsWith('streaming.');
         const reportUsage = entry.id === 'report.ai-usage-result' || entry.id === 'report.ai-usage-me-result';
+        // The analytics answer's one-granularity rule (day rows, hour rows, never both) is a root if/then pair.
+        const analyticsAnswer = entry.id === 'network.analytics-query-result';
         const shape = inlineDefs(schema, file, namedRefs);
-        const typeShape = streaming || reportUsage ? conditionalTypeShape(shape) : shape;
+        const typeShape = streaming || reportUsage || analyticsAnswer ? conditionalTypeShape(shape) : shape;
         const ts = await compile(typeShape, schema.title, {
             ignoreMinAndMaxItems: streaming,  // a bounded track/range list is still an array for callers
             bannerComment: '', cwd: path.dirname(file), declareExternallyReferenced: schema.title === 'AgentUiEvent',
