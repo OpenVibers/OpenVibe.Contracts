@@ -11927,7 +11927,7 @@
     },
     {
       "id": "link.desk-state",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "link",
       "schema": "link/desk-state.v1.json",
       "visibility": "first-party",
@@ -11945,7 +11945,7 @@
     },
     {
       "id": "link.desk-receipt",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "link",
       "schema": "link/desk-receipt.v1.json",
       "visibility": "first-party",

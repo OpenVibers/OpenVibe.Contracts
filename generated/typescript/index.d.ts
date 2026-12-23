@@ -343123,7 +343123,7 @@ export interface DeskTarget {
   terminal?: string;
 }
 
-/** link.desk-state@1.0.0 (owner: link) */
+/** link.desk-state@1.1.0 (owner: link) */
 /**
  * link.desk-state@1 (desk.v1, plan 5.2 Observe): one immutable observation of a root (a window, sheet, menu, browser page or terminal from roots()). Elements carry tokens that later actions target; changes(since) returns a state of kind diff holding only changed, added and removed elements. Reads (search, expand, inspect) are cached and never mutate.
  */
@@ -343177,9 +343177,13 @@ export type DeskState = {
     role: string;
     name?: string;
     /**
-     * Current value; a secret field (password) reports its length only, never the text.
+     * Current value; a secret field (password, PIN, one-time code) has no value, only secret_length.
      */
     value?: string;
+    /**
+     * A secret field's length in characters, the only thing it reports about its text.
+     */
+    secret_length?: number;
     /**
      * @maxItems 20
      */
@@ -348403,7 +348407,7 @@ export type DeskAction =
       session?: string;
     };
 
-/** link.desk-receipt@1.0.0 (owner: link) */
+/** link.desk-receipt@1.0.1 (owner: link) */
 /**
  * link.desk-receipt@1 (desk.v1, plan 5.2 Receipt): what one mutation did, for every action and every batch step. outcome says how sure the desk is; a refusal carries its code and a recovery hint, and nothing happened; escalation recommends the least intrusive way that would work; the side-effect flags say whether the person's cursor, foreground or clipboard were touched. A Link dispatch-only input ACK maps to unverifiable until verified. Confirmed requires an expect postcondition or the desk's own observation to prove the requested change.
  */
@@ -348411,11 +348415,11 @@ export type DeskReceipt = {
   [k: string]: unknown | undefined;
 } & {
   /**
-   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal).
+   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal). A batch is confirmed only when every step receipt is confirmed.
    */
   outcome: "confirmed" | "unverifiable" | "suspected_noop" | "partial" | "refused";
   /**
-   * Whether the expect postconditions (or the desk's own check) held.
+   * Whether the expect postconditions (or the desk's own check) held. true only with outcome confirmed: a refused, partial, unverifiable or suspected_noop receipt never reads as verified.
    */
   verified?: boolean;
   /**
