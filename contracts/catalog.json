@@ -11018,7 +11018,7 @@
     },
     {
       "id": "chat.dm-peers-result",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "chat",
       "schema": "chat/dm-peers-result.v1.json",
       "visibility": "first-party",

@@ -332338,9 +332338,9 @@ export interface NetworkPresenceListResult {
   presence: NetworkPresence[];
 }
 
-/** chat.dm-peers-result@1.0.0 (owner: chat) */
+/** chat.dm-peers-result@1.0.1 (owner: chat) */
 /**
- * chat.dm-peers-result@1: which of the candidate people share a conversation with one person on OpenVibe.Chat (POST /internal/chat/dm/peers, chat.dm.peers.read). It answers with subjects only; a candidate with no shared conversation is simply absent. Used by OpenVibe.Network's presence privacy rule.
+ * chat.dm-peers-result@1: which of the candidate people share a conversation with one person on OpenVibe.Chat (POST /internal/chat/dm/peers, chat.dm.peers.read). It answers with subjects only; a candidate with no shared conversation is simply absent. It is not a presence audience: anyone can open a conversation with anyone, so a shared one never shows a person's status (network.presence@1).
  */
 export interface ChatDmPeersResult {
   /**
