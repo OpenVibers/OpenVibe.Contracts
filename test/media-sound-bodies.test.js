@@ -65,9 +65,17 @@ refused('media.sound-live-result', range('9999999999999001', '9999999999999250')
 refused('media.sound-live-result', range('9999999998000000', String(9999999998000000 + 30 * 60000 + 1)), /^\/range$/);
 refused('media.sound-live-result', range('9007199254740991', '9007199254741241'), /^\/range$/);
 assert.ok(check('media.sound-live-result', range(Number.MAX_SAFE_INTEGER - 250, Number.MAX_SAFE_INTEGER)).valid, 'the last safe ms is a part ms');
-// The sound's one moment is the range as a number, not as text: 01000 is 1000.
+// The sound's one moment is the range as text, as a quote's moment is (main's rule): a zero-padded range is
+// another string for every consumer that keys on it, so it is refused, however its moment is written.
 const S = 'med_01JFA6X2Q8M4T7VBN3K9R5WZCD';
-assert.ok(check('media.sound-live-result', { ...range('01000', '01250'), sound: { ...live.sound, moments: [`${S}:1000-1250`] } }).valid, 'the same stretch written with a leading zero');
+refused('media.sound-live-result', range('01000', '01250'), /^\/range$/, /leading zeros/);
+refused('media.sound-live-result', range('1000', '01250'), /^\/range$/, /leading zeros/);
+refused('media.sound-live-result', range('00', '250'), /^\/range$/, /leading zeros/);
+refused('media.sound-live-result', { ...range('01000', '01250'), sound: { ...live.sound, moments: [`${S}:1000-1250`] } }, /^\/range$/);
+refused('media.sound-live-result', { ...range('01000', '01250'), sound: { ...live.sound, moments: [`${S}:01000-01250`] } }, /^\/range$/);
+refused('media.sound-live-result', { ...range(1000, 1250), sound: { ...live.sound, moments: [`${S}:01000-01250`] } }, /^\/sound\/moments$/, /exactly \[range\]/);
+assert.ok(check('media.sound-live-result', { ...range(1000, 1250), sound: { ...live.sound, moments: [`${S}:1000-1250`] } }).valid, 'the moment is the range');
+assert.ok(check('media.sound-live-result', range(0, 250)).valid, 'a range from the broadcast\'s first ms');
 refused('media.sound-live-result', { ...range(1000, 1250), sound: { ...live.sound, moments: [`${S}:1000-1251`] } }, /^\/sound\/moments$/);
 refused('media.sound-live-result', { ...range(1000, 1250), sound: { ...live.sound, moments: ['med_01JFA6X2Q8M4T7VBN3K9R5WZCE:1000-1250'] } }, /^\/sound\/moments$/);
 refused('media.sound-live-result', { ...range(1000, 1250), sound: { ...live.sound, moments: [] } }, /^\/sound\/moments$/);

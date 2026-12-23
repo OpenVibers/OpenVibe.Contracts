@@ -1,0 +1,1 @@
+{"title":"x","allow":[{"host":"robotstreamer.com","ports":[443]}],"kind":"tunnel","locations":[{"id":"direct","state":"ok"}]}

@@ -64,6 +64,7 @@ sub(path.join(ROOT, 'test/system-map.test.js'));
 sub(path.join(ROOT, 'test/streaming-contracts.test.js'));
 sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
+sub(path.join(ROOT, 'test/routes.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
 const files = [];
@@ -1140,6 +1141,7 @@ sub(path.join(__dirname, 'platform-fabric.test.js'));
 sub(path.join(__dirname, 'platform-run.test.js'));
 sub(path.join(__dirname, 'site-neighbourhoods.test.js'));
 sub(path.join(ROOT, 'scripts/generate.js'), '--check');
+sub(path.join(__dirname, 'compat-false-property.test.js'));
 sub(path.join(ROOT, 'scripts/compat.js'));
 sub(path.join(__dirname, 'changelog-history.test.js'));
 sub(path.join(__dirname, 'exchange-c2.test.js'));

@@ -1,6 +1,16 @@
 # Changelog
 
 
+## 0.491.0 — 2026-12-23
+
+- Routes R1: route contracts and the network.routes capabilities (#577)
+
+## 0.490.0 — 2026-12-22
+
+- Contracts: agent sheet Access and the actor.agent.manage sheet routes (#574)
+- Contracts: the cross-site analytics query answer (#550)
+- Contracts: the sound contracts (recipe, sound, peaks, analysis, quote, frames batch, three events) (#584)
+
 ## 0.489.0 — 2026-12-22
 
 - network.notification-upsert-request@1 1.1.0 (plan card 09, ID-05): an optional `revision` (integer, 1 or more) on

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/network.route.changed.v1.json",
+  "title": "NetworkRouteChangedPayload",
+  "description": "network.route.changed v1 (plan routes 12-22, R1; planned, nothing sends it yet): a route or its locations changed, so every site reads it again within seconds, with no deploy. Carries the name and the new revision only: readers fetch GET /api/v1/routes/:name. Envelope: subject { type: route, id: <name> }, visibility internal, actor service:network.",
+  "type": "object",
+  "required": ["name", "change", "revision", "at"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$", "maxLength": 64 },
+    "change": { "type": "string", "enum": ["created", "updated", "deleted", "paused", "resumed", "location"] },
+    "revision": { "type": "integer", "minimum": 1, "description": "The route's revision after the change; a cache at this revision or above is current." },
+    "at": { "type": "string", "format": "date-time" }
+  }
+}
