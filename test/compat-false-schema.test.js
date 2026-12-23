@@ -10,9 +10,10 @@ const path = require('path');
 // Requiring the old script ran the gate and could exit the process before a single assertion: that is no pass.
 let done = false;
 process.on('exit', (code) => { if (!done && code === 0) { console.error('compat-false-schema: exited before its checks ran'); process.exitCode = 1; } });
-const { breaks } = require('../scripts/compat.js');
+const { compare, problems } = require('../scripts/compat.js');
 
-assert.equal(typeof breaks, 'function', 'scripts/compat.js exports breaks() when required, without running the gate');
+assert.equal(typeof compare, 'function', 'scripts/compat.js exports compare() when required, without running the gate');
+const breaks = (id, a, b) => { problems.length = 0; compare(id, a, b, ''); const out = problems.slice(); problems.length = 0; return out; };
 
 const obj = (properties, extra = {}) => ({ type: 'object', properties, ...extra });
 const str = { type: 'string' };
@@ -21,9 +22,10 @@ const str = { type: 'string' };
 const creation = JSON.parse(fs.readFileSync(path.join(__dirname, '../contracts/ai/creation.v1.json'), 'utf8'));
 assert.deepEqual(breaks('ai.creation', creation, structuredClone(creation)), [], 'an unchanged schema with false properties has no breaking change');
 
-// A forbidden property kept forbidden, dropped or allowed only widens what is accepted.
+// A forbidden property kept forbidden or allowed only widens what is accepted. A forbidden key that goes away is
+// still reported as removed (main's rule, test/compat-false-property.test.js): the gate flags every key that is gone.
 assert.deepEqual(breaks('x', obj({ a: str, note: false }), obj({ a: str, note: false })), [], 'kept false: no break');
-assert.deepEqual(breaks('x', obj({ a: str, note: false }), obj({ a: str })), [], 'false dropped: no break');
+assert.deepEqual(breaks('x', obj({ a: str, note: false }), obj({ a: str })), ['x : property "note" removed'], 'false key dropped: reported');
 assert.deepEqual(breaks('x', obj({ a: str, note: false }), obj({ a: str, note: str })), [], 'false allowed: no break');
 
 // Forbidding a property that was allowed breaks a producer that sends it; a real removal is still caught.

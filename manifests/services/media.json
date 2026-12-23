@@ -117,6 +117,9 @@
     "media.broadcast.split",
     "media.transcript.ready",
     "media.moment.created",
+    "media.sound.rendered",
+    "media.sound.analyzed",
+    "media.sound.withdrawn",
     "ai.activity"
   ],
   "eventsConsumed": [
