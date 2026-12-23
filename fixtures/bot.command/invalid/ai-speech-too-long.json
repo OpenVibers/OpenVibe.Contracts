@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "seq": 98,
+  "ts": 1759600000000,
+  "type": "command",
+  "id": "op-98",
+  "kind": "ai",
+  "value": {
+    "model": "kokoro",
+    "input": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word x",
+    "voice": "af_heart"
+  }
+}

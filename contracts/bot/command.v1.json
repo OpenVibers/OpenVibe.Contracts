@@ -980,6 +980,41 @@
                     "description": "the texts to embed; for a model that embeds images (CLIP, ai plugin 0.6.0, contracts 0.461.0) also {text} or {image: base64}, at most 8 images"
                   }
                 }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "model",
+                  "input",
+                  "voice"
+                ],
+                "additionalProperties": false,
+                "description": "SPEECH (since bot.command@1 1.2.0, planned: no Link answers it yet; a machine that can says so with ai.speech: true and its voices in ai.voices in its capabilities): the words of one finished answer read aloud in a voice that runs on the person's own machine, for read-aloud (openvibe-shared ov-speak.js) when the person chose their own machine's voice in the same choice as the device and OpenVibe voices. Only for the machine's owner, from the machine's own speech server (OpenAI-compatible /v1/audio/speech: Kokoro, or Piper behind one); the answer's data { model, voice, mime_type: audio/mpeg | audio/wav | audio/ogg, audio: base64 }. The machine keeps neither the words nor the sound, listens to nothing, and reads and changes nothing else there. The volume stays in the browser and is never sent",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "a speech model the machine lists in its capabilities (ai.models)"
+                  },
+                  "input": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "description": "the words to read, already made speakable (no markdown or code); at most 1000 characters, the Frame's /speech limit, so a long answer is several commands"
+                  },
+                  "voice": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,100}$",
+                    "description": "a voice the machine lists in its capabilities (ai.voices)"
+                  },
+                  "speed": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 2,
+                    "description": "the person's read-aloud speed (ov-speak's rate); 1 when missing"
+                  }
+                }
               }
             ]
           }
