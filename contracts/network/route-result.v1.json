@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-result.v1.json",
+  "title": "NetworkRouteResult",
+  "description": "network.route-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/routes/:name (capability network.routes.read), the one route openvibe-sdk/routes reads before it connects. 404 when the caller's project has no route by that name.",
+  "type": "object",
+  "required": ["route"],
+  "additionalProperties": false,
+  "properties": {
+    "route": { "$ref": "route.v1.json" }
+  }
+}
