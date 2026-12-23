@@ -42,6 +42,12 @@ assert.equal(ok('codes.hosted-evidence@1', { ...evidence, spent_usd: null }), fa
 assert.equal(ok('codes.hosted-evidence@1', { ...evidence, spent_usd: null, bill: 'pending' }), false);
 assert.equal(ok('codes.hosted-evidence@1', { ...evidence, spent_usd: null, bill: 'over', seconds: 2400 }), true, 'over on time alone');
 assert.equal(ok('codes.hosted-evidence@1', { ...evidence, bill: 'billed' }), false);
+// Within is a final reading of both counters: with Run's seconds never read, the minutes were never compared.
+assert.equal(ok('codes.hosted-evidence@1', { budget: { usd: 2, minutes: 30 }, proven: true, why: null, bill: 'within', spent_usd: 0.4, seconds: null }), false, 'unread time called within');
+assert.equal(ok('codes.hosted-evidence@1', { ...evidence, seconds: null, bill: 'pending' }), true, 'money read, time not: pending');
+assert.equal(ok('codes.hosted-evidence@1', { ...evidence, seconds: null, bill: 'over', spent_usd: 2.5 }), true, 'over on money alone');
+// Over is a reading past the budget: with nothing read there is nothing past it.
+assert.equal(ok('codes.hosted-evidence@1', { ...evidence, spent_usd: null, seconds: null, bill: 'over' }), false, 'over with nothing read');
 const { why, ...noWhy } = evidence;
 assert.equal(ok('codes.hosted-evidence@1', noWhy), false, 'why is always stated');
 
