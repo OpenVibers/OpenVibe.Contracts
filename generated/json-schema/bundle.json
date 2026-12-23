@@ -137202,14 +137202,14 @@
       }
     },
     "actor.agent-sheet": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "actor",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/actor/agent-sheet.v1.json",
         "title": "ActorAgentSheet",
-        "description": "actor.agent-sheet@1: one owner-scoped read of an Actor agent's current work, history, approvals, computer, schedules and memory. GET /api/v1/me/agents/:id?view=sheet; never cache this answer.",
+        "description": "actor.agent-sheet@1: one owner-scoped read of an Actor agent's current work, history, approvals, computer, schedules, memory and standing permissions (Access). GET /api/v1/me/agents/:id?view=sheet; never cache this answer.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -137264,6 +137264,33 @@
                   "string",
                   "null"
                 ]
+              },
+              "access": {
+                "type": "array",
+                "description": "Standing permissions the person always allows, as display metadata only: the rule id, the plain label of its kind and when it was given. Never the exact target a rule matches on.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "what",
+                    "since"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^alw_[0-9A-HJKMNP-TV-Z]{26}$"
+                    },
+                    "what": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "since": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
               }
             }
           },

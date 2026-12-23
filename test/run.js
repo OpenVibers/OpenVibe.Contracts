@@ -1087,6 +1087,8 @@ sub(path.join(__dirname, 'batching-latency.test.js'));
 sub(path.join(__dirname, 'agent-ui-event.test.js'));
 // The agents' bus message: the envelope and what each type carries.
 sub(path.join(__dirname, 'agent-bus-contracts.test.js'));
+// The agent sheet's Access: routes under actor.agent.manage and display-only access in actor.agent-sheet@1.
+sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
 sub(path.join(__dirname, 'network-consent.test.js'));
 // The machines hub (plan L34): one catalogue of roles, declared by the products that own them.
 sub(path.join(__dirname, 'machines.test.js'));
