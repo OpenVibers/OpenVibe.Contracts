@@ -48,6 +48,9 @@ assert.equal(ok('codes.hosted-evidence@1', { ...evidence, seconds: null, bill: '
 assert.equal(ok('codes.hosted-evidence@1', { ...evidence, seconds: null, bill: 'over', spent_usd: 2.5 }), true, 'over on money alone');
 // Over is a reading past the budget: with nothing read there is nothing past it.
 assert.equal(ok('codes.hosted-evidence@1', { ...evidence, spent_usd: null, seconds: null, bill: 'over' }), false, 'over with nothing read');
+// Seconds are Run's own reading (run.job-read-result@1 usage.seconds = wall_ms / 1000), a fraction: a real answer is valid.
+assert.equal(ok('codes.hosted-evidence@1', { ...evidence, seconds: 610.437 }), true, 'Run metered seconds with a fraction');
+assert.equal(ok('codes.hosted-evidence@1', { ...evidence, seconds: -0.5 }), false, 'negative seconds');
 const { why, ...noWhy } = evidence;
 assert.equal(ok('codes.hosted-evidence@1', noWhy), false, 'why is always stated');
 
@@ -57,6 +60,7 @@ for (const ref of ['codes.task@1', 'codes.task@2']) {
     assert.equal(ok(ref, task), true, ref);
     assert.equal(ok(ref, { ...task, hosted: null }), true, `${ref} hosted null`);
     assert.equal(ok(ref, { ...task, hosted: evidence }), true, `${ref} hosted`);
+    assert.equal(ok(ref, { ...task, hosted: { ...evidence, seconds: 610.437 } }), true, `${ref} hosted with Run's fractional seconds`);
     assert.equal(ok(ref, { ...task, hosted: { ...evidence, proven: 'yes' } }), false, `${ref} bad evidence`);
 }
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/codes/hosted-evidence.v1.json",
   "title": "CodesHostedEvidence",
-  "description": "codes.hosted-evidence@1: what is known about a coding task that was asked to run on OpenVibe's hosted workers (codes.task@1 and @2 HOSTED). BUDGET is what was allowed. PROVEN is true only when OpenVibe.Run's own answer shows the job's requirements exclude user-owned machines, it was placed on a node and its process started; asking for a hosted worker is never proof. Otherwise WHY names the first thing missing: not_hosted_trust, not_placed or never_started. BILL compares the use with the budget: unread (no counter read yet, never taken as within), pending (read, inside the budget so far, not final), within (final and inside: both the money and the seconds were read) or over (past the money or the minutes, as read; with nothing read the bill is unread). SPENT_USD is OpenVibe.AI's spend counter for the job's run tokens and SECONDS Run's metered time, the highest ever read (null before the first reading).",
+  "description": "codes.hosted-evidence@1: what is known about a coding task that was asked to run on OpenVibe's hosted workers (codes.task@1 and @2 HOSTED). BUDGET is what was allowed. PROVEN is true only when OpenVibe.Run's own answer shows the job's requirements exclude user-owned machines, it was placed on a node and its process started; asking for a hosted worker is never proof. Otherwise WHY names the first thing missing: not_hosted_trust, not_placed or never_started. BILL compares the use with the budget: unread (no counter read yet, never taken as within), pending (read, inside the budget so far, not final), within (final and inside: both the money and the seconds were read) or over (past the money or the minutes, as read; with nothing read the bill is unread). SPENT_USD is OpenVibe.AI's spend counter for the job's run tokens and SECONDS Run's metered time (run.job-read-result@1 usage.seconds, wall_ms / 1000, so a fraction), the highest ever read (null before the first reading).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -45,7 +45,7 @@
     },
     "seconds": {
       "type": [
-        "integer",
+        "number",
         "null"
       ],
       "minimum": 0
