@@ -1139,6 +1139,7 @@ sub(path.join(__dirname, 'platform-fabric.test.js'));
 sub(path.join(__dirname, 'platform-run.test.js'));
 sub(path.join(__dirname, 'site-neighbourhoods.test.js'));
 sub(path.join(ROOT, 'scripts/generate.js'), '--check');
+sub(path.join(__dirname, 'compat-false-properties.test.js'));
 sub(path.join(ROOT, 'scripts/compat.js'));
 sub(path.join(__dirname, 'changelog-history.test.js'));
 sub(path.join(__dirname, 'exchange-c2.test.js'));

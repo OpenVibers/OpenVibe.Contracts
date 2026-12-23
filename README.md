@@ -287,7 +287,7 @@ operation `function.invoke`, unit `s`) and `usage.seconds` is their sum. Inputs 
 
 - A contract id is permanent. Minor versions only add optional fields.
 - A breaking change is a new file (`<name>.v2.json`) and catalog entry. The old one is listed in `compatibility/deprecations.json` with a replacement and a `removeAfter` date.
-- `scripts/compat.js` runs in `npm test` and CI. It fails on removed or retyped properties, newly required fields, removed enum values, tightened `additionalProperties`, or catalog removals without a deprecation, compared against the previous release tag.
+- `scripts/compat.js` runs in `npm test` and CI. It fails on removed, forbidden (turned to `false`) or retyped properties, newly required fields, removed enum values, tightened `additionalProperties`, or catalog removals without a deprecation, compared against the previous release tag.
 - `generated/` is checked in; `npm test` fails if it is stale (`npm run generate`).
 - Every contract ships valid and invalid fixtures under `fixtures/<id>/`.
 
