@@ -179983,6 +179983,358 @@ export interface MediaJobCancelledPayload {
   finished_at: string;
 }
 
+/** network.analytics-query-result@1.0.0 (owner: network) */
+/**
+ * network.analytics-query-result@1 (plan-analytics-1219.md, module 7): the answer POST /v1/analytics/query gives. Aggregates only: counts and rates, never a person - no visitor id, no session id, no account, no address - and a count under five is hidden by the answer service, which answers null instead of the number. The buckets are the rows of the answer, one per group of the query's dimensions, and the totals are the same numbers over the whole range. The period that is still running is not in the answer: in_progress names it.
+ */
+export interface NetworkAnalyticsQueryResult {
+  /**
+   * The rows, one per group of the query's dimensions. As many rows as the query's limit asks for, a thousand at most.
+   *
+   * @maxItems 1000
+   */
+  buckets: {
+    /**
+     * What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person.
+     */
+    key: {
+      /**
+       * The UTC day the bucket covers: a day that exists on the calendar (no 13th month, no 30 February, a 29 February only in a leap year).
+       */
+      day?: string;
+      /**
+       * The UTC hour the bucket covers, as its first moment: a real day, an hour of 00 to 23, and on the hour (minutes and seconds 00).
+       */
+      hour?: string;
+      /**
+       * The site the counts are from, by its own id (live, chat, media-hub).
+       */
+      site?: string;
+      /**
+       * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template. Never an email address and never an account id - a template names its own placeholders.
+       */
+      route?: string | null;
+      /**
+       * The method, as the store keeps it: the name of an HTTP method Node knows, in capitals, and OTHER for the one the collector does not know.
+       */
+      method?:
+        | "ACL"
+        | "BIND"
+        | "CHECKOUT"
+        | "CONNECT"
+        | "COPY"
+        | "DELETE"
+        | "GET"
+        | "HEAD"
+        | "LINK"
+        | "LOCK"
+        | "M-SEARCH"
+        | "MERGE"
+        | "MKACTIVITY"
+        | "MKCALENDAR"
+        | "MKCOL"
+        | "MOVE"
+        | "NOTIFY"
+        | "OPTIONS"
+        | "PATCH"
+        | "POST"
+        | "PROPFIND"
+        | "PROPPATCH"
+        | "PURGE"
+        | "PUT"
+        | "QUERY"
+        | "REBIND"
+        | "REPORT"
+        | "SEARCH"
+        | "SOURCE"
+        | "SUBSCRIBE"
+        | "TRACE"
+        | "UNBIND"
+        | "UNLINK"
+        | "UNLOCK"
+        | "UNSUBSCRIBE"
+        | "OTHER";
+      /**
+       * The status code.
+       */
+      status?: number;
+      /**
+       * What the request was.
+       */
+      kind?: "page" | "api" | "asset" | "websocket" | "feed" | "beacon";
+      /**
+       * The class of the caller.
+       */
+      client?: "browser" | "link" | "android" | "cli" | "api_key" | "agent" | "bot" | "unknown";
+      /**
+       * The class of the device.
+       */
+      device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
+      /**
+       * The host the visit came from, as the store keeps it, and nothing when the visit came from nowhere.
+       */
+      referrer?: string | null;
+      /**
+       * The campaign the visit came with, as the collector writes it: one allowlisted word, never an account id. Nothing when the visit came with none.
+       */
+      utm?: string | null;
+      /**
+       * The country the edge saw, by its two-letter code, and nothing when the edge did not say: XX, the edge's own unknown, is not a country the store keeps.
+       */
+      country?: string | null;
+    };
+    /**
+     * The counted measures in this row. A count under five is null: the number is not published.
+     */
+    values: {
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      events?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      views?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      visitors?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      sessions?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      errors?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      bytes?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      duration_ms?: null | number;
+    };
+  }[];
+  /**
+   * The counted measures over the whole range. A measure the answer does not carry is left out; a count the answer hides is null.
+   */
+  totals: {
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    events?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    views?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    visitors?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    sessions?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    errors?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    bytes?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    duration_ms?: null | number;
+  };
+  /**
+   * The period the answer was compared with, when the query asked for a comparison.
+   */
+  compare?: {
+    /**
+     * The counted measures over the whole range. A measure the answer does not carry is left out; a count the answer hides is null.
+     */
+    totals?: {
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      events?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      views?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      visitors?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      sessions?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      errors?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      bytes?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      duration_ms?: null | number;
+    };
+    /**
+     * The same rows over the compared period, at the answer's own granularity: a day answer compares days, an hour answer hours.
+     *
+     * @maxItems 1000
+     */
+    buckets?: {
+      /**
+       * What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person.
+       */
+      key: {
+        /**
+         * The UTC day the bucket covers: a day that exists on the calendar (no 13th month, no 30 February, a 29 February only in a leap year).
+         */
+        day?: string;
+        /**
+         * The UTC hour the bucket covers, as its first moment: a real day, an hour of 00 to 23, and on the hour (minutes and seconds 00).
+         */
+        hour?: string;
+        /**
+         * The site the counts are from, by its own id (live, chat, media-hub).
+         */
+        site?: string;
+        /**
+         * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template. Never an email address and never an account id - a template names its own placeholders.
+         */
+        route?: string | null;
+        /**
+         * The method, as the store keeps it: the name of an HTTP method Node knows, in capitals, and OTHER for the one the collector does not know.
+         */
+        method?:
+          | "ACL"
+          | "BIND"
+          | "CHECKOUT"
+          | "CONNECT"
+          | "COPY"
+          | "DELETE"
+          | "GET"
+          | "HEAD"
+          | "LINK"
+          | "LOCK"
+          | "M-SEARCH"
+          | "MERGE"
+          | "MKACTIVITY"
+          | "MKCALENDAR"
+          | "MKCOL"
+          | "MOVE"
+          | "NOTIFY"
+          | "OPTIONS"
+          | "PATCH"
+          | "POST"
+          | "PROPFIND"
+          | "PROPPATCH"
+          | "PURGE"
+          | "PUT"
+          | "QUERY"
+          | "REBIND"
+          | "REPORT"
+          | "SEARCH"
+          | "SOURCE"
+          | "SUBSCRIBE"
+          | "TRACE"
+          | "UNBIND"
+          | "UNLINK"
+          | "UNLOCK"
+          | "UNSUBSCRIBE"
+          | "OTHER";
+        /**
+         * The status code.
+         */
+        status?: number;
+        /**
+         * What the request was.
+         */
+        kind?: "page" | "api" | "asset" | "websocket" | "feed" | "beacon";
+        /**
+         * The class of the caller.
+         */
+        client?: "browser" | "link" | "android" | "cli" | "api_key" | "agent" | "bot" | "unknown";
+        /**
+         * The class of the device.
+         */
+        device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
+        /**
+         * The host the visit came from, as the store keeps it, and nothing when the visit came from nowhere.
+         */
+        referrer?: string | null;
+        /**
+         * The campaign the visit came with, as the collector writes it: one allowlisted word, never an account id. Nothing when the visit came with none.
+         */
+        utm?: string | null;
+        /**
+         * The country the edge saw, by its two-letter code, and nothing when the edge did not say: XX, the edge's own unknown, is not a country the store keeps.
+         */
+        country?: string | null;
+      };
+      /**
+       * The counted measures in this row. A count under five is null: the number is not published.
+       */
+      values: {
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        events?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        views?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        visitors?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        sessions?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        errors?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        bytes?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        duration_ms?: null | number;
+      };
+    }[];
+  };
+  /**
+   * The period of this answer that is still running: the answer carries the periods that are over, so the running one is not in it and is named here - a reader that draws the answer knows what is missing and draws it on pace, never as finished. A period that is not named here is over. It is the answer's own granularity: a day answer names the day, an hour answer the hour, and its rows are then all of that period. The week and the month are not periods this answer carries.
+   */
+  in_progress?: "day" | "hour";
+  /**
+   * The next page, as the cursor the next request carries.
+   */
+  next_cursor?: string;
+  /**
+   * The answer carries the first rows only; more rows are behind the cursor.
+   */
+  truncated?: boolean;
+  /**
+   * When the answer was drawn: a UTC moment that exists - a real day, an hour of 00 to 23, a minute and a second of 00 to 59.
+   */
+  generated_at?: string;
+}
+
 /** network.module.updated@1.0.0 (owner: network) */
 /**
  * network.module.updated v1 (OpenVibe.Network server/identity/module-events.js buildEnvelope, called from server/identity/modules.js). One event per change to one person's user-module record (modules.module-record@1): a write (created or updated), a delete by the person (delete) or by the owning service (owner_delete, also the retention sweep of a retired owner's delete-after-retention namespace), account removal (subject_removed: every record of the account is deleted) and account merge (subject_merged: the absorbed account's records are deleted, merged_into; a record moved to the surviving account is created there, merged_from; where the survivor already has one, the survivor's is kept and unchanged). Written into Network's event outbox in the transaction that makes the change. revision grows by one on every change to (owner, namespace), deletes included, and never restarts: a consumer keeps the highest revision it applied and ignores anything lower. Values of private fields never leave Network: keys names the changed fields, public carries only the new values of changed public fields. Envelope: subject { type: user_module, id: <owner id>:<namespace>, revision }, visibility internal, actor the person, the owning service or system:network.
