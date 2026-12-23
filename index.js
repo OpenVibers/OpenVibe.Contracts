@@ -10,6 +10,7 @@
  *   contracts.staff.can(userTokenClaims, 'staff.moderation.chat');  // staff roles → staff capabilities
  *   contracts.resources.parse('ovrn:media:prj_…:object/med_…');       // { service, project_id, type, id }
  *   contracts.systemMap.reposFor('the menu shows a label twice');      // { picks: [{ name, repository, why }] }
+ *   contracts.knowAccess.read(tokenClaims, card, { for: 'owner', by: 'ai', project: 'web' }); // a Know card's limits
  */
 const registry = require('./lib/registry');
 
@@ -37,4 +38,5 @@ module.exports = {
     moneyReasons: require('./lib/money-reasons'),
     openapi: require('./lib/openapi'),
     systemMap: require('./lib/system-map'),
+    knowAccess: require('./lib/know-access'),
 };
