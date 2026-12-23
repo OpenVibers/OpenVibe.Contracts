@@ -413593,3 +413593,322 @@ export interface MediaMomentCreatedPayload {
   score: number;
   at?: string;
 }
+
+/** network.route@1.0.0 (owner: network) */
+/**
+ * network.route@1 (plan-routes-1222 R1): what a connection is for, where it may connect to, and the ordered pool of locations it goes out from. Network keeps routes and sites follow a change within seconds. kind tunnel carries TCP (web requests, WebSockets, RTMP) with TLS end to end; kind connector is a small worker at the location that holds the connection itself (WebRTC, sockets that outlive a site restart). A route reaches only the hosts and ports in allow, and only public addresses, resolved and checked at the location. A refusal (401, 403, 429, a ban or a stop) pauses the whole route: no next location is tried to get around it. A new route starts switched off.
+ */
+export interface NetworkRoute {
+  /**
+   * Stable name, e.g. relay.robotstreamer.
+   */
+  name: string;
+  title: string;
+  /**
+   * The project that owns it; grants to use it are per project.
+   */
+  project: string;
+  kind: "tunnel" | "connector";
+  /**
+   * @minItems 1
+   * @maxItems 32
+   */
+  allow: [
+    {
+      /**
+       * A host name, or *.domain for its subdomains. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    },
+    ...{
+      /**
+       * A host name, or *.domain for its subdomains. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    }[]
+  ];
+  /**
+   * failover: in pool order; rolling: move on a schedule, the new connection up before the old one closes; nearest: lowest connect time; sticky: the same location for one key; spread: by weight.
+   */
+  strategy: "failover" | "rolling" | "nearest" | "sticky" | "spread";
+  /**
+   * How often a rolling route moves on. Only with strategy rolling.
+   */
+  roll_every_s?: number;
+  /**
+   * No healthy location: connect from the site's own server, or wait.
+   */
+  when_none: "direct" | "wait";
+  /**
+   * The route carries our signed-in traffic (tokens, stream keys): only official locations are used.
+   */
+  official_only?: boolean;
+  /**
+   * Limits; an absent field has no limit of its own.
+   */
+  caps?: {
+    /**
+     * Open connections at once.
+     */
+    connections?: number;
+    /**
+     * Bytes carried per calendar month (UTC).
+     */
+    bytes_per_month?: number;
+  };
+  /**
+   * The locations, in order.
+   *
+   * @maxItems 32
+   */
+  pool?: {
+    location: string;
+    /**
+     * Share for strategy spread.
+     */
+    weight?: number;
+    /**
+     * This location's health on this route.
+     */
+    health?: {
+      state: "ok" | "slow" | "down" | "refused";
+      /**
+       * Recent connect time.
+       */
+      connect_ms?: number;
+      /**
+       * Failures in the last 10 minutes.
+       */
+      failures_10m?: number;
+      last_good_at?: string;
+      /**
+       * No new connections here until then.
+       */
+      breaker_until?: string;
+    };
+  }[];
+  enabled: boolean;
+  /**
+   * Present while the route is paused; an admin resumes it.
+   */
+  paused?: {
+    at: string;
+    by: "refusal" | "admin";
+    reason?: string;
+  };
+  /**
+   * Raised on every change; network.route.changed carries it.
+   */
+  revision?: number;
+}
+
+/** network.route-location@1.0.0 (owner: network) */
+/**
+ * network.route-location@1 (plan-routes-1222 R1): a place a route's connections go out from. `direct` is the server the site runs on, `lnk_…` a node (a person's or OpenVibe's machine on Link), any other slug a hosted location (ov-node-01). Only the region and the label are ever shown about where it is: the address of a location and the person behind a community location are never part of this shape. A community location stays off until its owner switches it on.
+ */
+export interface NetworkRouteLocation {
+  id: string;
+  /**
+   * official: run by OpenVibe (the only kind that carries our signed-in traffic); community: someone else's node they switched on; yours: the caller's own node.
+   */
+  label: "official" | "community" | "yours";
+  /**
+   * Where it is, coarse (eu-central, us-east).
+   */
+  region: string;
+  /**
+   * The ports this location permits; a route only uses it for hosts on these ports.
+   *
+   * @maxItems 64
+   */
+  ports: number[];
+  /**
+   * Limits; an absent field has no limit of its own.
+   */
+  caps?: {
+    /**
+     * Open connections at once.
+     */
+    connections?: number;
+    /**
+     * Bytes carried per calendar month (UTC).
+     */
+    bytes_per_month?: number;
+  };
+  /**
+   * Finishes what is open and takes nothing new.
+   */
+  drain: boolean;
+  /**
+   * How it is doing. Three failures open the breaker for 1 min, then 2, 4, up to 30. refused means the other side said no (401, 403, 429, a ban or a stop) and the route is paused.
+   */
+  health?: {
+    state: "ok" | "slow" | "down" | "refused";
+    /**
+     * Recent connect time.
+     */
+    connect_ms?: number;
+    /**
+     * Failures in the last 10 minutes.
+     */
+    failures_10m?: number;
+    last_good_at?: string;
+    /**
+     * No new connections here until then.
+     */
+    breaker_until?: string;
+  };
+}
+
+/** network.route-open-request@1.0.0 (owner: network) */
+/**
+ * network.route-open-request@1 (plan-routes-1222 R1): the body of POST /api/v1/routes/:name/open, asking for a connection on a route. Every field is optional. A paused, switched-off or unknown route is refused with a problem answer, and so is a target outside the route's allow list; with when_none wait and no healthy location the answer is 503 with Retry-After.
+ */
+export interface NetworkRouteOpenRequest {
+  /**
+   * Where the caller will connect, so a location that permits the port is chosen.
+   */
+  target?: {
+    host: string;
+    port: number;
+  };
+  /**
+   * For strategy sticky: the same key gets the same location while it is healthy.
+   */
+  sticky_key?: string;
+  /**
+   * Locations that broke for this caller. Never used for one that refused: a refusal is reported and pauses the route.
+   *
+   * @maxItems 16
+   */
+  exclude?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+}
+
+/** network.route-open-result@1.0.0 (owner: network) */
+/**
+ * network.route-open-result@1 (plan-routes-1222 R1): the answer to POST /api/v1/routes/:name/open. The chosen location shows only its id, label and region. url and credential reach that location; the credential is short-lived, good for this route only, and never logged. Location direct means connect from the caller's own server: it has no url or credential.
+ */
+export interface NetworkRouteOpenResult {
+  route: string;
+  location: {
+    id: string;
+    label: "official" | "community" | "yours";
+    region: string;
+  };
+  url?: string;
+  credential?: string;
+  expires_at: string;
+}
+
+/** network.route-health-report@1.0.0 (owner: network) */
+/**
+ * network.route-health-report@1 (plan-routes-1222 R1): the body of POST /api/v1/routes/:name/health, what a caller saw on one location. failed counts toward the breaker. refused (the other side said 401, 403, 429, a ban or a stop) pauses the whole route and emits network.route.refused; it is never a reason to try the next location.
+ */
+export interface NetworkRouteHealthReport {
+  location: string;
+  outcome: "ok" | "slow" | "failed" | "refused";
+  connect_ms?: number;
+  refusal?: {
+    reason: "unauthorized" | "forbidden" | "rate_limited" | "banned" | "stop";
+    http_status?: number;
+    /**
+     * What the other side said, without tokens or keys.
+     */
+    detail?: string;
+  };
+  at: string;
+}
+
+/** network.route-list-result@1.0.0 (owner: network) */
+/**
+ * network.route-list-result@1 (plan-routes-1222 R1): the answer of GET /api/v1/routes and GET /api/v1/routes/:name (a list of one): the routes the caller's project may read, and the locations their pools name.
+ */
+export interface NetworkRouteListResult {
+  routes: NetworkRoute[];
+  locations: NetworkRouteLocation[];
+}
+
+/** network.route.changed@1.0.0 (owner: network) */
+/**
+ * network.route.changed v1 (OpenVibe.Network, plan-routes-1222 R1): a route was created, edited, paused, resumed or deleted, or its pool changed. Callers that cached the route read it again when revision is above theirs. Envelope: subject { type: route, id: <name> }, actor service:network.
+ */
+export interface NetworkRouteChangedPayload {
+  route: string;
+  project: string;
+  change: "created" | "updated" | "paused" | "resumed" | "deleted";
+  revision: number;
+  at: string;
+}
+
+/** network.route.refused@1.0.0 (owner: network) */
+/**
+ * network.route.refused v1 (OpenVibe.Network, plan-routes-1222 R1): the other side refused a connection on a route (401, 403, 429, a ban or a stop), so the whole route is paused until an admin resumes it. Carries no credential, token or address. Envelope: subject { type: route, id: <name> }, actor service:network.
+ */
+export interface NetworkRouteRefusedPayload {
+  route: string;
+  project: string;
+  location: string;
+  reason: "unauthorized" | "forbidden" | "rate_limited" | "banned" | "stop";
+  http_status?: number;
+  at: string;
+}

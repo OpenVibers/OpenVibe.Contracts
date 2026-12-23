@@ -1,0 +1,19 @@
+{
+  "id": "network.routes.use",
+  "version": "1.0",
+  "owner": "network",
+  "status": "planned",
+  "visibility": "public",
+  "description": "PLANNED (plan-routes-1222 R2 serves it): open a connection on a route the project was granted, and report how a location did. The answer names the chosen location and a short credential for this route only. A refusal from the other side pauses the whole route and emits network.route.refused; it is never a reason to try another location.",
+  "inputSchema": "network.route-open-request@1",
+  "outputSchema": "network.route-open-result@1",
+  "permissions": ["routes:use"],
+  "resourceConstraints": ["project"],
+  "quotaClass": "network-routes-open",
+  "events": ["network.route.refused"],
+  "implementedBy": ["POST /api/v1/routes/:name/open", "POST /api/v1/routes/:name/health"],
+  "routeSchemas": {
+    "POST /api/v1/routes/:name/open": { "inputSchema": "network.route-open-request@1", "outputSchema": "network.route-open-result@1" },
+    "POST /api/v1/routes/:name/health": { "inputSchema": "network.route-health-report@1", "outputSchema": "common.no-body@1", "requestBodyRequired": true, "successStatus": 204 }
+  }
+}

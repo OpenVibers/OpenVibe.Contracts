@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-open-result.v1.json",
+  "title": "NetworkRouteOpenResult",
+  "description": "network.route-open-result@1 (plan-routes-1222 R1): the answer to POST /api/v1/routes/:name/open. The chosen location shows only its id, label and region. url and credential reach that location; the credential is short-lived, good for this route only, and never logged. Location direct means connect from the caller's own server: it has no url or credential.",
+  "type": "object",
+  "required": ["route", "location", "expires_at"],
+  "additionalProperties": false,
+  "properties": {
+    "route": { "type": "string", "maxLength": 64 },
+    "location": {
+      "type": "object",
+      "required": ["id", "label", "region"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "route-location.v1.json#/$defs/id" },
+        "label": { "enum": ["official", "community", "yours"] },
+        "region": { "type": "string", "maxLength": 32 }
+      }
+    },
+    "url": { "type": "string", "format": "uri", "pattern": "^(wss|https)://", "maxLength": 2048 },
+    "credential": { "type": "string", "minLength": 16, "maxLength": 4096 },
+    "expires_at": { "type": "string", "format": "date-time" }
+  },
+  "if": { "properties": { "location": { "type": "object", "properties": { "id": { "const": "direct" } } } } },
+  "then": { "not": { "anyOf": [{ "required": ["url"] }, { "required": ["credential"] }] } },
+  "else": { "required": ["url", "credential"] }
+}

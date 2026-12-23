@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-health-report.v1.json",
+  "title": "NetworkRouteHealthReport",
+  "description": "network.route-health-report@1 (plan-routes-1222 R1): the body of POST /api/v1/routes/:name/health, what a caller saw on one location. failed counts toward the breaker. refused (the other side said 401, 403, 429, a ban or a stop) pauses the whole route and emits network.route.refused; it is never a reason to try the next location.",
+  "type": "object",
+  "required": ["location", "outcome", "at"],
+  "additionalProperties": false,
+  "properties": {
+    "location": { "$ref": "route-location.v1.json#/$defs/id" },
+    "outcome": { "enum": ["ok", "slow", "failed", "refused"] },
+    "connect_ms": { "type": "integer", "minimum": 0 },
+    "refusal": { "$ref": "#/$defs/refusal" },
+    "at": { "type": "string", "format": "date-time" }
+  },
+  "if": { "properties": { "outcome": { "const": "refused" } } },
+  "then": { "required": ["refusal"] },
+  "else": { "not": { "required": ["refusal"] } },
+  "$defs": {
+    "refusal": {
+      "type": "object",
+      "required": ["reason"],
+      "additionalProperties": false,
+      "properties": {
+        "reason": { "enum": ["unauthorized", "forbidden", "rate_limited", "banned", "stop"] },
+        "http_status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "detail": { "type": "string", "maxLength": 200, "description": "What the other side said, without tokens or keys." }
+      }
+    }
+  }
+}

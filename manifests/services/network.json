@@ -166,6 +166,8 @@
     "network.machine.paired",
     "network.machine.roles_changed",
     "network.machine.revoked",
+    "network.route.changed",
+    "network.route.refused",
     "network.layout.changed",
     "share.granted",
     "share.revoked",

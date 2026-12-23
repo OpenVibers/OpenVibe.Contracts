@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route.v1.json",
+  "title": "NetworkRoute",
+  "description": "network.route@1 (plan-routes-1222 R1): what a connection is for, where it may connect to, and the ordered pool of locations it goes out from. Network keeps routes and sites follow a change within seconds. kind tunnel carries TCP (web requests, WebSockets, RTMP) with TLS end to end; kind connector is a small worker at the location that holds the connection itself (WebRTC, sockets that outlive a site restart). A route reaches only the hosts and ports in allow, and only public addresses, resolved and checked at the location. A refusal (401, 403, 429, a ban or a stop) pauses the whole route: no next location is tried to get around it. A new route starts switched off.",
+  "type": "object",
+  "required": ["name", "title", "project", "kind", "allow", "strategy", "when_none", "enabled"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+){0,3}$", "maxLength": 64, "description": "Stable name, e.g. relay.robotstreamer." },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "project": { "type": "string", "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$", "description": "The project that owns it; grants to use it are per project." },
+    "kind": { "enum": ["tunnel", "connector"] },
+    "allow": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["host", "ports"],
+        "additionalProperties": false,
+        "properties": {
+          "host": { "type": "string", "maxLength": 253, "pattern": "^(\\*\\.)?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$", "description": "A host name, or *.domain for its subdomains. Never an address." },
+          "ports": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "$ref": "route-location.v1.json#/$defs/port" } }
+        }
+      }
+    },
+    "strategy": { "enum": ["failover", "rolling", "nearest", "sticky", "spread"], "description": "failover: in pool order; rolling: move on a schedule, the new connection up before the old one closes; nearest: lowest connect time; sticky: the same location for one key; spread: by weight." },
+    "roll_every_s": { "type": "integer", "minimum": 60, "maximum": 86400, "description": "How often a rolling route moves on. Only with strategy rolling." },
+    "when_none": { "enum": ["direct", "wait"], "description": "No healthy location: connect from the site's own server, or wait." },
+    "official_only": { "type": "boolean", "default": false, "description": "The route carries our signed-in traffic (tokens, stream keys): only official locations are used." },
+    "caps": { "$ref": "route-location.v1.json#/$defs/caps" },
+    "pool": {
+      "type": "array",
+      "maxItems": 32,
+      "description": "The locations, in order.",
+      "items": {
+        "type": "object",
+        "required": ["location"],
+        "additionalProperties": false,
+        "properties": {
+          "location": { "$ref": "route-location.v1.json#/$defs/id" },
+          "weight": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "Share for strategy spread." },
+          "health": { "$ref": "route-location.v1.json#/$defs/health", "description": "This location's health on this route." }
+        }
+      }
+    },
+    "enabled": { "type": "boolean", "default": false },
+    "paused": {
+      "type": "object",
+      "required": ["at", "by"],
+      "additionalProperties": false,
+      "description": "Present while the route is paused; an admin resumes it.",
+      "properties": {
+        "at": { "type": "string", "format": "date-time" },
+        "by": { "enum": ["refusal", "admin"] },
+        "reason": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "revision": { "type": "integer", "minimum": 1, "description": "Raised on every change; network.route.changed carries it." }
+  },
+  "if": { "required": ["roll_every_s"] },
+  "then": { "properties": { "strategy": { "const": "rolling" } } }
+}

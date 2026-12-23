@@ -12851,6 +12851,78 @@
       "visibility": "internal",
       "compatibility": "backward",
       "status": "planned"
+    },
+    {
+      "id": "network.route",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-location",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-location.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-open-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-open-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-open-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-open-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-health-report",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-health-report.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-list-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-list-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route.changed",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.route.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route.refused",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.route.refused.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
     }
   ]
 }

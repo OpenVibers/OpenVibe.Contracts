@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-location.v1.json",
+  "title": "NetworkRouteLocation",
+  "description": "network.route-location@1 (plan-routes-1222 R1): a place a route's connections go out from. `direct` is the server the site runs on, `lnk_…` a node (a person's or OpenVibe's machine on Link), any other slug a hosted location (ov-node-01). Only the region and the label are ever shown about where it is: the address of a location and the person behind a community location are never part of this shape. A community location stays off until its owner switches it on.",
+  "type": "object",
+  "required": ["id", "label", "region", "ports", "drain"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "label": { "enum": ["official", "community", "yours"], "description": "official: run by OpenVibe (the only kind that carries our signed-in traffic); community: someone else's node they switched on; yours: the caller's own node." },
+    "region": { "type": "string", "pattern": "^[a-z]{2}(-[a-z0-9]+){0,3}$", "maxLength": 32, "description": "Where it is, coarse (eu-central, us-east)." },
+    "ports": { "type": "array", "items": { "$ref": "#/$defs/port" }, "maxItems": 64, "uniqueItems": true, "description": "The ports this location permits; a route only uses it for hosts on these ports." },
+    "caps": { "$ref": "#/$defs/caps" },
+    "drain": { "type": "boolean", "default": false, "description": "Finishes what is open and takes nothing new." },
+    "health": { "$ref": "#/$defs/health" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^(direct|lnk_[0-9A-HJKMNP-TV-Z]{26}|[a-z][a-z0-9-]{1,39})$" },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Limits; an absent field has no limit of its own.",
+      "properties": {
+        "connections": { "type": "integer", "minimum": 0, "description": "Open connections at once." },
+        "bytes_per_month": { "type": "integer", "minimum": 0, "description": "Bytes carried per calendar month (UTC)." }
+      }
+    },
+    "health": {
+      "type": "object",
+      "required": ["state"],
+      "additionalProperties": false,
+      "description": "How it is doing. Three failures open the breaker for 1 min, then 2, 4, up to 30. refused means the other side said no (401, 403, 429, a ban or a stop) and the route is paused.",
+      "properties": {
+        "state": { "enum": ["ok", "slow", "down", "refused"] },
+        "connect_ms": { "type": "integer", "minimum": 0, "description": "Recent connect time." },
+        "failures_10m": { "type": "integer", "minimum": 0, "description": "Failures in the last 10 minutes." },
+        "last_good_at": { "type": "string", "format": "date-time" },
+        "breaker_until": { "type": "string", "format": "date-time", "description": "No new connections here until then." }
+      }
+    }
+  }
+}

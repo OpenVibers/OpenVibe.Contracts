@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/network.route.changed.v1.json",
+  "title": "NetworkRouteChangedPayload",
+  "description": "network.route.changed v1 (OpenVibe.Network, plan-routes-1222 R1): a route was created, edited, paused, resumed or deleted, or its pool changed. Callers that cached the route read it again when revision is above theirs. Envelope: subject { type: route, id: <name> }, actor service:network.",
+  "type": "object",
+  "required": ["route", "project", "change", "revision", "at"],
+  "additionalProperties": false,
+  "properties": {
+    "route": { "type": "string", "maxLength": 64 },
+    "project": { "type": "string", "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "change": { "enum": ["created", "updated", "paused", "resumed", "deleted"] },
+    "revision": { "type": "integer", "minimum": 1 },
+    "at": { "type": "string", "format": "date-time" }
+  }
+}

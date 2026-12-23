@@ -1,0 +1,16 @@
+{
+  "id": "network.routes.manage",
+  "version": "1.0",
+  "owner": "network",
+  "status": "planned",
+  "visibility": "internal",
+  "description": "PLANNED (plan-routes-1222 R2 serves it): the admin panel creates, edits, pauses, resumes and deletes routes, orders their pools and drains locations. Every change emits network.route.changed and sites follow within seconds. A new route starts switched off. Never grantable to apps.",
+  "inputSchema": "network.route@1",
+  "outputSchema": "network.route@1",
+  "permissions": ["routes:manage"],
+  "resourceConstraints": ["none"],
+  "quotaClass": "admin",
+  "events": ["network.route.changed"],
+  "implementedBy": ["PUT /api/v1/routes/:name", "DELETE /api/v1/routes/:name", "POST /api/v1/routes/:name/resume"],
+  "sensitive": true
+}

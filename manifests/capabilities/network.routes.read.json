@@ -1,0 +1,15 @@
+{
+  "id": "network.routes.read",
+  "version": "1.0",
+  "owner": "network",
+  "status": "planned",
+  "visibility": "public",
+  "description": "PLANNED (plan-routes-1222 R2 serves it): read the routes a project may use, with their allow lists, strategy, pool order, live health and the locations they name. A location shows only its id, label and region, never its address or the person behind it.",
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "network.route-list-result@1",
+  "permissions": ["routes:read"],
+  "resourceConstraints": ["project"],
+  "quotaClass": "network-read",
+  "events": [],
+  "implementedBy": ["GET /api/v1/routes", "GET /api/v1/routes/:name"]
+}

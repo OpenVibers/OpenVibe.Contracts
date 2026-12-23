@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-open-request.v1.json",
+  "title": "NetworkRouteOpenRequest",
+  "description": "network.route-open-request@1 (plan-routes-1222 R1): the body of POST /api/v1/routes/:name/open, asking for a connection on a route. Every field is optional. A paused, switched-off or unknown route is refused with a problem answer, and so is a target outside the route's allow list; with when_none wait and no healthy location the answer is 503 with Retry-After.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "target": {
+      "type": "object",
+      "required": ["host", "port"],
+      "additionalProperties": false,
+      "description": "Where the caller will connect, so a location that permits the port is chosen.",
+      "properties": {
+        "host": { "type": "string", "minLength": 1, "maxLength": 253 },
+        "port": { "$ref": "route-location.v1.json#/$defs/port" }
+      }
+    },
+    "sticky_key": { "type": "string", "minLength": 1, "maxLength": 200, "description": "For strategy sticky: the same key gets the same location while it is healthy." },
+    "exclude": { "type": "array", "maxItems": 16, "uniqueItems": true, "items": { "$ref": "route-location.v1.json#/$defs/id" }, "description": "Locations that broke for this caller. Never used for one that refused: a refusal is reported and pauses the route." }
+  }
+}

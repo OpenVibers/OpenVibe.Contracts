@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/network.route.refused.v1.json",
+  "title": "NetworkRouteRefusedPayload",
+  "description": "network.route.refused v1 (OpenVibe.Network, plan-routes-1222 R1): the other side refused a connection on a route (401, 403, 429, a ban or a stop), so the whole route is paused until an admin resumes it. Carries no credential, token or address. Envelope: subject { type: route, id: <name> }, actor service:network.",
+  "type": "object",
+  "required": ["route", "project", "location", "reason", "at"],
+  "additionalProperties": false,
+  "properties": {
+    "route": { "type": "string", "maxLength": 64 },
+    "project": { "type": "string", "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "location": { "$ref": "../../network/route-location.v1.json#/$defs/id" },
+    "reason": { "enum": ["unauthorized", "forbidden", "rate_limited", "banned", "stop"] },
+    "http_status": { "type": "integer", "minimum": 100, "maximum": 599 },
+    "at": { "type": "string", "format": "date-time" }
+  }
+}

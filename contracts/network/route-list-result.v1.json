@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-list-result.v1.json",
+  "title": "NetworkRouteListResult",
+  "description": "network.route-list-result@1 (plan-routes-1222 R1): the answer of GET /api/v1/routes and GET /api/v1/routes/:name (a list of one): the routes the caller's project may read, and the locations their pools name.",
+  "type": "object",
+  "required": ["routes", "locations"],
+  "additionalProperties": false,
+  "properties": {
+    "routes": { "type": "array", "items": { "$ref": "route.v1.json" } },
+    "locations": { "type": "array", "items": { "$ref": "route-location.v1.json" } }
+  }
+}
