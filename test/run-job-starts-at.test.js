@@ -35,9 +35,18 @@ assert.strictEqual(contracts.validate(READ, read('fixtures/run.job-read-result/v
 assert.strictEqual(contracts.validate(READ, { ...queued, timings: { ...queued.timings, starts_at: null } }).valid, true, 'starts_at may be null');
 assert.strictEqual(contracts.validate(READ, { ...queued, timings: { ...queued.timings, starts_at: 'soon' } }).valid, false, 'starts_at is a date-time');
 
-// RFC 3339 allows a lower-case z (section 5.6) and Node parses it; a leap second (:60) passes the
-// date-time format but Date.parse answers NaN, so Run could not tell when to place the job.
-assert.strictEqual(contracts.validate(CREATE, { ...plain, starts_at: '2026-12-23T08:00:00z' }).valid, true, 'a lower-case z is an RFC 3339 offset');
+// Run holds the job as an openvibe-sdk createPgWaits time wait, whose until.at reads exactly
+// ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$ and answers 422
+// events.wait_invalid to anything else. The date-time format alone takes a lower-case t or z, a
+// space for the T and any length of fraction; each of those would pass here and then be refused by
+// the wait, so starts_at takes only the form the wait reads.
+for (const at of ['2026-12-23T08:00:00z', '2026-12-23t08:00:00Z', '2026-12-23 08:00:00Z', '2026-12-23T08:00:00.1234567890Z']) {
+    assert.strictEqual(contracts.validate(CREATE, { ...plain, starts_at: at }).valid, false, `${at} is refused: openvibe-sdk waits cannot read it`);
+}
+assert.strictEqual(contracts.validate(CREATE, { ...plain, starts_at: '2026-12-23T08:00:00.123456789Z' }).valid, true, 'nine fractional digits are accepted');
+assert.strictEqual(contracts.validate(CREATE, { ...plain, starts_at: '2026-12-23T08:00:00-05:30' }).valid, true, 'a negative offset is accepted');
+// A leap second (:60) passes the date-time format but Date.parse answers NaN, so Run could not tell
+// when to place the job.
 assert.ok(Number.isNaN(Date.parse('2026-12-31T23:59:60Z')), 'Node cannot place a leap second');
 assert.strictEqual(contracts.validate(CREATE, { ...plain, starts_at: '2026-12-31T23:59:60Z' }).valid, false, 'a leap second is refused: no time to wait for');
 assert.strictEqual(contracts.validate(CREATE, { ...plain, starts_at: '2026-12-31T23:59:60.5+01:00' }).valid, false, 'a leap second with an offset is refused');
@@ -69,6 +78,25 @@ assert.match(schemaOf(CREATE).properties.ttl_ms.description, later, 'create ttl_
 assert.match(schemaOf(CREATE).properties.starts_at.description, later, 'starts_at says ttl_ms counts from the later of the two');
 assert.match(schemaOf(READ).properties.ttl_ms.description, later, 'read ttl_ms counts from the later of the two');
 assert.match(schemaOf(READ).properties.timings.properties.starts_at.description, later, 'timings.starts_at says ttl_ms counts from the later of the two');
+
+// A starts_at wait may last 7 days, while a plain queued job lives at most ttl_ms (24 h). Run confirms a
+// service acting for a person only on create (OpenVibe.Run server/api/auth.js; placement never asks
+// Network), so a person removed from the project, or a project archived, during the wait would still
+// have the job run in their name and billed to the project. When the wait ends the delegated job is
+// confirmed again, fails closed when Network says no or cannot answer, and ends failed, never placed.
+const again = /confirmed again[\s\S]*admin or owner[\s\S]*cannot answer[\s\S]*run\.job\.requester_unconfirmed/;
+assert.match(schemaOf(CREATE).properties.starts_at.description, again, 'a delegated job is confirmed again when its wait ends, failing closed');
+assert.match(schemaOf(READ).$defs.error.properties.code.description, /run\.job\.requester_unconfirmed/, 'the read result names the code');
+assert.match(schemaOf('run.job.failed@1').description, /run\.job\.requester_unconfirmed/, 'the failed event names the cause');
+const unconfirmed = {
+    ...queued, state: 'failed', requester: { type: 'user', id: 'usr_01JAB2C3D4E5F6G7H8J9K0MNPW' },
+    timings: { ...queued.timings, finished_at: '2026-10-04T18:00:00.050Z' },
+    error: { code: 'run.job.requester_unconfirmed', detail: 'Network no longer confirms the requester as an admin or owner of the project' },
+};
+assert.strictEqual(contracts.validate(READ, unconfirmed).valid, true, 'a job failed before placement reads with the code');
+const { args: _a, inputs: _i, result: _r, limits: _l, ttl_ms: _t, requirements: _q, idempotency_key: _k, id: jobId, ...projection } = unconfirmed;
+const failedEvent = contracts.validate('run.job.failed@1', { job_id: jobId, ...projection });
+assert.strictEqual(failedEvent.valid, true, `its run.job.failed event validates: ${JSON.stringify(failedEvent.errors)}`);
 
 const bundle = read('generated/json-schema/bundle.json');
 assert.ok(bundle.contracts['run.job-create-request'].schema.properties.starts_at, 'generated JSON Schema carries starts_at on the create body');
