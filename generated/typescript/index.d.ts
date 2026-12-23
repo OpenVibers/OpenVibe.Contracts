@@ -219183,7 +219183,7 @@ export interface NetworkRoute {
     at: string;
   } | null;
   /**
-   * The locations in order, each with its state on this route. A caller sees a location only as these fields: never its node, its address or the person behind it.
+   * The locations in order, each with its state on this route. A caller sees a location only as these fields: never its node, its address or the person behind it. direct is one location: its id and its kind are both direct or neither is (openvibe-sdk/routes knows it by id, Network by kind), and it is official.
    *
    * @maxItems 32
    */
@@ -219231,7 +219231,7 @@ export interface NetworkRouteCaps {
 
 /** network.route-location@1.0.0 (owner: network) */
 /**
- * network.route-location@1 (plan routes 12-22, R1; planned, nothing serves it yet): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.
+ * network.route-location@1 (plan routes 12-22, R1; planned, nothing serves it yet): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on: its id and its kind are both direct or neither is, it is official and no node carries it). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.
  */
 export interface NetworkRouteLocation {
   /**
@@ -219269,6 +219269,10 @@ export interface NetworkRouteLocation {
    * Off: the location takes nothing and every route skips it. A new location starts off; a community location stays off until its owner switches it on.
    */
   enabled?: boolean;
+  /**
+   * Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location.
+   */
+  revision?: number;
 }
 
 /** network.route-location-list-result@1.0.0 (owner: network) */
@@ -219435,7 +219439,7 @@ export interface NetworkRouteHealthResult {
 
 /** network.route-manage-request@1.0.0 (owner: network) */
 /**
- * network.route-manage-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. locations names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. resume: true clears a pause after the admin has looked at the refusal.
+ * network.route-manage-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. locations names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. pause sets paused { code: admin, reason } in the admin's words and sends network.route.changed (change paused). resume: true clears a pause after the admin has looked at the refusal: it names expected_revision, the revision the admin read, so a refusal that came after it is never cleared unseen. expected_revision: a stale one is 412 revision.conflict and nothing changes; an existing route changed without it is 428 revision.expected_required; absent only to create a route.
  */
 export interface NetworkRouteManageRequest {
   title: string;
@@ -219487,6 +219491,11 @@ export interface NetworkRouteManageRequest {
    */
   enabled?: boolean;
   resume?: boolean;
+  /**
+   * Why, in plain words: what the other side said or what the admin wrote, never a token or a key.
+   */
+  pause?: string;
+  expected_revision?: number;
   /**
    * @maxItems 32
    */

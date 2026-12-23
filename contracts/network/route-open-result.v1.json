@@ -13,6 +13,7 @@
       "type": "object",
       "required": ["id", "kind", "label", "region"],
       "additionalProperties": false,
+      "if": { "anyOf": [{ "properties": { "id": { "const": "direct" } } }, { "properties": { "kind": { "const": "direct" } } }] }, "then": { "properties": { "id": { "const": "direct" }, "kind": { "const": "direct" }, "label": { "const": "official" } }, "not": { "required": ["node_id"] } },
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
         "kind": { "type": "string", "enum": ["node", "hosted", "direct"] },

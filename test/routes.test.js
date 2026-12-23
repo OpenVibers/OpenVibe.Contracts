@@ -86,6 +86,8 @@ assert.ok('node_id' in c.schema('network.route-location@1').properties, 'the adm
 
 // The credential: 256 random bits, only with a location, and never with direct or wait.
 const loc = { id: 'ov-node-01', kind: 'node', label: 'official', region: 'eu-central' };
+const sdkRouteBase = () => ({ name: 'relay.robotstreamer', title: 'RobotStreamer relay', project: null, allow: [{ host: 'robotstreamer.com', ports: [443] }],
+    kind: 'tunnel', strategy: 'failover', when_none: 'direct', enabled: true, revision: 3, locations: [] });
 const cred = 'A'.repeat(43);
 const ses = 'ses_01JFZ8Q7S9W2XK3M4N5P6R7T8V';
 const relay = 'wss://n-01.openvibe.link/__ov_egress';
@@ -107,6 +109,36 @@ no('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct', locati
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait', retry_after: 5, location: community }, 'wait names no location');
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct', relay_url: 'wss://n1.openvibe.link/r' }, 'direct carries no relay');
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait', retry_after: 5, expires_at: '2026-12-22T18:05:00Z' }, 'wait carries no expiry');
+
+// direct is one location. openvibe-sdk/routes knows it by id (it dials from its own server, treats it as official and
+// never asks for a credential), the open request refuses it by id, Network judges it by kind: so the id and the kind
+// go together in every location shape, direct is official and no node carries it. Otherwise a credential could be
+// handed out for the id direct, a direct answer could name a node, and a node or a community machine named direct
+// would be taken by the SDK for its own server.
+const asDirect = { id: 'direct', kind: 'direct', label: 'official', region: 'eu-central' };
+const node1 = 'lnk_01JFZ8Q7S9W2XK3M4N5P6R7T8V';
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', location: { ...asDirect, kind: 'hosted' }, session_id: ses, credential: cred, relay_url: relay, expires_at: '2026-12-22T18:05:00Z' }, 'no credential for the id direct');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct', location: { ...community, kind: 'direct' } }, 'a direct answer names only direct');
+ok('network.route-location@1', asDirect, 'the direct location');
+no('network.route-location@1', { ...asDirect, kind: 'node', node_id: node1, label: 'community' }, 'a node is never named direct');
+no('network.route-location@1', { ...asDirect, id: 'rs-1' }, 'direct has no other name');
+no('network.route-location@1', { ...asDirect, label: 'community' }, 'direct is official');
+no('network.route-location@1', { ...asDirect, node_id: node1 }, 'no node carries direct');
+no('network.route@1', { ...sdkRouteBase(), locations: [{ ...asDirect, kind: 'node', label: 'community', state: 'ok' }] }, 'a route never lists a node as direct');
+ok('network.route@1', { ...sdkRouteBase(), locations: [{ ...asDirect, state: 'ok' }] }, 'a route lists direct');
+
+// The admin pauses in their own words, and a resume clears only the pause the admin looked at. Without a revision a
+// resume sent from a page opened before a second refusal would clear that refusal unseen, and a whole-route or
+// whole-location PUT from an older view would undo a pause, a drain or a switch made meanwhile.
+const adminRoute = { title: 'RobotStreamer relay', allow: [{ host: 'robotstreamer.com', ports: [443] }], kind: 'tunnel', locations: [{ id: 'direct' }] };
+ok('network.route-manage-request@1', { ...adminRoute, pause: 'RobotStreamer asked us to stop', expected_revision: 8 }, 'an admin pause with why');
+no('network.route-manage-request@1', { ...adminRoute, pause: '' }, 'an admin pause says why');
+ok('network.route-manage-request@1', { ...adminRoute, resume: true, expected_revision: 8 }, 'a resume names the revision it read');
+no('network.route-manage-request@1', { ...adminRoute, resume: true }, 'a resume never clears a pause unseen');
+no('network.route-manage-request@1', { ...adminRoute, resume: true, pause: 'stop', expected_revision: 8 }, 'pause and resume at once');
+ok('network.route-manage-request@1', adminRoute, 'a new route needs no revision');
+ok('network.route-location@1', { id: 'ov-node-01', kind: 'node', node_id: node1, label: 'official', region: 'eu-central', drain: true, revision: 4 }, 'a location PUT names its revision');
+assert.match(c.schema('network.route-manage-request@1').description, /412 revision\.conflict/, 'a stale revision changes nothing');
 
 // A refusal is an answer, and it says why: the health report names it, the route carries the pause, the event says it.
 ok('network.route-health-request@1', { location: 'ov-node-01', state: 'refused', connect_ms: 90, detail: 'the other side answered 401', status: 401 }, 'a 401');

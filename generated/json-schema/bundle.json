@@ -79187,7 +79187,7 @@
           "locations": {
             "type": "array",
             "maxItems": 32,
-            "description": "The locations in order, each with its state on this route. A caller sees a location only as these fields: never its node, its address or the person behind it.",
+            "description": "The locations in order, each with its state on this route. A caller sees a location only as these fields: never its node, its address or the person behind it. direct is one location: its id and its kind are both direct or neither is (openvibe-sdk/routes knows it by id, Network by kind), and it is official.",
             "items": {
               "type": "object",
               "required": [
@@ -79198,6 +79198,42 @@
                 "state"
               ],
               "additionalProperties": false,
+              "if": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "id": {
+                        "const": "direct"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "direct"
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "id": {
+                    "const": "direct"
+                  },
+                  "kind": {
+                    "const": "direct"
+                  },
+                  "label": {
+                    "const": "official"
+                  }
+                },
+                "not": {
+                  "required": [
+                    "node_id"
+                  ]
+                }
+              },
               "properties": {
                 "id": {
                   "type": "string",
@@ -79360,7 +79396,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/network/route-location.v1.json",
         "title": "NetworkRouteLocation",
-        "description": "network.route-location@1 (plan routes 12-22, R1; planned, nothing serves it yet): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.",
+        "description": "network.route-location@1 (plan routes 12-22, R1; planned, nothing serves it yet): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on: its id and its kind are both direct or neither is, it is official and no node carries it). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.",
         "type": "object",
         "required": [
           "id",
@@ -79369,6 +79405,42 @@
           "region"
         ],
         "additionalProperties": false,
+        "if": {
+          "anyOf": [
+            {
+              "properties": {
+                "id": {
+                  "const": "direct"
+                }
+              }
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "direct"
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "properties": {
+            "id": {
+              "const": "direct"
+            },
+            "kind": {
+              "const": "direct"
+            },
+            "label": {
+              "const": "official"
+            }
+          },
+          "not": {
+            "required": [
+              "node_id"
+            ]
+          }
+        },
         "properties": {
           "id": {
             "type": "string",
@@ -79426,6 +79498,11 @@
             "type": "boolean",
             "description": "Off: the location takes nothing and every route skips it. A new location starts off; a community location stays off until its owner switches it on.",
             "default": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location."
           }
         }
       }
@@ -79591,6 +79668,42 @@
               "region"
             ],
             "additionalProperties": false,
+            "if": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "id": {
+                      "const": "direct"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "direct"
+                    }
+                  }
+                }
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "direct"
+                },
+                "kind": {
+                  "const": "direct"
+                },
+                "label": {
+                  "const": "official"
+                }
+              },
+              "not": {
+                "required": [
+                  "node_id"
+                ]
+              }
+            },
             "properties": {
               "id": {
                 "type": "string",
@@ -79909,7 +80022,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/network/route-manage-request.v1.json",
         "title": "NetworkRouteManageRequest",
-        "description": "network.route-manage-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. locations names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. resume: true clears a pause after the admin has looked at the refusal.",
+        "description": "network.route-manage-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. locations names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. pause sets paused { code: admin, reason } in the admin's words and sends network.route.changed (change paused). resume: true clears a pause after the admin has looked at the refusal: it names expected_revision, the revision the admin read, so a refusal that came after it is never cleared unseen. expected_revision: a stale one is 412 revision.conflict and nothing changes; an existing route changed without it is 428 revision.expected_required; absent only to create a route.",
         "type": "object",
         "required": [
           "title",
@@ -79979,6 +80092,13 @@
           "resume": {
             "type": "boolean"
           },
+          "pause": {
+            "$ref": "route.v1.json#/$defs/reason"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
           "locations": {
             "type": "array",
             "maxItems": 32,
@@ -80014,6 +80134,28 @@
           "properties": {
             "strategy": {
               "const": "rolling"
+            }
+          }
+        },
+        "dependentSchemas": {
+          "resume": {
+            "type": "object",
+            "if": {
+              "properties": {
+                "resume": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "expected_revision"
+              ],
+              "not": {
+                "required": [
+                  "pause"
+                ]
+              }
             }
           }
         }
