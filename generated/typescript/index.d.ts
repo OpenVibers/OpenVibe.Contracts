@@ -413983,3 +413983,475 @@ export interface MediaMomentCreatedPayload {
   score: number;
   at?: string;
 }
+
+/** media.sound-recipe@1.0.0 (owner: media) */
+/**
+ * media.sound-recipe@1 (plan audio 1222 §3.1): a small, re-renderable edit over moments of Media sources. Times are always the source's own milliseconds, half-open [from_ms, to_ms); a part's mute ranges are in the part's own time (0 = the part's from_ms), so moving a part moves its bleep with it. The output format is chosen at render time, never here. Refused with no override, so no field exists for them: pitch or formant shifting, voice conversion, text-to-speech, reversing a part. contracts.validate also holds what JSON Schema cannot: every part and mute range has from_ms < to_ms, a part lasts 250 ms to 30 min (very short parts are how words get spliced), a mute range lies inside its part, the first part has no join, a crossfade is shorter than both parts it joins, at most 16 distinct sources (the bed included) and a body of at most 32 KB. Output length (≤ 60 min, ≤ 4 h when one person owns every source) depends on who asks and is checked by Media.
+ */
+export interface MediaSoundRecipe {
+  v: 1;
+  /**
+   * @minItems 1
+   * @maxItems 64
+   */
+  parts: [
+    {
+      src: string;
+      from_ms: number;
+      to_ms: number;
+      fade_in_ms?: number;
+      fade_out_ms?: number;
+      /**
+       * How this part meets the one before it: a crossfade (shortens the total) or a gap of silence (lengthens it). Absent: a hard join.
+       */
+      join?:
+        | {
+            crossfade_ms: number;
+          }
+        | {
+            gap_ms: number;
+          };
+      /**
+       * @maxItems 64
+       */
+      mute?: {
+        from_ms: number;
+        to_ms: number;
+        /**
+         * bleep: a 1 kHz tone; silence: volume 0.
+         */
+        with: "bleep" | "silence";
+      }[];
+      /**
+       * Read the source's separated stems instead of its mix.
+       */
+      take?: "voice" | "rest";
+      /**
+       * atempo; the pitch is kept.
+       */
+      speed?: number;
+    },
+    ...{
+      src: string;
+      from_ms: number;
+      to_ms: number;
+      fade_in_ms?: number;
+      fade_out_ms?: number;
+      /**
+       * How this part meets the one before it: a crossfade (shortens the total) or a gap of silence (lengthens it). Absent: a hard join.
+       */
+      join?:
+        | {
+            crossfade_ms: number;
+          }
+        | {
+            gap_ms: number;
+          };
+      /**
+       * @maxItems 64
+       */
+      mute?: {
+        from_ms: number;
+        to_ms: number;
+        /**
+         * bleep: a 1 kHz tone; silence: volume 0.
+         */
+        with: "bleep" | "silence";
+      }[];
+      /**
+       * Read the source's separated stems instead of its mix.
+       */
+      take?: "voice" | "rest";
+      /**
+       * atempo; the pitch is kept.
+       */
+      speed?: number;
+    }[]
+  ];
+  /**
+   * Music or room tone under the parts; ducked under them when duck is set.
+   */
+  bed?: {
+    src: string;
+    from_ms?: number;
+    loop?: boolean;
+    gain_db?: number;
+    duck?: {
+      amount_db: number;
+      attack_ms?: number;
+      release_ms?: number;
+    };
+  };
+  clean?: {
+    /**
+     * voice: arnndn with the shipped RNNoise model; light: afftdn.
+     */
+    denoise?: "voice" | "light";
+    /**
+     * silenceremove at -45 dB, at least 300 ms.
+     */
+    trim_silence?: "edges" | "all";
+  };
+  out?: {
+    /**
+     * Two-pass EBU R128 target: -16 podcast (Media's default), -14 music, -23 broadcast.
+     */
+    loudness_lufs?: -23 | -16 | -14;
+    channels?: 1 | 2;
+  };
+}
+
+/** media.sound@1.0.0 (owner: media) */
+/**
+ * media.sound@1 (plan audio 1222 §3, §4.2): a named, versioned edit over moments, as Media answers it (POST/GET /api/v2/:app/sounds, and the sound inside a quote or a live cut, where only id and status may be present). Cuts are always shown: every join, crossfade, gap, bleep or trim is listed with the moment it came from, and nothing hides them; a sound with one part and no edits has none. moments are the recipe's ranges as <med id>:<from>-<to> in the source's own ms. media_id is the playback render (m4a) once status is ready, null before. A withdrawn or deleted sound, or one with a source the reader may not hear, is a 404, never a body. contracts.validate also checks each moment is a non-empty range and cuts are in time order.
+ */
+export interface MediaSound {
+  id: string;
+  /**
+   * The recipe version this answer describes; old versions stay readable.
+   */
+  version?: number;
+  status: "rendering" | "ready" | "failed";
+  title?: string;
+  /**
+   * Never more visible than its least visible source.
+   */
+  visibility?: "public" | "unlisted" | "private";
+  allow_remix?: boolean;
+  /**
+   * The sound this one remixes (the credit chain).
+   */
+  parent_sound_id?: string | null;
+  duration_ms?: number;
+  /**
+   * @maxItems 4096
+   */
+  cuts?: {
+    /**
+     * Where the cut sits in the sound's own time.
+     */
+    at_ms: number;
+    kind: "join" | "crossfade" | "gap" | "bleep" | "trim";
+    /**
+     * The source and its ms where the audio after the cut comes from.
+     */
+    from: string;
+  }[];
+  /**
+   * @maxItems 64
+   */
+  moments?: string[];
+  recipe?: MediaSoundRecipe;
+  /**
+   * The sound.render job while it runs.
+   */
+  job_id?: string | null;
+  url?: string;
+  media_id?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+/** media.sound-peaks@1.0.0 (owner: media) */
+/**
+ * media.sound-peaks@1 (plan audio 1222 §3.4, §4.2): a slice of an object's waveform for drawing, GET /v1/sounds/:objectId/peaks?level=0..3&from_ms&to_ms. The fields from version to data are audiowaveform's v2 JSON, so outside tools read it as is. Media keeps four fixed levels (20, 80, 320 and 1280 ms per point) of 8-bit min/max pairs from an 8 kHz mono decode; data holds length points × channels × [min, max]. cuts_ms marks where a sound was cut, so the player draws them. contracts.validate also checks from_ms < to_ms ≤ duration_ms, that bucket_ms is one of levels_ms and equals samples_per_pixel at sample_rate, and that data has exactly 2 × length × channels values.
+ */
+export interface MediaSoundPeaks {
+  schema: "media.sound-peaks@1";
+  object_id: string;
+  /**
+   * audiowaveform's JSON format version.
+   */
+  version: 2;
+  channels: 1 | 2;
+  bits: 8;
+  sample_rate: number;
+  samples_per_pixel: number;
+  bucket_ms: 20 | 80 | 320 | 1280;
+  levels_ms: [20, 80, 320, 1280];
+  from_ms: number;
+  to_ms: number;
+  length: number;
+  duration_ms: number;
+  /**
+   * @maxItems 800000
+   */
+  data: number[];
+  /**
+   * @maxItems 4096
+   */
+  cuts_ms?: number[];
+}
+
+/** media.sound-analysis@1.0.0 (owner: media) */
+/**
+ * media.sound-analysis@1 (plan audio 1222 §3.4, §4.1): GET /v1/sounds/:objectId/analysis?kinds=…, one entry per kind asked for. Each is either available:true with what was measured, or available:false with a reason; a missing result is never invented. Media measures (measure: EBU R128 loudness, silences, energy spikes ≥ 9 LU above the 60 s median, a tempo only when the beat is steady); AI understands (classes, speakers, chapters). Speakers are anonymous only ("Speaker 1"): no field can carry a name or a voiceprint. algo is <kind>@<algo version> and generation the source's content generation, which together with the variant name are the cache key. All times are the object's own ms.
+ */
+export interface MediaSoundAnalysis {
+  schema: "media.sound-analysis@1";
+  object_id: string;
+  analyses: {
+    measure?:
+      | {
+          available: false;
+          /**
+           * not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream.
+           */
+          reason: "not_deployed" | "not_requested" | "pending" | "failed" | "too_long" | "no_audio";
+          job_id?: string;
+        }
+      | {
+          available: true;
+          algo: string;
+          generation: number;
+          made_at?: string;
+          integrated_lufs: number;
+          max_short_term_lufs?: number;
+          true_peak_dbtp: number;
+          loudness_range_lu: number;
+          /**
+           * @maxItems 20000
+           */
+          silences: {
+            from_ms: number;
+            to_ms: number;
+          }[];
+          /**
+           * @maxItems 20000
+           */
+          spikes: {
+            at_ms: number;
+            lu_above_median: number;
+          }[];
+          tempo?: {
+            bpm: number;
+            /**
+             * @maxItems 100000
+             */
+            beats_ms: number[];
+          } | null;
+        };
+    classes?:
+      | {
+          available: false;
+          /**
+           * not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream.
+           */
+          reason: "not_deployed" | "not_requested" | "pending" | "failed" | "too_long" | "no_audio";
+          job_id?: string;
+        }
+      | {
+          available: true;
+          algo: string;
+          generation: number;
+          made_at?: string;
+          /**
+           * @maxItems 50000
+           */
+          events: {
+            /**
+             * The classifier's class name (Speech, Music, Laughter, Applause, Cheering, Screaming…).
+             */
+            label: string;
+            from_ms: number;
+            to_ms: number;
+            confidence: number;
+          }[];
+        };
+    speakers?:
+      | {
+          available: false;
+          /**
+           * not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream.
+           */
+          reason: "not_deployed" | "not_requested" | "pending" | "failed" | "too_long" | "no_audio";
+          job_id?: string;
+        }
+      | {
+          available: true;
+          algo: string;
+          generation: number;
+          made_at?: string;
+          /**
+           * @maxItems 50000
+           */
+          turns: {
+            speaker: string;
+            from_ms: number;
+            to_ms: number;
+            confidence?: number;
+          }[];
+        };
+    chapters?:
+      | {
+          available: false;
+          /**
+           * not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream.
+           */
+          reason: "not_deployed" | "not_requested" | "pending" | "failed" | "too_long" | "no_audio";
+          job_id?: string;
+        }
+      | {
+          available: true;
+          algo: string;
+          generation: number;
+          made_at?: string;
+          /**
+           * @maxItems 500
+           */
+          chapters: {
+            title: string;
+            from_ms: number;
+          }[];
+        };
+  };
+}
+
+/** media.sound-quote-result@1.0.0 (owner: media) */
+/**
+ * media.sound-quote-result@1 (plan audio 1222 §4.3): POST /v1/sounds/quote turns a sentence or a rough range into one exact moment. Each edge is snapped to the first or last matching word, then outward to the quietest 20 ms within 250 ms when there is one (word+quiet), else it stays on the word (word). The words are one contiguous stretch of the transcript: a quote is never assembled from scattered words, and a text that does not match is 422 sound.quote_not_found instead of this body. speaker is anonymous or null. sound is present only when render:true was asked. contracts.validate also checks from_ms < to_ms and that moment names exactly from_ms-to_ms.
+ */
+export interface MediaSoundQuoteResult {
+  moment: string;
+  from_ms: number;
+  to_ms: number;
+  text: string;
+  speaker?: string | null;
+  snapped: {
+    start: "word" | "word+quiet";
+    end: "word" | "word+quiet";
+  };
+  /**
+   * @minItems 1
+   * @maxItems 1000
+   */
+  words: [
+    {
+      text: string;
+      from_ms: number;
+      to_ms: number;
+    },
+    ...{
+      text: string;
+      from_ms: number;
+      to_ms: number;
+    }[]
+  ];
+  /**
+   * The moment page with a few seconds around the quote, so anyone can hear what was said before and after.
+   */
+  context_url: string;
+  sound?: MediaSound;
+}
+
+/** media.frames-batch-result@1.0.0 (owner: media) */
+/**
+ * media.frames-batch-result@1 (plan audio 1222 §4.2): POST /v1/frames/:objectId/batch, up to 60 frames at any times with one crop, from the same cache as /image. at_ms is the time asked for and actual_ms the decoded frame's. Pixels are never upscaled: width is the smaller of the width asked for and the crop's real pixels. url is the frame asset under the same object, read with the same access as the object. budget_ms_used is the decode time spent, within the 15 s strip budget.
+ */
+export interface MediaFramesBatchResult {
+  schema: "media.frames-batch-result@1";
+  object_id: string;
+  /**
+   * @minItems 1
+   * @maxItems 60
+   */
+  frames: [
+    {
+      at_ms: number;
+      actual_ms: number;
+      width: number;
+      height: number;
+      cached: boolean;
+      url: string;
+    },
+    ...{
+      at_ms: number;
+      actual_ms: number;
+      width: number;
+      height: number;
+      cached: boolean;
+      url: string;
+    }[]
+  ];
+  budget_ms_used: number;
+}
+
+/** media.sound.rendered@1.0.0 (owner: media) */
+/**
+ * media.sound.rendered v1 (plan audio 1222 §4.6): one recipe version of a sound finished rendering in one format, written to the outbox in the transaction that records the render. Ids, state and an ISO time only: never the recipe body, the title, the sources, a URL or an error (the same rule as media.job.*). Read the sound with a token that may hear it. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.
+ */
+export interface MediaSoundRenderedPayload {
+  sound_id: string;
+  version: number;
+  /**
+   * The render, an asset object derived from every source.
+   */
+  media_id: string;
+  format: "m4a" | "opus" | "mp3" | "wav" | "flac";
+  duration_ms: number;
+  at: string;
+}
+
+/** media.sound.analyzed@1.0.0 (owner: media) */
+/**
+ * media.sound.analyzed v1 (plan audio 1222 §4.6): new analyses of one object are ready to read at GET /v1/sounds/:objectId/analysis (or /peaks). Ids, kinds and an ISO time only: never a result, a label, a speaker or a loudness value. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.
+ */
+export interface MediaSoundAnalyzedPayload {
+  object_id: string;
+  /**
+   * @minItems 1
+   * @maxItems 7
+   */
+  kinds:
+    | ["peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ];
+  at: string;
+}
+
+/** media.sound.withdrawn@1.0.0 (owner: media) */
+/**
+ * media.sound.withdrawn v1 (plan audio 1222 §3.6, §4.6): a sound was withdrawn and now answers 404 to everyone but its maker. Consumers that show it (a chat !command, a card, a feed item) remove it. by says who: the owner of one of its sources, its maker, or moderation; never which person. Written to the outbox in the transaction of the withdrawal. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.
+ */
+export interface MediaSoundWithdrawnPayload {
+  sound_id: string;
+  by: "source_owner" | "maker" | "moderation";
+  at: string;
+}
