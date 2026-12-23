@@ -285531,7 +285531,7 @@ export interface RunSessionListResult {
 
 /** run.workspace-binding@1.0.0 (owner: run) */
 /**
- * run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database): each service keeps its own copy and applies a binding by (workspace_id, idempotency_key). The same key again changes nothing. A lower or equal revision than the one it holds is ignored. An allocation generation lower than the one it holds for that allocation id is stale and is refused, so a worker that lost its allocation cannot write after the new one took over. At most one attempt is current; a binding with no current attempt is between tries or done.
+ * run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token, a URL or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database, one writer per dataset as ADR-007 says): service:run, the writer this binding names, alone mints a revision, one at a time per workspace, each one above the last. Before it mints one it refuses an attempt whose allocation generation is lower than the one it holds for that allocation id, so a worker that lost its allocation cannot write after the new holder took over; the other services and the workers send their changes to it and never mint a revision themselves. Every other service keeps its own copy and applies only a binding the writer sent (the caller's service token is the writer's), by (workspace_id, idempotency_key): the same key again changes nothing, a lower or equal revision than the one it holds is ignored, a binding from any other caller is refused, and an allocation generation lower than the one it holds for that allocation id is refused. Because one sequence of revisions exists, every copy ends on the same binding whatever order the writes reach it in. At most one attempt is current; a binding with no current attempt is between tries or done.
  */
 export interface RunWorkspaceBinding {
   /**
@@ -285543,6 +285543,10 @@ export interface RunWorkspaceBinding {
    */
   task_id: string;
   owner: SubjectRef;
+  /**
+   * The one service that mints every revision of the binding (ADR-007: one writer per dataset). A copy applies a binding only when the service that sent it is this writer.
+   */
+  writer: "service:run";
   /**
    * Goes up by one on every change. A service keeps the highest revision it applied and ignores the rest.
    */
@@ -285564,7 +285568,7 @@ export interface RunWorkspaceBinding {
     state: "current" | "ended";
     allocation: {
       /**
-       * An id the owner resolves. Never a token, a URL with a secret, or the content itself.
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (anything with ://, signed or with a secret in its path), or the content itself.
        */
       id: string;
       /**
@@ -285583,7 +285587,7 @@ export interface RunWorkspaceBinding {
     };
     lease: {
       /**
-       * An id the owner resolves. Never a token, a URL with a secret, or the content itself.
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (anything with ://, signed or with a secret in its path), or the content itself.
        */
       id: string;
       /**
@@ -285597,7 +285601,7 @@ export interface RunWorkspaceBinding {
      */
     harness: {
       /**
-       * An id the owner resolves. Never a token, a URL with a secret, or the content itself.
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (anything with ://, signed or with a secret in its path), or the content itself.
        */
       id: string;
       /**
@@ -285615,7 +285619,7 @@ export interface RunWorkspaceBinding {
        */
       kind: "checkpoint" | "artifact" | "conversation";
       /**
-       * An id the owner resolves. Never a token, a URL with a secret, or the content itself.
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (anything with ://, signed or with a secret in its path), or the content itself.
        */
       id: string;
       /**

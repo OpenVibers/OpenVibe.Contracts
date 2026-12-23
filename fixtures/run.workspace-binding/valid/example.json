@@ -2,6 +2,7 @@
   "workspace_id": "wsp_01JFZ0A1B2C3D4E5F6G7H8J9KM",
   "task_id": "tsk_01JFZ0A1B2C3D4E5F6G7H8J9KN",
   "owner": { "type": "user", "id": "usr_01JAB2C3D4E5F6G7H8J9K0MNPQ" },
+  "writer": "service:run",
   "revision": 4,
   "idempotency_key": "actor:tsk_01JFZ0A1B2C3D4E5F6G7H8J9KN:attempt-2:start",
   "attempts": [

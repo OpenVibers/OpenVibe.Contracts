@@ -1,8 +1,8 @@
 'use strict';
 // run.workspace-binding@1 (plan 283, design only): an Actor task's durable workspace tied to each worker
 // attempt's allocation generation, lease, harness and checkpoint/artifact/conversation references, each
-// with an owner and a finite expiry, plus the idempotency key services reconcile on without a shared
-// database. The reconcile function below is a deterministic reference model of the rule the schema's
+// with an owner and a finite expiry, plus the one writer (service:run) and the idempotency key services
+// reconcile on without a shared database. The reconcile function below is a deterministic reference model of the rule the schema's
 // description states, not an implementation.
 const assert = require('assert');
 const fs = require('fs');
@@ -75,35 +75,112 @@ assert.ok(!valid(running), 'a current attempt has not ended');
 assert.ok(!valid({ ...example, idempotency_key: '' }), 'the idempotency key is required and not blank');
 assert.ok(!valid({ ...example, workspace_id: 'tsk_01JFZ0A1B2C3D4E5F6G7H8J9KN' }), 'the workspace id is a wsp_ id');
 
-// Reference model: each service keeps its own copy and applies a binding by (workspace, key).
-function reconcile(held, incoming) {
+// Every link is an id, never a token or a URL: a JWT (the platform's own grant) or a URL with a secret in its path
+// would otherwise pass the id pattern.
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const jwt = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ sub: 'service:run', cap: 'run.session.create' })}.c2lnbmVk`;
+assert.ok(!valid(withRef({ ...ref, id: jwt })), 'a JWT is not a reference');
+assert.ok(!valid(withRef({ ...ref, id: `grant/${jwt}` })), 'a JWT inside an id is not a reference');
+assert.ok(!valid(alloc({ id: jwt })), 'an allocation id is never the grant token');
+for (const part of ['lease', 'harness']) {
+    const x = copy(example);
+    x.attempts[1][part].id = jwt;
+    assert.ok(!valid(x), `a ${part} id is never a token`);
+}
+assert.ok(!valid(withRef({ ...ref, id: 'https://hooks.example.com/services/T000/B000/not-a-real-secret' })), 'a URL is not a reference, even without a query');
+assert.ok(valid(withRef({ ...ref, id: 'ovrn:media:prj_01J0000000000000000000000A:object/med_01K0000000000000000000000B' })), 'an ovrn id is a reference');
+
+// One writer (ADR-007): the binding names service:run, and nothing else may.
+assert.strictEqual(example.writer, 'service:run');
+const noWriter = copy(example);
+delete noWriter.writer;
+assert.ok(!valid(noWriter), 'the writer is required');
+assert.ok(!valid({ ...example, writer: 'service:actor' }), 'only service:run mints a revision');
+
+// Reference model. The writer (Run) alone mints revisions, one at a time, and fences allocation generations
+// before it does; every other service keeps a copy and applies by (workspace, key) only what the writer sent.
+const WRITER = 'service:run';
+const gensOf = (binding) => {
+    const gens = new Map();
+    for (const a of binding.attempts) gens.set(a.allocation.id, Math.max(gens.get(a.allocation.id) || 0, a.allocation.generation));
+    return gens;
+};
+const stale = (heldBinding, incoming) => {
+    const gens = gensOf(heldBinding);
+    return incoming.attempts.some((a) => a.state === 'current' && a.allocation.generation < (gens.get(a.allocation.id) || 0));
+};
+function mint(head, change) {
+    if (head.keys.includes(change.idempotency_key)) return { head, minted: null, why: 'repeat' };
+    const next = { ...copy(change), writer: WRITER, revision: head.binding.revision + 1 };
+    if (!valid(next)) return { head, minted: null, why: 'invalid' };
+    if (stale(head.binding, next)) return { head, minted: null, why: 'stale generation' };
+    return { head: { binding: next, keys: [...head.keys, next.idempotency_key] }, minted: next };
+}
+function reconcile(held, incoming, from) {
     if (!valid(incoming)) return { held, applied: false, why: 'invalid' };
+    if (from !== WRITER || incoming.writer !== WRITER) return { held, applied: false, why: 'not the writer' };
     if (!held) return { held: { binding: incoming, keys: [incoming.idempotency_key] }, applied: true };
     if (held.binding.workspace_id !== incoming.workspace_id) return { held, applied: false, why: 'other workspace' };
     if (held.keys.includes(incoming.idempotency_key)) return { held, applied: false, why: 'repeat' };
     if (incoming.revision <= held.binding.revision) return { held, applied: false, why: 'old revision' };
-    const gens = new Map();
-    for (const a of held.binding.attempts) gens.set(a.allocation.id, Math.max(gens.get(a.allocation.id) || 0, a.allocation.generation));
-    for (const a of incoming.attempts) {
-        if (a.state === 'current' && a.allocation.generation < (gens.get(a.allocation.id) || 0)) return { held, applied: false, why: 'stale generation' };
-    }
+    if (stale(held.binding, incoming)) return { held, applied: false, why: 'stale generation' };
     return { held: { binding: incoming, keys: [...held.keys, incoming.idempotency_key] }, applied: true };
 }
-let r = reconcile(null, example);
+const applyAll = (held, list) => list.reduce((h, b) => reconcile(h, b, WRITER).held, held);
+let r = reconcile(null, example, WRITER);
 assert.ok(r.applied);
-assert.strictEqual(reconcile(r.held, example).why, 'repeat', 'the same key again changes nothing');
-assert.strictEqual(reconcile(r.held, { ...example, idempotency_key: 'late', revision: 3 }).why, 'old revision');
+assert.strictEqual(reconcile(r.held, example, WRITER).why, 'repeat', 'the same key again changes nothing');
+assert.strictEqual(reconcile(r.held, { ...example, idempotency_key: 'late', revision: 3 }, WRITER).why, 'old revision');
 const zombie = copy(example);
 zombie.revision = 5;
 zombie.idempotency_key = 'worker-1:late-write';
 zombie.attempts = [{ ...zombie.attempts[0], state: 'current', ended_at: null }];
 assert.ok(valid(zombie), 'the late write is well formed');
-assert.strictEqual(reconcile(r.held, zombie).why, 'stale generation', 'a worker that lost its allocation cannot write');
-const next = copy(ended);
-next.revision = 5;
-next.idempotency_key = 'actor:attempt-2:end';
-r = reconcile(r.held, next);
-assert.ok(r.applied, 'a newer revision under a new key applies');
+assert.strictEqual(reconcile(r.held, zombie, WRITER).why, 'stale generation', 'a copy refuses a stale generation too');
+assert.strictEqual(reconcile(null, zombie, 'service:bot').why, 'not the writer', 'a copy applies nothing another service sent');
+assert.strictEqual(reconcile(r.held, { ...example, writer: 'service:bot', revision: 6, idempotency_key: 'bot:x' }, 'service:bot').why, 'invalid');
+
+// Two changes at once, both made from revision 4 (Actor ends attempt 2, Bot adds an artifact): the writer
+// mints them one after the other, and two copies that receive them in opposite orders hold the same binding.
+let head = { binding: example, keys: [example.idempotency_key] };
+const fromActor = copy(example);
+fromActor.idempotency_key = 'actor:attempt-2:end';
+fromActor.attempts[1].state = 'ended';
+fromActor.attempts[1].ended_at = '2026-12-22T11:00:00Z';
+const fromBot = copy(example);
+fromBot.idempotency_key = 'bot:attempt-2:artifact';
+fromBot.attempts[1].refs = [{ ...ref, owner: 'service:bot' }];
+const m1 = mint(head, fromActor);
+const m2 = mint(m1.head, fromBot);
+assert.ok(m1.minted && m2.minted);
+assert.deepStrictEqual([m1.minted.revision, m2.minted.revision], [5, 6], 'one sequence of revisions, never two at 5');
+assert.strictEqual(mint(m2.head, fromBot).why, 'repeat', 'a retry after a timeout mints nothing new');
+const copyA = applyAll(reconcile(null, example, WRITER).held, [m1.minted, m2.minted]);
+const copyB = applyAll(reconcile(null, example, WRITER).held, [m2.minted, m1.minted]);
+assert.deepStrictEqual(copyA.binding, copyB.binding, 'every copy ends on the same binding whatever the order');
+assert.strictEqual(copyA.binding.revision, 6);
+head = m2.head;
+
+// A worker that lost its allocation (generation 1, after generation 2 took over) sends a late write: the writer
+// refuses it, so no copy can see it, whatever it received before. A copy that has only seen generation 1
+// and then receives the current binding ends on generation 2.
+const late = copy(zombie);
+delete late.revision;
+assert.strictEqual(mint(head, late).why, 'stale generation', 'a worker that lost its allocation cannot write');
+const gen1 = copy(example);
+gen1.revision = 3;
+gen1.idempotency_key = 'actor:attempt-1:start';
+gen1.attempts = [{ ...gen1.attempts[0], state: 'current', ended_at: null }];
+const behind = applyAll(reconcile(null, gen1, WRITER).held, [m2.minted]);
+assert.strictEqual(behind.binding.revision, 6);
+assert.strictEqual(reconcile(reconcile(null, gen1, WRITER).held, zombie, 'worker-1').why, 'not the writer', 'the late write sent straight to a copy is refused');
+const done = copy(example);
+done.attempts[1].state = 'ended';
+done.attempts[1].ended_at = '2026-12-22T11:00:00Z';
+const fin = mint(head, { ...done, idempotency_key: 'actor:attempt-2:done' });
+assert.ok(fin.minted, 'a new change under a new key is minted');
+r = reconcile(copyA, fin.minted, WRITER);
+assert.ok(r.applied, 'a newer revision from the writer applies');
 assert.strictEqual(r.held.binding.attempts.filter((a) => a.state === 'current').length, 0);
 
 // Published in the generated bundle and types.
@@ -112,4 +189,4 @@ assert.ok(bundle.contracts[ID], 'the generated JSON Schema bundle carries the bi
 const dts = fs.readFileSync(path.join(ROOT, 'generated/typescript/index.d.ts'), 'utf8');
 assert.ok(dts.includes('RunWorkspaceBinding'), 'the generated types carry the binding');
 
-console.log('run workspace binding: design-only binding, owned expiring references, idempotent reconcile passed');
+console.log('run workspace binding: design-only binding, owned expiring references, one writer, convergent reconcile passed');
