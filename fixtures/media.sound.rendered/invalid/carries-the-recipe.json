@@ -1,0 +1,40 @@
+{
+  "sound_id": "snd_01JG5N8Q2T7W4X9K3M6R1BVZDH",
+  "version": 1,
+  "media_id": "med_01JG5P9R3T8W2X6K4M7N1BVZDQ",
+  "format": "m4a",
+  "duration_ms": 18350,
+  "at": "2026-12-22T18:30:00.000Z",
+  "recipe": {
+    "v": 1,
+    "parts": [
+      {
+        "src": "med_01JFA6X2Q8M4T7VBN3K9R5WZCD",
+        "from_ms": 812300,
+        "to_ms": 819900,
+        "fade_in_ms": 20,
+        "fade_out_ms": 80
+      },
+      {
+        "src": "med_01JFB2H7P4D9S3X6QN8M5TRVKY",
+        "from_ms": 1000,
+        "to_ms": 5400,
+        "join": {
+          "crossfade_ms": 250
+        }
+      },
+      {
+        "src": "med_01JFA6X2Q8M4T7VBN3K9R5WZCD",
+        "from_ms": 905000,
+        "to_ms": 911200,
+        "join": {
+          "gap_ms": 400
+        }
+      }
+    ],
+    "out": {
+      "loudness_lufs": -16,
+      "channels": 1
+    }
+  }
+}

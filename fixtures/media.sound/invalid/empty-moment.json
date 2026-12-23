@@ -1,0 +1,24 @@
+{
+  "id": "snd_01JG5N8Q2T7W4X9K3M6R1BVZDH",
+  "version": 1,
+  "status": "rendering",
+  "duration_ms": 18350,
+  "cuts": [
+    {
+      "at_ms": 7350,
+      "kind": "crossfade",
+      "from": "med_01JFB2H7P4D9S3X6QN8M5TRVKY:1000"
+    },
+    {
+      "at_ms": 11750,
+      "kind": "gap",
+      "from": "med_01JFA6X2Q8M4T7VBN3K9R5WZCD:905000"
+    }
+  ],
+  "moments": [
+    "med_01JFA6X2Q8M4T7VBN3K9R5WZCD:812300-812300"
+  ],
+  "job_id": "mjob_01JG5N8Q2T7W4X9K3M6R1BVZDJ",
+  "url": "https://openvibe.media/s/snd_01JG5N8Q2T7W4X9K3M6R1BVZDH",
+  "media_id": null
+}
