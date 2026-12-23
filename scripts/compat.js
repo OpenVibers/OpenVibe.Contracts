@@ -4,7 +4,7 @@
  * Backward-compatibility gate: compares every contract with the same file at the previous release
  * tag (or the ref given as argv[2]) and fails on changes that would break an existing producer or
  * consumer of the same major version:
- *   - a property removed, or its type changed
+ *   - a property removed, forbidden (its schema turned to false), or its type changed
  *   - a property newly required
  *   - an enum value removed, or a const changed to another value
  *   - additionalProperties tightened to false
@@ -32,9 +32,15 @@ function compare(id, a, b, at) {
     if ('const' in a && 'const' in b && JSON.stringify(a.const) !== JSON.stringify(b.const)) problems.push(`${id} ${at}: const changed`);
     if (a.additionalProperties !== false && b.additionalProperties === false) problems.push(`${id} ${at}: additionalProperties tightened`);
     for (const r of b.required || []) if (!(a.required || []).includes(r)) problems.push(`${id} ${at}: "${r}" newly required`);
+    // A property schema may be the boolean false (the property is forbidden). Keeping, loosening or dropping a
+    // false one only widens what is accepted; forbidding a property that was allowed breaks a producer that
+    // sends it. Test presence, not truthiness.
+    const bp = b.properties || {};
     for (const [k, v] of Object.entries(a.properties || {})) {
-        if (!(b.properties || {})[k]) problems.push(`${id} ${at}: property "${k}" removed`);
-        else compare(id, v, b.properties[k], `${at}.${k}`);
+        if (v === false) continue;
+        if (!Object.prototype.hasOwnProperty.call(bp, k)) problems.push(`${id} ${at}: property "${k}" removed`);
+        else if (bp[k] === false) problems.push(`${id} ${at}: property "${k}" now forbidden`);
+        else compare(id, v, bp[k], `${at}.${k}`);
     }
     if (a.items && b.items) compare(id, a.items, b.items, `${at}[]`);
     (a.oneOf || []).forEach((s, i) => compare(id, s, (b.oneOf || [])[i], `${at}|${i}`));
