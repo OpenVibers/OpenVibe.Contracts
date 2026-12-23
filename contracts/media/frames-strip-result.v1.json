@@ -28,6 +28,17 @@
     },
     "frames": {
       "$ref": "frames-preview.v1.json"
+    },
+    "skipped_ms": {
+      "type": "array",
+      "description": "Only with dedupe: the sampled elapsed times, in ascending order, left out because their frame looked the same as the last frame kept before them from the same source. The kept frame covers them; frame_url_template still answers each one.",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "uniqueItems": true,
+      "maxItems": 60
     }
   }
 }

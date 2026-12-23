@@ -12521,7 +12521,7 @@
     },
     {
       "id": "media.frames-strip-query",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "media",
       "schema": "media/frames-strip-query.v1.json",
       "visibility": "first-party",
@@ -12530,7 +12530,7 @@
     },
     {
       "id": "media.frames-strip-result",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "media",
       "schema": "media/frames-strip-result.v1.json",
       "visibility": "first-party",
