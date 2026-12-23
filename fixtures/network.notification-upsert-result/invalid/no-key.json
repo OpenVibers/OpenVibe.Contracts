@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "created": false,
+  "notification": {
+    "id": "6f1c2a7e-3b4d-4c5e-8f90-1a2b3c4d5e6f",
+    "user_id": 42,
+    "state": "active"
+  }
+}

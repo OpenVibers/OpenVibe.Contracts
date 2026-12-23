@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "created": true,
+  "notification": {
+    "id": "6f1c2a7e-3b4d-4c5e-8f90-1a2b3c4d5e6f",
+    "user_id": 42,
+    "key": "stream-no-sound:ch_demo",
+    "service": "live",
+    "state": "active",
+    "count": 1,
+    "first_at": "2026-12-21 18:00:00",
+    "last_at": "2026-12-21 18:00:00",
+    "resolved_at": null,
+    "is_read": 0,
+    "type": "GENERIC",
+    "category": "system",
+    "priority": "normal",
+    "title": "Your stream has no sound",
+    "message": null,
+    "icon": null,
+    "url": "/studio",
+    "severity": "warning",
+    "actions": [{ "label": "Fix it", "url": "/studio/audio" }],
+    "expires_at": null
+  }
+}
