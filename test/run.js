@@ -1147,11 +1147,13 @@ sub(path.join(__dirname, 'compat-false-property.test.js'));
 // The compatibility gate reads a `false` property schema as forbidden, not removed.
 sub(path.join(__dirname, 'compat-forbidden-property.test.js'));
 sub(path.join(ROOT, 'scripts/compat.js'));
+sub(path.join(__dirname, 'compat-false-schema.test.js'));
 sub(path.join(__dirname, 'changelog-history.test.js'));
 sub(path.join(__dirname, 'exchange-c2.test.js'));
 sub(path.join(__dirname, 'views-milestone.test.js'));
 sub(path.join(__dirname, 'media-timeline.test.js'));
 sub(path.join(__dirname, 'media-frames.test.js'));
+sub(path.join(__dirname, 'media-object-lookup.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));

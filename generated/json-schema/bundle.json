@@ -62072,6 +62072,71 @@
         }
       }
     },
+    "media.object.withdrawn": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.object.withdrawn.v1.json",
+        "title": "MediaObjectWithdrawnPayload",
+        "description": "media.object.withdrawn v1: a photo or clip that was open to anyone with its link (audience public or link) stopped being, so media.object.lookup now answers found false for its ref. A service that shows the item elsewhere (OpenVibe.Tours' trip diary, plan 227) takes it off when this arrives, without waiting for its next lookup. reason says why: deleted (the item or its object was deleted), narrowed (made private or shared with specific people only) or hidden (a review or moderation decision took it off public view). Written in the transaction of the change, at most once per change. Identity and state only, like media.object.deleted@1: never the owner, the title, the people it is shared with, storage keys or sizes. Developer-project sandbox tenants produce none. Envelope: subject { type: object, id: <object_id> }, visibility internal, priority important, actor service:media.",
+        "type": "object",
+        "required": [
+          "object_id",
+          "app_id",
+          "ref",
+          "reason",
+          "withdrawn_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "app_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The tenant that holds the object."
+          },
+          "ref": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id"
+            ],
+            "description": "The item as a lookup names it (media.object-lookup-request@1): the photo's object id or the clip's id.",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "photo",
+                  "clip"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            }
+          },
+          "reason": {
+            "enum": [
+              "deleted",
+              "narrowed",
+              "hidden"
+            ]
+          },
+          "withdrawn_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the change committed, ISO 8601 UTC."
+          }
+        }
+      }
+    },
     "media.replica.requested": {
       "version": "1.0.0",
       "owner": "media",
@@ -153492,6 +153557,171 @@
           },
           "frame": {
             "$ref": "frame.v1.json"
+          }
+        }
+      }
+    },
+    "media.object-lookup-request": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/object-lookup-request.v1.json",
+        "title": "MediaObjectLookupRequest",
+        "description": "POST /internal/objects/lookup (capability media.object.lookup): a first-party service names up to 100 Media items by the link a person gave it, a photo (/o/<id>) or a clip (/c/<id>), and asks Media who owns each and whether it is open to anyone with its link. The first caller is OpenVibe.Tours' trip diary (plan 227), which keeps only the items a traveler owns. An id that is not a real id of that kind is not refused: it is answered found false, like a missing item.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "refs"
+        ],
+        "properties": {
+          "refs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "id"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "photo",
+                    "clip"
+                  ],
+                  "description": "photo: the id in a /o/<id> link (a med_… object). clip: the id in a /c/<id> link."
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "media.object-lookup-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/object-lookup-result.v1.json",
+        "title": "MediaObjectLookupResult",
+        "description": "The answer to POST /internal/objects/lookup (media.object-lookup-request@1): one item for every ref asked, in the same order. found is true only for a ready item Media shows to anyone with its link (audience public or link) whose owner is a Network person (owner_subject usr_…); type is then always the kind asked. Everything else answers found false and nothing more, whatever the reason: missing, deleted, private, shared with specific people, hidden by a review, in a developer sandbox, a photo ref that is not a picture, or an owner Media cannot name. That is Media's private-equals-missing rule, so the lookup never says that a closed item exists or who owns it. A caller treats found false as Media's no and takes the item off; it must not guess from a public URL instead.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "id",
+                    "found"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "photo",
+                        "clip"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    },
+                    "found": {
+                      "const": false
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "id",
+                    "found",
+                    "type",
+                    "owner_subject",
+                    "audience"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "photo",
+                        "clip"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    },
+                    "found": {
+                      "const": true
+                    },
+                    "type": {
+                      "enum": [
+                        "photo",
+                        "clip"
+                      ],
+                      "description": "What Media says the item is; always equal to kind."
+                    },
+                    "owner_subject": {
+                      "type": "string",
+                      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+                      "description": "The Network person who owns the item."
+                    },
+                    "audience": {
+                      "enum": [
+                        "public",
+                        "link"
+                      ],
+                      "description": "Who Media shows it to: everyone (public) or anyone with the link (link)."
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "kind": {
+                            "const": "photo"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "type": {
+                            "const": "photo"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "type": {
+                            "const": "clip"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           }
         }
       }
