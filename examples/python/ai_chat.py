@@ -4,8 +4,8 @@
     OV_TOKEN=<app token: audience openvibe.ai, scope ai.app.run> python3 examples/python/ai_chat.py "Say hi"
 
 The token is a Network app token from client credentials (OpenVibe.Examples ai-python shows how to get one).
-Prints the run and exits 0; on a refusal prints its code and exits 2; when the answer never comes, even after one
-repeat with the same idempotency key, exits 3. Standard library only.
+Prints the run and exits 0; on a refusal prints its code and exits 2; when the answer never comes or the service
+fails (5xx), even after one repeat with the same idempotency key, exits 3. Standard library only.
 """
 import os
 import sys
@@ -19,7 +19,7 @@ from openvibe_contracts.ai import AiClient  # noqa: E402
 
 def main(words):
     client = AiClient(token=lambda: os.environ["OV_TOKEN"], base_url=os.environ.get("OV_AI_URL"),
-                      timeout=float(os.environ.get("OV_TIMEOUT", "60")))
+                      timeout=float(os.environ["OV_TIMEOUT"]) if os.environ.get("OV_TIMEOUT") else None)
     # One key for this question: a repeat after a lost answer gets the first run back, never a second charge.
     body = {"messages": [{"role": "user", "content": " ".join(words) or "Say hi in five words"}],
             "idempotency_key": f"example-{uuid.uuid4()}"}
@@ -27,7 +27,7 @@ def main(words):
         try:
             answer = client.chat(body)
             break
-        except OutcomeUnknown as e:
+        except OutcomeUnknown as e:   # also a 5xx (ServerError): the run may have been made
             if attempt == 2:
                 print(f"no answer: {e}", file=sys.stderr)
                 return 3

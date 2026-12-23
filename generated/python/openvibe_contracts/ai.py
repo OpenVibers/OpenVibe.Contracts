@@ -9,6 +9,7 @@ class AiClient(Client):
     """Operations of ai.app.run; a token for the service's audience must carry the capability."""
 
     ORIGIN = "https://ai.openvibe.services"
+    TIMEOUT = 90.0
 
     def chat(self, body: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """POST /api/v1/chat: ai.app.run.

@@ -10,6 +10,7 @@ const assert = require('assert');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const net = require('net');
 const { spawn, spawnSync } = require('child_process');
 const contracts = require('..');
 const { buildOpenApi, HTTP_RE } = require('../lib/openapi');
@@ -60,6 +61,9 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
     const stolen = [];
     const thief = http.createServer((req, res) => { stolen.push(req.headers.authorization || ''); answer(res, 200, { run }); });
     await new Promise((r) => thief.listen(0, '127.0.0.1', r));
+    // An answer that is not HTTP at all is a lost answer too, never an untyped crash.
+    const garbage = net.createServer((c) => c.once('data', () => c.end('SSH-2.0-OpenSSH_9.6\r\n')));
+    await new Promise((r) => garbage.listen(0, '127.0.0.1', r));
     const stub = http.createServer((req, res) => {
         let raw = '';
         req.on('data', (d) => { raw += d; });
@@ -84,6 +88,13 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
             if (charged.has(body.idempotency_key)) return send(200, { run: charged.get(body.idempotency_key), replayed: true });
             charged.set(body.idempotency_key, { ...run, input: { messages: body.messages } });
             if (token === 'slow') return setTimeout(() => res.destroy(), 1500);   // done, but the answer is lost
+            if (token === 'gateway' && seen.filter((s) => s.key === body.idempotency_key).length === 1) {
+                return answer(res, 504, '<html>Gateway Timeout</html>', 'text/html');   // done; the gateway gave up
+            }
+            if (token === 'cut') {   // done; the answer is cut off after its status line
+                res.writeHead(201, { 'Content-Type': 'application/json', 'Content-Length': '500' });
+                return res.write('{"run":', () => res.destroy());
+            }
             send(201, { run: charged.get(body.idempotency_key) });
         });
     });
@@ -117,6 +128,18 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
         assert.strictEqual(tries[0].key, tries[1].key, 'the repeat carries the same idempotency key');
         assert.strictEqual([...charged.keys()].filter((k) => k === tries[0].key).length, 1);
 
+        // A gateway's 504 after the run was made, and a 201 cut off mid-body, are not refusals: the same key again is
+        // replayed, charged once.
+        for (const token of ['gateway', 'cut']) {
+            const m = seen.length;
+            r = await python([EXAMPLE, 'hello'], env(token, { OV_TIMEOUT: '5' }));
+            assert.strictEqual(r.code, 0, `${token}: ${r.stdout}${r.stderr}`);
+            assert.match(r.stdout, / succeeded replayed\n/, token);
+            const again = seen.slice(m);
+            assert.strictEqual(again.length, 2, `${token}: one repeat`);
+            assert.strictEqual(again[0].key, again[1].key, `${token}: the repeat carries the same idempotency key`);
+        }
+
         // Errors are never read as an empty answer; the token stays with OpenVibe.
         const probe = `
 import sys, json
@@ -124,11 +147,11 @@ sys.path.insert(0, ${JSON.stringify(PKG)})
 from openvibe_contracts import Problem, ContractError, OutcomeUnknown
 from openvibe_contracts.ai import AiClient
 out = {}
-def call(name, token, fn):
+def call(name, token, fn, base=${JSON.stringify(url)}):
     try:
-        out[name] = ["ok", fn(AiClient(token=token, base_url=${JSON.stringify(url)}, timeout=2))]
+        out[name] = ["ok", fn(AiClient(token=token, base_url=base, timeout=2))]
     except Problem as e:
-        out[name] = ["problem", e.status, e.code, e.valid, str(e)]
+        out[name] = ["problem", e.status, e.code, e.valid, str(e), isinstance(e, OutcomeUnknown)]
     except (ContractError, OutcomeUnknown, ValueError) as e:
         out[name] = [type(e).__name__]
 call("legacy", "legacy", lambda c: c.chat({}))
@@ -137,6 +160,8 @@ call("redirect", "redirect", lambda c: c.chat({}))
 call("empty", "empty", lambda c: c.chat({}))
 call("escaped", "allowed", lambda c: c.get_runs("../admin?x=1"))
 call("no_id", "allowed", lambda c: c.get_runs(""))
+call("garbage", "allowed", lambda c: c.chat({}), "http://127.0.0.1:${garbage.address().port}")
+out["timeout"] = AiClient(token="allowed").timeout
 try:
     AiClient(token="allowed", base_url="http://ai.example.com")
     out["plain"] = ["ok"]
@@ -147,9 +172,12 @@ print(json.dumps(out))
         r = await python(['-c', probe], {});
         assert.strictEqual(r.code, 0, r.stderr);
         const out = JSON.parse(r.stdout);
-        assert.deepStrictEqual(out.legacy, ['problem', 403, null, false, 'http (403): not allowed'], 'an old { error } body is still a refusal');
-        assert.deepStrictEqual(out.html, ['problem', 502, null, false, 'http (502): no problem details'], 'a 502 page is a Problem without a code');
+        assert.deepStrictEqual(out.legacy, ['problem', 403, null, false, 'http (403): not allowed', false], 'an old { error } body is still a refusal');
+        assert.deepStrictEqual(out.html, ['problem', 502, null, false, 'http (502): no problem details', true], 'a 502 page is a Problem without a code, and the outcome is unknown');
         assert.deepStrictEqual(out.redirect.slice(0, 4), ['problem', 302, null, false], 'a redirect is not followed');
+        assert.deepStrictEqual(out.garbage, ['OutcomeUnknown'], 'a reply that is not HTTP is a lost answer');
+        // OpenVibe.AI holds a direct operation up to 60 s (runs.maxWaitMs) and then answers 202 with the run.
+        assert.ok(out.timeout > 60, `the default timeout (${out.timeout} s) outlasts the service's hold`);
         assert.deepStrictEqual(stolen, [], 'the token never reached the redirect target');
         assert.deepStrictEqual(out.empty, ['ContractError'], 'an empty success is an error');
         assert.strictEqual(out.escaped[0], 'ok');
@@ -159,6 +187,7 @@ print(json.dumps(out))
     } finally {
         stub.close();
         thief.close();
+        garbage.close();
     }
     console.log('python client: generated from the contracts; allowed call, typed refusal, replayed repeat and errors checked');
 })().catch((e) => { console.error(e); process.exit(1); });

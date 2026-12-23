@@ -4,8 +4,10 @@
 A refusal is a Problem (errors.problem@1, RFC 9457): .status, .code, .title, .detail, .request_id, .trace_id and
 .retry_after. A body that is not a problem document still raises Problem, with .valid False and .code None.
 OutcomeUnknown means the request may or may not have been done: repeat the same call with the same idempotency key
-(the service answers with the first result), never with a new one.
+(the service answers with the first result), never with a new one. A 5xx (the service, or a gateway in front of it,
+failed, maybe after the work was done) is a ServerError, both a Problem and an OutcomeUnknown.
 """
+import http.client
 import ipaddress
 import json
 import urllib.error
@@ -46,7 +48,11 @@ class Problem(Exception):
 
 
 class OutcomeUnknown(Exception):
-    """The answer never came (timeout, lost connection): repeat with the same idempotency key."""
+    """The answer never came (timeout, lost connection, a cut or garbled answer): repeat with the same idempotency key."""
+
+
+class ServerError(Problem, OutcomeUnknown):
+    """A 5xx: the service or a gateway failed, maybe after doing the work. Repeat with the same idempotency key."""
 
 
 class ContractError(Exception):
@@ -69,14 +75,15 @@ def _loopback(host: str) -> bool:
 
 class Client:
     ORIGIN = ""
+    TIMEOUT = 60.0
 
-    def __init__(self, token: Union[str, Callable[[], str]], base_url: Optional[str] = None, timeout: float = 60.0):
+    def __init__(self, token: Union[str, Callable[[], str]], base_url: Optional[str] = None, timeout: Optional[float] = None):
         url = urllib.parse.urlsplit((base_url or self.ORIGIN).rstrip("/"))
         if url.scheme != "https" and not (url.scheme == "http" and _loopback(url.hostname or "")):
             raise ValueError("base_url must be https (plain http only to a loopback host)")
         self.base_url = urllib.parse.urlunsplit(url)
         self._token = token
-        self.timeout = timeout
+        self.timeout = self.TIMEOUT if timeout is None else timeout
         self._open = urllib.request.build_opener(_NoRedirect).open
 
     def _call(self, method: str, path: str, params: Dict[str, Any], body: Optional[Dict[str, Any]]) -> Dict[str, Any]:
@@ -97,15 +104,16 @@ class Client:
         except urllib.error.HTTPError as e:
             try:
                 raw = e.read()
-            except OSError:
+            except (OSError, http.client.HTTPException):
                 raw = b""
             try:
                 doc = json.loads(raw)
             except ValueError:
                 doc = raw.decode("utf-8", "replace")
             wait = (e.headers.get("Retry-After") or "").strip()
-            raise Problem(e.code, doc, int(wait) if wait.isdigit() else None) from None
-        except (urllib.error.URLError, OSError) as e:
+            kind = ServerError if e.code >= 500 else Problem
+            raise kind(e.code, doc, int(wait) if wait.isdigit() else None) from None
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
             raise OutcomeUnknown(f"{method} {path}: {e}") from e
         try:
             doc = json.loads(raw)
