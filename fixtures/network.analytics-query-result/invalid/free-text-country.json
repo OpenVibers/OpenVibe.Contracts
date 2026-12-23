@@ -1,0 +1,16 @@
+{
+  "buckets": [
+    {
+      "key": {
+        "day": "2026-12-19",
+        "country": "Deutschland"
+      },
+      "values": {
+        "events": 12
+      }
+    }
+  ],
+  "totals": {
+    "events": 12
+  }
+}
