@@ -1,0 +1,32 @@
+{
+  "id": "network.routes.read",
+  "version": "1.0",
+  "owner": "network",
+  "status": "planned",
+  "visibility": "public",
+  "description": "PLANNED (plan routes 12-22; Network serves it from piece R2). Read the routes the caller may use: a developer project's app reads its own project's routes, a first-party service reads OpenVibe's own. Each route says the hosts and ports it may reach, its strategy and its locations in order, with every location shown only as its id, kind, label (official, community or yours), region and state: never its node, its address or the person behind it.",
+  "permissions": [
+    "routes:read"
+  ],
+  "resourceConstraints": [
+    "project"
+  ],
+  "quotaClass": "network-read",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/routes",
+    "GET /api/v1/routes/:name"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "network.route-list-result@1",
+  "routeSchemas": {
+    "GET /api/v1/routes": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "network.route-list-result@1"
+    },
+    "GET /api/v1/routes/:name": {
+      "inputSchema": "common.no-body@1",
+      "outputSchema": "network.route-result@1"
+    }
+  }
+}

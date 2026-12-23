@@ -1,31 +1,23 @@
 'use strict';
-// scripts/compat.js and a property declared `false`. ai.creation@1 1.1.0 forbids `note` on a verified proof and
-// `check`/`checked_at` on an uncertain one with `"note": false`; the gate read that falsy schema as a removed
-// property, so every commit after v0.489.0 failed against an unchanged file. A forbidden property is still there.
-const assert = require('assert');
-const fs = require('fs');
-const path = require('path');
-const { breakingChanges } = require('../scripts/compat');
+// The compatibility gate (scripts/compat.js) must read a property whose schema is the boolean `false` (forbidden, as
+// ai.creation@1 evidence uses `note`, `check` and `checked_at` to keep its two oneOf branches apart) as a declared
+// property. Before, `!(b.properties)[k]` took `false` for a missing key, so every release tag carrying ai.creation
+// 1.1.0 (v0.489.0 on) failed the gate against the unchanged file. A key that really goes away, or an allowed
+// property turned to `false`, still breaks.
+const assert = require('node:assert/strict');
+const { compare, problems } = require('../scripts/compat.js');
+const creation = require('../contracts/ai/creation.v1.json');
 
-const obj = (properties, extra = {}) => ({ type: 'object', properties, ...extra });
-const str = { type: 'string' };
+const run = (a, b) => { problems.length = 0; compare('x', a, b, ''); return problems.slice(); };
+const obj = (properties) => ({ type: 'object', properties });
 
-// The same schema with a forbidden property is not a breaking change, at the top and inside oneOf branches.
-assert.deepStrictEqual(breakingChanges('t', obj({ a: str, b: false }), obj({ a: str, b: false })), [], 'a property kept `false` is not removed');
-const branches = { oneOf: [obj({ status: { const: 'verified' }, note: false }), obj({ status: { const: 'uncertain' }, check: false, checked_at: false })] };
-assert.deepStrictEqual(breakingChanges('t', obj({ evidence: branches }), obj({ evidence: branches })), [], 'forbidden properties in oneOf branches are not removed');
-
-// Lifting a ban only widens what is accepted.
-assert.deepStrictEqual(breakingChanges('t', obj({ a: str, b: false }), obj({ a: str })), [], 'dropping a `false` property breaks nobody');
-assert.deepStrictEqual(breakingChanges('t', obj({ a: str, b: false }), obj({ a: str, b: str })), [], 'allowing a forbidden property breaks nobody');
-
-// The real breaks are still caught: a removed property, an allowed one now forbidden, a change below a forbidden sibling.
-assert.deepStrictEqual(breakingChanges('t', obj({ a: str, b: str }), obj({ a: str })), ['t : property "b" removed']);
-assert.deepStrictEqual(breakingChanges('t', obj({ a: str, b: str }), obj({ a: str, b: false })), ['t : property "b" removed'], 'forbidding an allowed property is a removal');
-assert.deepStrictEqual(breakingChanges('t', obj({ a: str, b: false }), obj({ a: { type: 'number' }, b: false })), ['t .a: type "string" -> "number"']);
-
-// The shipped ai.creation@1 schema compared with itself is clean.
-const creation = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'contracts/ai/creation.v1.json'), 'utf8'));
-assert.deepStrictEqual(breakingChanges('ai.creation', creation, structuredClone(creation)), [], 'ai.creation@1 compared with itself has no breaking change');
-
-console.log('compat false properties: forbidden properties are kept, real removals still fail');
+assert.deepEqual(run(creation, JSON.parse(JSON.stringify(creation))), [], 'ai.creation@1 compared with itself has no breaking change');
+assert.deepEqual(run(obj({ note: false }), obj({ note: false })), [], 'a property forbidden before and after is unchanged');
+assert.deepEqual(run(obj({ note: false }), obj({ note: { type: 'string' } })), [], 'allowing a forbidden property only widens');
+assert.deepEqual(run(obj({ note: { type: 'string' } }), obj({})), ['x : property "note" removed'], 'a property whose key is gone is removed');
+assert.deepEqual(run(obj({ note: false }), obj({})), ['x : property "note" removed'], 'a forbidden property whose key is gone is still reported');
+assert.deepEqual(run(obj({ note: { type: 'string' } }), obj({ note: false })), ['x : property "note" now forbidden'], 'an allowed property newly forbidden breaks');
+assert.deepEqual(run(obj({ n: { type: 'string' } }), obj({ n: { type: 'number' } })), ['x .n: type "string" -> "number"'], 'nested changes are still compared');
+assert.deepEqual(run({ oneOf: [obj({ check: false })] }, { oneOf: [obj({ check: false })] }), [], 'a oneOf branch keeps a forbidden property unchanged');
+problems.length = 0;
+console.log('compat gate: a `false` property schema is declared, a missing key or a newly forbidden one breaks (8 cases)');

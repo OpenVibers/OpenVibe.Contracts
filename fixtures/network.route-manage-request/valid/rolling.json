@@ -1,0 +1,1 @@
+{"title":"Kick chat","allow":[{"host":"kick.com","ports":[443]}],"kind":"tunnel","strategy":"rolling","roll_minutes":20,"locations":[{"id":"direct"},{"id":"ov-node-01"}]}

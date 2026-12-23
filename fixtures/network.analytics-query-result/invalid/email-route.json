@@ -1,0 +1,16 @@
+{
+  "buckets": [
+    {
+      "key": {
+        "day": "2026-12-19",
+        "route": "/users/alice@example.org"
+      },
+      "values": {
+        "events": null
+      }
+    }
+  ],
+  "totals": {
+    "events": null
+  }
+}

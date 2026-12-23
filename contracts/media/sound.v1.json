@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/sound.v1.json",
+  "title": "MediaSound",
+  "description": "media.sound@1 (plan audio 1222 §3, §4.2): a named, versioned edit over moments, as Media answers it (POST/GET /api/v2/:app/sounds, and the sound inside a quote or a live cut, where only id and status may be present). Cuts are always shown: every join, crossfade, gap, bleep or trim is listed with the moment it came from, and nothing hides them; a sound with one part and no edits has none. moments are the recipe's ranges as <med id>:<from>-<to> in the source's own ms. media_id is the playback render (m4a) once status is ready, null before. A withdrawn or deleted sound, or one with a source the reader may not hear, is a 404, never a body. contracts.validate also checks each moment is a non-empty range and cuts are in time order.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^snd_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "version": { "type": "integer", "minimum": 1, "maximum": 2147483647, "description": "The recipe version this answer describes; old versions stay readable." },
+    "status": { "enum": ["rendering", "ready", "failed"] },
+    "title": { "type": "string", "maxLength": 200 },
+    "visibility": { "enum": ["public", "unlisted", "private"], "description": "Never more visible than its least visible source." },
+    "allow_remix": { "type": "boolean" },
+    "parent_sound_id": { "type": ["string", "null"], "pattern": "^snd_[0-9A-HJKMNP-TV-Z]{26}$", "description": "The sound this one remixes (the credit chain)." },
+    "duration_ms": { "type": "integer", "minimum": 0, "maximum": 14400000 },
+    "cuts": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["at_ms", "kind", "from"],
+        "properties": {
+          "at_ms": { "type": "integer", "minimum": 0, "maximum": 14400000, "description": "Where the cut sits in the sound's own time." },
+          "kind": { "enum": ["join", "crossfade", "gap", "bleep", "trim"] },
+          "from": { "type": "string", "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}:[0-9]{1,16}$", "description": "The source and its ms where the audio after the cut comes from." }
+        }
+      }
+    },
+    "moments": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string", "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}:[0-9]{1,16}-[0-9]{1,16}$" }
+    },
+    "recipe": { "$ref": "sound-recipe.v1.json" },
+    "job_id": { "type": ["string", "null"], "pattern": "^mjob_[0-9A-HJKMNP-TV-Z]{26}$", "description": "The sound.render job while it runs." },
+    "url": { "type": "string", "format": "uri", "pattern": "^https://[^/]+/s/snd_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "media_id": { "type": ["string", "null"], "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  }
+}
