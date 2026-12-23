@@ -139226,7 +139226,7 @@
               "partial",
               "refused"
             ],
-            "description": "confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal). A batch is confirmed only when every step receipt is confirmed."
+            "description": "confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal). A batch is confirmed only when every step receipt is confirmed. A receipt that carries a refusal is never confirmed, and a batch with a refused step is partial or refused."
           },
           "verified": {
             "type": "boolean",
@@ -139437,6 +139437,11 @@
                     }
                   }
                 }
+              },
+              "not": {
+                "required": [
+                  "refusal"
+                ]
               }
             }
           },
@@ -139455,6 +139460,39 @@
               "properties": {
                 "outcome": {
                   "const": "confirmed"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "steps": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "outcome"
+                    ],
+                    "properties": {
+                      "outcome": {
+                        "const": "refused"
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "steps"
+              ]
+            },
+            "then": {
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "partial",
+                    "refused"
+                  ]
                 }
               }
             }

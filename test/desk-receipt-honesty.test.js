@@ -21,6 +21,17 @@ for (const outcome of ['unverifiable', 'suspected_noop']) {
     assert.ok(receipt({ outcome, verified: false, duration_ms: 3 }), `${outcome} may say verified false`);
 }
 assert.ok(!receipt({ outcome: 'partial', verified: true, duration_ms: 9, steps: [okStep] }), 'a partial batch is never verified');
+// A refusal means nothing was done, so a receipt carrying one never reads as confirmed: not on its own,
+// and not as a step hidden inside a confirmed batch.
+assert.ok(!receipt({ ...okStep, refusal: refusedStep.refusal }), 'a confirmed receipt never carries a refusal');
+assert.ok(!receipt({ outcome: 'confirmed', verified: true, duration_ms: 9, steps: [okStep, { ...okStep, refusal: refusedStep.refusal }] }), 'a refused step dressed as confirmed never confirms a batch');
+// A batch stops at its first failure: one with a refused step stopped, so its top line is partial or
+// refused, never "done" (unverifiable) or "sent" (suspected_noop).
+for (const outcome of ['unverifiable', 'suspected_noop']) {
+    assert.ok(!receipt({ outcome, duration_ms: 9, steps: [okStep, refusedStep] }), `a batch with a refused step is never ${outcome}`);
+    assert.ok(receipt({ outcome, duration_ms: 9, steps: [okStep, { outcome: 'unverifiable', duration_ms: 2 }] }), `a ${outcome} batch without a refusal stays valid`);
+}
+assert.ok(receipt({ ...refusedStep, steps: [refusedStep] }), 'a batch refused at its first step is refused');
 
 const state = (element) => ({ state_id: 's1', epoch: 1, kind: 'full', root: { id: 'w1', type: 'window', title: 'Sign in' }, elements: [element] });
 const stateOk = (el) => contracts.validate('link.desk-state@1', state(el)).valid;
