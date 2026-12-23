@@ -7740,7 +7740,7 @@
     },
     {
       "id": "run.job.queued",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "events/payloads/run.job.queued.v1.json",
       "visibility": "first-party",
@@ -7750,7 +7750,7 @@
     },
     {
       "id": "run.job.started",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "events/payloads/run.job.started.v1.json",
       "visibility": "first-party",
@@ -7760,7 +7760,7 @@
     },
     {
       "id": "run.job.succeeded",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "events/payloads/run.job.succeeded.v1.json",
       "visibility": "first-party",
@@ -7770,7 +7770,7 @@
     },
     {
       "id": "run.job.failed",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "events/payloads/run.job.failed.v1.json",
       "visibility": "first-party",
@@ -7780,7 +7780,7 @@
     },
     {
       "id": "run.job.cancelled",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "events/payloads/run.job.cancelled.v1.json",
       "visibility": "first-party",
@@ -7790,7 +7790,7 @@
     },
     {
       "id": "run.job.expired",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "events/payloads/run.job.expired.v1.json",
       "visibility": "first-party",

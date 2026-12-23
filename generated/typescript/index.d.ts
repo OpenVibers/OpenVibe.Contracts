@@ -272403,11 +272403,11 @@ export type RunJobCreateRequest = {
     mem_bytes: number;
   };
   /**
-   * Lifetime from creation (from starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
+   * Lifetime from creation (from the later of creation and starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
    */
   ttl_ms?: number;
   /**
-   * The earliest time Run places the job: an RFC 3339 date-time with its offset. Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time it is placed like any other job, and its ttl_ms counts from then. At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits.
+   * The earliest time Run places the job: an RFC 3339 date-time with its offset, never a leap second (:60, which no clock can wait for). Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time it is placed like any other job, and its ttl_ms counts from the later of creation and starts_at, so a time already past never shortens the lifetime. At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits.
    */
   starts_at?: string;
   /**
@@ -272492,7 +272492,7 @@ export type RunJobReadResult = {
     mem_bytes: number;
   };
   /**
-   * The job's lifetime from created_at (from timings.starts_at when set), the default filled in.
+   * The job's lifetime from created_at (from the later of created_at and timings.starts_at when set), the default filled in.
    */
   ttl_ms: number;
   /**
@@ -272518,7 +272518,7 @@ export type RunJobReadResult = {
   timings: {
     created_at: string;
     /**
-     * The earliest placement time the job was created with (run.job-create-request@1 starts_at), or null when it had none; ttl_ms counts from it when set (1.1.0).
+     * The earliest placement time the job was created with (run.job-create-request@1 starts_at), or null when it had none; ttl_ms counts from the later of created_at and starts_at when set (1.1.0).
      */
     starts_at?: string | null;
     placed_at: string | null;
@@ -272654,7 +272654,7 @@ export type RunJobStreamEvent = {
   state?: "queued" | "placed" | "running" | "succeeded" | "failed" | "cancelled" | "expired";
 };
 
-/** run.job.queued@1.0.0 (owner: run) */
+/** run.job.queued@1.1.0 (owner: run) */
 /**
  * run.job.queued v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). A job was stored queued (POST /api/v1/jobs created it; not published for an idempotent repeat). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority low, actor service:run.
  */
@@ -272681,6 +272681,10 @@ export interface RunJobQueuedPayload {
   placement: null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: null;
     started_at: null;
     finished_at: null;
@@ -272704,7 +272708,7 @@ export interface RunJobQueuedPayload {
   error: null;
 }
 
-/** run.job.started@1.0.0 (owner: run) */
+/** run.job.started@1.1.0 (owner: run) */
 /**
  * run.job.started v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The node sent job_started: the process runs. Usage seconds count from started_at. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority low, actor service:run.
  */
@@ -272741,6 +272745,10 @@ export interface RunJobStartedPayload {
   };
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string;
     started_at: string;
     finished_at: null;
@@ -272764,7 +272772,7 @@ export interface RunJobStartedPayload {
   error: null;
 }
 
-/** run.job.succeeded@1.0.0 (owner: run) */
+/** run.job.succeeded@1.1.0 (owner: run) */
 /**
  * run.job.succeeded v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended succeeded: job_exit reason exited with code 0. Carries no result (read it with GET /api/v1/jobs/{id}). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -272801,6 +272809,10 @@ export interface RunJobSucceededPayload {
   };
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string;
     started_at: string;
     finished_at: string;
@@ -272836,7 +272848,7 @@ export interface RunJobSucceededPayload {
   error: null;
 }
 
-/** run.job.failed@1.0.0 (owner: run) */
+/** run.job.failed@1.1.0 (owner: run) */
 /**
  * run.job.failed v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended failed: job_exit with a non-zero code or reason limit, stopped or failed, or an input digest mismatch before the process started. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority important, actor service:run.
  */
@@ -272873,6 +272885,10 @@ export interface RunJobFailedPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -272911,7 +272927,7 @@ export interface RunJobFailedPayload {
   };
 }
 
-/** run.job.cancelled@1.0.0 (owner: run) */
+/** run.job.cancelled@1.1.0 (owner: run) */
 /**
  * run.job.cancelled v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended cancelled (POST /api/v1/jobs/{id}/cancel by its project or run.job.admin, or job_exit reason cancelled). A job cancelled before placement has no placement and no exit. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -272948,6 +272964,10 @@ export interface RunJobCancelledPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -272980,7 +273000,7 @@ export interface RunJobCancelledPayload {
   error: null;
 }
 
-/** run.job.expired@1.0.0 (owner: run) */
+/** run.job.expired@1.1.0 (owner: run) */
 /**
  * run.job.expired v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended expired: its ttl_ms ran out before a node took it (run.job.unplaceable), before it started, or while it ran (job_exit reason ttl, run.job.ttl). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -273017,6 +273037,10 @@ export interface RunJobExpiredPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;

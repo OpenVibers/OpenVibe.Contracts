@@ -35,6 +35,41 @@ assert.strictEqual(contracts.validate(READ, read('fixtures/run.job-read-result/v
 assert.strictEqual(contracts.validate(READ, { ...queued, timings: { ...queued.timings, starts_at: null } }).valid, true, 'starts_at may be null');
 assert.strictEqual(contracts.validate(READ, { ...queued, timings: { ...queued.timings, starts_at: 'soon' } }).valid, false, 'starts_at is a date-time');
 
+// RFC 3339 allows a lower-case z (section 5.6) and Node parses it; a leap second (:60) passes the
+// date-time format but Date.parse answers NaN, so Run could not tell when to place the job.
+assert.strictEqual(contracts.validate(CREATE, { ...plain, starts_at: '2026-12-23T08:00:00z' }).valid, true, 'a lower-case z is an RFC 3339 offset');
+assert.ok(Number.isNaN(Date.parse('2026-12-31T23:59:60Z')), 'Node cannot place a leap second');
+assert.strictEqual(contracts.validate(CREATE, { ...plain, starts_at: '2026-12-31T23:59:60Z' }).valid, false, 'a leap second is refused: no time to wait for');
+assert.strictEqual(contracts.validate(CREATE, { ...plain, starts_at: '2026-12-31T23:59:60.5+01:00' }).valid, false, 'a leap second with an offset is refused');
+
+// The six run.job.* events are the read result's projection with timings carried whole (OpenVibe.Run
+// server/jobs/events.js payloadOf: timings: job.timings, checked against the released contract before
+// the outbox). Their timings must take starts_at, set or null, or every job's events are refused.
+for (const state of ['queued', 'started', 'succeeded', 'failed', 'cancelled', 'expired']) {
+    const id = `run.job.${state}`;
+    assert.strictEqual(contracts.catalog.find((c) => c.id === id).version, '1.1.0', `${id}@1 carries the additive starts_at version`);
+    const dir = path.join(ROOT, 'fixtures', id, 'valid');
+    for (const f of fs.readdirSync(dir)) {
+        const ev = read(path.join('fixtures', id, 'valid', f));
+        assert.strictEqual(contracts.validate(`${id}@1`, ev).valid, true, `${id} ${f} without starts_at stays valid`);
+        for (const at of ['2026-10-04T18:00:00.000Z', null]) {
+            const r = contracts.validate(`${id}@1`, { ...ev, timings: { ...ev.timings, starts_at: at } });
+            assert.strictEqual(r.valid, true, `${id} ${f} with timings.starts_at ${at}: ${JSON.stringify(r.errors)}`);
+        }
+        assert.strictEqual(contracts.validate(`${id}@1`, { ...ev, timings: { ...ev.timings, starts_at: 'soon' } }).valid, false, `${id} starts_at is a date-time`);
+    }
+}
+assert.strictEqual(contracts.validate('run.job.queued@1', read('fixtures/run.job.queued/valid/waiting-for-start.json')).valid, true, 'a queued event shows when the job starts');
+
+// The lifetime runs from the later of creation and starts_at: a starts_at already past places the job at
+// once, so counting ttl_ms from that past time would expire it before any node could take it.
+const later = /later of (its )?(creation|created_at) and (timings\.)?starts_at/;
+const schemaOf = (id) => contracts.schema(id);
+assert.match(schemaOf(CREATE).properties.ttl_ms.description, later, 'create ttl_ms counts from the later of creation and starts_at');
+assert.match(schemaOf(CREATE).properties.starts_at.description, later, 'starts_at says ttl_ms counts from the later of the two');
+assert.match(schemaOf(READ).properties.ttl_ms.description, later, 'read ttl_ms counts from the later of the two');
+assert.match(schemaOf(READ).properties.timings.properties.starts_at.description, later, 'timings.starts_at says ttl_ms counts from the later of the two');
+
 const bundle = read('generated/json-schema/bundle.json');
 assert.ok(bundle.contracts['run.job-create-request'].schema.properties.starts_at, 'generated JSON Schema carries starts_at on the create body');
 assert.ok(bundle.contracts['run.job-read-result'].schema.properties.timings.properties.starts_at, 'generated JSON Schema carries timings.starts_at');
