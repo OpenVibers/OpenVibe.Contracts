@@ -7670,7 +7670,7 @@
     },
     {
       "id": "run.job-create-request",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "run/job-create-request.v1.json",
       "visibility": "public",
@@ -7690,7 +7690,7 @@
     },
     {
       "id": "run.job-read-result",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "run/job-read-result.v1.json",
       "visibility": "public",

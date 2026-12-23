@@ -71,7 +71,7 @@
     "ttl_ms": {
       "type": "integer",
       "minimum": 1,
-      "description": "The job's lifetime from created_at, the default filled in."
+      "description": "The job's lifetime from created_at (from timings.starts_at when set), the default filled in."
     },
     "egress": {
       "$ref": "job-create-request.v1.json#/$defs/egress"
@@ -99,6 +99,7 @@
       "required": ["created_at", "placed_at", "started_at", "finished_at"],
       "properties": {
         "created_at": { "type": "string", "format": "date-time" },
+        "starts_at": { "type": ["string", "null"], "format": "date-time", "description": "The earliest placement time the job was created with (run.job-create-request@1 starts_at), or null when it had none; ttl_ms counts from it when set (1.1.0)." },
         "placed_at": { "type": ["string", "null"], "format": "date-time" },
         "started_at": { "type": ["string", "null"], "format": "date-time", "description": "From job_started started_ms; null until the process started." },
         "finished_at": { "type": ["string", "null"], "format": "date-time", "description": "When the job reached its end state; null before." }
