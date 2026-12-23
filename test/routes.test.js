@@ -15,7 +15,8 @@ const no = (ref, v, label) => assert.ok(!c.validate(ref, v).valid, label);
 
 const SCHEMAS = ['network.route', 'network.route-caps', 'network.route-location', 'network.route-list-result',
     'network.route-open-request', 'network.route-open-result', 'network.route-health-request',
-    'network.route-health-result', 'network.route-manage-request', 'network.route.changed', 'network.route.refused'];
+    'network.route-health-result', 'network.route-manage-request', 'network.route-location-list-result',
+    'network.route.changed', 'network.route.refused'];
 for (const id of SCHEMAS) {
     const entry = c.catalog.find((e) => e.id === id);
     assert.ok(entry && entry.owner === 'network' && entry.status === 'active', `${id} is in the catalog, owned by network`);
@@ -52,6 +53,19 @@ for (const id of ['network.routes.read', 'network.routes.use', 'network.routes.m
     for (const r of Object.keys(cap(id).routeSchemas || {})) assert.ok(cap(id).implementedBy.includes(r), `${id}: ${r} is implemented`);
 }
 assert.deepEqual(cap('network.routes.use').implementedBy, ['POST /api/v1/routes/:name/open', 'POST /api/v1/routes/:name/health']);
+// Each admin operation declares its own body and answer: without one it falls back to the capability's
+// (network.route-manage-request@1 in, network.route@1 out), so the location list would be declared a single route and a
+// DELETE would take a whole route as its body.
+const manage = cap('network.routes.manage');
+for (const r of manage.implementedBy) assert.ok(manage.routeSchemas[r], `network.routes.manage: ${r} declares its own shape`);
+for (const r of manage.implementedBy.filter((x) => /^(GET|DELETE) /.test(x))) {
+    assert.equal(manage.routeSchemas[r].inputSchema, 'common.no-body@1', `${r} takes no body`);
+}
+const adminLoc = { id: 'ov-node-01', kind: 'node', node_id: 'lnk_01JFZ8Q7S9W2XK3M4N5P6R7T8V', label: 'official', region: 'eu-central' };
+ok(manage.routeSchemas['GET /api/v1/admin/route-locations'].outputSchema, { locations: [adminLoc] }, 'the admin location list');
+ok(manage.routeSchemas['DELETE /api/v1/admin/route-locations/:id'].outputSchema, adminLoc, 'a deleted location answers the location');
+no(manage.routeSchemas['GET /api/v1/admin/route-locations'].outputSchema, { routes: [] }, 'the location list is not a route list');
+assert.equal(c.catalog.find((e) => e.id === 'network.route-location-list-result').visibility, 'first-party', 'the node-bearing list is never public');
 const network = c.services.manifests.find((m) => m.id === 'network');
 for (const id of ['network.routes.read', 'network.routes.use', 'network.routes.manage']) assert.ok(network.capabilities.includes(id), `network serves ${id}`);
 for (const e of ['network.route.changed', 'network.route.refused']) assert.ok(network.eventsProduced.includes(e), `network produces ${e}`);
@@ -76,6 +90,15 @@ no('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', loca
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait', session_id: ses, retry_after: 5 }, 'wait carries no session');
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait' }, 'wait says when to ask again');
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'retry-elsewhere' }, 'no mode goes around a refusal');
+// direct and wait mean no location carries the connection: a direct answer names only the direct location, a wait
+// answer none, and neither hands out a relay or an expiry to connect through.
+const community = { id: 'ov-node-02', kind: 'node', label: 'community', region: 'eu-central' };
+ok('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct', location: { id: 'direct', kind: 'direct', label: 'official', region: 'eu-central' } }, 'direct names the direct location');
+ok('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct' }, 'direct alone');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct', location: community }, 'direct never names a node location');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait', retry_after: 5, location: community }, 'wait names no location');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct', relay_url: 'wss://n1.openvibe.link/r' }, 'direct carries no relay');
+no('network.route-open-result@1', { route: 'chat.twitch', mode: 'wait', retry_after: 5, expires_at: '2026-12-22T18:05:00Z' }, 'wait carries no expiry');
 
 // A refusal is an answer: the health report names it, the route carries the pause, and the event says it.
 ok('network.route-health-request@1', { location: 'ov-node-01', outcome: 'refused', status: 401 }, 'a 401');

@@ -219256,6 +219256,14 @@ export interface NetworkRouteLocation {
   enabled?: boolean;
 }
 
+/** network.route-location-list-result@1.0.0 (owner: network) */
+/**
+ * network.route-location-list-result@1 (plan routes 12-22, R1): GET /api/v1/admin/route-locations (capability network.routes.manage). Every location in the admin view (network.route-location@1, node included). Never answered to a caller of network.routes.read or network.routes.use.
+ */
+export interface NetworkRouteLocationListResult {
+  locations: NetworkRouteLocation[];
+}
+
 /** network.route-list-result@1.0.0 (owner: network) */
 /**
  * network.route-list-result@1 (plan routes 12-22, R1): GET /api/v1/routes and GET /api/v1/routes/:name (capability network.routes.read). The routes the caller may use: its own project's, or OpenVibe's own for a first-party service. Locations appear as id, kind, label, region and state only.
@@ -219338,7 +219346,7 @@ export interface NetworkRouteOpenRequest {
 
 /** network.route-open-result@1.0.0 (owner: network) */
 /**
- * network.route-open-result@1 (plan routes 12-22, R1): the answer to POST /api/v1/routes/:name/open. mode location: connect through the location with session_id and credential; the credential is random, shown once, stored only as a hash, valid until expires_at and rechecked each time the location opens a connection. mode direct: no location is healthy and the route says direct, so connect from the site's own server. mode wait: no location is healthy and the route says wait; ask again after retry_after seconds. A paused or disabled route, a reached cap or a host the route does not list is a problem answer (403 or 429), never one of these.
+ * network.route-open-result@1 (plan routes 12-22, R1): the answer to POST /api/v1/routes/:name/open. mode location: connect through the location with session_id and credential; the credential is random, shown once, stored only as a hash, valid until expires_at and rechecked each time the location opens a connection. mode direct: no location is healthy and the route says direct, so connect from the site's own server; a direct answer names only the direct location, a wait answer none, and neither a relay, session, credential or expiry. mode wait: no location is healthy and the route says wait; ask again after retry_after seconds. A paused or disabled route, a reached cap or a host the route does not list is a problem answer (403 or 429), never one of these.
  */
 export type NetworkRouteOpenResult = {
   [k: string]: unknown | undefined;

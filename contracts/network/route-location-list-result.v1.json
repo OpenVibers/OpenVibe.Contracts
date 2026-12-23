@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-location-list-result.v1.json",
+  "title": "NetworkRouteLocationListResult",
+  "description": "network.route-location-list-result@1 (plan routes 12-22, R1): GET /api/v1/admin/route-locations (capability network.routes.manage). Every location in the admin view (network.route-location@1, node included). Never answered to a caller of network.routes.read or network.routes.use.",
+  "type": "object",
+  "required": ["locations"],
+  "additionalProperties": false,
+  "properties": {
+    "locations": { "type": "array", "items": { "$ref": "route-location.v1.json" } }
+  }
+}

@@ -6964,6 +6964,15 @@
       "status": "active"
     },
     {
+      "id": "network.route-location-list-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-location-list-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "network.route-list-result",
       "version": "1.0.0",
       "owner": "network",
