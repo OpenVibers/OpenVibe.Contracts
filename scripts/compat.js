@@ -4,7 +4,7 @@
  * Backward-compatibility gate: compares every contract with the same file at the previous release
  * tag (or the ref given as argv[2]) and fails on changes that would break an existing producer or
  * consumer of the same major version:
- *   - a property removed, or its type changed
+ *   - a property removed, newly forbidden (its schema turned to `false`), or its type changed
  *   - a property newly required
  *   - an enum value removed, or a const changed to another value
  *   - additionalProperties tightened to false
@@ -17,7 +17,6 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const git = (...a) => { try { return execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
-
 const readAt = (ref, rel) => { const s = git('show', `${ref}:${rel}`); return s ? JSON.parse(s) : null; };
 const problems = [];
 
@@ -30,10 +29,11 @@ function compare(id, a, b, at) {
     if ('const' in a && 'const' in b && JSON.stringify(a.const) !== JSON.stringify(b.const)) problems.push(`${id} ${at}: const changed`);
     if (a.additionalProperties !== false && b.additionalProperties === false) problems.push(`${id} ${at}: additionalProperties tightened`);
     for (const r of b.required || []) if (!(a.required || []).includes(r)) problems.push(`${id} ${at}: "${r}" newly required`);
-    // A property schema may be the boolean `false` ("never present"): that is a declared property,
-    // not a removed one. Only a missing key is a removal; a property newly set to `false` is a tightening.
+    // A property schema may be the boolean `false` (the property is forbidden, as a oneOf branch rules out another
+    // branch's fields): that key is declared, not removed. Test presence, not truthiness. A key that is gone is
+    // removed; an allowed property turned to `false` breaks a producer that sends it.
+    const now = b.properties || {};
     for (const [k, v] of Object.entries(a.properties || {})) {
-        const now = b.properties || {};
         if (!Object.prototype.hasOwnProperty.call(now, k)) problems.push(`${id} ${at}: property "${k}" removed`);
         else if (now[k] === false && v !== false) problems.push(`${id} ${at}: property "${k}" now forbidden`);
         else compare(id, v, now[k], `${at}.${k}`);

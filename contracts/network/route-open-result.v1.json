@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-open-result.v1.json",
+  "title": "NetworkRouteOpenResult",
+  "description": "network.route-open-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to POST /api/v1/routes/:name/open. mode location: connect through the location at relay_url with session_id and credential; the location is never direct; the credential is random, shown once, stored only as a hash, valid until expires_at and rechecked each time the location opens a connection. mode direct: no location is healthy and the route says direct, so connect from the site's own server; a direct answer names only the direct location, a wait answer none, and neither a relay, session, credential or expiry. mode wait: no location is healthy and the route says wait; ask again after retry_after seconds. A paused or disabled route, a reached cap or a host the route does not list is a problem answer (403 or 429), never one of these.",
+  "type": "object",
+  "required": ["route", "mode"],
+  "additionalProperties": false,
+  "properties": {
+    "route": { "type": "string", "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$", "maxLength": 64 },
+    "mode": { "type": "string", "enum": ["location", "direct", "wait"] },
+    "location": {
+      "type": "object",
+      "required": ["id", "kind", "label", "region"],
+      "additionalProperties": false,
+      "if": { "anyOf": [{ "properties": { "id": { "const": "direct" } } }, { "properties": { "kind": { "const": "direct" } } }] }, "then": { "properties": { "id": { "const": "direct" }, "kind": { "const": "direct" }, "label": { "const": "official" } }, "not": { "required": ["node_id"] } },
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
+        "kind": { "type": "string", "enum": ["node", "hosted", "direct"] },
+        "label": { "type": "string", "enum": ["official", "community", "yours"] },
+        "region": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" }
+      }
+    },
+    "session_id": { "type": "string", "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "credential": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$", "description": "256 random bits, base64url. Shown once; Network keeps only its SHA-256." },
+    "relay_url": { "type": "string", "pattern": "^wss://[a-z0-9-]+\\.openvibe\\.link/" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "retry_after": { "type": "integer", "minimum": 1, "maximum": 3600 }
+  },
+  "allOf": [
+    { "if": { "properties": { "mode": { "const": "location" } } }, "then": { "required": ["location", "session_id", "credential", "relay_url", "expires_at"], "not": { "required": ["retry_after"] }, "properties": { "location": { "type": "object", "properties": { "kind": { "not": { "const": "direct" } } } } } } },
+    { "if": { "properties": { "mode": { "enum": ["direct", "wait"] } } }, "then": { "not": { "anyOf": [{ "required": ["credential"] }, { "required": ["session_id"] }, { "required": ["relay_url"] }, { "required": ["expires_at"] }] } } },
+    { "if": { "properties": { "mode": { "const": "direct" } } }, "then": { "properties": { "location": { "type": "object", "properties": { "kind": { "const": "direct" } } } }, "not": { "required": ["retry_after"] } } },
+    { "if": { "properties": { "mode": { "const": "wait" } } }, "then": { "required": ["retry_after"], "not": { "required": ["location"] } } }
+  ]
+}
