@@ -139982,7 +139982,7 @@
       }
     },
     "link.desk-state": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "link",
       "status": "active",
       "schema": {
@@ -140139,7 +140139,13 @@
               "value": {
                 "type": "string",
                 "maxLength": 2000,
-                "description": "Current value; a secret field (password) reports its length only, never the text."
+                "description": "Current value; a secret field (password, PIN, one-time code) has no value, only secret_length."
+              },
+              "secret_length": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000,
+                "description": "A secret field's length in characters, the only thing it reports about its text."
               },
               "states": {
                 "type": "array",
@@ -140197,13 +140203,12 @@
               ]
             },
             "then": {
-              "properties": {
-                "value": {
-                  "type": "string",
-                  "pattern": "^[0-9]{1,6}$",
-                  "description": "A secret field: its length only."
-                }
-              }
+              "not": {
+                "required": [
+                  "value"
+                ]
+              },
+              "description": "A secret field never carries value (a digit string cannot be told from a PIN or a one-time code); it reports secret_length instead."
             }
           }
         },
@@ -140541,7 +140546,7 @@
       }
     },
     "link.desk-receipt": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "link",
       "status": "active",
       "schema": {
@@ -140564,11 +140569,11 @@
               "partial",
               "refused"
             ],
-            "description": "confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal)."
+            "description": "confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal). A batch is confirmed only when every step receipt is confirmed. A receipt that carries a refusal is never confirmed, and a batch with a refused step is partial or refused."
           },
           "verified": {
             "type": "boolean",
-            "description": "Whether the expect postconditions (or the desk's own check) held."
+            "description": "Whether the expect postconditions (or the desk's own check) held. true only with outcome confirmed: a refused, partial, unverifiable or suspected_noop receipt never reads as verified."
           },
           "transport": {
             "enum": [
@@ -140763,6 +140768,74 @@
               "properties": {
                 "verified": {
                   "const": true
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "outcome": {
+                        "const": "confirmed"
+                      }
+                    }
+                  }
+                }
+              },
+              "not": {
+                "required": [
+                  "refusal"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "verified": {
+                  "const": true
+                }
+              },
+              "required": [
+                "verified"
+              ]
+            },
+            "then": {
+              "properties": {
+                "outcome": {
+                  "const": "confirmed"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "steps": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "outcome"
+                    ],
+                    "properties": {
+                      "outcome": {
+                        "const": "refused"
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "steps"
+              ]
+            },
+            "then": {
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "partial",
+                    "refused"
+                  ]
                 }
               }
             }
