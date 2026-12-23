@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/analytics-ingest-batch.v1.json",
+  "title": "NetworkAnalyticsIngestBatch",
+  "description": "network.analytics-ingest-batch@1: the body of POST /api/v1/analytics/ingest on OpenVibe.Network (capability network.analytics.ingest, implemented by OpenVibe.Network's /api/v1/analytics/ingest). One service submits 1 to 100 of its own finished-request analytics events, all or nothing, for its approved canonical sites. Every event carries the complete bounded request shape: route templates (never a requested URL or query), rotating hashed visitor/session pseudonyms, coarse client/device classes and at most allowlisted UTM tags; never a raw IP address, user agent, cookie, request body or other header. anonymous is true for DNT/Sec-GPC requests and then visitor, session, account, referrer_host and utm must be empty; otherwise the event may carry an active person subject in account when the service has trusted signed association. The receiver checks the send time against its 30-day-to-five-minute acceptance window, the signed service's site allowlist, duplicate event ids and the source/site mapping.",
+  "type": "object",
+  "required": [
+    "events"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "description": "The request events of this batch. A batch is validated whole and stored atomically; a duplicate id is acknowledged without advancing any count.",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": [
+        "id",
+        "time",
+        "site",
+        "route",
+        "method",
+        "status",
+        "duration_ms",
+        "bytes",
+        "kind",
+        "client_class",
+        "device_class",
+        "referrer_host",
+        "utm",
+        "country",
+        "visitor",
+        "session",
+        "account",
+        "anonymous"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "UUIDv4 of this event; stable on retry and unique per sending service."
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$",
+          "description": "UTC finish time of the request, to the millisecond."
+        },
+        "site": {
+          "type": "string",
+          "pattern": "^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          "description": "The event's canonical site hostname; it must be owned by the authenticated service and listed in the deployment's source allowlist."
+        },
+        "route": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/[A-Za-z0-9_:/.*{}@+-]{0,199}$",
+          "description": "The matched Express route template (mount prefix included), or null for an unmatched/static request; never the requested URL, identifier or query."
+        },
+        "method": {
+          "enum": [
+            "ACL",
+            "BIND",
+            "CHECKOUT",
+            "CONNECT",
+            "COPY",
+            "DELETE",
+            "GET",
+            "HEAD",
+            "LINK",
+            "LOCK",
+            "M-SEARCH",
+            "MERGE",
+            "MKACTIVITY",
+            "MKCALENDAR",
+            "MKCOL",
+            "MOVE",
+            "NOTIFY",
+            "OPTIONS",
+            "PATCH",
+            "POST",
+            "PROPFIND",
+            "PROPPATCH",
+            "PURGE",
+            "PUT",
+            "QUERY",
+            "REBIND",
+            "REPORT",
+            "SEARCH",
+            "SOURCE",
+            "SUBSCRIBE",
+            "TRACE",
+            "UNBIND",
+            "UNLINK",
+            "UNLOCK",
+            "UNSUBSCRIBE",
+            "OTHER"
+          ],
+          "description": "HTTP request method (node:http's METHODS plus OTHER)."
+        },
+        "status": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 604800000,
+          "description": "Elapsed response time in milliseconds, bounded to seven days."
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Response body bytes handed to the server response, or null when unknown; never a socket-counter estimate."
+        },
+        "kind": {
+          "enum": [
+            "page",
+            "api",
+            "asset",
+            "websocket",
+            "feed",
+            "beacon"
+          ]
+        },
+        "client_class": {
+          "enum": [
+            "browser",
+            "link",
+            "android",
+            "cli",
+            "api_key",
+            "agent",
+            "bot",
+            "unknown"
+          ]
+        },
+        "device_class": {
+          "enum": [
+            "desktop",
+            "mobile",
+            "tablet",
+            "other",
+            "unknown"
+          ]
+        },
+        "referrer_host": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          "description": "The lowercased hostname of the referrer, or null; never a full referrer URL."
+        },
+        "utm": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "source",
+              "medium",
+              "campaign",
+              "term",
+              "content"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_+-]{0,99}$"
+          },
+          "description": "Only allowlisted, bounded campaign tags; empty unless the service's configuration allows the exact tag."
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{2}$",
+          "not": {
+            "const": "XX"
+          },
+          "description": "Two-letter country code read from a trusted edge header, or null; never derived from an IP address by the collector."
+        },
+        "visitor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Daily-rotating salted HMAC pseudonym (64 lowercase hex), or null when anonymous."
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "UUIDv4 of the visitor's 30-minute inactivity session, or null when anonymous."
+        },
+        "account": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+          "description": "The active person subject when trusted signed association is enabled, or null."
+        },
+        "anonymous": {
+          "type": "boolean",
+          "description": "True when DNT or Sec-GPC asked not to be followed."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "anonymous": {
+                "const": true
+              }
+            },
+            "required": [
+              "anonymous"
+            ]
+          },
+          "then": {
+            "properties": {
+              "visitor": {
+                "type": "null"
+              },
+              "session": {
+                "type": "null"
+              },
+              "account": {
+                "type": "null"
+              },
+              "referrer_host": {
+                "type": "null"
+              },
+              "utm": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

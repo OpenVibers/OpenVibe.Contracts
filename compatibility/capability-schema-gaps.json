@@ -16,13 +16,6 @@
       ]
     },
     {
-      "id": "network.analytics.ingest",
-      "missing": [
-        "inputSchema",
-        "outputSchema"
-      ]
-    },
-    {
       "id": "events.agents.work",
       "missing": [
         "inputSchema",

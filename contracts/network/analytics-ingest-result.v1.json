@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/analytics-ingest-result.v1.json",
+  "title": "NetworkAnalyticsIngestResult",
+  "description": "network.analytics-ingest-result@1: the 202 answer of POST /api/v1/analytics/ingest on OpenVibe.Network (capability network.analytics.ingest). A receipt is scoped to the authenticated service and write-once event id; accepted events are committed atomically with their rollups, duplicates never advance counts, and dropped events are those whose asserted person subject is absent, folded or deleted. Refusals are JSON { error } (400 analytics.invalid_batch, 401 analytics.service_token_required, 403 analytics.source_denied or analytics.site_denied, 413 analytics.batch_too_large, 415 analytics.json_required, 429 analytics.rate_limited, 503 analytics.unavailable).",
+  "type": "object",
+  "required": [
+    "accepted",
+    "duplicates",
+    "dropped"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "accepted": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "New events committed in this batch (at most 100)."
+    },
+    "duplicates": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Events whose id the authenticated service already had acknowledged; they change no count."
+    },
+    "dropped": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Events discarded because their asserted account subject is absent, folded or deleted."
+    }
+  }
+}

@@ -12970,6 +12970,24 @@
       "status": "active"
     },
     {
+      "id": "network.analytics-ingest-batch",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/analytics-ingest-batch.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.analytics-ingest-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/analytics-ingest-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "media.transcript.ready",
       "version": "1.0.0",
       "owner": "media",

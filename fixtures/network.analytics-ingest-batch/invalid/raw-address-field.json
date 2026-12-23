@@ -1,0 +1,25 @@
+{
+  "events": [
+    {
+      "id": "0b8e4c2a-7d3f-4e5a-9b6c-1d2e3f4a5b6c",
+      "time": "2026-12-19T12:00:00.000Z",
+      "site": "openvibe.live",
+      "route": "/live-{id}/:channel",
+      "method": "GET",
+      "status": 200,
+      "duration_ms": 20,
+      "bytes": 500,
+      "kind": "page",
+      "client_class": "browser",
+      "device_class": "mobile",
+      "referrer_host": "openvibe.network",
+      "utm": {},
+      "country": "US",
+      "visitor": "1111111111111111111111111111111111111111111111111111111111111111",
+      "session": "9f8e7d6c-5b4a-4321-8765-0f1e2d3c4b5a",
+      "account": null,
+      "anonymous": false,
+      "ip": "203.0.113.7"
+    }
+  ]
+}
