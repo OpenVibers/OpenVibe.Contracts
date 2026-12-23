@@ -6964,6 +6964,15 @@
       "status": "planned"
     },
     {
+      "id": "network.route-location-record",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-location-record.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "network.route-location-list-result",
       "version": "1.0.0",
       "owner": "network",

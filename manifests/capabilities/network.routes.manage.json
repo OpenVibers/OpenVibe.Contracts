@@ -46,12 +46,12 @@
     },
     "PUT /api/v1/admin/route-locations/:id": {
       "inputSchema": "network.route-location@1",
-      "outputSchema": "network.route-location@1",
+      "outputSchema": "network.route-location-record@1",
       "requestBodyRequired": true
     },
     "DELETE /api/v1/admin/route-locations/:id": {
       "inputSchema": "common.no-body@1",
-      "outputSchema": "network.route-location@1"
+      "outputSchema": "network.route-location-record@1"
     }
   }
 }

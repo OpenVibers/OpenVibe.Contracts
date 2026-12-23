@@ -15,7 +15,7 @@ const cap = (id) => JSON.parse(fs.readFileSync(path.join(ROOT, 'manifests', 'cap
 const ok = (ref, v, label) => assert.ok(c.validate(ref, v).valid, `${label}: ${JSON.stringify(c.validate(ref, v).errors)}`);
 const no = (ref, v, label) => assert.ok(!c.validate(ref, v).valid, label);
 
-const SCHEMAS = ['network.route', 'network.route-caps', 'network.route-location', 'network.route-list-result',
+const SCHEMAS = ['network.route', 'network.route-caps', 'network.route-location', 'network.route-location-record', 'network.route-list-result',
     'network.route-open-request', 'network.route-open-result', 'network.route-health-request',
     'network.route-health-result', 'network.route-manage-request', 'network.route-location-list-result',
     'network.route-result', 'network.route.changed', 'network.route.refused'];
@@ -65,9 +65,19 @@ for (const r of manage.implementedBy) assert.ok(manage.routeSchemas[r], `network
 for (const r of manage.implementedBy.filter((x) => /^(GET|DELETE) /.test(x))) {
     assert.equal(manage.routeSchemas[r].inputSchema, 'common.no-body@1', `${r} takes no body`);
 }
-const adminLoc = { id: 'ov-node-01', kind: 'node', node_id: 'lnk_01JFZ8Q7S9W2XK3M4N5P6R7T8V', label: 'official', region: 'eu-central' };
+// Every location Network answers carries its revision: the admin sends it back in the next PUT (a stale one is 412),
+// so a list or a PUT answer without it would leave the admin nothing safe to drain or switch with. Only a create
+// (the PUT body for a new location) leaves it out.
+const adminLoc = { id: 'ov-node-01', kind: 'node', node_id: 'lnk_01JFZ8Q7S9W2XK3M4N5P6R7T8V', label: 'official', region: 'eu-central', enabled: true, revision: 4 };
+const unrevised = (({ revision, ...x }) => x)(adminLoc);
 ok(manage.routeSchemas['GET /api/v1/admin/route-locations'].outputSchema, { locations: [adminLoc] }, 'the admin location list');
 ok(manage.routeSchemas['DELETE /api/v1/admin/route-locations/:id'].outputSchema, adminLoc, 'a deleted location answers the location');
+ok(manage.routeSchemas['PUT /api/v1/admin/route-locations/:id'].outputSchema, adminLoc, 'a PUT answers the location');
+no(manage.routeSchemas['GET /api/v1/admin/route-locations'].outputSchema, { locations: [unrevised] }, 'a listed location names its revision');
+no(manage.routeSchemas['PUT /api/v1/admin/route-locations/:id'].outputSchema, unrevised, 'a PUT answer names the new revision');
+no(manage.routeSchemas['DELETE /api/v1/admin/route-locations/:id'].outputSchema, unrevised, 'a DELETE answer names the revision');
+ok(manage.routeSchemas['PUT /api/v1/admin/route-locations/:id'].inputSchema, unrevised, 'a create names no revision');
+assert.equal(c.catalog.find((e) => e.id === 'network.route-location-record').visibility, 'first-party', 'the node-bearing record is never public');
 no(manage.routeSchemas['GET /api/v1/admin/route-locations'].outputSchema, { routes: [] }, 'the location list is not a route list');
 assert.equal(c.catalog.find((e) => e.id === 'network.route-location-list-result').visibility, 'first-party', 'the node-bearing list is never public');
 const network = c.services.manifests.find((m) => m.id === 'network');
@@ -146,6 +156,20 @@ ok('network.route-health-request@1', { location: 'ov-node-01', state: 'refused',
 no('network.route-health-request@1', { location: 'ov-node-01', state: 'refused', status: 401 }, 'a refusal without why');
 no('network.route-health-request@1', { location: 'ov-node-01', state: 'refused', detail: '' }, 'an empty why');
 no('network.route-health-request@1', { location: 'ov-node-01', state: 'slow', code: 'banned' }, 'a ban is only a refusal');
+// 401, 403 and 429 are refusals, never a broken location: reported as down or slow they would count toward the breaker
+// and send the caller to another location around the refusal. An ordinary failure (503, a timeout) stays down.
+for (const status of [401, 403, 429]) {
+    for (const state of ['ok', 'slow', 'down']) {
+        no('network.route-health-request@1', { location: 'ov-node-01', state, connect_ms: 84, detail: `the other side answered ${status}`, status }, `a ${status} is never ${state}`);
+    }
+    ok('network.route-health-request@1', { location: 'ov-node-01', state: 'refused', connect_ms: 84, detail: `the other side answered ${status}`, status }, `a ${status} is refused`);
+}
+ok('network.route-health-request@1', { location: 'ov-node-01', state: 'down', connect_ms: null, detail: 'service unavailable', status: 503 }, 'a 503 is down');
+// The answer: a refused location means the route is paused, so a consumer never takes it for a failed location.
+const healthResult = { route: 'relay.robotstreamer', location: 'ov-node-01', breaker_until: null };
+ok('network.route-health-result@1', { ...healthResult, state: 'refused', paused: true }, 'a refusal pauses the route');
+no('network.route-health-result@1', { ...healthResult, state: 'refused', paused: false }, 'a refusal is never an unpaused route');
+ok('network.route-health-result@1', { ...healthResult, state: 'down', paused: false }, 'a down location leaves the route running');
 assert.deepEqual(route.properties.paused.properties.code.enum, ['refused', 'banned', 'stopped', 'admin']);
 assert.deepEqual(route.properties.paused.required, ['code', 'reason', 'at'], 'a pause says why');
 assert.ok(c.schema('network.route.refused@1').required.includes('reason'), 'the refused event says why');

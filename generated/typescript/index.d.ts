@@ -219270,17 +219270,23 @@ export interface NetworkRouteLocation {
    */
   enabled?: boolean;
   /**
-   * Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location.
+   * Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location. Every answer carries it (network.route-location-record@1).
    */
   revision?: number;
 }
 
+/** network.route-location-record@1.0.0 (owner: network) */
+/**
+ * network.route-location-record@1 (plan routes 12-22, R1; planned, nothing serves it yet): a location as Network answers it to an admin (GET /api/v1/admin/route-locations, and the answer to PUT and DELETE /api/v1/admin/route-locations/:id, capability network.routes.manage). It is network.route-location@1 with its revision always present, so the admin who reads it can send that revision back in the next PUT (a stale one is 412 revision.conflict); only a create leaves the revision out.
+ */
+export type NetworkRouteLocationRecord = NetworkRouteLocation;
+
 /** network.route-location-list-result@1.0.0 (owner: network) */
 /**
- * network.route-location-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/admin/route-locations (capability network.routes.manage). Every location in the admin view (network.route-location@1, node included). Never answered to a caller of network.routes.read or network.routes.use.
+ * network.route-location-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/admin/route-locations (capability network.routes.manage). Every location in the admin view (network.route-location-record@1, node included), each with the revision a PUT must name. Never answered to a caller of network.routes.read or network.routes.use.
  */
 export interface NetworkRouteLocationListResult {
-  locations: NetworkRouteLocation[];
+  locations: NetworkRouteLocationRecord[];
 }
 
 /** network.route-list-result@1.0.0 (owner: network) */
@@ -219402,9 +219408,11 @@ export type NetworkRouteOpenResult = {
 
 /** network.route-health-request@1.0.0 (owner: network) */
 /**
- * network.route-health-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/health (capability network.routes.use), what openvibe-sdk/routes sends when a location's state on the route changes. state refused (the other side answered 401, 403 or 429, banned or said stop) pauses the whole route at once and must say why in detail; down counts toward the location's breaker (three in 10 minutes open it for 1 minute, then 2, 4, up to 30).
+ * network.route-health-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/health (capability network.routes.use), what openvibe-sdk/routes sends when a location's state on the route changes. state refused (the other side answered 401, 403 or 429, banned or said stop) pauses the whole route at once and must say why in detail; a report whose status is 401, 403 or 429 is always refused, never down or slow, so no location is tried to get around it; down counts toward the location's breaker (three in 10 minutes open it for 1 minute, then 2, 4, up to 30).
  */
-export interface NetworkRouteHealthRequest {
+export type NetworkRouteHealthRequest = {
+  [k: string]: unknown | undefined;
+} & {
   location: string;
   state: "ok" | "slow" | "down" | "refused";
   /**
@@ -219423,11 +219431,11 @@ export interface NetworkRouteHealthRequest {
    * Only with state refused: a plain refusal, a ban, or a stop from the other side.
    */
   code?: "refused" | "banned" | "stopped";
-}
+};
 
 /** network.route-health-result@1.0.0 (owner: network) */
 /**
- * network.route-health-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to a health report. The location's state on the route after it, and whether the route is paused.
+ * network.route-health-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to a health report. The location's state on the route after it, and whether the route is paused. A refused state always comes with paused true: a refusal pauses the whole route, it is never a failed location to go around.
  */
 export interface NetworkRouteHealthResult {
   route: string;

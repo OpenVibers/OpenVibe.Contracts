@@ -17,6 +17,6 @@
     "caps": { "$ref": "route-caps.v1.json" },
     "drain": { "type": "boolean", "description": "Finish what is open and take nothing new.", "default": false },
     "enabled": { "type": "boolean", "description": "Off: the location takes nothing and every route skips it. A new location starts off; a community location stays off until its owner switches it on.", "default": false },
-    "revision": { "type": "integer", "minimum": 1, "description": "Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location." }
+    "revision": { "type": "integer", "minimum": 1, "description": "Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location. Every answer carries it (network.route-location-record@1)." }
   }
 }
