@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/ai/action-cancel-result.v1.json",
+  "title": "AiActionCancelResult",
+  "description": "ai.action-cancel-result@1: the answer of POST /api/v1/actions/:id/cancel on OpenVibe.AI (capability ai.actions.cancel). outcome cancelled: the run was queued or running, was made for the person named in X-OV-Subject, and is now cancelled. outcome already_ended: it had already succeeded, failed or been cancelled, and nothing changed. item is the run as an Action Center item as it is now, so the Action Center can redraw it without a second read. A run that does not exist, or was not made for that person, is never answered here: it is a 404 problem (actions.not_found), the same for both.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "outcome",
+    "item"
+  ],
+  "properties": {
+    "outcome": {
+      "enum": [
+        "cancelled",
+        "already_ended"
+      ]
+    },
+    "item": {
+      "$ref": "../common/action-item.v1.json"
+    }
+  }
+}

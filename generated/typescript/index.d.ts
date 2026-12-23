@@ -164334,6 +164334,15 @@ export type AiRunReadResult =
       citations: AiRunCitation[];
     };
 
+/** ai.action-cancel-result@1.0.0 (owner: ai) */
+/**
+ * ai.action-cancel-result@1: the answer of POST /api/v1/actions/:id/cancel on OpenVibe.AI (capability ai.actions.cancel). outcome cancelled: the run was queued or running, was made for the person named in X-OV-Subject, and is now cancelled. outcome already_ended: it had already succeeded, failed or been cancelled, and nothing changed. item is the run as an Action Center item as it is now, so the Action Center can redraw it without a second read. A run that does not exist, or was not made for that person, is never answered here: it is a 404 problem (actions.not_found), the same for both.
+ */
+export interface AiActionCancelResult {
+  outcome: "cancelled" | "already_ended";
+  item: ActionItem;
+}
+
 /** tips.interaction.ready@1.0.0 (owner: tips) */
 /**
  * tips.interaction.ready v1 (OpenVibe.Tips server/domain/interactions.js settle, summary()). The interaction settled: it is active and its effects (overlay alert, chat line, paid message, TTS, media request) are queued. Envelope: subject { type: interaction, id: tint_… }, visibility internal, priority important, actor service:tips. Never emitted for tests or imports.

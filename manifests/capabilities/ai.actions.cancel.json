@@ -1,0 +1,21 @@
+{
+  "id": "ai.actions.cancel",
+  "version": "1.0",
+  "owner": "ai",
+  "status": "active",
+  "visibility": "first-party",
+  "description": "Cancel one AI run from a person's Action Center: POST /api/v1/actions/:id/cancel on OpenVibe.AI with a service token naming the person in X-OV-Subject (a usr_… id). AI cancels the run only when it is queued or running and its on_behalf_of is that person; a run made for anyone else, or for no one, answers 404 exactly like a missing one. A run that already ended changes nothing and is answered as it is (ai.action-cancel-result@1, outcome already_ended). For OpenVibe.Network's Action Center only. Neither ai.actions.read (the list) nor ai.run.create (retry, and cancelling a caller's own runs) carries it, and it grants no other stop.",
+  "permissions": [
+    "ai:actions:cancel"
+  ],
+  "resourceConstraints": [
+    "owner"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "POST /api/v1/actions/:id/cancel"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "ai.action-cancel-result@1"
+}
