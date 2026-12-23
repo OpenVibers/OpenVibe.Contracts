@@ -1,0 +1,53 @@
+{
+  "schema": "media.sound-analysis@1",
+  "object_id": "med_01JH04K7Q2T9N5W3X8M6R1BVZD",
+  "analyses": {
+    "measure": {
+      "available": false,
+      "reason": "pending",
+      "job_id": "mjob_01JGR5V8K3N2Q6X4W9M7B1TZDC"
+    },
+    "classes": {
+      "available": true,
+      "algo": "classes@1",
+      "generation": 2,
+      "events": [
+        {
+          "label": "Laughter",
+          "from_ms": 7204580,
+          "to_ms": 7205540,
+          "confidence": 0.81
+        }
+      ]
+    },
+    "speakers": {
+      "available": true,
+      "algo": "speakers@1",
+      "generation": 2,
+      "turns": [
+        {
+          "speaker": "Speaker 1",
+          "from_ms": 7200000,
+          "to_ms": 7210400,
+          "confidence": 0.74
+        },
+        {
+          "speaker": "Speaker 2",
+          "from_ms": 7210400,
+          "to_ms": 7215000
+        }
+      ]
+    },
+    "chapters": {
+      "available": true,
+      "algo": "chapters@1",
+      "generation": 2,
+      "chapters": [
+        {
+          "title": "The door",
+          "from_ms": 7180000
+        }
+      ]
+    }
+  }
+}
