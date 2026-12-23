@@ -157648,10 +157648,7 @@
             "description": "official: run by OpenVibe (the only kind that carries our signed-in traffic); community: someone else's node they switched on; yours: the caller's own node."
           },
           "region": {
-            "type": "string",
-            "pattern": "^[a-z]{2}(-[a-z0-9]+){0,3}$",
-            "maxLength": 32,
-            "description": "Where it is, coarse (eu-central, us-east)."
+            "$ref": "#/$defs/region"
           },
           "ports": {
             "type": "array",
@@ -157678,6 +157675,12 @@
           "id": {
             "type": "string",
             "pattern": "^(direct|lnk_[0-9A-HJKMNP-TV-Z]{26}|[a-z][a-z0-9-]{1,39})$"
+          },
+          "region": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[a-z0-9]+){0,3}$",
+            "maxLength": 32,
+            "description": "Where it is, coarse (eu-central, us-east). Never an address or a host name."
           },
           "port": {
             "type": "integer",
@@ -157831,8 +157834,7 @@
                 ]
               },
               "region": {
-                "type": "string",
-                "maxLength": 32
+                "$ref": "route-location.v1.json#/$defs/region"
               }
             }
           },

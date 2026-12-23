@@ -15,7 +15,7 @@
       "properties": {
         "id": { "$ref": "route-location.v1.json#/$defs/id" },
         "label": { "enum": ["official", "community", "yours"] },
-        "region": { "type": "string", "maxLength": 32 }
+        "region": { "$ref": "route-location.v1.json#/$defs/region" }
       }
     },
     "url": { "type": "string", "format": "uri", "pattern": "^(wss|https)://", "maxLength": 2048 },

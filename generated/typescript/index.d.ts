@@ -414083,7 +414083,7 @@ export interface NetworkRouteLocation {
    */
   label: "official" | "community" | "yours";
   /**
-   * Where it is, coarse (eu-central, us-east).
+   * Where it is, coarse (eu-central, us-east). Never an address or a host name.
    */
   region: string;
   /**
@@ -414213,6 +414213,9 @@ export interface NetworkRouteOpenResult {
   location: {
     id: string;
     label: "official" | "community" | "yours";
+    /**
+     * Where it is, coarse (eu-central, us-east). Never an address or a host name.
+     */
     region: string;
   };
   url?: string;

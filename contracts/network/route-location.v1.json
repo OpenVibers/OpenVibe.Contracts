@@ -9,7 +9,7 @@
   "properties": {
     "id": { "$ref": "#/$defs/id" },
     "label": { "enum": ["official", "community", "yours"], "description": "official: run by OpenVibe (the only kind that carries our signed-in traffic); community: someone else's node they switched on; yours: the caller's own node." },
-    "region": { "type": "string", "pattern": "^[a-z]{2}(-[a-z0-9]+){0,3}$", "maxLength": 32, "description": "Where it is, coarse (eu-central, us-east)." },
+    "region": { "$ref": "#/$defs/region" },
     "ports": { "type": "array", "items": { "$ref": "#/$defs/port" }, "maxItems": 64, "uniqueItems": true, "description": "The ports this location permits; a route only uses it for hosts on these ports." },
     "caps": { "$ref": "#/$defs/caps" },
     "drain": { "type": "boolean", "default": false, "description": "Finishes what is open and takes nothing new." },
@@ -17,6 +17,7 @@
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^(direct|lnk_[0-9A-HJKMNP-TV-Z]{26}|[a-z][a-z0-9-]{1,39})$" },
+    "region": { "type": "string", "pattern": "^[a-z]{2}(-[a-z0-9]+){0,3}$", "maxLength": 32, "description": "Where it is, coarse (eu-central, us-east). Never an address or a host name." },
     "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "caps": {
       "type": "object",

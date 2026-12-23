@@ -12,5 +12,10 @@
   "quotaClass": "admin",
   "events": ["network.route.changed"],
   "implementedBy": ["PUT /api/v1/routes/:name", "DELETE /api/v1/routes/:name", "POST /api/v1/routes/:name/resume"],
+  "routeSchemas": {
+    "PUT /api/v1/routes/:name": { "inputSchema": "network.route@1", "outputSchema": "network.route@1", "requestBodyRequired": true },
+    "DELETE /api/v1/routes/:name": { "inputSchema": "common.no-body@1", "outputSchema": "common.no-body@1", "successStatus": 204 },
+    "POST /api/v1/routes/:name/resume": { "inputSchema": "common.no-body@1", "outputSchema": "network.route@1" }
+  },
   "sensitive": true
 }
