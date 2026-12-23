@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.491.0 — 2026-12-23
+
+- Routes R1: route contracts and the network.routes capabilities (#577)
+
 ## 0.490.0 — 2026-12-22
 
 - Contracts: agent sheet Access and the actor.agent.manage sheet routes (#574)
