@@ -284488,11 +284488,11 @@ export interface CodesTask {
   } | null;
 }
 
-/** codes.task@2.1.0 (owner: codes) */
+/** codes.task@2.2.0 (owner: codes) */
 
-/** codes.task-summary@1.1.0 (owner: codes) */
+/** codes.task-summary@1.2.0 (owner: codes) */
 /**
- * codes.task-summary@1: a coding task on OpenVibe.Codes as the Dock's Code tab lists it (GET /api/v1/me/tasks, newest and running first). STATUS is the task in the Dock's words: queued (waiting for one of the person's machines), running, needs-you (it waits on the person: an approval in its inbox), done, failed or stopped. MODE is where the request started: create (built on openvibe.space, no Codes task), openvibe (one of OpenVibe's own projects) or repo (the person's own repository). STEPS counts the attempts the task has run. URL is the task's page on openvibe.codes; PREVIEW_URL is its live preview when one exists (a Space build), else null; PR_URL is the pull request it opened, else null. MADE_REPO (1.1.0) is the repository Codes made for the task on OpenVibe Git when the person asked with no repository (a scratch repository in their name), else absent or null: its owner/name and its page.
+ * codes.task-summary@1: a coding task on OpenVibe.Codes as the Dock's Code tab lists it (GET /api/v1/me/tasks, newest and running first). STATUS is the task in the Dock's words: queued (waiting for one of the person's machines), running, needs-you (it waits on the person: an approval in its inbox), done, failed or stopped. MODE is where the request started: create (built on openvibe.space, no Codes task), openvibe (one of OpenVibe's own projects) or repo (the person's own repository). STEPS counts the attempts the task has run. URL is the task's page on openvibe.codes; PREVIEW_URL is its live preview when one exists (a Space build), else null; PR_URL is the pull request it opened, else null. MADE_REPO (1.1.0) is the repository Codes made for the task on OpenVibe Git when the person asked with no repository (a scratch repository in their name), else absent or null: its owner/name and its page. PINNED_AT and ARCHIVED_AT (1.2.0) are the person's own choice to keep the task at the top of the list or put it away: the time they did it, else null; absent from an older Codes means neither. A task is never both (archiving takes the pin off, pinning takes it out of the archive). GET /api/v1/me/tasks leaves archived tasks out; ?archived=1 lists only them.
  */
 export interface CodesTaskSummary {
   /**
@@ -284540,6 +284540,14 @@ export interface CodesTaskSummary {
     full_name: string;
     url: string;
   } | null;
+  /**
+   * When the person pinned the task to the top of their list, else null. Absent on an answer from before this field: read it as not pinned.
+   */
+  pinned_at?: string | null;
+  /**
+   * When the person put the task away in their archive, else null. Absent on an answer from before this field: read it as not archived. Nothing is deleted.
+   */
+  archived_at?: string | null;
 }
 
 /** play.title-definition@1.0.0 (owner: play) */
