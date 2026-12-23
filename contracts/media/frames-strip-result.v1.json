@@ -31,7 +31,7 @@
     },
     "skipped_ms": {
       "type": "array",
-      "description": "Only with dedupe: the sampled elapsed times, in ascending order, left out because their frame looked the same as the last frame kept before them from the same source. The kept frame covers them; frame_url_template still answers each one.",
+      "description": "Only with dedupe, and only on a ready strip: the sampled elapsed times, in ascending order, left out because their frame looked the same as the last frame kept before them from the same source. The kept frame covers them; frame_url_template still answers each one. A pending or unavailable strip kept no frame, so it skips none.",
       "items": {
         "type": "integer",
         "minimum": 0,
@@ -39,6 +39,32 @@
       },
       "uniqueItems": true,
       "maxItems": 60
+    }
+  },
+  "if": {
+    "required": [
+      "skipped_ms"
+    ],
+    "properties": {
+      "skipped_ms": {
+        "type": "array",
+        "minItems": 1
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "frames": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "ready"
+          }
+        }
+      }
     }
   }
 }

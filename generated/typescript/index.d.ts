@@ -412666,7 +412666,7 @@ export interface MediaFramesStripResult {
   to_ms: number;
   frames: MediaFramesPreview;
   /**
-   * Only with dedupe: the sampled elapsed times, in ascending order, left out because their frame looked the same as the last frame kept before them from the same source. The kept frame covers them; frame_url_template still answers each one.
+   * Only with dedupe, and only on a ready strip: the sampled elapsed times, in ascending order, left out because their frame looked the same as the last frame kept before them from the same source. The kept frame covers them; frame_url_template still answers each one. A pending or unavailable strip kept no frame, so it skips none.
    *
    * @maxItems 60
    */

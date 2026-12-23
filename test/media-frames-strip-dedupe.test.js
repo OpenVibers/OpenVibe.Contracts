@@ -28,6 +28,13 @@ assert.ok(!result(read('fixtures/media.frames-strip-result/invalid/skipped-not-t
 assert.ok(!result({ ...skipped, skipped_ms: [1.5] }), 'a fractional time is refused');
 assert.ok(!result({ ...skipped, skipped_ms: Array.from({ length: 61 }, (_, i) => i * 1000) }), 'at most 60 skipped times');
 assert.ok(!result({ ...skipped, skipped: [5000] }), 'no other new field');
+// A skipped time is covered by a kept frame, so only a ready strip (which kept one) may list any.
+for (const frames of [{ status: 'pending' }, { status: 'unavailable' }]) {
+    assert.ok(!result({ ...skipped, frames, skipped_ms: [5000] }), `a ${frames.status} strip skips no time`);
+    assert.ok(result({ ...skipped, frames, skipped_ms: [] }), `a ${frames.status} strip may carry an empty skipped list`);
+    const { skipped_ms: _omit, ...plain } = skipped;
+    assert.ok(result({ ...plain, frames }), `a ${frames.status} strip without skipped_ms stays valid`);
+}
 
 const bundle = read('generated/json-schema/bundle.json');
 assert.equal(bundle.contracts['media.frames-strip-query'].schema.properties.dedupe.type, 'boolean', 'generated JSON Schema carries dedupe');
