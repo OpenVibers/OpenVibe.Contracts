@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/common/activity-entry.v1.json",
+  "title": "ActivityEntry",
+  "description": "common.activity-entry@1: one row of a live activity feed, the entry Shared's OVFeed draws (openvibe-shared/ov-feed.js, plan 5.1). Bot's robot activity beside the player and Chat's vibe-coding steps are the same feed, so both publish this shape and an SDK or API caller can send to either. It is a read-only record of what happened: it carries no command, no control and no permission, and showing it never moves a robot or lets an agent act. Text only, never HTML. A repeat of the newest row (the same who and what) is not a new row: the publisher raises that row's count, keeps its id and moves its at.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "at", "who", "what"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Stable for the row's life: the feed keeps a row by its id, so a merged repeat keeps the first entry's id."
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it happened (ISO 8601); for a merged repeat, when the last one happened."
+    },
+    "who": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Who or what did it, as shown: a display name, a robot's name, a tool's name or the kind of step. A label for the reader, never an identity or a grant."
+    },
+    "what": {
+      "type": "string",
+      "maxLength": 280,
+      "description": "What happened, in plain words. May be empty when who says it all."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000,
+      "default": 1,
+      "description": "How many times in a row it happened; the feed shows ×N above 1 and counts up when it grows."
+    },
+    "detail": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "A short extra word beside what, such as a tool call's argument preview."
+    },
+    "icon": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+      "description": "A data-ov-icon name drawn before what."
+    },
+    "tone": {
+      "enum": ["good", "bad", "muted"],
+      "description": "How the row reads: good (it worked), bad (it failed) or muted (background)."
+    }
+  }
+}
