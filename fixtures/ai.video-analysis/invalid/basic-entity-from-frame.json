@@ -1,0 +1,159 @@
+{
+  "media_id": "med_01JAB2C3D4E5F6G7H8J9K0MNPQ",
+  "duration_s": 62,
+  "depth": "basic",
+  "scope": {
+    "picture": "not_read",
+    "speech": "heard",
+    "sound": "measured"
+  },
+  "sound": {
+    "mean_db": -24.6,
+    "max_db": -3.1,
+    "events": [
+      {
+        "start": 0,
+        "end": 2.4,
+        "kind": "silence"
+      },
+      {
+        "start": 2.4,
+        "end": 58.9,
+        "kind": "sound"
+      },
+      {
+        "start": 58.9,
+        "end": 62,
+        "kind": "silence"
+      }
+    ]
+  },
+  "probe": {
+    "duration_s": 62,
+    "size_bytes": 18874368,
+    "video": {
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "rotation": 0
+    },
+    "audio": {
+      "codec": "aac",
+      "sample_rate": 48000,
+      "channels": 1
+    }
+  },
+  "keyframes": [],
+  "transcript": {
+    "lang": "en",
+    "words": [
+      {
+        "t0": 2.6,
+        "t1": 3.1,
+        "w": "welcome"
+      },
+      {
+        "t0": 3.1,
+        "t1": 3.3,
+        "w": "to"
+      },
+      {
+        "t0": 3.3,
+        "t1": 3.6,
+        "w": "the"
+      },
+      {
+        "t0": 3.6,
+        "t1": 4.2,
+        "w": "garden"
+      }
+    ],
+    "text": "welcome to the garden"
+  },
+  "chapters": [
+    {
+      "start": 0,
+      "end": 62,
+      "title": "A welcome to the garden"
+    }
+  ],
+  "summary": "Someone says welcome to the garden. The picture was not read.",
+  "entities": [
+    {
+      "name": "garden",
+      "kind": "place",
+      "evidence": [
+        {
+          "t": 3.6,
+          "from": "frame"
+        }
+      ]
+    }
+  ],
+  "tags": [
+    "speech",
+    "garden"
+  ],
+  "explicit": {
+    "category": "fine",
+    "reason": "no frame was read; the words describe neither sex acts nor a child with nudity"
+  },
+  "receipt": {
+    "steps": [
+      {
+        "key": "probe",
+        "status": "done",
+        "detail": "62 s, 1280x720 h264, aac audio",
+        "cost_usd": 0,
+        "ms": 380
+      },
+      {
+        "key": "keyframes",
+        "status": "skipped",
+        "detail": "basic: the picture is not read",
+        "cost_usd": 0,
+        "ms": 0
+      },
+      {
+        "key": "transcript",
+        "status": "done",
+        "detail": "4 words; sound measured, 2 silent spans",
+        "cost_usd": 0,
+        "ms": 2900
+      },
+      {
+        "key": "describe",
+        "status": "skipped",
+        "detail": "basic: the picture is not read",
+        "cost_usd": 0,
+        "ms": 0
+      },
+      {
+        "key": "analyse",
+        "status": "done",
+        "detail": "1 chapter, 1 entity",
+        "cost_usd": 0.0009,
+        "ms": 1400
+      },
+      {
+        "key": "explicit",
+        "status": "done",
+        "detail": "fine",
+        "cost_usd": 0,
+        "ms": 1
+      }
+    ],
+    "models": [
+      {
+        "step": "analyse",
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "tokens_in": 640,
+        "tokens_out": 180,
+        "cost_usd": 0.0009
+      }
+    ],
+    "cost_usd": 0.0009
+  }
+}
