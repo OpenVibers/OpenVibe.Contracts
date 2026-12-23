@@ -17,13 +17,11 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const git = (...a) => { try { return execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
-const base = process.argv[2] || git('describe', '--tags', '--abbrev=0', 'HEAD^');
-if (!base) { console.log('compat: no previous release tag, nothing to compare'); process.exit(0); }
-
 const readAt = (ref, rel) => { const s = git('show', `${ref}:${rel}`); return s ? JSON.parse(s) : null; };
-const problems = [];
 
-function compare(id, a, b, at) {
+// A property is removed when its key is gone, or when a schema that allowed it now forbids it (`"x": false`).
+// A property that is `false` on both sides (forbidden before and after) is unchanged, not removed.
+function compare(id, a, b, at, problems) {
     if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return;
     const ta = JSON.stringify(a.type), tb = JSON.stringify(b.type);
     if (a.type !== undefined && ta !== tb) problems.push(`${id} ${at}: type ${ta} -> ${tb}`);
@@ -32,13 +30,22 @@ function compare(id, a, b, at) {
     if ('const' in a && 'const' in b && JSON.stringify(a.const) !== JSON.stringify(b.const)) problems.push(`${id} ${at}: const changed`);
     if (a.additionalProperties !== false && b.additionalProperties === false) problems.push(`${id} ${at}: additionalProperties tightened`);
     for (const r of b.required || []) if (!(a.required || []).includes(r)) problems.push(`${id} ${at}: "${r}" newly required`);
+    const now = b.properties || {};
     for (const [k, v] of Object.entries(a.properties || {})) {
-        if (!(b.properties || {})[k]) problems.push(`${id} ${at}: property "${k}" removed`);
-        else compare(id, v, b.properties[k], `${at}.${k}`);
+        if (!Object.prototype.hasOwnProperty.call(now, k) || (now[k] === false && v !== false)) problems.push(`${id} ${at}: property "${k}" removed`);
+        else compare(id, v, now[k], `${at}.${k}`, problems);
     }
-    if (a.items && b.items) compare(id, a.items, b.items, `${at}[]`);
-    (a.oneOf || []).forEach((s, i) => compare(id, s, (b.oneOf || [])[i], `${at}|${i}`));
+    if (a.items && b.items) compare(id, a.items, b.items, `${at}[]`, problems);
+    (a.oneOf || []).forEach((s, i) => compare(id, s, (b.oneOf || [])[i], `${at}|${i}`, problems));
+    return problems;
 }
+
+module.exports = { compare };
+if (require.main !== module) return;
+
+const base = process.argv[2] || git('describe', '--tags', '--abbrev=0', 'HEAD^');
+if (!base) { console.log('compat: no previous release tag, nothing to compare'); process.exit(0); }
+const problems = [];
 
 const oldCat = readAt(base, 'contracts/catalog.json');
 const newCat = JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts/catalog.json'), 'utf8'));
@@ -50,7 +57,7 @@ for (const entry of (oldCat ? oldCat.contracts : [])) {
     if (!now) { if (!deprecated.has(entry.id)) problems.push(`${entry.id}: removed from the catalog without a deprecation`); continue; }
     if (now.schema !== entry.schema) continue;  // new major file; old one must still be listed separately
     if (corrected.has(entry.id)) { console.log(`compat vs ${base}: ${entry.id} is a recorded correction (compatibility/corrections.json)`); continue; }
-    compare(entry.id, readAt(base, `contracts/${entry.schema}`), JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts', entry.schema), 'utf8')), '');
+    compare(entry.id, readAt(base, `contracts/${entry.schema}`), JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts', entry.schema), 'utf8')), '', problems);
 }
 if (problems.length) { console.error(`compat vs ${base}: ${problems.length} breaking change(s)\n  ${problems.join('\n  ')}`); process.exit(1); }
 console.log(`compat vs ${base}: no breaking changes`);
