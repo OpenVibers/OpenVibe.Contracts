@@ -94,6 +94,9 @@ the person carries it across every site, and a DM list must show it when the per
   the "Show my status" switch. Invisible and the switch off read as offline to everyone.
 - `GET /api/v1/presence?subjects=…` answers only for people the asker follows or has a DM with (and
   themselves), up to 100 subjects, and never for an invisible person. Last seen is never returned.
+  *Updated 2026-12-22 (plan item 20):* the rule reads from the person seen. Only the people they follow or are
+  mutual friends with see their status, never someone they blocked. Following them is not enough, and neither
+  is a DM, because anyone can open one with anyone.
 - `network.presence.changed` is written to Network's outbox on a real change, at most once per person per
   30 seconds, with the public view only (invisible is offline). It is an administrative event for first-party
   consumers, not a per-join realtime topic: no join or leave is ever published, and the event carries no

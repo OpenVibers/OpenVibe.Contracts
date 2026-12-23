@@ -10982,7 +10982,7 @@
     },
     {
       "id": "network.presence",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "schema": "network/presence.v1.json",
       "visibility": "first-party",
@@ -11009,7 +11009,7 @@
     },
     {
       "id": "network.presence-list-result",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "schema": "network/presence-list-result.v1.json",
       "visibility": "first-party",

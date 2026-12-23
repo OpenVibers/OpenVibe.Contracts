@@ -4506,7 +4506,7 @@
    "get": {
     "operationId": "get_internal_presence_for_usr_subjects_usr_usr",
     "summary": "Read the public presence of people on behalf of one person: the online/away/dnd/offline state, status line and emoji, and whether they are streaming on OpenVibe.Live.",
-    "description": "**network.presence.read** (first-party): Read the public presence of people on behalf of one person: the online/away/dnd/offline state, status line and emoji, and whether they are streaming on OpenVibe.Live. It answers only for people that person follows or has a DM with (and themselves); invisible, show_status off and strangers are never disclosed, and last seen is never returned. First-party services only (Chat draws the dots in its DMs and member lists); never grantable to an app or an agent.",
+    "description": "**network.presence.read** (first-party): Read the public presence of people on behalf of one person: the online/away/dnd/offline state, status line and emoji, and whether they are streaming on OpenVibe.Live. It answers only for that person and the people who follow them or are their mutual friends, so the seen person chooses who sees them (following someone or sharing a DM with them is not enough, and a block hides the blocker); invisible, show_status off and strangers are never disclosed, and last seen is never returned. First-party services only (Chat draws the dots in its DMs and member lists); never grantable to an app or an agent.",
     "tags": [
      "network.presence"
     ],
@@ -10026,7 +10026,7 @@
    },
    "network.presence-list-result.v1": {
     "title": "NetworkPresenceListResult",
-    "description": "network.presence-list-result@1: the public presence of the people one person may see, from GET /api/v1/presence?subjects=… (the person's own token) or GET /internal/presence?for=…&subjects=… (a first-party service with network.presence.read). Only people the asker follows or has a DM with, and themselves, are answered; a stranger and an invisible person are left out (the caller reads them as offline), never as an error. At most 100 subjects per call.",
+    "description": "network.presence-list-result@1: the public presence of the people one person may see, from GET /api/v1/presence?subjects=… (the person's own token) or GET /internal/presence?for=…&subjects=… (a first-party service with network.presence.read). Only the asker themselves and the people who follow the asker or are their mutual friends are answered (the seen person chooses: following someone, or sharing a DM with them, never shows their status, and someone who blocked the asker is never answered); a stranger and an invisible person are left out (the caller reads them as offline), never as an error. At most 100 subjects per call.",
     "type": "object",
     "additionalProperties": false,
     "required": [
@@ -10045,7 +10045,7 @@
    },
    "network.presence.v1": {
     "title": "NetworkPresence",
-    "description": "network.presence@1 (plan 2026-10-22 track X item 9): one person's online status as another person may see it. OpenVibe.Network owns presence: POST /api/v1/me/presence/heartbeat keeps it fresh, PUT /api/v1/me/presence sets the chosen state, status line and emoji, and GET /api/v1/presence?subjects=… answers for the people the asker follows or has a DM with. The state is derived: online while the newest heartbeat is under 2 minutes old, away after 10 minutes without input (the client's heartbeat says idle), offline after 3 minutes without a heartbeat. Invisible and show_status off are seen as offline, and an invisible person is left out of the answer entirely; last seen is never returned. live is true while the person is streaming on OpenVibe.Live, and only for someone who would otherwise be visible. (The event is network.presence.changed@1.)",
+    "description": "network.presence@1 (plan 2026-10-22 track X item 9): one person's online status as another person may see it. OpenVibe.Network owns presence: POST /api/v1/me/presence/heartbeat keeps it fresh, PUT /api/v1/me/presence sets the chosen state, status line and emoji, and GET /api/v1/presence?subjects=… answers only for the people who chose the asker: each person seen must follow the asker or be their mutual friend (a friendship active both ways), and someone who blocked the asker is never answered. Following a person, or sharing a DM with them, never shows their status. The state is derived: online while the newest heartbeat is under 2 minutes old, away after 10 minutes without input (the client's heartbeat says idle), offline after 3 minutes without a heartbeat. Invisible and show_status off are seen as offline, and an invisible person is left out of the answer entirely; last seen is never returned. live is true while the person is streaming on OpenVibe.Live, and only for someone who would otherwise be visible. (The event is network.presence.changed@1.)",
     "type": "object",
     "additionalProperties": false,
     "required": [
