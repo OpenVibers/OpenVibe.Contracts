@@ -9048,7 +9048,7 @@
     },
     {
       "id": "run.session",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "run/session.v1.json",
       "visibility": "public",

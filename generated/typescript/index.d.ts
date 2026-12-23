@@ -285333,9 +285333,9 @@ export interface ChatInboxConversationsResult {
   replies?: {}[];
 }
 
-/** run.session@1.0.0 (owner: run) */
+/** run.session@1.1.0 (owner: run) */
 /**
- * run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>).
+ * run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>). BILLING (1.1.0, plan 281): a desktop on OpenVibe's own machines (placement trust first-party) is held at OpenVibe.Billing at the person's own approved price before its desk is leased and settled for the desk seconds it ran when it ends; billing says where that stands, so a page can show the hold while it runs and the charge once it ends. Absent or null when Run asked nothing of Billing (a browser, the person's own machine, a community host, or desktop billing off).
  */
 export type RunSession = {
   [k: string]: unknown | undefined;
@@ -285431,6 +285431,32 @@ export type RunSession = {
    * Curtain now (the privacy screen): while it is up the session's still answers the curtain picture, never the screen. The person raises and lifts it with POST /api/v1/sessions/{id}/curtain.
    */
   curtain?: boolean;
+  /**
+   * Where this session's money stands at OpenVibe.Billing, as Run keeps it with the session. Absent or null: nothing was held, and nothing is charged for this session here.
+   */
+  billing?: {
+    state: "quoted" | "held" | "settled" | "released" | "refused" | "free" | "unresolved";
+    /**
+     * The price of an hour this session is held and charged at, fixed when it was quoted (Billing's computer.hour for the person, never above what they approved): a later price change never reprices it.
+     */
+    hour_nano_usd: string;
+    /**
+     * The most this session can cost: ceil(ttl_s x hour_nano_usd / 3600).
+     */
+    hold_nano_usd: string;
+    /**
+     * What Billing says it charged, from its own receipt: ceil(desk ms x hour_nano_usd / 3 600 000), never more than hold_nano_usd. Null while it is not known (quoted, held, unresolved); "0" when nothing was charged (released, refused, free).
+     */
+    charged_nano_usd: string | null;
+    /**
+     * Usage beyond the hold and the free balance: owed, not collected (Billing's receipt). Null unless settled.
+     */
+    shortfall_nano_usd: string | null;
+    /**
+     * When the money was final (settled, released, refused, free or unresolved); null while quoted or held.
+     */
+    settled_at: string | null;
+  } | null;
 };
 
 /** run.session-create-request@1.0.0 (owner: run) */
