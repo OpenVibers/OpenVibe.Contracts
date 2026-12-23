@@ -211,4 +211,56 @@ for (const s of ['failover', 'rolling', 'nearest', 'sticky', 'spread']) {
     assert.ok(route.properties.strategy.enum.includes(s), `the ${s} strategy`);
 }
 
+// The published TypeScript says what validate() says. A location record always carries its revision (a typed handler
+// cannot return one an admin could not drain or switch with), and the health report and the open answer are closed
+// (a mistyped status, stats, does not compile into a report validation refuses).
+const dts = fs.readFileSync(path.join(ROOT, 'generated/typescript/index.d.ts'), 'utf8');
+const declaration = (id) => {
+    const start = dts.indexOf(`\n/** ${id}@1.0.0 (owner: network) */\n`);
+    assert.ok(start >= 0, `the package declares ${id}`);
+    const end = dts.indexOf('\n/** ', dts.indexOf('\n */\n', start));
+    return dts.slice(start, end < 0 ? undefined : end);
+};
+const published = Object.fromEntries(['network.route-caps', 'network.route-location', 'network.route-location-record',
+    'network.route-location-list-result', 'network.route-open-result', 'network.route-health-request'].map((id) => [id, declaration(id)]));
+assert.match(published['network.route-location-record'], /export type NetworkRouteLocationRecord = NetworkRouteLocation & \{\s*"?revision"?: number;?\s*\};/,
+    'the published location record requires its revision');
+for (const id of ['network.route-health-request', 'network.route-open-result']) {
+    assert.ok(!published[id].includes('[k: string]'), `the published ${id} carries no arbitrary key`);
+}
+let ts = null;
+try { ts = require('typescript'); } catch { ts = null; }
+if (!ts) console.log('routes types: skipped (no typescript compiler here; the declarations were checked as text)');
+else {
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ov-routes-types-'));
+    try {
+        fs.writeFileSync(path.join(dir, 'routes.d.ts'), Object.values(published).join('\n'));
+        const file = path.join(dir, 'use.ts');
+        fs.writeFileSync(file, [
+            "import type { NetworkRouteLocationRecord, NetworkRouteLocationListResult, NetworkRouteHealthRequest, NetworkRouteOpenResult } from './routes';",
+            "const rec: NetworkRouteLocationRecord = { id: 'ov-node-01', kind: 'node', label: 'official', region: 'eu-central', revision: 4 };",
+            'const next: number = rec.revision + 1;',
+            '// @ts-expect-error an answered location names its revision',
+            "const unrevised: NetworkRouteLocationRecord = { id: 'ov-node-01', kind: 'node', label: 'official', region: 'eu-central' };",
+            '// @ts-expect-error a listed location names its revision',
+            "const list: NetworkRouteLocationListResult = { locations: [{ id: 'ov-node-01', kind: 'node', label: 'official', region: 'eu-central' }] };",
+            "const report: NetworkRouteHealthRequest = { location: 'ov-node-01', state: 'down', connect_ms: null, detail: 'service unavailable', status: 503 };",
+            '// @ts-expect-error status is not stats',
+            "const typo: NetworkRouteHealthRequest = { location: 'ov-node-01', state: 'down', detail: 'service unavailable', stats: 503 };",
+            "const opened: NetworkRouteOpenResult = { route: 'chat.twitch', mode: 'wait', retry_after: 5 };",
+            '// @ts-expect-error an open answer has no other field',
+            "const extra: NetworkRouteOpenResult = { route: 'chat.twitch', mode: 'wait', retry_after: 5, retry: 5 };",
+            'void [rec, next, unrevised, list, report, typo, opened, extra];',
+        ].join('\n'));
+        const program = ts.createProgram([file], {
+            strict: true, noEmit: true, skipLibCheck: true, types: [],
+            module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, moduleResolution: ts.ModuleResolutionKind.NodeJs,
+        });
+        const diags = ts.getPreEmitDiagnostics(program).map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n'));
+        assert.deepEqual(diags, [], 'the published route types refuse what the schemas refuse');
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+}
+
 console.log('routes: ok');

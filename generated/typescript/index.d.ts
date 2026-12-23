@@ -219279,7 +219279,7 @@ export interface NetworkRouteLocation {
 /**
  * network.route-location-record@1 (plan routes 12-22, R1; planned, nothing serves it yet): a location as Network answers it to an admin (GET /api/v1/admin/route-locations, and the answer to PUT and DELETE /api/v1/admin/route-locations/:id, capability network.routes.manage). It is network.route-location@1 with its revision always present, so the admin who reads it can send that revision back in the next PUT (a stale one is 412 revision.conflict); only a create leaves the revision out.
  */
-export type NetworkRouteLocationRecord = NetworkRouteLocation;
+export type NetworkRouteLocationRecord = NetworkRouteLocation & {revision: number};
 
 /** network.route-location-list-result@1.0.0 (owner: network) */
 /**
@@ -219385,9 +219385,7 @@ export interface NetworkRouteOpenRequest {
 /**
  * network.route-open-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to POST /api/v1/routes/:name/open. mode location: connect through the location at relay_url with session_id and credential; the location is never direct; the credential is random, shown once, stored only as a hash, valid until expires_at and rechecked each time the location opens a connection. mode direct: no location is healthy and the route says direct, so connect from the site's own server; a direct answer names only the direct location, a wait answer none, and neither a relay, session, credential or expiry. mode wait: no location is healthy and the route says wait; ask again after retry_after seconds. A paused or disabled route, a reached cap or a host the route does not list is a problem answer (403 or 429), never one of these.
  */
-export type NetworkRouteOpenResult = {
-  [k: string]: unknown | undefined;
-} & {
+export interface NetworkRouteOpenResult {
   route: string;
   mode: "location" | "direct" | "wait";
   location?: {
@@ -219404,15 +219402,13 @@ export type NetworkRouteOpenResult = {
   relay_url?: string;
   expires_at?: string;
   retry_after?: number;
-};
+}
 
 /** network.route-health-request@1.0.0 (owner: network) */
 /**
  * network.route-health-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/health (capability network.routes.use), what openvibe-sdk/routes sends when a location's state on the route changes. state refused (the other side answered 401, 403 or 429, banned or said stop) pauses the whole route at once and must say why in detail; a report whose status is 401, 403 or 429 is always refused, never down or slow, so no location is tried to get around it; down counts toward the location's breaker (three in 10 minutes open it for 1 minute, then 2, 4, up to 30).
  */
-export type NetworkRouteHealthRequest = {
-  [k: string]: unknown | undefined;
-} & {
+export interface NetworkRouteHealthRequest {
   location: string;
   state: "ok" | "slow" | "down" | "refused";
   /**
@@ -219431,7 +219427,7 @@ export type NetworkRouteHealthRequest = {
    * Only with state refused: a plain refusal, a ban, or a stop from the other side.
    */
   code?: "refused" | "banned" | "stopped";
-};
+}
 
 /** network.route-health-result@1.0.0 (owner: network) */
 /**
