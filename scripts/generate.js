@@ -115,8 +115,8 @@ function conditionalTypeShape(node) {
         const reportUsage = entry.id === 'report.ai-usage-result' || entry.id === 'report.ai-usage-me-result';
         // The analytics answer's one-granularity rule (day rows, hour rows, never both) is a root if/then pair.
         const analyticsAnswer = entry.id === 'network.analytics-query-result';
-        // A basic video analysis reads no picture: root if/then rules over its depth and scope.
-        const videoAnalysis = entry.id === 'ai.video-analysis';
+        // A basic video analysis reads no picture: root if/then rules over its depth and scope (the report and its event).
+        const videoAnalysis = entry.id === 'ai.video-analysis' || entry.id === 'ai.video_analysis.updated';
         const shape = inlineDefs(schema, file, namedRefs);
         const typeShape = streaming || reportUsage || analyticsAnswer || videoAnalysis ? conditionalTypeShape(shape) : shape;
         const ts = await compile(typeShape, schema.title, {

@@ -374128,7 +374128,7 @@ export interface AiVideoAnalysis {
 
 /** ai.video_analysis.updated@1.1.0 (owner: ai) */
 /**
- * ai.video_analysis.updated v1 (OpenVibe.AI server/video-analysis/): a video analysis' step changed or it ended. One event per step transition and one at the end, so a page (OpenVibe.Video's, or OpenVibe.Exchange's) can follow a run without polling. The payload carries the run and analysis ids, the step, the progress and the status; never the transcript, a frame or a prompt. Envelope: subject { type: run, id: <run_id> }, visibility internal, priority low (important on failed), actor service:ai. Since 1.1.0 depth may be basic (the sound only, never the picture).
+ * ai.video_analysis.updated v1 (OpenVibe.AI server/video-analysis/): a video analysis' step changed or it ended. One event per step transition and one at the end, so a page (OpenVibe.Video's, or OpenVibe.Exchange's) can follow a run without polling. The payload carries the run and analysis ids, the step, the progress and the status; never the transcript, a frame or a prompt. Envelope: subject { type: run, id: <run_id> }, visibility internal, priority low (important on failed), actor service:ai. Since 1.1.0 depth may be basic (the sound only, never the picture): a basic run is never at the keyframes or describe step, and those steps are skipped in its list.
  */
 export interface AiVideoAnalysisUpdatedPayload {
   video_analysis_id: string;

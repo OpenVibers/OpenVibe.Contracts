@@ -509,7 +509,7 @@
   },
   "allOf": [
     {
-      "description": "A basic run reads the sound only: it names its scope, the picture was not read, there is no keyframe and no frame call.",
+      "description": "A basic run reads the sound only: it names its scope, the picture was not read, there is no keyframe, no frame call, and its receipt's keyframes and describe steps were skipped.",
       "if": {
         "required": [
           "depth"
@@ -552,6 +552,36 @@
                     }
                   }
                 }
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "if": {
+                        "required": [
+                          "key"
+                        ],
+                        "properties": {
+                          "key": {
+                            "enum": [
+                              "keyframes",
+                              "describe"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "status": {
+                            "const": "skipped"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
               }
             }
           }
@@ -559,7 +589,7 @@
       }
     },
     {
-      "description": "When the picture was not read, nothing is named from a frame.",
+      "description": "When the picture was not read, nothing is named from a frame, no keyframe carries a caption or text on screen, and there is no frame call.",
       "if": {
         "required": [
           "scope"
@@ -598,6 +628,40 @@
                 }
               }
             }
+          },
+          "keyframes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "caption": {
+                  "type": "string",
+                  "maxLength": 0
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 0
+                }
+              }
+            }
+          },
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "step": {
+                      "not": {
+                        "const": "describe"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -626,6 +690,162 @@
         "required": [
           "sound"
         ]
+      }
+    },
+    {
+      "description": "A scope that says the sound was not measured, or that there is none, carries no measurement.",
+      "if": {
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "type": "object",
+            "required": [
+              "sound"
+            ],
+            "properties": {
+              "sound": {
+                "enum": [
+                  "not_measured",
+                  "no_sound"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "sound"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A scope that says speech was not heard carries no transcript.",
+      "if": {
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "type": "object",
+            "required": [
+              "speech"
+            ],
+            "properties": {
+              "speech": {
+                "enum": [
+                  "not_heard",
+                  "no_sound"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transcript": {
+            "type": "object",
+            "properties": {
+              "words": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "no_sound means the file has no audio stream: a scope that says so has a probe without audio. A failed transcript or measurement is not_heard or not_measured.",
+      "if": {
+        "required": [
+          "scope"
+        ],
+        "properties": {
+          "scope": {
+            "type": "object",
+            "anyOf": [
+              {
+                "required": [
+                  "speech"
+                ],
+                "properties": {
+                  "speech": {
+                    "const": "no_sound"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "sound"
+                ],
+                "properties": {
+                  "sound": {
+                    "const": "no_sound"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "probe": {
+            "type": "object",
+            "properties": {
+              "audio": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "A probe without an audio stream has nothing to hear or measure: its scope says no_sound for both.",
+      "if": {
+        "required": [
+          "scope",
+          "probe"
+        ],
+        "properties": {
+          "probe": {
+            "type": "object",
+            "required": [
+              "audio"
+            ],
+            "properties": {
+              "audio": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "type": "object",
+            "properties": {
+              "speech": {
+                "const": "no_sound"
+              },
+              "sound": {
+                "const": "no_sound"
+              }
+            }
+          }
+        }
       }
     }
   ]
