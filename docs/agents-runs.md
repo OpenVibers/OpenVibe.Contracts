@@ -127,6 +127,13 @@ tool_result`.
 - **No `child` step fits today.** Actor's delegated work is an assignment tree beside `task_events`, and Codes'
   hand-off is a new attempt on the same task; neither is a child run in the step log. A child run is a new task with
   `parent_run` set, not a step kind that exists in either product yet.
+- **A child step carries its child's state (`agents.step@1` 1.4.0).** When a product does write a `kind: child`
+  step, `child` holds the child run as its parent's card shows it: `run_id`, `ref`, `title`, `agent`, `role`,
+  `status` (`agents.run@1`'s words), `doing`, `waiting` (with the `agents.approval@1` id when it asked), `cost`
+  (with `steps`), `result_summary` and `ended_at`. The schema pairs them: `waiting` only on `waiting`, `ended_at`
+  only on `done | failed | stopped`, and no `doing` once it ended. A step with `child` is `kind: child` and keeps its
+  own `cost` empty, so the child's spend is counted once. The same seq is sent again as the child moves. Actor,
+  Codes and the Design example read nested runs from this field, never from `text`.
 - **Actor approvals are not served by the read-only run API.** `GET /api/v1/runs` returns runs and steps only;
   the approval contract is ready for `approvals.answer` when the engine writes approvals.
 - **The event is a contract, not yet a producer.** OpenVibe.Events accepts `agents.step.appended`; Actor's

@@ -54,6 +54,7 @@ sub(path.join(ROOT, 'test/compare-comparison.test.js'));
 sub(path.join(ROOT, 'test/ai-creation-catalogue.test.js'));
 sub(path.join(ROOT, 'test/feed-group-item-text.test.js'));
 sub(path.join(ROOT, 'test/notification-upsert-revision.test.js'));
+sub(path.join(ROOT, 'test/agents-step-child.test.js'));
 sub(path.join(ROOT, 'test/account-export-truncated.test.js'));
 sub(path.join(ROOT, 'test/link-brand.test.js'));
 sub(path.join(ROOT, 'test/usernames.test.js'));

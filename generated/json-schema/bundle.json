@@ -146408,14 +146408,14 @@
       }
     },
     "agents.step": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "owner": "actor",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/agents/step.v1.json",
         "title": "AgentsStep",
-        "description": "agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to.",
+        "description": "agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to. Since 1.4.0 (plan 126, Q9) a KIND child step carries the child run itself (CHILD): its status, what it does or waits for, its approval, its spend and its answer, so a parent's card nests the child's state from the contract and never from TEXT. A step with CHILD is KIND child, and its own COST stays empty so a child's spend is counted once.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -146648,7 +146648,7 @@
               "null"
             ],
             "maxLength": 160,
-            "description": "The child run this step started, on KIND child. Null elsewhere."
+            "description": "The child run this step started, on KIND child. Null elsewhere. Since 1.4.0 CHILD.RUN_ID says the same, with the child's state."
           },
           "from": {
             "enum": [
@@ -146860,8 +146860,286 @@
             "type": "integer",
             "minimum": 0,
             "description": "The turn the step belongs to. A person's message opens a turn (turn 0 is what the run started with); every step until their next message is in it. A fork, a hand-off or a regenerated answer starts at a turn boundary (agents.run@1's LINEAGE.AT_TURN)."
+          },
+          "child": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run_id",
+              "status"
+            ],
+            "description": "Since 1.4.0 (plan 126, Q9): the child run this step started (a sub-agent, a worker of a fan-out, a reviewer), as its parent's card shows it without reading the child. The words are agents.run@1's: RUN_ID is the child's id (the same as CHILD_RUN), REF its address, TITLE what a person calls it, AGENT who runs it, ROLE its part in the play, STATUS where it is now. DOING is what it does while it runs; WAITING says why it waits, and names the agents.approval@1 id when it asked, so the parent's card can answer it in place. COST is the child's own spend so far (with STEPS, the steps it has appended). RESULT_SUMMARY is its answer, or what is left, in plain words; ENDED_AT is set exactly when STATUS is an end status (done, failed, stopped), and an ended child has no DOING. The product sends the same SEQ again when the child moves, as it does for a step that is still running.",
+            "properties": {
+              "run_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "description": "The child run's id (agents.run@1's ID)."
+              },
+              "ref": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[a-z][a-z0-9-]{0,30}:[A-Za-z0-9._~-]{1,160}$",
+                "description": "The child run's address on the Frame (agents.run@1's REF)."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "What a person calls the child run."
+              },
+              "agent": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ],
+                "description": "Who runs the child: a name a person reads, the product and a glyph for its face.",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "product": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,40}$"
+                  }
+                }
+              },
+              "role": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,60}$",
+                "description": "A child run's role in its parent's play (one of the play's role ids: planner, executor, advisor, grader, reviewer, searcher, worker…)."
+              },
+              "status": {
+                "enum": [
+                  "planning",
+                  "running",
+                  "waiting",
+                  "done",
+                  "failed",
+                  "stopped"
+                ],
+                "description": "The child run's status, agents.run@1's STATUS word for word."
+              },
+              "doing": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "text"
+                ],
+                "description": "What the child does now, in a few words. Null or absent when it is not working.",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,40}$"
+                  }
+                }
+              },
+              "waiting": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "for"
+                ],
+                "description": "Why the child waits, as agents.run@1's WAITING. On FOR approval, APPROVAL is required. Present exactly when STATUS is waiting.",
+                "properties": {
+                  "for": {
+                    "enum": [
+                      "message",
+                      "approval",
+                      "takeover",
+                      "payment"
+                    ]
+                  },
+                  "what": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "approval": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "The agents.approval@1 id the child waits on."
+                  },
+                  "since": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "for": {
+                          "const": "approval"
+                        }
+                      },
+                      "required": [
+                        "for"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "approval"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "cost": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "description": "The child's own spend so far, to its product's precision. Null before anything is known.",
+                "properties": {
+                  "usd": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "tokens": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "result_summary": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 2000,
+                "description": "The child's answer or what is left, in plain words. Null until there is one."
+              },
+              "ended_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When the child reached an end status. Null or absent while it runs or waits."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "waiting"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "waiting"
+                  ],
+                  "properties": {
+                    "waiting": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "waiting": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "done",
+                        "failed",
+                        "stopped"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "ended_at"
+                  ],
+                  "properties": {
+                    "ended_at": {
+                      "type": "string"
+                    },
+                    "doing": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "ended_at": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "child"
+              ]
+            },
+            "then": {
+              "properties": {
+                "kind": {
+                  "const": "child"
+                },
+                "cost": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "agents.approval": {
