@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-manage-request.v1.json",
+  "title": "NetworkRouteManageRequest",
+  "description": "network.route-manage-request@1 (plan routes 12-22, R1): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. pool names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. resume: true clears a pause after the admin has looked at the refusal.",
+  "type": "object",
+  "required": ["title", "allow", "kind", "pool"],
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "project": { "type": ["string", "null"], "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "allow": { "$ref": "route.v1.json#/$defs/allow" },
+    "kind": { "type": "string", "enum": ["tunnel", "connector"] },
+    "strategy": { "type": "string", "enum": ["failover", "rolling", "nearest", "sticky", "spread"], "default": "failover" },
+    "when_none": { "type": "string", "enum": ["direct", "wait"], "default": "direct" },
+    "signed_in": { "type": "boolean", "default": false },
+    "caps": { "$ref": "route-caps.v1.json" },
+    "enabled": { "type": "boolean", "default": false, "description": "A new route starts off." },
+    "resume": { "type": "boolean" },
+    "pool": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["location"],
+        "additionalProperties": false,
+        "properties": {
+          "location": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
+          "weight": { "type": "integer", "minimum": 1, "maximum": 1000 }
+        }
+      }
+    }
+  }
+}

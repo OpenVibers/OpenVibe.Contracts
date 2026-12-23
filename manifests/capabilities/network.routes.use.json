@@ -1,0 +1,37 @@
+{
+  "id": "network.routes.use",
+  "version": "1.0",
+  "owner": "network",
+  "status": "active",
+  "visibility": "public",
+  "sensitive": true,
+  "description": "Open connections on a route and report how they went (plan routes 12-22). open picks a healthy location by the route's strategy and answers a short credential that Network keeps only as a hash; only the route's hosts and ports, only within its caps, and a route that carries signed-in traffic uses official locations only. health reports one connection's outcome: failures open a location's breaker, and a refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route, never moves it to another location. A developer project's app uses its own project's routes only.",
+  "permissions": [
+    "routes:open",
+    "routes:report"
+  ],
+  "resourceConstraints": [
+    "project"
+  ],
+  "quotaClass": "network-write",
+  "events": [
+    "network.route.refused"
+  ],
+  "implementedBy": [
+    "POST /api/v1/routes/:name/open",
+    "POST /api/v1/routes/:name/health"
+  ],
+  "inputSchema": "network.route-open-request@1",
+  "outputSchema": "network.route-open-result@1",
+  "routeSchemas": {
+    "POST /api/v1/routes/:name/open": {
+      "inputSchema": "network.route-open-request@1",
+      "outputSchema": "network.route-open-result@1"
+    },
+    "POST /api/v1/routes/:name/health": {
+      "inputSchema": "network.route-health-request@1",
+      "outputSchema": "network.route-health-result@1",
+      "requestBodyRequired": true
+    }
+  }
+}

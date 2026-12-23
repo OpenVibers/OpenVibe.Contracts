@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-location.v1.json",
+  "title": "NetworkRouteLocation",
+  "description": "network.route-location@1 (plan routes 12-22, R1): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.",
+  "type": "object",
+  "required": ["id", "kind", "label", "region"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The location's own short name, for example ov-node-01 or direct." },
+    "kind": { "type": "string", "enum": ["node", "hosted", "direct"], "description": "node: a paired machine carries the connection. hosted: a location OpenVibe rents. direct: the site's own server, no other address." },
+    "node_id": { "type": "string", "pattern": "^lnk_[0-9A-HJKMNP-TV-Z]{26}$", "description": "The node principal that carries a node location (admin view only). A revoked node carries nothing." },
+    "label": { "type": "string", "enum": ["official", "community", "yours"], "description": "official: run by OpenVibe; only these carry signed-in traffic (tokens, stream keys). community: someone else's machine that its owner opened. yours: the caller's own." },
+    "region": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$", "description": "Where it is, roughly, for example eu-central." },
+    "ports": { "type": "array", "uniqueItems": true, "maxItems": 32, "items": { "type": "integer", "minimum": 1, "maximum": 65535 }, "description": "The ports this location permits (admin view). Absent: the ports of each route that uses it." },
+    "caps": { "$ref": "route-caps.v1.json" },
+    "drain": { "type": "boolean", "description": "Finish what is open and take nothing new." },
+    "enabled": { "type": "boolean", "description": "Off: the location takes nothing and every route skips it." }
+  }
+}

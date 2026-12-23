@@ -135,7 +135,10 @@
     "network.link.access.request",
     "network.agents.register",
     "network.agents.relay",
-    "network.layout.read"
+    "network.layout.read",
+    "network.routes.manage",
+    "network.routes.read",
+    "network.routes.use"
   ],
   "eventsProduced": [
     "network.account.deleted",
@@ -177,7 +180,9 @@
     "network.link.access.answered",
     "network.link.access.revoked",
     "network.agent.task.created",
-    "network.agent.task.updated"
+    "network.agent.task.updated",
+    "network.route.changed",
+    "network.route.refused"
   ],
   "eventsConsumed": [
     "billing.staff.action",

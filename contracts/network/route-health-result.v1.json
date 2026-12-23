@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-health-result.v1.json",
+  "title": "NetworkRouteHealthResult",
+  "description": "network.route-health-result@1 (plan routes 12-22, R1): the answer to a health report. The location's state on the route after it, and whether the route is paused.",
+  "type": "object",
+  "required": ["route", "location", "state", "paused"],
+  "additionalProperties": false,
+  "properties": {
+    "route": { "type": "string", "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$", "maxLength": 64 },
+    "location": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
+    "state": { "type": "string", "enum": ["ok", "slow", "down", "refused"] },
+    "paused": { "type": "boolean" },
+    "breaker_until": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

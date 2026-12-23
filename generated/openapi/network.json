@@ -16,6 +16,751 @@
   }
  ],
  "paths": {
+  "/api/v1/admin/route-locations": {
+   "get": {
+    "operationId": "get_api_v1_admin_route_locations",
+    "summary": "Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location.",
+    "description": "**network.routes.manage** (first-party): Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location. Staff admins hold it through their session; a first-party service may hold it for operations. Never grantable to apps. Every change reaches every site within seconds through network.route.changed, with no deploy.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.manage"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "network-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.manage"
+      ]
+     }
+    ],
+    "x-openvibe-input": {
+     "$ref": "#/components/schemas/network.route-manage-request.v1"
+    },
+    "parameters": [
+     {
+      "name": "title",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      }
+     },
+     {
+      "name": "project",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$"
+      }
+     },
+     {
+      "name": "allow",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/network.route.v1/$defs/allow"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "tunnel",
+        "connector"
+       ]
+      }
+     },
+     {
+      "name": "strategy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "failover",
+        "rolling",
+        "nearest",
+        "sticky",
+        "spread"
+       ],
+       "default": "failover"
+      }
+     },
+     {
+      "name": "when_none",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "direct",
+        "wait"
+       ],
+       "default": "direct"
+      }
+     },
+     {
+      "name": "signed_in",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
+      "name": "caps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/network.route-caps.v1"
+      }
+     },
+     {
+      "name": "enabled",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "description": "A new route starts off."
+      },
+      "description": "A new route starts off."
+     },
+     {
+      "name": "resume",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "pool",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "array",
+       "maxItems": 32,
+       "items": {
+        "type": "object",
+        "required": [
+         "location"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "location": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+         },
+         "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         }
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/route-locations/{id}": {
+   "delete": {
+    "operationId": "delete_api_v1_admin_route_locations_id",
+    "summary": "Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location.",
+    "description": "**network.routes.manage** (first-party): Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location. Staff admins hold it through their session; a first-party service may hold it for operations. Never grantable to apps. Every change reaches every site within seconds through network.route.changed, with no deploy.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.manage"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "network-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.manage"
+      ]
+     }
+    ],
+    "x-openvibe-input": {
+     "$ref": "#/components/schemas/network.route-manage-request.v1"
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "title",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      }
+     },
+     {
+      "name": "project",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$"
+      }
+     },
+     {
+      "name": "allow",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/network.route.v1/$defs/allow"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "tunnel",
+        "connector"
+       ]
+      }
+     },
+     {
+      "name": "strategy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "failover",
+        "rolling",
+        "nearest",
+        "sticky",
+        "spread"
+       ],
+       "default": "failover"
+      }
+     },
+     {
+      "name": "when_none",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "direct",
+        "wait"
+       ],
+       "default": "direct"
+      }
+     },
+     {
+      "name": "signed_in",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
+      "name": "caps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/network.route-caps.v1"
+      }
+     },
+     {
+      "name": "enabled",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "description": "A new route starts off."
+      },
+      "description": "A new route starts off."
+     },
+     {
+      "name": "resume",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "pool",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "array",
+       "maxItems": 32,
+       "items": {
+        "type": "object",
+        "required": [
+         "location"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "location": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+         },
+         "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         }
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "put_api_v1_admin_route_locations_id",
+    "summary": "Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location.",
+    "description": "**network.routes.manage** (first-party): Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location. Staff admins hold it through their session; a first-party service may hold it for operations. Never grantable to apps. Every change reaches every site within seconds through network.route.changed, with no deploy.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.manage"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "network-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.manage"
+      ]
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/network.route-location.v1"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route-location.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/routes": {
+   "get": {
+    "operationId": "get_api_v1_admin_routes",
+    "summary": "Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location.",
+    "description": "**network.routes.manage** (first-party): Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location. Staff admins hold it through their session; a first-party service may hold it for operations. Never grantable to apps. Every change reaches every site within seconds through network.route.changed, with no deploy.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.manage"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "network-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.manage"
+      ]
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route-list-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/routes/{name}": {
+   "delete": {
+    "operationId": "delete_api_v1_admin_routes_name",
+    "summary": "Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location.",
+    "description": "**network.routes.manage** (first-party): Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location. Staff admins hold it through their session; a first-party service may hold it for operations. Never grantable to apps. Every change reaches every site within seconds through network.route.changed, with no deploy.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.manage"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "network-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.manage"
+      ]
+     }
+    ],
+    "x-openvibe-input": {
+     "$ref": "#/components/schemas/network.route-manage-request.v1"
+    },
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "title",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      }
+     },
+     {
+      "name": "project",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$"
+      }
+     },
+     {
+      "name": "allow",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/network.route.v1/$defs/allow"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "tunnel",
+        "connector"
+       ]
+      }
+     },
+     {
+      "name": "strategy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "failover",
+        "rolling",
+        "nearest",
+        "sticky",
+        "spread"
+       ],
+       "default": "failover"
+      }
+     },
+     {
+      "name": "when_none",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "direct",
+        "wait"
+       ],
+       "default": "direct"
+      }
+     },
+     {
+      "name": "signed_in",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
+      "name": "caps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/network.route-caps.v1"
+      }
+     },
+     {
+      "name": "enabled",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "description": "A new route starts off."
+      },
+      "description": "A new route starts off."
+     },
+     {
+      "name": "resume",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "pool",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "array",
+       "maxItems": 32,
+       "items": {
+        "type": "object",
+        "required": [
+         "location"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "location": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+         },
+         "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+         }
+        }
+       }
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "put_api_v1_admin_routes_name",
+    "summary": "Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location.",
+    "description": "**network.routes.manage** (first-party): Set up routes and their locations in the admin panel (plan routes 12-22): create, change, pause, resume and delete a route, order its pool, add, drain and switch off a location. Staff admins hold it through their session; a first-party service may hold it for operations. Never grantable to apps. Every change reaches every site within seconds through network.route.changed, with no deploy.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.manage"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "network-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.manage"
+      ]
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/network.route-manage-request.v1"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/agents/register": {
    "post": {
     "operationId": "post_api_v1_agents_register",
@@ -2245,6 +2990,240 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/common.resource-list-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/routes": {
+   "get": {
+    "operationId": "get_api_v1_routes",
+    "summary": "Read the routes the caller may use (plan routes 12-22): a developer project's app reads its own project's routes, a first-party service reads OpenVibe's own.",
+    "description": "**network.routes.read** (public): Read the routes the caller may use (plan routes 12-22): a developer project's app reads its own project's routes, a first-party service reads OpenVibe's own. Each route says the hosts and ports it may reach, its strategy and its pool, with every location shown only as its id, kind, label (official, community or yours), region and state: never its node, its address or the person behind it.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "network-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.read"
+      ]
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route-list-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/routes/{name}": {
+   "get": {
+    "operationId": "get_api_v1_routes_name",
+    "summary": "Read the routes the caller may use (plan routes 12-22): a developer project's app reads its own project's routes, a first-party service reads OpenVibe's own.",
+    "description": "**network.routes.read** (public): Read the routes the caller may use (plan routes 12-22): a developer project's app reads its own project's routes, a first-party service reads OpenVibe's own. Each route says the hosts and ports it may reach, its strategy and its pool, with every location shown only as its id, kind, label (official, community or yours), region and state: never its node, its address or the person behind it.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "network-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.read"
+      ]
+     }
+    ],
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route-list-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/routes/{name}/health": {
+   "post": {
+    "operationId": "post_api_v1_routes_name_health",
+    "summary": "Open connections on a route and report how they went (plan routes 12-22).",
+    "description": "**network.routes.use** (public): Open connections on a route and report how they went (plan routes 12-22). open picks a healthy location by the route's strategy and answers a short credential that Network keeps only as a hash; only the route's hosts and ports, only within its caps, and a route that carries signed-in traffic uses official locations only. health reports one connection's outcome: failures open a location's breaker, and a refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route, never moves it to another location. A developer project's app uses its own project's routes only.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.use"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "network-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.use"
+      ]
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/network.route-health-request.v1"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route-health-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/routes/{name}/open": {
+   "post": {
+    "operationId": "post_api_v1_routes_name_open",
+    "summary": "Open connections on a route and report how they went (plan routes 12-22).",
+    "description": "**network.routes.use** (public): Open connections on a route and report how they went (plan routes 12-22). open picks a healthy location by the route's strategy and answers a short credential that Network keeps only as a hash; only the route's hosts and ports, only within its caps, and a route that carries signed-in traffic uses official locations only. health reports one connection's outcome: failures open a location's breaker, and a refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route, never moves it to another location. A developer project's app uses its own project's routes only.",
+    "tags": [
+     "network.routes"
+    ],
+    "x-openvibe-capabilities": [
+     "network.routes.use"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "network-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "network.routes.use"
+      ]
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/network.route-open-request.v1"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/network.route-open-result.v1"
         }
        }
       }
@@ -10360,6 +11339,705 @@
      "registry": {
       "type": "object",
       "description": "Setting name → resolved value; secrets and sensitive keys are omitted."
+     }
+    }
+   },
+   "network.route-caps.v1": {
+    "title": "NetworkRouteCaps",
+    "description": "network.route-caps@1 (plan routes 12-22, R1): the limits of a route or of a location. A field that is absent has no limit. A connection over a cap is refused with 429 route.cap_reached; nothing moves to another location to get around a cap.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "connections": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000,
+      "description": "How many credentials may be open at once."
+     },
+     "bytes_per_month": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000000,
+      "description": "Bytes carried in one calendar month (UTC)."
+     }
+    }
+   },
+   "network.route-health-request.v1": {
+    "title": "NetworkRouteHealthRequest",
+    "description": "network.route-health-request@1 (plan routes 12-22, R1): POST /api/v1/routes/:name/health (capability network.routes.use). What one connection through one location did. outcome refused (or a status of 401, 403 or 429) pauses the whole route at once; failed counts toward the location's breaker (three in 10 minutes open it for 1 minute, then 2, 4, up to 30).",
+    "type": "object",
+    "required": [
+     "location",
+     "outcome"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "location": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+     },
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "ok",
+       "slow",
+       "failed",
+       "refused"
+      ]
+     },
+     "status": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599,
+      "description": "The HTTP status the other side answered, when there was one."
+     },
+     "code": {
+      "type": "string",
+      "enum": [
+       "refused",
+       "banned",
+       "stopped"
+      ],
+      "description": "With outcome refused: a plain refusal, a ban, or a stop from the other side."
+     },
+     "connect_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 600000
+     }
+    }
+   },
+   "network.route-health-result.v1": {
+    "title": "NetworkRouteHealthResult",
+    "description": "network.route-health-result@1 (plan routes 12-22, R1): the answer to a health report. The location's state on the route after it, and whether the route is paused.",
+    "type": "object",
+    "required": [
+     "route",
+     "location",
+     "state",
+     "paused"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "route": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+      "maxLength": 64
+     },
+     "location": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "ok",
+       "slow",
+       "down",
+       "refused"
+      ]
+     },
+     "paused": {
+      "type": "boolean"
+     },
+     "breaker_until": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     }
+    }
+   },
+   "network.route-list-result.v1": {
+    "title": "NetworkRouteListResult",
+    "description": "network.route-list-result@1 (plan routes 12-22, R1): GET /api/v1/routes and GET /api/v1/routes/:name (capability network.routes.read). The routes the caller may use: its own project's, or OpenVibe's own for a first-party service. Locations appear as id, kind, label, region and state only.",
+    "type": "object",
+    "required": [
+     "routes"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "routes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/network.route.v1"
+      }
+     }
+    }
+   },
+   "network.route-location.v1": {
+    "title": "NetworkRouteLocation",
+    "description": "network.route-location@1 (plan routes 12-22, R1): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.",
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "label",
+     "region"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+      "description": "The location's own short name, for example ov-node-01 or direct."
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "node",
+       "hosted",
+       "direct"
+      ],
+      "description": "node: a paired machine carries the connection. hosted: a location OpenVibe rents. direct: the site's own server, no other address."
+     },
+     "node_id": {
+      "type": "string",
+      "pattern": "^lnk_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "The node principal that carries a node location (admin view only). A revoked node carries nothing."
+     },
+     "label": {
+      "type": "string",
+      "enum": [
+       "official",
+       "community",
+       "yours"
+      ],
+      "description": "official: run by OpenVibe; only these carry signed-in traffic (tokens, stream keys). community: someone else's machine that its owner opened. yours: the caller's own."
+     },
+     "region": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$",
+      "description": "Where it is, roughly, for example eu-central."
+     },
+     "ports": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 32,
+      "items": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 65535
+      },
+      "description": "The ports this location permits (admin view). Absent: the ports of each route that uses it."
+     },
+     "caps": {
+      "$ref": "#/components/schemas/network.route-caps.v1"
+     },
+     "drain": {
+      "type": "boolean",
+      "description": "Finish what is open and take nothing new."
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "Off: the location takes nothing and every route skips it."
+     }
+    }
+   },
+   "network.route-manage-request.v1": {
+    "title": "NetworkRouteManageRequest",
+    "description": "network.route-manage-request@1 (plan routes 12-22, R1): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. pool names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. resume: true clears a pause after the admin has looked at the refusal.",
+    "type": "object",
+    "required": [
+     "title",
+     "allow",
+     "kind",
+     "pool"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "project": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$"
+     },
+     "allow": {
+      "$ref": "#/components/schemas/network.route.v1/$defs/allow"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "tunnel",
+       "connector"
+      ]
+     },
+     "strategy": {
+      "type": "string",
+      "enum": [
+       "failover",
+       "rolling",
+       "nearest",
+       "sticky",
+       "spread"
+      ],
+      "default": "failover"
+     },
+     "when_none": {
+      "type": "string",
+      "enum": [
+       "direct",
+       "wait"
+      ],
+      "default": "direct"
+     },
+     "signed_in": {
+      "type": "boolean",
+      "default": false
+     },
+     "caps": {
+      "$ref": "#/components/schemas/network.route-caps.v1"
+     },
+     "enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "A new route starts off."
+     },
+     "resume": {
+      "type": "boolean"
+     },
+     "pool": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+       "type": "object",
+       "required": [
+        "location"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "location": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        },
+        "weight": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 1000
+        }
+       }
+      }
+     }
+    }
+   },
+   "network.route-open-request.v1": {
+    "title": "NetworkRouteOpenRequest",
+    "description": "network.route-open-request@1 (plan routes 12-22, R1): POST /api/v1/routes/:name/open (capability network.routes.use). Ask for one connection on a route. Network picks a healthy location by the route's strategy and answers a short credential (network.route-open-result@1).",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "host": {
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+      "description": "Where the connection goes. Refused with 403 route.host_not_allowed unless the route lists it."
+     },
+     "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+     },
+     "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "For sticky: the same key gets the same location while it is healthy."
+     },
+     "avoid": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+      },
+      "description": "Locations the caller just saw break (a roll or a failover). Never used to get around a refusal: a refusal pauses the route."
+     }
+    }
+   },
+   "network.route-open-result.v1": {
+    "title": "NetworkRouteOpenResult",
+    "description": "network.route-open-result@1 (plan routes 12-22, R1): the answer to POST /api/v1/routes/:name/open. mode location: connect through the location with session_id and credential; the credential is random, shown once, stored only as a hash, valid until expires_at and rechecked each time the location opens a connection. mode direct: no location is healthy and the route says direct, so connect from the site's own server. mode wait: no location is healthy and the route says wait; ask again after retry_after seconds. A paused or disabled route, a reached cap or a host the route does not list is a problem answer (403 or 429), never one of these.",
+    "type": "object",
+    "required": [
+     "route",
+     "mode"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "route": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+      "maxLength": 64
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "location",
+       "direct",
+       "wait"
+      ]
+     },
+     "location": {
+      "type": "object",
+      "required": [
+       "id",
+       "kind",
+       "label",
+       "region"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "node",
+         "hosted",
+         "direct"
+        ]
+       },
+       "label": {
+        "type": "string",
+        "enum": [
+         "official",
+         "community",
+         "yours"
+        ]
+       },
+       "region": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$"
+       }
+      }
+     },
+     "session_id": {
+      "type": "string",
+      "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+     },
+     "credential": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "description": "256 random bits, base64url. Shown once; Network keeps only its SHA-256."
+     },
+     "relay_url": {
+      "type": "string",
+      "pattern": "^wss://[a-z0-9-]+\\.openvibe\\.link/"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "retry_after": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3600
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "mode": {
+         "const": "location"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "location",
+        "session_id",
+        "credential",
+        "expires_at"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "mode": {
+         "enum": [
+          "direct",
+          "wait"
+         ]
+        }
+       }
+      },
+      "then": {
+       "not": {
+        "anyOf": [
+         {
+          "required": [
+           "credential"
+          ]
+         },
+         {
+          "required": [
+           "session_id"
+          ]
+         }
+        ]
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "mode": {
+         "const": "wait"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "retry_after"
+       ]
+      }
+     }
+    ]
+   },
+   "network.route.v1": {
+    "title": "NetworkRoute",
+    "description": "network.route@1 (plan routes 12-22, R1): what one kind of outgoing connection is for (relay.robotstreamer, chat.twitch), the hosts and ports it may reach, and an ordered pool of locations it may leave from. A route belongs to a developer project (prj_…) or, when project is null, to OpenVibe's own services. A refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route: paused is set and no location is tried to get around it until an admin resumes it. Failover is only for locations that broke.",
+    "type": "object",
+    "required": [
+     "name",
+     "title",
+     "project",
+     "allow",
+     "kind",
+     "strategy",
+     "when_none",
+     "enabled",
+     "pool"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "The route's name, for example relay.robotstreamer."
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Plain words for the admin panel."
+     },
+     "project": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "The developer project whose apps may use the route; null for OpenVibe's own services."
+     },
+     "allow": {
+      "$ref": "#/components/schemas/network.route.v1/$defs/allow"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "tunnel",
+       "connector"
+      ],
+      "description": "tunnel: the site keeps the connection and the location only carries it (TCP, TLS end to end). connector: a worker at the location holds it and hands events and media to OpenVibe."
+     },
+     "strategy": {
+      "type": "string",
+      "enum": [
+       "failover",
+       "rolling",
+       "nearest",
+       "sticky",
+       "spread"
+      ],
+      "description": "failover: in order. rolling: move on a schedule, the new connection up before the old one closes. nearest: lowest connect time. sticky: the same location for one key. spread: by weight."
+     },
+     "when_none": {
+      "type": "string",
+      "enum": [
+       "direct",
+       "wait"
+      ],
+      "description": "What happens when no location is healthy: connect from the site's own server, or wait."
+     },
+     "signed_in": {
+      "type": "boolean",
+      "description": "The route carries signed-in traffic (tokens, stream keys), so only official locations are used."
+     },
+     "caps": {
+      "$ref": "#/components/schemas/network.route-caps.v1"
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "Off: open answers 403 route.disabled."
+     },
+     "paused": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "code",
+       "at"
+      ],
+      "additionalProperties": false,
+      "description": "Set when the other side refused. Null or absent while the route runs.",
+      "properties": {
+       "code": {
+        "type": "string",
+        "enum": [
+         "refused",
+         "banned",
+         "stopped",
+         "admin"
+        ]
+       },
+       "status": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 100,
+        "maximum": 599,
+        "description": "The HTTP status the other side answered, when there was one."
+       },
+       "location": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+        "description": "Where the refusal was seen."
+       },
+       "at": {
+        "type": "string",
+        "format": "date-time"
+       }
+      }
+     },
+     "pool": {
+      "type": "array",
+      "maxItems": 32,
+      "description": "The locations in order, each with its state on this route.",
+      "items": {
+       "type": "object",
+       "required": [
+        "location",
+        "kind",
+        "label",
+        "region",
+        "state"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "location": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "node",
+          "hosted",
+          "direct"
+         ]
+        },
+        "label": {
+         "type": "string",
+         "enum": [
+          "official",
+          "community",
+          "yours"
+         ]
+        },
+        "region": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]{1,31}$"
+        },
+        "weight": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 1000,
+         "description": "For spread."
+        },
+        "drain": {
+         "type": "boolean"
+        },
+        "state": {
+         "type": "string",
+         "enum": [
+          "ok",
+          "slow",
+          "down",
+          "refused"
+         ],
+         "description": "From health reports: three failures open the breaker for 1 minute, then 2, 4, up to 30."
+        },
+        "breaker_until": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "format": "date-time"
+        },
+        "connect_ms": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 0
+        }
+       }
+      }
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "$defs": {
+     "allow": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "Only these hosts and ports. Public addresses only, resolved and checked at the location.",
+      "items": {
+       "type": "object",
+       "required": [
+        "host",
+        "ports"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "host": {
+         "type": "string",
+         "maxLength": 253,
+         "pattern": "^(?:\\*\\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+         "description": "A host, or *. and a domain for every host below it."
+        },
+        "ports": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 32,
+         "uniqueItems": true,
+         "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+         }
+        }
+       }
+      }
      }
     }
    },
