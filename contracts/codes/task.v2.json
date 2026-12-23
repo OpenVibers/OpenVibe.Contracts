@@ -197,6 +197,13 @@
     "goal": {
       "$ref": "../agent/goal.v1.json"
     },
+    "hosted": {
+      "oneOf": [
+        { "$ref": "hosted-evidence.v1.json" },
+        { "type": "null" }
+      ],
+      "description": "Present when the task was asked to run on OpenVibe's hosted workers (codes.task-start-request@1 WORKER hosted): whether Run proved it ran there, and its bill against its budget. Absent or null for a task on the person's own machine."
+    },
     "actor_ref": {
       "type": [
         "object",

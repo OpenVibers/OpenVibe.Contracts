@@ -65,8 +65,8 @@
   "/api/v1/tasks": {
    "post": {
     "operationId": "post_api_v1_tasks",
-    "summary": "Start a coding task for a person on their own machine: POST /api/v1/tasks on OpenVibe.Codes, as a first-party service naming the person in X-OV-Subject (OpenVibe.Actor routes coding work here, plan T1",
-    "description": "**codes.task.start** (first-party): Start a coding task for a person on their own machine: POST /api/v1/tasks on OpenVibe.Codes, as a first-party service naming the person in X-OV-Subject (OpenVibe.Actor routes coding work here, plan T17). Codes submits it to OpenVibe.Run as that person, in the project of their latest openvibe.codes/run task, and Run places it only on a machine of theirs (platform.resource-offer@1 owner). The person pays nothing to OpenVibe for it: the model use is on their own machine's keys.",
+    "summary": "Start a coding task for a person: POST /api/v1/tasks on OpenVibe.Codes, as a first-party service naming the person in X-OV-Subject (OpenVibe.Actor routes coding work here, plan T17).",
+    "description": "**codes.task.start** (first-party): Start a coding task for a person: POST /api/v1/tasks on OpenVibe.Codes, as a first-party service naming the person in X-OV-Subject (OpenVibe.Actor routes coding work here, plan T17). Codes submits it to OpenVibe.Run as that person, in the project of their latest openvibe.codes/run task, and by default Run places it only on a machine of theirs (platform.resource-offer@1 owner). On their own machine (the default) the person pays nothing to OpenVibe for it: the model use is on that machine's keys. With worker hosted (codes.task-start-request@1, for a person with no paired computer) Codes runs it on OpenVibe's own workers only, never a user-owned one, within the request's budget (codes.hosted-budget@1), and only while Codes has hosted tasks turned on (off by default; else 409 codes.hosted_off). The task's hosted field (codes.hosted-evidence@1) says whether Run proved it ran there and how the bill compares with the budget.",
     "tags": [
      "codes.task"
     ],
@@ -927,6 +927,123 @@
      }
     }
    },
+   "codes.hosted-budget.v1": {
+    "title": "CodesHostedBudget",
+    "description": "codes.hosted-budget@1: the most one coding task on OpenVibe's hosted workers may use. USD is the money its model requests may spend, above 0; OpenVibe.AI reserves each request's cost from it before the request and refuses one once it is spent. MINUTES is its wall time on the worker (absent: Codes' own limit). These are outer limits: Codes refuses a budget past its own, lower caps (422 codes.hosted_budget) before anything runs.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "usd"
+    ],
+    "properties": {
+     "usd": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100
+     },
+     "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 240
+     }
+    }
+   },
+   "codes.hosted-evidence.v1": {
+    "title": "CodesHostedEvidence",
+    "description": "codes.hosted-evidence@1: what is known about a coding task that was asked to run on OpenVibe's hosted workers (codes.task@1 and @2 HOSTED). BUDGET is what was allowed. PROVEN is true only when OpenVibe.Run's own answer shows the job's requirements exclude user-owned machines, it was placed on a node and its process started; asking for a hosted worker is never proof. Otherwise WHY names the first thing missing: not_hosted_trust, not_placed or never_started. BILL compares the use with the budget: unread (no counter read yet, never taken as within), pending (read, inside the budget so far, not final), within (final and inside) or over (past the money or the minutes). SPENT_USD is OpenVibe.AI's spend counter for the job's run tokens and SECONDS Run's metered time, the highest ever read (null before the first reading).",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "budget",
+     "proven",
+     "why",
+     "bill",
+     "spent_usd",
+     "seconds"
+    ],
+    "properties": {
+     "budget": {
+      "$ref": "#/components/schemas/codes.hosted-budget.v1"
+     },
+     "proven": {
+      "type": "boolean"
+     },
+     "why": {
+      "enum": [
+       null,
+       "not_hosted_trust",
+       "not_placed",
+       "never_started"
+      ]
+     },
+     "bill": {
+      "enum": [
+       "unread",
+       "pending",
+       "within",
+       "over"
+      ]
+     },
+     "spent_usd": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "seconds": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "proven": {
+         "const": true
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "why": {
+         "const": null
+        }
+       }
+      },
+      "else": {
+       "properties": {
+        "why": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "spent_usd": {
+         "const": null
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "bill": {
+         "enum": [
+          "unread",
+          "over"
+         ]
+        }
+       }
+      }
+     }
+    ]
+   },
    "codes.model-plan.v1": {
     "title": "CodesModelPlan",
     "description": "codes.model-plan@1: a versioned execution plan for a Codes task. Roles are attempted in list order. The ladder names AI registry ids in fallback order; auto asks AI to route. A pair requires reviewer approval, a council has two or three planner samples and a judge, and escalation advances on a failed check, refusal, or low confidence.",
@@ -1156,7 +1273,7 @@
    },
    "codes.task-start-request.v1": {
     "title": "CodesTaskStartRequest",
-    "description": "codes.task-start-request@1: the body of POST /api/v1/tasks on OpenVibe.Codes (capability codes.task.start). A first-party service (OpenVibe.Actor) starts a coding task for a person, named with X-OV-Subject: Codes runs it on that person's own machine through OpenVibe.Run (openvibe.codes/run, plan T16), in the project of their latest task there, so the person has used openvibe.codes/run once before a service can start one for them (else 409 codes.no_project). REPO is an https git URL with no credentials; REF a branch or tag to start from (default: the repository's default branch). PROMPT is the task. AGENT names one of Codes' agents (GET /harnesses), absent for Codes' router to pick. PERMISSION: review (read-only: research, audits, reviews; nothing is changed), edit (default; the agents edit files) or full (they may also run commands: tests, installs). PUSH asks for the change on a new branch (GitHub, with the machine's GITHUB_TOKEN; never the branch it started from), PULL_REQUEST also opens a pull request. IDEMPOTENCY_KEY: a repeat for the same person with the same key answers the first task (200, created false).",
+    "description": "codes.task-start-request@1: the body of POST /api/v1/tasks on OpenVibe.Codes (capability codes.task.start). A first-party service (OpenVibe.Actor) starts a coding task for a person, named with X-OV-Subject: by default Codes runs it on that person's own machine through OpenVibe.Run (openvibe.codes/run, plan T16), in the project of their latest task there, so the person has used openvibe.codes/run once before a service can start one for them (else 409 codes.no_project). REPO is an https git URL with no credentials; REF a branch or tag to start from (default: the repository's default branch). PROMPT is the task. AGENT names one of Codes' agents (GET /harnesses), absent for Codes' router to pick. PERMISSION: review (read-only: research, audits, reviews; nothing is changed), edit (default; the agents edit files) or full (they may also run commands: tests, installs). PUSH asks for the change on a new branch (GitHub, with the machine's GITHUB_TOKEN; never the branch it started from), PULL_REQUEST also opens a pull request. IDEMPOTENCY_KEY: a repeat for the same person with the same key answers the first task (200, created false). WORKER is own (default: the person's own machine, as above) or hosted: one of OpenVibe's own workers, for a person with no paired computer. A hosted task needs BUDGET (codes.hosted-budget@1, the most it may spend and run) and an IDEMPOTENCY_KEY, so a lost answer never starts a second one; BUDGET is refused on an own-machine task. Hosted tasks are off unless Codes turns them on (409 codes.hosted_off), and Codes refuses a budget past its own caps (422 codes.hosted_budget) before anything runs. The task's HOSTED field (codes.hosted-evidence@1) says whether Run proved it ran hosted and how its bill compares with the budget.",
     "type": "object",
     "additionalProperties": false,
     "required": [
@@ -1218,6 +1335,15 @@
       "maxLength": 128,
       "pattern": "^[A-Za-z0-9_.:-]+$"
      },
+     "worker": {
+      "enum": [
+       "own",
+       "hosted"
+      ]
+     },
+     "budget": {
+      "$ref": "#/components/schemas/codes.hosted-budget.v1"
+     },
      "actor_task_id": {
       "type": "string",
       "minLength": 1,
@@ -1236,6 +1362,29 @@
       "plan",
       "preset"
      ]
+    },
+    "if": {
+     "properties": {
+      "worker": {
+       "const": "hosted"
+      }
+     },
+     "required": [
+      "worker"
+     ]
+    },
+    "then": {
+     "required": [
+      "budget",
+      "idempotency_key"
+     ]
+    },
+    "else": {
+     "not": {
+      "required": [
+       "budget"
+      ]
+     }
     }
    },
    "codes.task-start-result.v1": {
@@ -1430,6 +1579,17 @@
         "maxLength": 1000
        }
       }
+     },
+     "hosted": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/codes.hosted-evidence.v1"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Present when the task was asked to run on OpenVibe's hosted workers (codes.task-start-request@1 WORKER hosted): whether Run proved it ran there, and its bill against its budget. Absent or null for a task on the person's own machine."
      },
      "actor_ref": {
       "type": [
@@ -1708,6 +1868,17 @@
      },
      "goal": {
       "$ref": "#/components/schemas/agent.goal.v1"
+     },
+     "hosted": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/codes.hosted-evidence.v1"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Present when the task was asked to run on OpenVibe's hosted workers (codes.task-start-request@1 WORKER hosted): whether Run proved it ran there, and its bill against its budget. Absent or null for a task on the person's own machine."
      },
      "actor_ref": {
       "type": [

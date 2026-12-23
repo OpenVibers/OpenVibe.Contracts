@@ -283818,9 +283818,33 @@ export type CodesModelPlan = {
   };
 };
 
-/** codes.task-start-request@1.2.0 (owner: codes) */
+/** codes.hosted-budget@1.0.0 (owner: codes) */
 /**
- * codes.task-start-request@1: the body of POST /api/v1/tasks on OpenVibe.Codes (capability codes.task.start). A first-party service (OpenVibe.Actor) starts a coding task for a person, named with X-OV-Subject: Codes runs it on that person's own machine through OpenVibe.Run (openvibe.codes/run, plan T16), in the project of their latest task there, so the person has used openvibe.codes/run once before a service can start one for them (else 409 codes.no_project). REPO is an https git URL with no credentials; REF a branch or tag to start from (default: the repository's default branch). PROMPT is the task. AGENT names one of Codes' agents (GET /harnesses), absent for Codes' router to pick. PERMISSION: review (read-only: research, audits, reviews; nothing is changed), edit (default; the agents edit files) or full (they may also run commands: tests, installs). PUSH asks for the change on a new branch (GitHub, with the machine's GITHUB_TOKEN; never the branch it started from), PULL_REQUEST also opens a pull request. IDEMPOTENCY_KEY: a repeat for the same person with the same key answers the first task (200, created false).
+ * codes.hosted-budget@1: the most one coding task on OpenVibe's hosted workers may use. USD is the money its model requests may spend, above 0; OpenVibe.AI reserves each request's cost from it before the request and refuses one once it is spent. MINUTES is its wall time on the worker (absent: Codes' own limit). These are outer limits: Codes refuses a budget past its own, lower caps (422 codes.hosted_budget) before anything runs.
+ */
+export interface CodesHostedBudget {
+  usd: number;
+  minutes?: number;
+}
+
+/** codes.hosted-evidence@1.0.0 (owner: codes) */
+/**
+ * codes.hosted-evidence@1: what is known about a coding task that was asked to run on OpenVibe's hosted workers (codes.task@1 and @2 HOSTED). BUDGET is what was allowed. PROVEN is true only when OpenVibe.Run's own answer shows the job's requirements exclude user-owned machines, it was placed on a node and its process started; asking for a hosted worker is never proof. Otherwise WHY names the first thing missing: not_hosted_trust, not_placed or never_started. BILL compares the use with the budget: unread (no counter read yet, never taken as within), pending (read, inside the budget so far, not final), within (final and inside) or over (past the money or the minutes). SPENT_USD is OpenVibe.AI's spend counter for the job's run tokens and SECONDS Run's metered time, the highest ever read (null before the first reading).
+ */
+export type CodesHostedEvidence = {
+  [k: string]: unknown | undefined;
+} & {
+  budget: CodesHostedBudget;
+  proven: boolean;
+  why: null | "not_hosted_trust" | "not_placed" | "never_started";
+  bill: "unread" | "pending" | "within" | "over";
+  spent_usd: number | null;
+  seconds: number | null;
+};
+
+/** codes.task-start-request@1.3.0 (owner: codes) */
+/**
+ * codes.task-start-request@1: the body of POST /api/v1/tasks on OpenVibe.Codes (capability codes.task.start). A first-party service (OpenVibe.Actor) starts a coding task for a person, named with X-OV-Subject: by default Codes runs it on that person's own machine through OpenVibe.Run (openvibe.codes/run, plan T16), in the project of their latest task there, so the person has used openvibe.codes/run once before a service can start one for them (else 409 codes.no_project). REPO is an https git URL with no credentials; REF a branch or tag to start from (default: the repository's default branch). PROMPT is the task. AGENT names one of Codes' agents (GET /harnesses), absent for Codes' router to pick. PERMISSION: review (read-only: research, audits, reviews; nothing is changed), edit (default; the agents edit files) or full (they may also run commands: tests, installs). PUSH asks for the change on a new branch (GitHub, with the machine's GITHUB_TOKEN; never the branch it started from), PULL_REQUEST also opens a pull request. IDEMPOTENCY_KEY: a repeat for the same person with the same key answers the first task (200, created false). WORKER is own (default: the person's own machine, as above) or hosted: one of OpenVibe's own workers, for a person with no paired computer. A hosted task needs BUDGET (codes.hosted-budget@1, the most it may spend and run) and an IDEMPOTENCY_KEY, so a lost answer never starts a second one; BUDGET is refused on an own-machine task. Hosted tasks are off unless Codes turns them on (409 codes.hosted_off), and Codes refuses a budget past its own caps (422 codes.hosted_budget) before anything runs. The task's HOSTED field (codes.hosted-evidence@1) says whether Run proved it ran hosted and how its bill compares with the budget.
  */
 export interface CodesTaskStartRequest {
   repo: string;
@@ -283834,6 +283858,8 @@ export interface CodesTaskStartRequest {
   push?: boolean;
   pull_request?: boolean;
   idempotency_key?: string;
+  worker?: "own" | "hosted";
+  budget?: CodesHostedBudget;
   /**
    * The OpenVibe.Actor task id when this coding task was started from Actor.
    */
@@ -283853,7 +283879,7 @@ export interface CodesTaskStartResult {
   created: boolean;
 }
 
-/** codes.task@1.1.0 (owner: codes) */
+/** codes.task@1.2.0 (owner: codes) */
 /**
  * codes.task@1: a coding task on OpenVibe.Codes, as GET /api/v1/tasks/:id answers it (capability codes.task.read) and POST /api/v1/tasks creates it. STATE follows the OpenVibe.Run job that carries it: queued (waiting for one of the person's machines), placed, running, then succeeded, failed, cancelled or expired (no machine of theirs took it in time). URL is the task's page on openvibe.codes, where its owner follows it live. RESULT is present once it has ended: OK says whether the agents finished, SUMMARY what they said, FILES and PATCH the change (the patch at most 256 KiB, PATCH_TRUNCATED when cut), PUSH where it went when asked, COST_USD the model use on the person's own keys, DURATION_MS the time on their machine. ERROR says why a task that never ran ended (Run refused it, or the job failed before a result).
  */
@@ -284032,6 +284058,10 @@ export interface CodesTask {
     error?: string;
   };
   /**
+   * Present when the task was asked to run on OpenVibe's hosted workers (codes.task-start-request@1 WORKER hosted): whether Run proved it ran there, and its bill against its budget. Absent or null for a task on the person's own machine.
+   */
+  hosted?: CodesHostedEvidence | null;
+  /**
    * The OpenVibe.Actor task and step that started this coding task, when it came from Actor.
    */
   actor_ref?: {
@@ -284040,7 +284070,7 @@ export interface CodesTask {
   } | null;
 }
 
-/** codes.task@2.1.0 (owner: codes) */
+/** codes.task@2.2.0 (owner: codes) */
 
 /** codes.task-summary@1.1.0 (owner: codes) */
 /**
