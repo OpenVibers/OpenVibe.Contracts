@@ -5543,6 +5543,15 @@
       "status": "active"
     },
     {
+      "id": "media.object.withdrawn",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.object.withdrawn.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "media.replica.requested",
       "version": "1.0.0",
       "owner": "media",
@@ -6937,6 +6946,114 @@
       "status": "active"
     },
     {
+      "id": "network.route",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-caps",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-caps.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-location",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-location.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-location-record",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-location-record.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-location-list-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-location-list-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-list-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-list-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-open-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-open-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-open-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-open-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-health-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-health-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-health-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-health-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route-manage-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/route-manage-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "network.machine-pairing",
       "version": "1.0.0",
       "owner": "network",
@@ -6971,6 +7088,24 @@
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"
+    },
+    {
+      "id": "network.route.changed",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.route.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.route.refused",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.route.refused.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
     },
     {
       "id": "network.machine.roles_changed",
@@ -12515,6 +12650,24 @@
       "version": "1.0.0",
       "owner": "media",
       "schema": "media/frames-at-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.object-lookup-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/object-lookup-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.object-lookup-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/object-lookup-result.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "planned"

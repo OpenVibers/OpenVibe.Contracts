@@ -64,6 +64,7 @@ sub(path.join(ROOT, 'test/system-map.test.js'));
 sub(path.join(ROOT, 'test/streaming-contracts.test.js'));
 sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
+sub(path.join(ROOT, 'test/routes.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
 const files = [];
@@ -1142,6 +1143,7 @@ sub(path.join(__dirname, 'site-neighbourhoods.test.js'));
 sub(path.join(ROOT, 'scripts/generate.js'), '--check');
 sub(path.join(__dirname, 'compat-false-property.test.js'));
 sub(path.join(ROOT, 'scripts/compat.js'));
+sub(path.join(__dirname, 'compat-false-schema.test.js'));
 sub(path.join(__dirname, 'changelog-history.test.js'));
 sub(path.join(__dirname, 'exchange-c2.test.js'));
 sub(path.join(__dirname, 'views-milestone.test.js'));
@@ -1149,6 +1151,7 @@ sub(path.join(__dirname, 'media-timeline.test.js'));
 sub(path.join(__dirname, 'media-frames.test.js'));
 // Strip dedupe: the opt-in dedupe flag and the skipped_ms list on the strip query/result.
 sub(path.join(__dirname, 'media-frames-strip-dedupe.test.js'));
+sub(path.join(__dirname, 'media-object-lookup.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));
