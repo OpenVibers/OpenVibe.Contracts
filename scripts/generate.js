@@ -85,7 +85,8 @@ function conditionalTypeShape(node) {
     const out = {};
     for (const [key, value] of Object.entries(node)) {
         if (key === 'allOf') {
-            const staticRules = value.filter(rule => !Object.hasOwn(rule, 'if'));
+            // A contains/maxContains rule (one track per kind) is a count, not a shape: leave it to validate().
+            const staticRules = value.filter(rule => !Object.hasOwn(rule, 'if') && !Object.hasOwn(rule, 'contains'));
             if (staticRules.length) out[key] = conditionalTypeShape(staticRules);
         } else out[key] = conditionalTypeShape(value);
     }
@@ -115,10 +116,12 @@ function conditionalTypeShape(node) {
         const reportUsage = entry.id === 'report.ai-usage-result' || entry.id === 'report.ai-usage-me-result';
         // The analytics answer's one-granularity rule (day rows, hour rows, never both) is a root if/then pair.
         const analyticsAnswer = entry.id === 'network.analytics-query-result';
+        // The timeline signals answer holds one track per kind with array-level contains rules.
+        const timelineSignals = entry.id === 'media.timeline-signals';
         const shape = inlineDefs(schema, file, namedRefs);
-        const typeShape = streaming || reportUsage || analyticsAnswer ? conditionalTypeShape(shape) : shape;
+        const typeShape = streaming || reportUsage || analyticsAnswer || timelineSignals ? conditionalTypeShape(shape) : shape;
         const ts = await compile(typeShape, schema.title, {
-            ignoreMinAndMaxItems: streaming,  // a bounded track/range list is still an array for callers
+            ignoreMinAndMaxItems: streaming || timelineSignals,  // a bounded track/range list is still an array for callers
             bannerComment: '', cwd: path.dirname(file), declareExternallyReferenced: schema.title === 'AgentUiEvent',
             additionalProperties: false, strictIndexSignatures: true, format: true,
             $refOptions: { resolve: { http: false } },
