@@ -103398,6 +103398,249 @@
         }
       }
     },
+    "run.workspace-binding": {
+      "version": "1.0.0",
+      "owner": "run",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/run/workspace-binding.v1.json",
+        "title": "RunWorkspaceBinding",
+        "description": "run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database): each service keeps its own copy and applies a binding by (workspace_id, idempotency_key). The same key again changes nothing. A lower or equal revision than the one it holds is ignored. An allocation generation lower than the one it holds for that allocation id is stale and is refused, so a worker that lost its allocation cannot write after the new one took over. At most one attempt is current; a binding with no current attempt is between tries or done.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workspace_id",
+          "task_id",
+          "owner",
+          "revision",
+          "idempotency_key",
+          "attempts",
+          "updated_at"
+        ],
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "pattern": "^wsp_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The workspace's id, minted once for the task and never reused."
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^tsk_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The OpenVibe.Actor task this workspace belongs to; one workspace per task."
+          },
+          "owner": {
+            "$ref": "../identity/subject-ref.v1.json",
+            "description": "The person the task is for: only they, or a first-party service acting for them, read the binding."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Goes up by one on every change. A service keeps the highest revision it applied and ignores the rest."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "The key of this write. A service that already applied it for this workspace changes nothing."
+          },
+          "attempts": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/$defs/attempt"
+            },
+            "contains": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "current"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "minContains": 0,
+            "maxContains": 1,
+            "description": "Every attempt so far, oldest first, at most one current."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "$defs": {
+          "owner_service": {
+            "type": "string",
+            "pattern": "^service:[a-z][a-z0-9-]{0,40}$",
+            "description": "The one service that owns the thing and answers for it (service:run, service:bot, service:actor)."
+          },
+          "ref_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "^[A-Za-z0-9._:/-]+$",
+            "description": "An id the owner resolves. Never a token, a URL with a secret, or the content itself."
+          },
+          "attempt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "attempt",
+              "state",
+              "allocation",
+              "lease",
+              "harness",
+              "refs",
+              "started_at",
+              "ended_at"
+            ],
+            "properties": {
+              "attempt": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The try's number in this workspace, from 1."
+              },
+              "state": {
+                "enum": [
+                  "current",
+                  "ended"
+                ]
+              },
+              "allocation": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "generation",
+                  "capability",
+                  "owner",
+                  "expires_at"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/ref_id"
+                  },
+                  "generation": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Goes up each time the allocation is handed to a new holder; the fencing number."
+                  },
+                  "capability": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+                    "description": "The capability id that granted the allocation (for example run.session.create): the name, never the grant."
+                  },
+                  "owner": {
+                    "$ref": "#/$defs/owner_service"
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "lease": {
+                "$ref": "#/$defs/link"
+              },
+              "harness": {
+                "$ref": "#/$defs/link",
+                "description": "The harness that ran the attempt: id is its platform.harness-offer@1 id."
+              },
+              "refs": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "id",
+                    "owner",
+                    "expires_at"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "checkpoint",
+                        "artifact",
+                        "conversation"
+                      ],
+                      "description": "conversation is the harness's own native conversation, kept where it lives and named here by its id only."
+                    },
+                    "id": {
+                      "$ref": "#/$defs/ref_id"
+                    },
+                    "owner": {
+                      "$ref": "#/$defs/owner_service"
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              },
+              "started_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "ended_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "current"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ended_at": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "ended_at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "link": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "owner",
+              "expires_at"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/ref_id"
+              },
+              "owner": {
+                "$ref": "#/$defs/owner_service"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    },
     "run.session.started": {
       "version": "1.0.0",
       "owner": "run",

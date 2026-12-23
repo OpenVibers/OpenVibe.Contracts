@@ -285529,6 +285529,107 @@ export interface RunSessionListResult {
   next_cursor: string | null;
 }
 
+/** run.workspace-binding@1.0.0 (owner: run) */
+/**
+ * run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database): each service keeps its own copy and applies a binding by (workspace_id, idempotency_key). The same key again changes nothing. A lower or equal revision than the one it holds is ignored. An allocation generation lower than the one it holds for that allocation id is stale and is refused, so a worker that lost its allocation cannot write after the new one took over. At most one attempt is current; a binding with no current attempt is between tries or done.
+ */
+export interface RunWorkspaceBinding {
+  /**
+   * The workspace's id, minted once for the task and never reused.
+   */
+  workspace_id: string;
+  /**
+   * The OpenVibe.Actor task this workspace belongs to; one workspace per task.
+   */
+  task_id: string;
+  owner: SubjectRef;
+  /**
+   * Goes up by one on every change. A service keeps the highest revision it applied and ignores the rest.
+   */
+  revision: number;
+  /**
+   * The key of this write. A service that already applied it for this workspace changes nothing.
+   */
+  idempotency_key: string;
+  /**
+   * Every attempt so far, oldest first, at most one current.
+   *
+   * @maxItems 32
+   */
+  attempts: {
+    /**
+     * The try's number in this workspace, from 1.
+     */
+    attempt: number;
+    state: "current" | "ended";
+    allocation: {
+      /**
+       * An id the owner resolves. Never a token, a URL with a secret, or the content itself.
+       */
+      id: string;
+      /**
+       * Goes up each time the allocation is handed to a new holder; the fencing number.
+       */
+      generation: number;
+      /**
+       * The capability id that granted the allocation (for example run.session.create): the name, never the grant.
+       */
+      capability: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    };
+    lease: {
+      /**
+       * An id the owner resolves. Never a token, a URL with a secret, or the content itself.
+       */
+      id: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    };
+    /**
+     * The harness that ran the attempt: id is its platform.harness-offer@1 id.
+     */
+    harness: {
+      /**
+       * An id the owner resolves. Never a token, a URL with a secret, or the content itself.
+       */
+      id: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    };
+    /**
+     * @maxItems 64
+     */
+    refs: {
+      /**
+       * conversation is the harness's own native conversation, kept where it lives and named here by its id only.
+       */
+      kind: "checkpoint" | "artifact" | "conversation";
+      /**
+       * An id the owner resolves. Never a token, a URL with a secret, or the content itself.
+       */
+      id: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    }[];
+    started_at: string;
+    ended_at: string | null;
+  }[];
+  updated_at: string;
+}
+
 /** run.session.started@1.0.0 (owner: run) */
 /**
  * run.session.started v1 (OpenVibe.Run; the Desks plan's D6). A session's desk answered for the first time: it runs on its machine, and desk_seconds count from timings.started_at. The session as run.session@1 has it. Envelope: subject { type: session, id: <session id> }, visibility internal, priority low, actor service:run.

@@ -9092,6 +9092,15 @@
       "status": "active"
     },
     {
+      "id": "run.workspace-binding",
+      "version": "1.0.0",
+      "owner": "run",
+      "schema": "run/workspace-binding.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "run.session.started",
       "version": "1.0.0",
       "owner": "run",
