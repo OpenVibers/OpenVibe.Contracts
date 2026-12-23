@@ -342844,9 +342844,9 @@ export interface AgentRun {
   cost_usd: number | null;
 }
 
-/** actor.agent-sheet@1.0.0 (owner: actor) */
+/** actor.agent-sheet@1.1.0 (owner: actor) */
 /**
- * actor.agent-sheet@1: one owner-scoped read of an Actor agent's current work, history, approvals, computer, schedules and memory. GET /api/v1/me/agents/:id?view=sheet; never cache this answer.
+ * actor.agent-sheet@1: one owner-scoped read of an Actor agent's current work, history, approvals, computer, schedules, memory and standing permissions (Access). GET /api/v1/me/agents/:id?view=sheet; never cache this answer.
  */
 export interface ActorAgentSheet {
   agent: {
@@ -342856,6 +342856,14 @@ export interface ActorAgentSheet {
     state: "working" | "idle" | "paused";
     instructions: string;
     voice: string | null;
+    /**
+     * Standing permissions the person always allows, as display metadata only: the rule id, the plain label of its kind and when it was given. Never the exact target a rule matches on.
+     */
+    access?: {
+      id: string;
+      what: string;
+      since: string;
+    }[];
     [k: string]: unknown | undefined;
   };
   now: null | {
