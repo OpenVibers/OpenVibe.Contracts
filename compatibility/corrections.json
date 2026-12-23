@@ -96,6 +96,12 @@
       "base": "v0.484.0",
       "fixedIn": "0.485.0",
       "reason": "0.483.0's chat.archive-search-request@1, carried on into 0.484.0, had the message ref (id) and the person ref (name) and accepted the combinations the archive route refuses: Chat's GET /api/v1/archive/search answers every one of them with an error - an unsupported query parameter, a relay channel without its scope or its platform, a scope with another scope's filter, a room slug with a server slug, a channel slug without its server, a Live channel without its scope. Nothing ever produced or consumed that request shape: the route is the only thing that reads it, and it never accepted those fields, so the schema is corrected in place to describe what the route actually accepts - the two path refs of the direct lookup routes leave the search, the combinations the route refuses are refused here too, a platform may travel without the relay scope (the route reads the platform only for the relay scope), and the Live channel scope and the Live channel name stay out until the route serves them (as of Chat origin/main 97a18c8 it answers the channel scope with \"Live channel archives are not available yet\")."
+    },
+    {
+      "id": "chat.event-request",
+      "base": "v0.490.0",
+      "fixedIn": "0.491.0",
+      "reason": "chat.event-request@1 up to 0.490.0 still listed the frame types voice-channels, vibe-coding, vc-call-invite and vc-call-response and the user target. Chat's POST /internal/chat/events, the only reader of this request, refuses every one of them with 400 (server/chat/internal-ingress.js FRAMES and TARGETS, Chat origin/main bfb8e91): Chat's own call server pushes the call frames and Chat's feeds send the vibe-coding steps. Live, the only producer, no longer sends any of them (Live origin/main b6d4486 has no vc-call or user-target event call). The schema accepted what the route refuses, so it is corrected in place to the route: the four frame types, their field rules, the user target and its target rules leave; every frame Chat accepts is unchanged."
     }
   ]
 }

@@ -64826,7 +64826,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/chat/event-request.v1.json",
         "title": "ChatEventRequest",
-        "description": "chat.event-request@1: what a first-party service hands OpenVibe.Chat's POST /internal/chat/events (chat.event.publish) to push a transient frame to chat sockets: cards, alerts, sounds, media queue state, call invites. Nothing is stored; Chat broadcasts the frame to the target. Applied once per (caller, key): a retry with the same key and body answers the first result, the same key with another body gets 409. Chat also refuses a frame whose JSON is longer than 16384 characters or that has a __proto__, constructor or prototype key; a news card's timestamp must parse as a date.",
+        "description": "chat.event-request@1: what a first-party service hands OpenVibe.Chat's POST /internal/chat/events (chat.event.publish) to push a transient frame to chat sockets: cards, alerts, sounds, media queue state. Nothing is stored; Chat broadcasts the frame to the target. Applied once per (caller, key): a retry with the same key and body answers the first result, the same key with another body gets 409. Chat also refuses a frame whose JSON is longer than 16384 characters or that has a __proto__, constructor or prototype key; a news card's timestamp must parse as a date.",
         "type": "object",
         "required": [
           "key",
@@ -64855,10 +64855,9 @@
                   "channel",
                   "owner-streams",
                   "global",
-                  "all",
-                  "user"
+                  "all"
                 ],
-                "description": "stream: one stream's room; channel: a channel owner's room; owner-streams: every stream of that owner; global: the homepage global chat; all: every socket; user: one person's sockets (call frames only)."
+                "description": "stream: one stream's room; channel: a channel owner's room; owner-streams: every stream of that owner; global: the homepage global chat; all: every socket. Chat's own call server reaches one person's sockets, so there is no user target."
               },
               "id": {
                 "type": [
@@ -64866,7 +64865,7 @@
                   "null"
                 ],
                 "minimum": 1,
-                "description": "The stream, channel owner or user id; required for stream, channel, owner-streams and user, absent or null for global and all."
+                "description": "The stream or channel owner id; required for stream, channel and owner-streams, absent or null for global and all."
               }
             },
             "allOf": [
@@ -64878,8 +64877,7 @@
                       "enum": [
                         "stream",
                         "channel",
-                        "owner-streams",
-                        "user"
+                        "owner-streams"
                       ]
                     }
                   }
@@ -64920,18 +64918,14 @@
                   "goal-update",
                   "goal-reached",
                   "update",
-                  "voice-channels",
                   "alert",
                   "channel-sound",
                   "server_restart",
                   "media_queue_update",
                   "media_now_playing",
-                  "redemption",
-                  "vibe-coding",
-                  "vc-call-invite",
-                  "vc-call-response"
+                  "redemption"
                 ],
-                "description": "The client frame type. chat is only the transient news card (never saved); a stored line goes through chat.message.send."
+                "description": "The client frame type. chat is only the transient news card (never saved); a stored line goes through chat.message.send. Call frames (voice-channels, vc-call-invite, vc-call-response) come from Chat's own call server and vibe-coding steps from Chat's own feeds, so none of them is accepted here."
               }
             },
             "allOf": [
@@ -65063,28 +65057,6 @@
                         "goal",
                         "donation"
                       ]
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "const": "voice-channels"
-                    }
-                  }
-                },
-                "then": {
-                  "type": "object",
-                  "required": [
-                    "channels"
-                  ],
-                  "properties": {
-                    "channels": {
-                      "type": "array",
-                      "maxItems": 128
                     }
                   }
                 }
@@ -65244,145 +65216,6 @@
                     }
                   }
                 }
-              },
-              {
-                "if": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "const": "vibe-coding"
-                    }
-                  }
-                },
-                "then": {
-                  "type": "object",
-                  "required": [
-                    "managed_stream_id",
-                    "event"
-                  ],
-                  "properties": {
-                    "managed_stream_id": {
-                      "type": "integer",
-                      "minimum": 1
-                    },
-                    "event": {
-                      "type": "object"
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "enum": [
-                        "vc-call-invite",
-                        "vc-call-response"
-                      ]
-                    }
-                  }
-                },
-                "then": {
-                  "type": "object",
-                  "required": [
-                    "channelId",
-                    "fromUserId",
-                    "fromUsername",
-                    "createdAt"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "type": {},
-                    "channelId": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 120
-                    },
-                    "channelName": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "minLength": 1,
-                      "maxLength": 120
-                    },
-                    "fromUserId": {
-                      "type": "integer",
-                      "minimum": 1
-                    },
-                    "fromUsername": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 120
-                    },
-                    "fromDisplayName": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "minLength": 1,
-                      "maxLength": 120
-                    },
-                    "fromAvatarUrl": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "minLength": 1,
-                      "maxLength": 500
-                    },
-                    "createdAt": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "description": "Milliseconds since the epoch."
-                    },
-                    "status": {
-                      "enum": [
-                        "accepted",
-                        "declined",
-                        "busy",
-                        "no-answer",
-                        "canceled"
-                      ],
-                      "description": "vc-call-response only, and required there."
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "const": "vc-call-response"
-                    }
-                  }
-                },
-                "then": {
-                  "type": "object",
-                  "required": [
-                    "status"
-                  ]
-                }
-              },
-              {
-                "if": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "const": "vc-call-invite"
-                    }
-                  }
-                },
-                "then": {
-                  "not": {
-                    "type": "object",
-                    "required": [
-                      "status"
-                    ]
-                  }
-                }
               }
             ]
           }
@@ -65397,56 +65230,9 @@
                   "properties": {
                     "type": {
                       "enum": [
-                        "vc-call-invite",
-                        "vc-call-response"
-                      ]
-                    }
-                  }
-                }
-              }
-            },
-            "then": {
-              "type": "object",
-              "properties": {
-                "target": {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "const": "user"
-                    }
-                  }
-                }
-              }
-            },
-            "else": {
-              "type": "object",
-              "properties": {
-                "target": {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "not": {
-                        "const": "user"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "type": "object",
-              "properties": {
-                "frame": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "enum": [
                         "chat",
                         "channel-sound",
-                        "redemption",
-                        "vibe-coding"
+                        "redemption"
                       ]
                     }
                   }
@@ -65489,34 +65275,6 @@
                   "properties": {
                     "kind": {
                       "const": "channel"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "type": "object",
-              "properties": {
-                "frame": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "const": "voice-channels"
-                    }
-                  }
-                }
-              }
-            },
-            "then": {
-              "type": "object",
-              "properties": {
-                "target": {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "const": "all"
                     }
                   }
                 }
