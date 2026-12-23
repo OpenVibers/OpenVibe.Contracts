@@ -1074,6 +1074,8 @@ sub(path.join(__dirname, 'bot-manifest.test.js'));
 sub(path.join(__dirname, 'bot-fs-send.test.js'));
 // Every OpenVibe.Sites catalog domain has one home in Contracts (plan T11 lane D).
 sub(path.join(__dirname, 'product-catalog.test.js'));
+// The cross-site analytics query answer: aggregates only, a count under five hidden (plan-analytics-1219.md, module 7).
+sub(path.join(__dirname, 'analytics-query-result-contracts.test.js'));
 // Named object zones: identity, retired names, list limits and per-zone usage (ADR-031 amendment 2026-10-02).
 sub(path.join(__dirname, 'zones.test.js'));
 // *.usage.recorded rollups are counts: only network, services and zone may consume one, never billing (T5 step 8).
