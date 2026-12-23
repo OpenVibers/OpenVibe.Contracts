@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/sound-quote-result.v1.json",
+  "title": "MediaSoundQuoteResult",
+  "description": "media.sound-quote-result@1 (plan audio 1222 §4.3): POST /v1/sounds/quote turns a sentence or a rough range into one exact moment. Each edge is snapped to the first or last matching word, then outward to the quietest 20 ms within 250 ms when there is one (word+quiet), else it stays on the word (word). The words are one contiguous stretch of the transcript: a quote is never assembled from scattered words, and a text that does not match is 422 sound.quote_not_found instead of this body. speaker is anonymous or null. sound is present only when render:true was asked. contracts.validate also checks from_ms < to_ms and that moment names exactly from_ms-to_ms.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["moment", "from_ms", "to_ms", "text", "snapped", "words", "context_url"],
+  "properties": {
+    "moment": { "type": "string", "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}:[0-9]{1,16}-[0-9]{1,16}$" },
+    "from_ms": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "to_ms": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "speaker": { "type": ["string", "null"], "pattern": "^Speaker [1-9][0-9]?$" },
+    "snapped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": { "start": { "enum": ["word", "word+quiet"] }, "end": { "enum": ["word", "word+quiet"] } }
+    },
+    "words": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "from_ms", "to_ms"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "from_ms": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+          "to_ms": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+        }
+      }
+    },
+    "context_url": { "type": "string", "format": "uri", "pattern": "^https://[^/]+/m/med_[0-9A-HJKMNP-TV-Z]{26}/[0-9]{1,16}-[0-9]{1,16}$", "description": "The moment page with a few seconds around the quote, so anyone can hear what was said before and after." },
+    "sound": { "$ref": "sound.v1.json" }
+  }
+}
