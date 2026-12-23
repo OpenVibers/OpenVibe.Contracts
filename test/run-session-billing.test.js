@@ -48,6 +48,15 @@ bad(b({ state: 'settled', charged_nano_usd: '30000000', shortfall_nano_usd: null
 bad(b({ hour_nano_usd: '-1' }), 'no negative price');
 bad(b({ hold_nano_usd: 100000000 }), 'money is a string, never a JSON number');
 bad(b({ state: 'charged' }), 'no state outside the seven');
+// A charge is only for a desk that ran on OpenVibe's machines: Run gives the hold back otherwise.
+const settledOn = (placement, timings = settled.timings) => ({ ...settled, placement, timings });
+for (const trust of ['user-owned', 'partner', 'community']) {
+    bad(settledOn({ ...settled.placement, trust }), `a ${trust} machine is never charged here`);
+    ok({ ...settledOn({ ...settled.placement, trust }), billing: { ...settled.billing, state: 'released', charged_nano_usd: '0', shortfall_nano_usd: null } }, `a ${trust} machine's hold is given back`);
+}
+bad(settledOn(null), 'a settlement names the machine it ran on');
+bad(settledOn(settled.placement, { ...settled.timings, started_at: null }), 'a desk that never started is never charged');
+ok({ ...settledOn(settled.placement, { ...settled.timings, started_at: null }), usage: { desk_seconds: 0 }, billing: { ...settled.billing, state: 'released', charged_nano_usd: '0', shortfall_nano_usd: null } }, 'a desk that never started gives its hold back');
 const noHour = b({}); delete noHour.billing.hour_nano_usd;
 bad(noHour, 'the price it is held at is always said');
 

@@ -235,9 +235,34 @@
         }
       },
       "then": {
+        "required": [
+          "placement"
+        ],
         "properties": {
           "state": {
             "const": "ended"
+          },
+          "placement": {
+            "type": "object",
+            "required": [
+              "trust"
+            ],
+            "properties": {
+              "trust": {
+                "const": "first-party"
+              }
+            }
+          },
+          "timings": {
+            "type": "object",
+            "required": [
+              "started_at"
+            ],
+            "properties": {
+              "started_at": {
+                "type": "string"
+              }
+            }
           }
         }
       }
@@ -591,7 +616,7 @@
         "shortfall_nano_usd",
         "settled_at"
       ],
-      "description": "A desktop's hold and charge. STATES: quoted (the price and the hold are written down and Billing is being asked) -> held (Billing holds hold_nano_usd; the desk may run) -> settled (charged_nano_usd for the desk seconds it ran, never more than the hold; the rest went back). A session that never ran on OpenVibe's machines ends released (the hold went back, nothing charged); refused is Billing's 402 (not enough Vibes; nothing held or charged); free is paying not yet open to this person (billing.not_enabled; it runs free); unresolved is a Billing answer Run could not take as a receipt, kept for a person to look at: what was charged is not known, never shown as nothing.",
+      "description": "A desktop's hold and charge. STATES: quoted (the price and the hold are written down and Billing is being asked) -> held (Billing holds hold_nano_usd; the desk may run) -> settled (charged_nano_usd for the desk seconds it ran, never more than the hold; the rest went back; only on an ended session that started on OpenVibe's machines, placement trust first-party). A session that never ran on OpenVibe's machines ends released (the hold went back, nothing charged); refused is Billing's 402 (not enough Vibes; nothing held or charged); free is paying not yet open to this person (billing.not_enabled; it runs free); unresolved is a Billing answer Run could not take as a receipt, kept for a person to look at: what was charged is not known, never shown as nothing.",
       "properties": {
         "state": {
           "enum": [
