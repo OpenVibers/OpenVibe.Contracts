@@ -12869,6 +12869,87 @@
       "visibility": "internal",
       "compatibility": "backward",
       "status": "planned"
+    },
+    {
+      "id": "media.sound-recipe",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-recipe.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-peaks",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-peaks.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-analysis",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-analysis.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-quote-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-quote-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.frames-batch-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/frames-batch-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound.rendered",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.sound.rendered.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound.analyzed",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.sound.analyzed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound.withdrawn",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.sound.withdrawn.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
     }
   ]
 }
