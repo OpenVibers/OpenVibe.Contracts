@@ -65,6 +65,27 @@ accepted.provenance.last_write = { by: 'person', tool: 'openvibe.ai', at: '2026-
 accepted.consent = { reviewed: true, reviewed_at: '2026-12-22T09:00:00.000Z', ai_read: true, ai_write: true };
 assert.ok(valid(accepted), 'the owner accepts an AI suggestion');
 
+// A review covers only what was written before it: a later write by anyone leaves the card unreviewed, so AI never
+// reads a revision the owner did not see. Instants compare, not strings, so an offset is the same moment.
+const withTimes = (reviewedAt, lastWriteAt, by = 'person') => {
+    const x = clone(card);
+    x.consent = { reviewed: true, reviewed_at: reviewedAt, ai_read: true, ai_write: false };
+    x.provenance.last_write = { by, tool: 'openvibe.ai', at: lastWriteAt };
+    x.updated_at = lastWriteAt;
+    return x;
+};
+for (const by of ['person', 'tool']) {
+    assert.ok(!valid(withTimes('2020-01-01T00:00:00.000Z', '2026-12-22T08:00:00.000Z', by)), `a ${by} write after the review is unreviewed`);
+    assert.ok(!valid(withTimes('2026-12-22T07:59:59.999Z', '2026-12-22T08:00:00.000Z', by)), `one millisecond stale (${by})`);
+}
+assert.ok(!valid(withTimes('2026-12-22T09:00:00.000+02:00', '2026-12-22T08:00:00.000Z')), 'an offset review at 07:00Z is earlier');
+assert.ok(valid(withTimes('2026-12-22T08:00:00.000Z', '2026-12-22T08:00:00.000Z')), 'a review at the write covers it');
+assert.ok(valid(withTimes('2026-12-22T10:00:00.000+02:00', '2026-12-22T08:00:00.000Z')), 'the same instant with an offset');
+assert.ok(valid(withTimes('2026-12-23T08:00:00.000Z', '2026-12-22T08:00:00.000Z')), 'a review after the write covers it');
+const stale = c.validate(ID, fx('invalid', 'review-before-last-write.json'));
+assert.deepStrictEqual(stale.errors, [{ path: '/consent/reviewed_at', message: 'must not be earlier than provenance.last_write.at' }]);
+assert.throws(() => c.assertValid(ID, fx('invalid', 'review-before-last-write.json')), (e) => e.code === 'contract.invalid');
+
 // Provenance: origin, source, when, and who wrote last are all required.
 for (const key of ['origin', 'source', 'captured_at', 'last_write']) {
     const bad = clone(card); delete bad.provenance[key];
@@ -84,6 +105,48 @@ for (const key of ['owner', 'user', 'email', 'tenant']) {
     assert.ok(!valid(bad), `no ${key} in provenance`);
 }
 assert.ok(!valid({ ...clone(card), id: 'someone@example.com' }), 'a card id is never an email');
+
+// Nor an account id, in any case and in any part: every subject id prefix ids.js issues is refused as a card id and as
+// a project or organization slug. An ordinary id or slug that merely contains the letters still passes.
+const subjectPrefixes = c.ids.SUBJECT_TYPES.map((t) => c.ids.PREFIX[t]).filter(Boolean);
+assert.deepStrictEqual(subjectPrefixes.sort(), ['agt', 'app', 'gst', 'mod', 'usr']);
+for (const type of c.ids.SUBJECT_TYPES.filter((t) => c.ids.PREFIX[t])) {
+    const upper = c.ids.newId(type);
+    const lower = upper.toLowerCase();
+    for (const id of [upper, lower, `user:${upper}`, `kc.${lower}`, `kc-${upper}`, `${upper.slice(0, 1)}${upper.slice(1, 3).toLowerCase()}_x`]) {
+        assert.ok(!valid({ ...clone(card), id }), `card id ${id} is never an account id`);
+    }
+    for (const slug of [lower, `team.${lower}`, `team-${lower}`]) {
+        assert.ok(!valid(withBoundary({ level: 'organization', organization: slug })), `organization ${slug} is never an account id`);
+        assert.ok(!valid(withBoundary({ level: 'project', project: slug })), `project ${slug} is never an account id`);
+        assert.ok(!valid(withBoundary({ level: 'project', project: 'live', organization: slug })), `project organization ${slug}`);
+    }
+}
+for (const id of ['user-notes', 'mods', 'kc-usr', 'app:style', 'agent_rules', 'usr']) assert.ok(valid({ ...clone(card), id }), `card id ${id} passes`);
+for (const slug of ['app', 'apps', 'modding', 'usr-docs', 'team_app']) assert.ok(valid(withBoundary({ level: 'organization', organization: slug })), `slug ${slug} passes`);
+
+// Two copies of one card: the rule lives in knowCard.compare, so no reader decides it alone. Same id and revision with
+// different content is a conflict, a lower revision is stale, and neither ever overwrites.
+const { compare } = c.knowCard;
+const next = clone(card); next.revision = 3;
+const rival = clone(card); rival.text = 'Tests run with npm test.';
+const reverseKeys = (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).reverse().map((k) => [k, reverseKeys(o[k])])) : o);
+const reordered = reverseKeys(card);
+assert.notStrictEqual(JSON.stringify(reordered), JSON.stringify(card));
+assert.strictEqual(compare(card, clone(card)), 'same');
+assert.strictEqual(compare(card, reordered), 'same', 'key order is not content');
+assert.strictEqual(compare(card, rival), 'conflict', 'same id and revision, two texts');
+assert.strictEqual(compare(rival, card), 'conflict');
+for (const change of [(x) => { x.kind = 'fact'; }, (x) => { x.consent.ai_read = false; }, (x) => { x.boundary = { level: 'person' }; }, (x) => { x.updated_at = '2026-12-20T10:06:00.000Z'; }]) {
+    const x = clone(card); change(x);
+    assert.ok(valid(x));
+    assert.strictEqual(compare(card, x), 'conflict', 'any other content under the same revision is a conflict');
+}
+assert.strictEqual(compare(card, next), 'newer');
+assert.strictEqual(compare(next, card), 'older', 'a stale write never overwrites');
+assert.strictEqual(compare(card, suggested), 'unrelated');
+assert.throws(() => compare(card, fx('invalid', 'review-before-last-write.json')), (e) => e.code === 'contract.invalid');
+assert.throws(() => compare(fx('invalid', 'account-id.json'), card), (e) => e.code === 'contract.invalid');
 
 // Paths stay relative to the root the owner chose: never absolute, a home folder, a drive or above the root.
 const withPath = (p) => { const x = clone(suggested); x.provenance.source_ref.path = p; return x; };

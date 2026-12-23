@@ -113767,13 +113767,13 @@
           },
           "id": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
-            "description": "The card's own id, chosen by the tool that first wrote it and kept by every tool after. Never an account, user or email id."
+            "pattern": "^(?!(?:.*[._:-])?(?:[Uu][Ss][Rr]|[Gg][Ss][Tt]|[Aa][Gg][Tt]|[Aa][Pp][Pp]|[Mm][Oo][Dd])_)[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "description": "The card's own id, chosen by the tool that first wrote it and kept by every tool after. Never an account, user or email id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_), in any case."
           },
           "revision": {
             "type": "integer",
             "minimum": 1,
-            "description": "Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks."
+            "description": "Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks. Two copies with the same id and revision but different content are a conflict too; `knowCard.compare(held, incoming)` in this package decides it, so every reader keeps the same rule."
           },
           "text": {
             "type": "string",
@@ -113848,7 +113848,7 @@
             ]
           },
           "consent": {
-            "description": "What the owner allowed. reviewed: the owner looked at this revision and chose. unreviewed: nobody has yet, so AI may not read it.",
+            "description": "What the owner allowed. reviewed: the owner looked at this revision and chose. unreviewed: nobody has yet, so AI may not read it. A review covers only what was written before it: reviewed_at is never earlier than provenance.last_write.at (validate refuses it), so any write after the review, by anyone, leaves the card unreviewed until the owner looks again.",
             "oneOf": [
               {
                 "type": "object",
@@ -114028,8 +114028,8 @@
         "$defs": {
           "slug": {
             "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
-            "description": "A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id."
+            "pattern": "^(?!(?:.*[._-])?(?:usr|gst|agt|app|mod)_)[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_)."
           }
         }
       }

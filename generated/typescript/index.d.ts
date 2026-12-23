@@ -305992,11 +305992,11 @@ export interface AiKnowCard {
   format: "openvibe.know-card@1";
   version: 1;
   /**
-   * The card's own id, chosen by the tool that first wrote it and kept by every tool after. Never an account, user or email id.
+   * The card's own id, chosen by the tool that first wrote it and kept by every tool after. Never an account, user or email id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_), in any case.
    */
   id: string;
   /**
-   * Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks.
+   * Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks. Two copies with the same id and revision but different content are a conflict too; `knowCard.compare(held, incoming)` in this package decides it, so every reader keeps the same rule.
    */
   revision: number;
   /**
@@ -306019,24 +306019,24 @@ export interface AiKnowCard {
     | {
         level: "project";
         /**
-         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id.
+         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_).
          */
         project: string;
         /**
-         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id.
+         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_).
          */
         organization?: string;
       }
     | {
         level: "organization";
         /**
-         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id.
+         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_).
          */
         organization: string;
         project?: never;
       };
   /**
-   * What the owner allowed. reviewed: the owner looked at this revision and chose. unreviewed: nobody has yet, so AI may not read it.
+   * What the owner allowed. reviewed: the owner looked at this revision and chose. unreviewed: nobody has yet, so AI may not read it. A review covers only what was written before it: reviewed_at is never earlier than provenance.last_write.at (validate refuses it), so any write after the review, by anyone, leaves the card unreviewed until the owner looks again.
    */
   consent:
     | {
