@@ -1,6 +1,18 @@
 # Changelog
 
 
+## 0.493.0 — 2026-12-23
+
+- desk.v1 recheck: receipts never show a failed batch as confirmed, secret fields carry no text (#594)
+
+## 0.492.0 — 2026-12-23
+
+- Contracts: media.object.lookup and media.object.withdrawn for private trip diaries (#582)
+
+## 0.491.0 — 2026-12-23
+
+- Routes R1: route contracts and the network.routes capabilities (#577)
+
 ## 0.490.0 — 2026-12-22
 
 - Contracts: agent sheet Access and the actor.agent.manage sheet routes (#574)
