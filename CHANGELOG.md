@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.495.0 — 2026-12-24
+
+- codes.task and codes.task-summary carry pinned_at and archived_at (plan 273) (#607)
+
 ## 0.494.0 — 2026-12-23
 
 - Contracts: the AI training opt-out switch (event, read and capability) (#612)
