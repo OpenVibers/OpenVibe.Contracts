@@ -62072,6 +62072,71 @@
         }
       }
     },
+    "media.object.withdrawn": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.object.withdrawn.v1.json",
+        "title": "MediaObjectWithdrawnPayload",
+        "description": "media.object.withdrawn v1: a photo or clip that was open to anyone with its link (audience public or link) stopped being, so media.object.lookup now answers found false for its ref. A service that shows the item elsewhere (OpenVibe.Tours' trip diary, plan 227) takes it off when this arrives, without waiting for its next lookup. reason says why: deleted (the item or its object was deleted), narrowed (made private or shared with specific people only) or hidden (a review or moderation decision took it off public view). Written in the transaction of the change, at most once per change. Identity and state only, like media.object.deleted@1: never the owner, the title, the people it is shared with, storage keys or sizes. Developer-project sandbox tenants produce none. Envelope: subject { type: object, id: <object_id> }, visibility internal, priority important, actor service:media.",
+        "type": "object",
+        "required": [
+          "object_id",
+          "app_id",
+          "ref",
+          "reason",
+          "withdrawn_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "app_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The tenant that holds the object."
+          },
+          "ref": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id"
+            ],
+            "description": "The item as a lookup names it (media.object-lookup-request@1): the photo's object id or the clip's id.",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "photo",
+                  "clip"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            }
+          },
+          "reason": {
+            "enum": [
+              "deleted",
+              "narrowed",
+              "hidden"
+            ]
+          },
+          "withdrawn_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the change committed, ISO 8601 UTC."
+          }
+        }
+      }
+    },
     "media.replica.requested": {
       "version": "1.0.0",
       "owner": "media",
@@ -79047,6 +79112,1181 @@
         }
       }
     },
+    "network.route": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route.v1.json",
+        "title": "NetworkRoute",
+        "description": "network.route@1 (plan routes 12-22, R1; planned, nothing serves it yet): what one kind of outgoing connection is for (relay.robotstreamer, chat.twitch), the hosts and ports it may reach, and an ordered list of locations it may leave from. A route belongs to a developer project (prj_…) or, when project is null, to OpenVibe's own services. A refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route: paused is set, says why, and no location is tried to get around it until an admin resumes it. Failover is only for locations that broke. Each change raises revision and sends network.route.changed.",
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "project",
+          "allow",
+          "kind",
+          "strategy",
+          "when_none",
+          "enabled",
+          "locations",
+          "revision"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64,
+            "description": "The route's name, for example relay.robotstreamer."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Plain words for the admin panel."
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The developer project whose apps may use the route; null for OpenVibe's own services."
+          },
+          "allow": {
+            "$ref": "#/$defs/allow"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tunnel",
+              "connector"
+            ],
+            "description": "tunnel: the site keeps the connection and the location only carries it (TCP, TLS end to end). connector: a worker at the location holds it and hands events and media to OpenVibe."
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "failover",
+              "rolling",
+              "nearest",
+              "sticky",
+              "spread"
+            ],
+            "description": "failover: in order. rolling: move on a schedule, the new connection up before the old one closes. nearest: lowest connect time. sticky: the same location for one key. spread: by weight."
+          },
+          "roll_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "How often a rolling route moves on (the SDK uses 30 when absent). Only with strategy rolling."
+          },
+          "when_none": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "wait"
+            ],
+            "description": "What happens when no location is healthy: connect from the site's own server, or wait."
+          },
+          "official_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "The route carries signed-in traffic (tokens, stream keys), so only official locations and direct are used."
+          },
+          "caps": {
+            "$ref": "route-caps.v1.json"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Off: open answers 403 route.disabled. A new route starts off."
+          },
+          "paused": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "code",
+              "reason",
+              "at"
+            ],
+            "additionalProperties": false,
+            "description": "Set when the other side refused or an admin paused the route. Null or absent while the route runs.",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "refused",
+                  "banned",
+                  "stopped",
+                  "admin"
+                ]
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 100,
+                "maximum": 599,
+                "description": "The HTTP status the other side answered, when there was one."
+              },
+              "location": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                "description": "Where the refusal was seen."
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "locations": {
+            "type": "array",
+            "maxItems": 32,
+            "description": "The locations in order, each with its state on this route. A caller sees a location only as these fields: never its node, its address or the person behind it. direct is one location: its id and its kind are both direct or neither is (openvibe-sdk/routes knows it by id, Network by kind), and it is official.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "label",
+                "region",
+                "state"
+              ],
+              "additionalProperties": false,
+              "if": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "id": {
+                        "const": "direct"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "direct"
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "id": {
+                    "const": "direct"
+                  },
+                  "kind": {
+                    "const": "direct"
+                  },
+                  "label": {
+                    "const": "official"
+                  }
+                },
+                "not": {
+                  "required": [
+                    "node_id"
+                  ]
+                }
+              },
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "node",
+                    "hosted",
+                    "direct"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "enum": [
+                    "official",
+                    "community",
+                    "yours"
+                  ]
+                },
+                "region": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,31}$"
+                },
+                "weight": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000,
+                  "description": "For spread."
+                },
+                "drain": {
+                  "type": "boolean",
+                  "description": "Finish what is open and take nothing new."
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "slow",
+                    "down",
+                    "refused"
+                  ],
+                  "description": "From health reports: three failures in 10 minutes open the breaker for 1 minute, then 2, 4, up to 30."
+                },
+                "breaker_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "connect_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Raised on every change; network.route.changed carries it, so a cache knows it is behind."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "if": {
+          "required": [
+            "roll_minutes"
+          ]
+        },
+        "then": {
+          "properties": {
+            "strategy": {
+              "const": "rolling"
+            }
+          }
+        },
+        "$defs": {
+          "allow": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "description": "Only these hosts and ports. Public addresses only, resolved and checked at the location.",
+            "items": {
+              "type": "object",
+              "required": [
+                "host",
+                "ports"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "maxLength": 253,
+                  "pattern": "^(?:\\*\\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+                  "description": "A host, or *. and a domain for every host below it. Never an address."
+                },
+                "ports": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  }
+                }
+              }
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Why, in plain words: what the other side said or what the admin wrote, never a token or a key."
+          }
+        }
+      }
+    },
+    "network.route-caps": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-caps.v1.json",
+        "title": "NetworkRouteCaps",
+        "description": "network.route-caps@1 (plan routes 12-22, R1; planned, nothing serves it yet): the limits of a route or of a location. A field that is absent has no limit. A connection over a cap is refused with 429 route.cap_reached; nothing moves to another location to get around a cap.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "connections": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "How many credentials may be open at once."
+          },
+          "bytes_per_month": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000000,
+            "description": "Bytes carried in one calendar month (UTC)."
+          }
+        }
+      }
+    },
+    "network.route-location": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-location.v1.json",
+        "title": "NetworkRouteLocation",
+        "description": "network.route-location@1 (plan routes 12-22, R1; planned, nothing serves it yet): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on: its id and its kind are both direct or neither is, it is official and no node carries it). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.",
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "region"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "anyOf": [
+            {
+              "properties": {
+                "id": {
+                  "const": "direct"
+                }
+              }
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "direct"
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "properties": {
+            "id": {
+              "const": "direct"
+            },
+            "kind": {
+              "const": "direct"
+            },
+            "label": {
+              "const": "official"
+            }
+          },
+          "not": {
+            "required": [
+              "node_id"
+            ]
+          }
+        },
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "description": "The location's own short name, for example ov-node-01 or direct."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "node",
+              "hosted",
+              "direct"
+            ],
+            "description": "node: a paired machine carries the connection. hosted: a location OpenVibe rents. direct: the site's own server, no other address."
+          },
+          "node_id": {
+            "type": "string",
+            "pattern": "^lnk_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The node principal that carries a node location (admin view only). A revoked node carries nothing."
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "official",
+              "community",
+              "yours"
+            ],
+            "description": "official: run by OpenVibe; only these carry signed-in traffic (tokens, stream keys). community: someone else's machine that its owner opened. yours: the caller's own."
+          },
+          "region": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,31}$",
+            "description": "Where it is, roughly, for example eu-central."
+          },
+          "ports": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 32,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "description": "The ports this location permits (admin view). Absent: the ports of each route that uses it."
+          },
+          "caps": {
+            "$ref": "route-caps.v1.json"
+          },
+          "drain": {
+            "type": "boolean",
+            "description": "Finish what is open and take nothing new.",
+            "default": false
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Off: the location takes nothing and every route skips it. A new location starts off; a community location stays off until its owner switches it on.",
+            "default": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location. Every answer carries it (network.route-location-record@1)."
+          }
+        }
+      }
+    },
+    "network.route-location-record": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-location-record.v1.json",
+        "title": "NetworkRouteLocationRecord",
+        "description": "network.route-location-record@1 (plan routes 12-22, R1; planned, nothing serves it yet): a location as Network answers it to an admin (GET /api/v1/admin/route-locations, and the answer to PUT and DELETE /api/v1/admin/route-locations/:id, capability network.routes.manage). It is network.route-location@1 with its revision always present, so the admin who reads it can send that revision back in the next PUT (a stale one is 412 revision.conflict); only a create leaves the revision out.",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "route-location.v1.json"
+          }
+        ],
+        "required": [
+          "revision"
+        ]
+      }
+    },
+    "network.route-location-list-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-location-list-result.v1.json",
+        "title": "NetworkRouteLocationListResult",
+        "description": "network.route-location-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/admin/route-locations (capability network.routes.manage). Every location in the admin view (network.route-location-record@1, node included), each with the revision a PUT must name. Never answered to a caller of network.routes.read or network.routes.use.",
+        "type": "object",
+        "required": [
+          "locations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "route-location-record.v1.json"
+            }
+          }
+        }
+      }
+    },
+    "network.route-list-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-list-result.v1.json",
+        "title": "NetworkRouteListResult",
+        "description": "network.route-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/routes and GET /api/v1/routes/:name (capability network.routes.read). The routes the caller may use: its own project's, or OpenVibe's own for a first-party service. Locations appear as id, kind, label, region and state only.",
+        "type": "object",
+        "required": [
+          "routes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "route.v1.json"
+            }
+          }
+        }
+      }
+    },
+    "network.route-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-result.v1.json",
+        "title": "NetworkRouteResult",
+        "description": "network.route-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/routes/:name (capability network.routes.read), the one route openvibe-sdk/routes reads before it connects. 404 when the caller's project has no route by that name.",
+        "type": "object",
+        "required": [
+          "route"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "$ref": "route.v1.json"
+          }
+        }
+      }
+    },
+    "network.route-open-request": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-open-request.v1.json",
+        "title": "NetworkRouteOpenRequest",
+        "description": "network.route-open-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/open (capability network.routes.use). Ask for a short credential for one connection on a route. With location, the caller (openvibe-sdk/routes) has ordered the route's locations itself: Network answers for that location only, or a problem answer, and never picks another. Without it, Network picks a healthy location by the route's strategy (network.route-open-result@1).",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "description": "The location the caller chose. Not direct: direct needs no credential.",
+            "not": {
+              "const": "direct"
+            }
+          },
+          "host": {
+            "type": "string",
+            "maxLength": 253,
+            "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+            "description": "Where the connection goes. Refused with 403 route.host_not_allowed unless the route lists it."
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "For sticky: the same key gets the same location while it is healthy."
+          },
+          "avoid": {
+            "type": "array",
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+            },
+            "description": "Locations the caller just saw break (a roll or a failover). Never used to get around a refusal: a refusal pauses the route."
+          }
+        },
+        "required": [
+          "host",
+          "port"
+        ]
+      }
+    },
+    "network.route-open-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-open-result.v1.json",
+        "title": "NetworkRouteOpenResult",
+        "description": "network.route-open-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to POST /api/v1/routes/:name/open. mode location: connect through the location at relay_url with session_id and credential; the location is never direct; the credential is random, shown once, stored only as a hash, valid until expires_at and rechecked each time the location opens a connection. mode direct: no location is healthy and the route says direct, so connect from the site's own server; a direct answer names only the direct location, a wait answer none, and neither a relay, session, credential or expiry. mode wait: no location is healthy and the route says wait; ask again after retry_after seconds. A paused or disabled route, a reached cap or a host the route does not list is a problem answer (403 or 429), never one of these.",
+        "type": "object",
+        "required": [
+          "route",
+          "mode"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "location",
+              "direct",
+              "wait"
+            ]
+          },
+          "location": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "label",
+              "region"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "id": {
+                      "const": "direct"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "direct"
+                    }
+                  }
+                }
+              ]
+            },
+            "then": {
+              "properties": {
+                "id": {
+                  "const": "direct"
+                },
+                "kind": {
+                  "const": "direct"
+                },
+                "label": {
+                  "const": "official"
+                }
+              },
+              "not": {
+                "required": [
+                  "node_id"
+                ]
+              }
+            },
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "node",
+                  "hosted",
+                  "direct"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "enum": [
+                  "official",
+                  "community",
+                  "yours"
+                ]
+              },
+              "region": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,31}$"
+              }
+            }
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "credential": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "256 random bits, base64url. Shown once; Network keeps only its SHA-256."
+          },
+          "relay_url": {
+            "type": "string",
+            "pattern": "^wss://[a-z0-9-]+\\.openvibe\\.link/"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "retry_after": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "location"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "location",
+                "session_id",
+                "credential",
+                "relay_url",
+                "expires_at"
+              ],
+              "not": {
+                "required": [
+                  "retry_after"
+                ]
+              },
+              "properties": {
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "not": {
+                        "const": "direct"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "direct",
+                    "wait"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "credential"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "session_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "relay_url"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "expires_at"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "direct"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "direct"
+                    }
+                  }
+                }
+              },
+              "not": {
+                "required": [
+                  "retry_after"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "wait"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "retry_after"
+              ],
+              "not": {
+                "required": [
+                  "location"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "network.route-health-request": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-health-request.v1.json",
+        "title": "NetworkRouteHealthRequest",
+        "description": "network.route-health-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/health (capability network.routes.use), what openvibe-sdk/routes sends when a location's state on the route changes. state refused (the other side answered 401, 403 or 429, banned or said stop) pauses the whole route at once and must say why in detail; a report whose status is 401, 403 or 429 is always refused, never down or slow, so no location is tried to get around it; down counts toward the location's breaker (three in 10 minutes open it for 1 minute, then 2, 4, up to 30).",
+        "type": "object",
+        "required": [
+          "location",
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "slow",
+              "down",
+              "refused"
+            ]
+          },
+          "connect_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 600000,
+            "description": "The last connect time; null before any connection got through."
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "What went wrong, in the other side's words where it said any; never a token or a key."
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599,
+            "description": "The HTTP status the other side answered, when there was one."
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "refused",
+              "banned",
+              "stopped"
+            ],
+            "description": "Only with state refused: a plain refusal, a ban, or a stop from the other side."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "refused"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "detail"
+              ],
+              "properties": {
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    401,
+                    403,
+                    429
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "state": {
+                  "const": "refused"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "network.route-health-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-health-result.v1.json",
+        "title": "NetworkRouteHealthResult",
+        "description": "network.route-health-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to a health report. The location's state on the route after it, and whether the route is paused. A refused state always comes with paused true: a refusal pauses the whole route, it is never a failed location to go around.",
+        "type": "object",
+        "required": [
+          "route",
+          "location",
+          "state",
+          "paused"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "location": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "slow",
+              "down",
+              "refused"
+            ]
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "breaker_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "if": {
+          "properties": {
+            "state": {
+              "const": "refused"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "paused": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "network.route-manage-request": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/route-manage-request.v1.json",
+        "title": "NetworkRouteManageRequest",
+        "description": "network.route-manage-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. locations names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. pause sets paused { code: admin, reason } in the admin's words and sends network.route.changed (change paused). resume: true clears a pause after the admin has looked at the refusal: it names expected_revision, the revision the admin read, so a refusal that came after it is never cleared unseen. expected_revision: a stale one is 412 revision.conflict and nothing changes; an existing route changed without it is 428 revision.expected_required; absent only to create a route.",
+        "type": "object",
+        "required": [
+          "title",
+          "allow",
+          "kind",
+          "locations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "project": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^prj_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "allow": {
+            "$ref": "route.v1.json#/$defs/allow"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tunnel",
+              "connector"
+            ]
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "failover",
+              "rolling",
+              "nearest",
+              "sticky",
+              "spread"
+            ],
+            "default": "failover"
+          },
+          "roll_minutes": {
+            "$ref": "route.v1.json#/properties/roll_minutes"
+          },
+          "when_none": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "wait"
+            ],
+            "default": "direct"
+          },
+          "official_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only official locations and direct carry it (signed-in traffic)."
+          },
+          "caps": {
+            "$ref": "route-caps.v1.json"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "A new route starts off."
+          },
+          "resume": {
+            "type": "boolean"
+          },
+          "pause": {
+            "$ref": "route.v1.json#/$defs/reason"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "locations": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+                },
+                "weight": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              }
+            }
+          }
+        },
+        "if": {
+          "required": [
+            "roll_minutes"
+          ]
+        },
+        "then": {
+          "required": [
+            "strategy"
+          ],
+          "properties": {
+            "strategy": {
+              "const": "rolling"
+            }
+          }
+        },
+        "dependentSchemas": {
+          "resume": {
+            "type": "object",
+            "if": {
+              "properties": {
+                "resume": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "expected_revision"
+              ],
+              "not": {
+                "required": [
+                  "pause"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "network.machine-pairing": {
       "version": "1.0.0",
       "owner": "network",
@@ -79199,6 +80439,109 @@
             "type": "string",
             "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
             "description": "The person the machine belongs to."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "network.route.changed": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/network.route.changed.v1.json",
+        "title": "NetworkRouteChangedPayload",
+        "description": "network.route.changed v1 (plan routes 12-22, R1; planned, nothing sends it yet): a route or its locations changed, so every site reads it again within seconds, with no deploy. Carries the name and the new revision only: readers fetch GET /api/v1/routes/:name. Envelope: subject { type: route, id: <name> }, visibility internal, actor service:network.",
+        "type": "object",
+        "required": [
+          "name",
+          "change",
+          "revision",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "created",
+              "updated",
+              "deleted",
+              "paused",
+              "resumed",
+              "location"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The route's revision after the change; a cache at this revision or above is current."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "network.route.refused": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/network.route.refused.v1.json",
+        "title": "NetworkRouteRefusedPayload",
+        "description": "network.route.refused v1 (plan routes 12-22, R1; planned, nothing sends it yet): the other side refused a connection (401, 403, 429, a ban or a stop), so the whole route is paused, and reason says why, until an admin resumes it. No location is tried to get around it. Envelope: subject { type: route, id: <name> }, visibility internal, actor service:network.",
+        "type": "object",
+        "required": [
+          "name",
+          "location",
+          "code",
+          "reason",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "location": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "refused",
+              "banned",
+              "stopped"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Why, in plain words: what the other side said, never a token or a key."
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 100,
+            "maximum": 599
           },
           "at": {
             "type": "string",
@@ -138674,7 +140017,7 @@
       }
     },
     "link.desk-state": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "link",
       "status": "active",
       "schema": {
@@ -138831,7 +140174,13 @@
               "value": {
                 "type": "string",
                 "maxLength": 2000,
-                "description": "Current value; a secret field (password) reports its length only, never the text."
+                "description": "Current value; a secret field (password, PIN, one-time code) has no value, only secret_length."
+              },
+              "secret_length": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000,
+                "description": "A secret field's length in characters, the only thing it reports about its text."
               },
               "states": {
                 "type": "array",
@@ -138889,13 +140238,12 @@
               ]
             },
             "then": {
-              "properties": {
-                "value": {
-                  "type": "string",
-                  "pattern": "^[0-9]{1,6}$",
-                  "description": "A secret field: its length only."
-                }
-              }
+              "not": {
+                "required": [
+                  "value"
+                ]
+              },
+              "description": "A secret field never carries value (a digit string cannot be told from a PIN or a one-time code); it reports secret_length instead."
             }
           }
         },
@@ -139233,7 +140581,7 @@
       }
     },
     "link.desk-receipt": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "link",
       "status": "active",
       "schema": {
@@ -139256,11 +140604,11 @@
               "partial",
               "refused"
             ],
-            "description": "confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal)."
+            "description": "confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal). A batch is confirmed only when every step receipt is confirmed. A receipt that carries a refusal is never confirmed, and a batch with a refused step is partial or refused."
           },
           "verified": {
             "type": "boolean",
-            "description": "Whether the expect postconditions (or the desk's own check) held."
+            "description": "Whether the expect postconditions (or the desk's own check) held. true only with outcome confirmed: a refused, partial, unverifiable or suspected_noop receipt never reads as verified."
           },
           "transport": {
             "enum": [
@@ -139455,6 +140803,74 @@
               "properties": {
                 "verified": {
                   "const": true
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "outcome": {
+                        "const": "confirmed"
+                      }
+                    }
+                  }
+                }
+              },
+              "not": {
+                "required": [
+                  "refusal"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "verified": {
+                  "const": true
+                }
+              },
+              "required": [
+                "verified"
+              ]
+            },
+            "then": {
+              "properties": {
+                "outcome": {
+                  "const": "confirmed"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "steps": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "outcome"
+                    ],
+                    "properties": {
+                      "outcome": {
+                        "const": "refused"
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "steps"
+              ]
+            },
+            "then": {
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "partial",
+                    "refused"
+                  ]
                 }
               }
             }
@@ -152197,6 +153613,171 @@
         }
       }
     },
+    "media.object-lookup-request": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/object-lookup-request.v1.json",
+        "title": "MediaObjectLookupRequest",
+        "description": "POST /internal/objects/lookup (capability media.object.lookup): a first-party service names up to 100 Media items by the link a person gave it, a photo (/o/<id>) or a clip (/c/<id>), and asks Media who owns each and whether it is open to anyone with its link. The first caller is OpenVibe.Tours' trip diary (plan 227), which keeps only the items a traveler owns. An id that is not a real id of that kind is not refused: it is answered found false, like a missing item.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "refs"
+        ],
+        "properties": {
+          "refs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "id"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "photo",
+                    "clip"
+                  ],
+                  "description": "photo: the id in a /o/<id> link (a med_… object). clip: the id in a /c/<id> link."
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "media.object-lookup-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/object-lookup-result.v1.json",
+        "title": "MediaObjectLookupResult",
+        "description": "The answer to POST /internal/objects/lookup (media.object-lookup-request@1): one item for every ref asked, in the same order. found is true only for a ready item Media shows to anyone with its link (audience public or link) whose owner is a Network person (owner_subject usr_…); type is then always the kind asked. Everything else answers found false and nothing more, whatever the reason: missing, deleted, private, shared with specific people, hidden by a review, in a developer sandbox, a photo ref that is not a picture, or an owner Media cannot name. That is Media's private-equals-missing rule, so the lookup never says that a closed item exists or who owns it. A caller treats found false as Media's no and takes the item off; it must not guess from a public URL instead.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "id",
+                    "found"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "photo",
+                        "clip"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    },
+                    "found": {
+                      "const": false
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "id",
+                    "found",
+                    "type",
+                    "owner_subject",
+                    "audience"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "photo",
+                        "clip"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    },
+                    "found": {
+                      "const": true
+                    },
+                    "type": {
+                      "enum": [
+                        "photo",
+                        "clip"
+                      ],
+                      "description": "What Media says the item is; always equal to kind."
+                    },
+                    "owner_subject": {
+                      "type": "string",
+                      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+                      "description": "The Network person who owns the item."
+                    },
+                    "audience": {
+                      "enum": [
+                        "public",
+                        "link"
+                      ],
+                      "description": "Who Media shows it to: everyone (public) or anyone with the link (link)."
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "kind": {
+                            "const": "photo"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "type": {
+                            "const": "photo"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "type": {
+                            "const": "clip"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
     "media.frames-strip-query": {
       "version": "1.0.0",
       "owner": "media",
@@ -157467,6 +159048,1220 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+          }
+        }
+      }
+    },
+    "media.sound-recipe": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/sound-recipe.v1.json",
+        "title": "MediaSoundRecipe",
+        "description": "media.sound-recipe@1 (plan audio 1222 §3.1): a small, re-renderable edit over moments of Media sources. Times are always the source's own milliseconds, half-open [from_ms, to_ms); a part's mute ranges are in the part's own time (0 = the part's from_ms), so moving a part moves its bleep with it. The output format is chosen at render time, never here. Refused with no override, so no field exists for them: pitch or formant shifting, voice conversion, text-to-speech, reversing a part. contracts.validate also holds what JSON Schema cannot: every part and mute range has from_ms < to_ms, a part lasts 250 ms to 30 min (very short parts are how words get spliced), a mute range lies inside its part, the first part has no join, a crossfade is shorter than both parts it joins, at most 16 distinct sources (the bed included) and a body of at most 32 KB. Output length (≤ 60 min, ≤ 4 h when one person owns every source) depends on who asks and is checked by Media.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "v",
+          "parts"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "$ref": "#/$defs/part"
+            }
+          },
+          "bed": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "src"
+            ],
+            "description": "Music or room tone under the parts; ducked under them when duck is set.",
+            "properties": {
+              "src": {
+                "$ref": "#/$defs/src"
+              },
+              "from_ms": {
+                "$ref": "#/$defs/ms"
+              },
+              "loop": {
+                "type": "boolean"
+              },
+              "gain_db": {
+                "type": "number",
+                "minimum": -60,
+                "maximum": 0
+              },
+              "duck": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount_db"
+                ],
+                "properties": {
+                  "amount_db": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 40
+                  },
+                  "attack_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "release_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                }
+              }
+            }
+          },
+          "clean": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "denoise": {
+                "enum": [
+                  "voice",
+                  "light"
+                ],
+                "description": "voice: arnndn with the shipped RNNoise model; light: afftdn."
+              },
+              "trim_silence": {
+                "enum": [
+                  "edges",
+                  "all"
+                ],
+                "description": "silenceremove at -45 dB, at least 300 ms."
+              }
+            }
+          },
+          "out": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "loudness_lufs": {
+                "enum": [
+                  -23,
+                  -16,
+                  -14
+                ],
+                "description": "Two-pass EBU R128 target: -16 podcast (Media's default), -14 music, -23 broadcast."
+              },
+              "channels": {
+                "enum": [
+                  1,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        "$defs": {
+          "ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "src": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "fade": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "part": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "src",
+              "from_ms",
+              "to_ms"
+            ],
+            "properties": {
+              "src": {
+                "$ref": "#/$defs/src"
+              },
+              "from_ms": {
+                "$ref": "#/$defs/ms"
+              },
+              "to_ms": {
+                "$ref": "#/$defs/ms"
+              },
+              "fade_in_ms": {
+                "$ref": "#/$defs/fade"
+              },
+              "fade_out_ms": {
+                "$ref": "#/$defs/fade"
+              },
+              "join": {
+                "description": "How this part meets the one before it: a crossfade (shortens the total) or a gap of silence (lengthens it). Absent: a hard join.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "crossfade_ms"
+                    ],
+                    "properties": {
+                      "crossfade_ms": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "gap_ms"
+                    ],
+                    "properties": {
+                      "gap_ms": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60000
+                      }
+                    }
+                  }
+                ]
+              },
+              "mute": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from_ms",
+                    "to_ms",
+                    "with"
+                  ],
+                  "properties": {
+                    "from_ms": {
+                      "$ref": "#/$defs/ms"
+                    },
+                    "to_ms": {
+                      "$ref": "#/$defs/ms"
+                    },
+                    "with": {
+                      "enum": [
+                        "bleep",
+                        "silence"
+                      ],
+                      "description": "bleep: a 1 kHz tone; silence: volume 0."
+                    }
+                  }
+                }
+              },
+              "take": {
+                "enum": [
+                  "voice",
+                  "rest"
+                ],
+                "description": "Read the source's separated stems instead of its mix."
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 2,
+                "description": "atempo; the pitch is kept."
+              }
+            }
+          }
+        }
+      }
+    },
+    "media.sound": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/sound.v1.json",
+        "title": "MediaSound",
+        "description": "media.sound@1 (plan audio 1222 §3, §4.2): a named, versioned edit over moments, as Media answers it (POST/GET /api/v2/:app/sounds, and the sound inside a quote or a live cut, where only id and status may be present). Cuts are always shown: every join, crossfade, gap, bleep or trim is listed with the moment it came from, and nothing hides them; a sound with one part and no edits has none. moments are the recipe's ranges as <med id>:<from>-<to> in the source's own ms. media_id is the playback render (m4a) once status is ready, null before. A withdrawn or deleted sound, or one with a source the reader may not hear, is a 404, never a body. contracts.validate also checks each moment is a non-empty range and cuts are in time order.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^snd_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "The recipe version this answer describes; old versions stay readable."
+          },
+          "status": {
+            "enum": [
+              "rendering",
+              "ready",
+              "failed"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "description": "Never more visible than its least visible source."
+          },
+          "allow_remix": {
+            "type": "boolean"
+          },
+          "parent_sound_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^snd_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The sound this one remixes (the credit chain)."
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14400000
+          },
+          "cuts": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at_ms",
+                "kind",
+                "from"
+              ],
+              "properties": {
+                "at_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 14400000,
+                  "description": "Where the cut sits in the sound's own time."
+                },
+                "kind": {
+                  "enum": [
+                    "join",
+                    "crossfade",
+                    "gap",
+                    "bleep",
+                    "trim"
+                  ]
+                },
+                "from": {
+                  "type": "string",
+                  "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}:[0-9]{1,16}$",
+                  "description": "The source and its ms where the audio after the cut comes from."
+                }
+              }
+            }
+          },
+          "moments": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}:[0-9]{1,16}-[0-9]{1,16}$"
+            }
+          },
+          "recipe": {
+            "$ref": "sound-recipe.v1.json"
+          },
+          "job_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^mjob_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The sound.render job while it runs."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/]+/s/snd_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "media_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "media.sound-peaks": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/sound-peaks.v1.json",
+        "title": "MediaSoundPeaks",
+        "description": "media.sound-peaks@1 (plan audio 1222 §3.4, §4.2): a slice of an object's waveform for drawing, GET /v1/sounds/:objectId/peaks?level=0..3&from_ms&to_ms. The fields from version to data are audiowaveform's v2 JSON, so outside tools read it as is. Media keeps four fixed levels (20, 80, 320 and 1280 ms per point) of 8-bit min/max pairs from an 8 kHz mono decode; data holds length points × channels × [min, max]. cuts_ms marks where a sound was cut, so the player draws them. contracts.validate also checks from_ms < to_ms ≤ duration_ms, that bucket_ms is one of levels_ms and equals samples_per_pixel at sample_rate, and that data has exactly 2 × length × channels values.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "object_id",
+          "version",
+          "channels",
+          "bits",
+          "sample_rate",
+          "samples_per_pixel",
+          "bucket_ms",
+          "levels_ms",
+          "from_ms",
+          "to_ms",
+          "length",
+          "duration_ms",
+          "data"
+        ],
+        "properties": {
+          "schema": {
+            "const": "media.sound-peaks@1"
+          },
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "version": {
+            "const": 2,
+            "description": "audiowaveform's JSON format version."
+          },
+          "channels": {
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "bits": {
+            "const": 8
+          },
+          "sample_rate": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 192000
+          },
+          "samples_per_pixel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 245760000
+          },
+          "bucket_ms": {
+            "enum": [
+              20,
+              80,
+              320,
+              1280
+            ]
+          },
+          "levels_ms": {
+            "const": [
+              20,
+              80,
+              320,
+              1280
+            ]
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "data": {
+            "type": "array",
+            "maxItems": 800000,
+            "items": {
+              "type": "integer",
+              "minimum": -128,
+              "maximum": 127
+            }
+          },
+          "cuts_ms": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      }
+    },
+    "media.sound-analysis": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/sound-analysis.v1.json",
+        "title": "MediaSoundAnalysis",
+        "description": "media.sound-analysis@1 (plan audio 1222 §3.4, §4.1): GET /v1/sounds/:objectId/analysis?kinds=…, one entry per kind asked for. Each is either available:true with what was measured, or available:false with a reason; a missing result is never invented. Media measures (measure: EBU R128 loudness, silences, energy spikes ≥ 9 LU above the 60 s median, a tempo only when the beat is steady); AI understands (classes, speakers, chapters). Speakers are anonymous only (\"Speaker 1\"): no field can carry a name or a voiceprint. algo is <kind>@<algo version> and generation the source's content generation, which together with the variant name are the cache key. All times are the object's own ms.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "object_id",
+          "analyses"
+        ],
+        "properties": {
+          "schema": {
+            "const": "media.sound-analysis@1"
+          },
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "analyses": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "measure": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/unavailable"
+                  },
+                  {
+                    "$ref": "#/$defs/measure"
+                  }
+                ]
+              },
+              "classes": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/unavailable"
+                  },
+                  {
+                    "$ref": "#/$defs/classes"
+                  }
+                ]
+              },
+              "speakers": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/unavailable"
+                  },
+                  {
+                    "$ref": "#/$defs/speakers"
+                  }
+                ]
+              },
+              "chapters": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/unavailable"
+                  },
+                  {
+                    "$ref": "#/$defs/chapters"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "$defs": {
+          "ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "span": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from_ms",
+              "to_ms"
+            ],
+            "properties": {
+              "from_ms": {
+                "$ref": "#/$defs/ms"
+              },
+              "to_ms": {
+                "$ref": "#/$defs/ms"
+              }
+            }
+          },
+          "algo": {
+            "type": "string",
+            "pattern": "^[a-z]+@[0-9]{1,6}$"
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "made_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unavailable": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "reason"
+            ],
+            "properties": {
+              "available": {
+                "const": false
+              },
+              "reason": {
+                "enum": [
+                  "not_deployed",
+                  "not_requested",
+                  "pending",
+                  "failed",
+                  "too_long",
+                  "no_audio"
+                ],
+                "description": "not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream."
+              },
+              "job_id": {
+                "type": "string",
+                "pattern": "^mjob_[0-9A-HJKMNP-TV-Z]{26}$"
+              }
+            }
+          },
+          "measure": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "algo",
+              "generation",
+              "integrated_lufs",
+              "true_peak_dbtp",
+              "loudness_range_lu",
+              "silences",
+              "spikes"
+            ],
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "algo": {
+                "$ref": "#/$defs/algo"
+              },
+              "generation": {
+                "$ref": "#/$defs/generation"
+              },
+              "made_at": {
+                "$ref": "#/$defs/made_at"
+              },
+              "integrated_lufs": {
+                "type": "number",
+                "minimum": -70,
+                "maximum": 10
+              },
+              "max_short_term_lufs": {
+                "type": "number",
+                "minimum": -70,
+                "maximum": 10
+              },
+              "true_peak_dbtp": {
+                "type": "number",
+                "minimum": -100,
+                "maximum": 30
+              },
+              "loudness_range_lu": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "silences": {
+                "type": "array",
+                "maxItems": 20000,
+                "items": {
+                  "$ref": "#/$defs/span"
+                }
+              },
+              "spikes": {
+                "type": "array",
+                "maxItems": 20000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "at_ms",
+                    "lu_above_median"
+                  ],
+                  "properties": {
+                    "at_ms": {
+                      "$ref": "#/$defs/ms"
+                    },
+                    "lu_above_median": {
+                      "type": "number",
+                      "minimum": 9,
+                      "maximum": 100
+                    }
+                  }
+                }
+              },
+              "tempo": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "bpm",
+                  "beats_ms"
+                ],
+                "properties": {
+                  "bpm": {
+                    "type": "number",
+                    "minimum": 20,
+                    "maximum": 300
+                  },
+                  "beats_ms": {
+                    "type": "array",
+                    "maxItems": 100000,
+                    "items": {
+                      "$ref": "#/$defs/ms"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "classes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "algo",
+              "generation",
+              "events"
+            ],
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "algo": {
+                "$ref": "#/$defs/algo"
+              },
+              "generation": {
+                "$ref": "#/$defs/generation"
+              },
+              "made_at": {
+                "$ref": "#/$defs/made_at"
+              },
+              "events": {
+                "type": "array",
+                "maxItems": 50000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "label",
+                    "from_ms",
+                    "to_ms",
+                    "confidence"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "description": "The classifier's class name (Speech, Music, Laughter, Applause, Cheering, Screaming…)."
+                    },
+                    "from_ms": {
+                      "$ref": "#/$defs/ms"
+                    },
+                    "to_ms": {
+                      "$ref": "#/$defs/ms"
+                    },
+                    "confidence": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "speakers": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "algo",
+              "generation",
+              "turns"
+            ],
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "algo": {
+                "$ref": "#/$defs/algo"
+              },
+              "generation": {
+                "$ref": "#/$defs/generation"
+              },
+              "made_at": {
+                "$ref": "#/$defs/made_at"
+              },
+              "turns": {
+                "type": "array",
+                "maxItems": 50000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "speaker",
+                    "from_ms",
+                    "to_ms"
+                  ],
+                  "properties": {
+                    "speaker": {
+                      "type": "string",
+                      "pattern": "^Speaker [1-9][0-9]?$"
+                    },
+                    "from_ms": {
+                      "$ref": "#/$defs/ms"
+                    },
+                    "to_ms": {
+                      "$ref": "#/$defs/ms"
+                    },
+                    "confidence": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "chapters": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "algo",
+              "generation",
+              "chapters"
+            ],
+            "properties": {
+              "available": {
+                "const": true
+              },
+              "algo": {
+                "$ref": "#/$defs/algo"
+              },
+              "generation": {
+                "$ref": "#/$defs/generation"
+              },
+              "made_at": {
+                "$ref": "#/$defs/made_at"
+              },
+              "chapters": {
+                "type": "array",
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "title",
+                    "from_ms"
+                  ],
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "from_ms": {
+                      "$ref": "#/$defs/ms"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "media.sound-quote-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/sound-quote-result.v1.json",
+        "title": "MediaSoundQuoteResult",
+        "description": "media.sound-quote-result@1 (plan audio 1222 §4.3): POST /v1/sounds/quote turns a sentence or a rough range into one exact moment. Each edge is snapped to the first or last matching word, then outward to the quietest 20 ms within 250 ms when there is one (word+quiet), else it stays on the word (word). The words are one contiguous stretch of the transcript: a quote is never assembled from scattered words, and a text that does not match is 422 sound.quote_not_found instead of this body. speaker is anonymous or null. sound is present only when render:true was asked. contracts.validate also checks from_ms < to_ms and that moment names exactly from_ms-to_ms.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "moment",
+          "from_ms",
+          "to_ms",
+          "text",
+          "snapped",
+          "words",
+          "context_url"
+        ],
+        "properties": {
+          "moment": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}:[0-9]{1,16}-[0-9]{1,16}$"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "speaker": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^Speaker [1-9][0-9]?$"
+          },
+          "snapped": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end"
+            ],
+            "properties": {
+              "start": {
+                "enum": [
+                  "word",
+                  "word+quiet"
+                ]
+              },
+              "end": {
+                "enum": [
+                  "word",
+                  "word+quiet"
+                ]
+              }
+            }
+          },
+          "words": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "from_ms",
+                "to_ms"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "from_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          },
+          "context_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/]+/m/med_[0-9A-HJKMNP-TV-Z]{26}/[0-9]{1,16}-[0-9]{1,16}$",
+            "description": "The moment page with a few seconds around the quote, so anyone can hear what was said before and after."
+          },
+          "sound": {
+            "$ref": "sound.v1.json"
+          }
+        }
+      }
+    },
+    "media.frames-batch-result": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/frames-batch-result.v1.json",
+        "title": "MediaFramesBatchResult",
+        "description": "media.frames-batch-result@1 (plan audio 1222 §4.2): POST /v1/frames/:objectId/batch, up to 60 frames at any times with one crop, from the same cache as /image. at_ms is the time asked for and actual_ms the decoded frame's. Pixels are never upscaled: width is the smaller of the width asked for and the crop's real pixels. url is the frame asset under the same object, read with the same access as the object. budget_ms_used is the decode time spent, within the 15 s strip budget.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "object_id",
+          "frames",
+          "budget_ms_used"
+        ],
+        "properties": {
+          "schema": {
+            "const": "media.frames-batch-result@1"
+          },
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "frames": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 60,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at_ms",
+                "actual_ms",
+                "width",
+                "height",
+                "cached",
+                "url"
+              ],
+              "properties": {
+                "at_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "actual_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1920
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4320
+                },
+                "cached": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "pattern": "^/v1/frames/med_[0-9A-HJKMNP-TV-Z]{26}/assets/[0-9a-f]{8,64}-[0-9a-f]{3,64}\\.(webp|jpg|png)$"
+                }
+              }
+            }
+          },
+          "budget_ms_used": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15000
+          }
+        }
+      }
+    },
+    "media.sound.rendered": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.sound.rendered.v1.json",
+        "title": "MediaSoundRenderedPayload",
+        "description": "media.sound.rendered v1 (plan audio 1222 §4.6): one recipe version of a sound finished rendering in one format, written to the outbox in the transaction that records the render. Ids, state and an ISO time only: never the recipe body, the title, the sources, a URL or an error (the same rule as media.job.*). Read the sound with a token that may hear it. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sound_id",
+          "version",
+          "media_id",
+          "format",
+          "duration_ms",
+          "at"
+        ],
+        "properties": {
+          "sound_id": {
+            "type": "string",
+            "pattern": "^snd_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "media_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The render, an asset object derived from every source."
+          },
+          "format": {
+            "enum": [
+              "m4a",
+              "opus",
+              "mp3",
+              "wav",
+              "flac"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14400000
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+          }
+        }
+      }
+    },
+    "media.sound.analyzed": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.sound.analyzed.v1.json",
+        "title": "MediaSoundAnalyzedPayload",
+        "description": "media.sound.analyzed v1 (plan audio 1222 §4.6): new analyses of one object are ready to read at GET /v1/sounds/:objectId/analysis (or /peaks). Ids, kinds and an ISO time only: never a result, a label, a speaker or a loudness value. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "kinds",
+          "at"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "kinds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 7,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "peaks",
+                "measure",
+                "classes",
+                "speakers",
+                "chapters",
+                "stems",
+                "print"
+              ]
+            }
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+          }
+        }
+      }
+    },
+    "media.sound.withdrawn": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/media.sound.withdrawn.v1.json",
+        "title": "MediaSoundWithdrawnPayload",
+        "description": "media.sound.withdrawn v1 (plan audio 1222 §3.6, §4.6): a sound was withdrawn and now answers 404 to everyone but its maker. Consumers that show it (a chat !command, a card, a feed item) remove it. by says who: the owner of one of its sources, its maker, or moderation; never which person. Written to the outbox in the transaction of the withdrawal. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sound_id",
+          "by",
+          "at"
+        ],
+        "properties": {
+          "sound_id": {
+            "type": "string",
+            "pattern": "^snd_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "by": {
+            "enum": [
+              "source_owner",
+              "maker",
+              "moderation"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
           }
         }
       }

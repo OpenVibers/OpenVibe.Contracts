@@ -1,0 +1,19 @@
+{
+  "id": "media.object.lookup",
+  "version": "1.0",
+  "owner": "media",
+  "status": "planned",
+  "visibility": "internal",
+  "description": "Ask Media, for up to 100 photos (/o/<id>) and clips (/c/<id>), whether each is ready and open to anyone with its link and which Network person owns it, so a service accepts only a person's own items (OpenVibe.Tours' trip diary, plan 227). A closed or missing item answers found false and nothing more. Internal first-party service-to-service capability only: loopback, a service token for audience openvibe.media, never an app's or a person's token.",
+  "permissions": [
+    "media:read"
+  ],
+  "resourceConstraints": [],
+  "quotaClass": "internal-read",
+  "events": [],
+  "implementedBy": [
+    "POST /internal/objects/lookup"
+  ],
+  "inputSchema": "media.object-lookup-request@1",
+  "outputSchema": "media.object-lookup-result@1"
+}

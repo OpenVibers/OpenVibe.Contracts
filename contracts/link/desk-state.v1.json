@@ -152,7 +152,13 @@
         "value": {
           "type": "string",
           "maxLength": 2000,
-          "description": "Current value; a secret field (password) reports its length only, never the text."
+          "description": "Current value; a secret field (password, PIN, one-time code) has no value, only secret_length."
+        },
+        "secret_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "description": "A secret field's length in characters, the only thing it reports about its text."
         },
         "states": {
           "type": "array",
@@ -210,13 +216,12 @@
         ]
       },
       "then": {
-        "properties": {
-          "value": {
-            "type": "string",
-            "pattern": "^[0-9]{1,6}$",
-            "description": "A secret field: its length only."
-          }
-        }
+        "not": {
+          "required": [
+            "value"
+          ]
+        },
+        "description": "A secret field never carries value (a digit string cannot be told from a PIN or a one-time code); it reports secret_length instead."
       }
     }
   },
