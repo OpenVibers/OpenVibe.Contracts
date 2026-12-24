@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.496.0 — 2026-12-24
+
+- Contracts: ai.resource.read is active, so Services finds AI's batches (#603)
+
 ## 0.495.0 — 2026-12-24
 
 - codes.task and codes.task-summary carry pinned_at and archived_at (plan 273) (#607)
