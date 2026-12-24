@@ -91,9 +91,19 @@ for (const words of [
     'a window it cannot look up counts as detached, never as attached',
     'views absent (a binding made before 1.1.0) means no window is attached',
     'a copy replaces its views with the binding\'s whenever it applies one',
+    // Another account: a view names no person, so the writer takes a view only from the service that keeps the
+    // window, and a reader looks the window up for the binding's owner; anyone else's window is detached.
+    'takes a view that a change adds or changes only from the service the view names as its owner',
+    'a reader looks a window up for the binding\'s owner only, so a window of anyone else counts as detached',
+    // Changed while it waited: a view that expired after the change was made never refuses the change, so an
+    // expiring window cannot block a worker's write to its attempt.
+    'add or change a view whose expires_at has already passed',
+    'never a reason to refuse the change, so a window that expires while a change waits never blocks a write to an attempt',
 ]) {
     assert.ok(rule.includes(words), `the contract states: ${words}`);
 }
+assert.ok(!rule.includes('or have an expires_at that has already passed'),
+    'the writer does not refuse a change for a view that only expired while the change waited');
 
 // Published in the generated bundle and types, as an optional list.
 const bundle = JSON.parse(fs.readFileSync(path.join(ROOT, 'generated/json-schema/bundle.json'), 'utf8'));
@@ -101,6 +111,7 @@ const published = bundle.contracts[ID];
 assert.ok(published, 'the bundle carries the binding');
 assert.strictEqual(published.version, '1.1.0', 'the bundle carries 1.1.0');
 assert.ok(JSON.stringify(published).includes('"views"'), 'the bundle carries views');
+assert.ok(JSON.stringify(published).includes('never a reason to refuse the change'), 'the bundle carries the expiry rule');
 assert.ok(!(published.schema || published).required?.includes('views'), 'views stay optional in the bundle');
 const dts = fs.readFileSync(path.join(ROOT, 'generated/typescript/index.d.ts'), 'utf8');
 const start = dts.indexOf('export interface RunWorkspaceBinding {');
