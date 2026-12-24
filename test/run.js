@@ -66,6 +66,7 @@ sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/desk-receipt-honesty.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
 sub(path.join(ROOT, 'test/routes.test.js'));
+sub(path.join(ROOT, 'test/codes-task-keep.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
 const files = [];
@@ -1152,6 +1153,7 @@ sub(path.join(__dirname, 'views-milestone.test.js'));
 sub(path.join(__dirname, 'media-timeline.test.js'));
 sub(path.join(__dirname, 'media-frames.test.js'));
 sub(path.join(__dirname, 'media-object-lookup.test.js'));
+sub(path.join(__dirname, 'network-ai-training.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));
