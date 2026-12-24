@@ -1,0 +1,37 @@
+{
+  "schema": "media.sound-analysis@1",
+  "object_id": "med_01JGR4T7K2N9Q5X3W8M6B1VZDC",
+  "analyses": {
+    "measure": {
+      "available": true,
+      "algo": "measure@1",
+      "generation": 1,
+      "made_at": "2026-12-22T18:30:00.000Z",
+      "integrated_lufs": -16.2,
+      "max_short_term_lufs": -9.8,
+      "true_peak_dbtp": -1.1,
+      "loudness_range_lu": 6.4,
+      "silences": [
+        {
+          "from_ms": 7100,
+          "to_ms": 7420
+        }
+      ],
+      "spikes": [
+        {
+          "at_ms": 3120,
+          "lu_above_median": 11.5
+        }
+      ],
+      "tempo": null
+    },
+    "classes": {
+      "available": false,
+      "reason": "not_deployed"
+    },
+    "speakers": {
+      "available": false,
+      "reason": "not_deployed"
+    }
+  }
+}
