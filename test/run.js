@@ -1151,6 +1151,7 @@ sub(path.join(__dirname, 'views-milestone.test.js'));
 sub(path.join(__dirname, 'media-timeline.test.js'));
 sub(path.join(__dirname, 'media-frames.test.js'));
 sub(path.join(__dirname, 'media-object-lookup.test.js'));
+sub(path.join(__dirname, 'network-ai-training.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));

@@ -106841,6 +106841,120 @@
         }
       }
     },
+    "network.ai-training-check-request": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/ai-training-check-request.v1.json",
+        "title": "NetworkAiTrainingCheckRequest",
+        "description": "network.ai-training-check-request@1: what is the \"Use my public posts for AI training\" switch of these people now? POST /internal/ai-training/check on OpenVibe.Network with a service token holding network.ai_training.read. Up to 500 people a call (a page's authors, a dataset build's batch).",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subjects"
+        ],
+        "properties": {
+          "subjects": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "description": "The people whose switch is asked."
+          }
+        }
+      }
+    },
+    "network.ai-training-check-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/ai-training-check-result.v1.json",
+        "title": "NetworkAiTrainingCheckResult",
+        "description": "network.ai-training-check-result@1: the answer to network.ai-training-check-request@1. Every person asked is in subjects with the switch as it is now and its revision, the same counter as network.ai_training.changed@1, so a consumer keeps whichever of an answer and an event is newer. Revision 0 is an account that never changed the switch: use_for_training true. An unknown subject answers the same, so the answer never says whether an account exists. A deleted account (network.account.deleted@1, which every first-party service already gets) answers use_for_training false at a revision above its last change, whatever the switch was, so nothing of a person who left is used for training while sites are still erasing it. A merged-away subject (network.subject.merged@1) answers with its survivor's switch and revision: at the merge the survivor is off if either account was off, and its revision goes above both accounts' last revisions, so an answer under either id is newer than anything a site knew about either. A person asked but missing from subjects is unanswered, and a caller that gets no valid answer (a timeout, an error, a malformed body) keeps what it knew and, knowing nothing, treats the person as off.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subjects",
+          "checked_at"
+        ],
+        "properties": {
+          "subjects": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 500,
+            "propertyNames": {
+              "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "use_for_training",
+                "revision"
+              ],
+              "properties": {
+                "use_for_training": {
+                  "type": "boolean"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "description": "Each person asked, and their switch now."
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "network.ai_training.changed": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/network.ai_training.changed.v1.json",
+        "title": "NetworkAiTrainingChangedPayload",
+        "description": "network.ai_training.changed v1 (internal, from OpenVibe.Network's transactional outbox): a person turned the account switch \"Use my public posts for AI training\" on or off. The switch is on until the person turns it off, so an account that never touched it (one made before the switch existed, too) is use_for_training true at revision 0. Off means: on every site that shows that person's public pages, chat lines, pastes, videos and posts, those pages carry the no-training signals (X-Robots-Tag and robots meta noai, noimageai; ai-train=no in the Content-Signal and TDM answers), and the person is left out of every dataset and open feed OpenVibe hands out for training, from its next build on; a build or feed already running when the switch goes off checks again right before it hands anything out. It never claims to undo a copy somebody already made. It only narrows: it never turns on network.consent@1 ai.train or data.public, which stay separate and off until chosen; a person who is off here is left out even where those are on. The envelope subject is { type: user, id: payload.subject_id, revision: payload.revision }. A consumer keeps, per person, the answer with the highest revision and ignores one whose revision is not newer (an event can come late or twice, and a network.ai-training-check-result@1 answer uses the same revision). A site that has not heard of a change keeps the last answer it knew; one that knows nothing about a person asks network.ai_training.read, and until it has an answer it treats that person as off. A failed read is never an answer. Network also queues it for the changes a person does not make by hand, each at a revision above every revision the ids involved had: an account deletion (network.account.deleted@1) is use_for_training false for that account, whatever the switch was; an account merge (network.subject.merged@1) gives the survivor false if either account was off, and from then on the merged-away id answers with the survivor's switch and revision.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject_id",
+          "revision",
+          "use_for_training"
+        ],
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The person (a Network account; guests have no switch)."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Grows by one with every change of this person's switch; only a higher revision replaces what a consumer knows."
+          },
+          "use_for_training": {
+            "type": "boolean",
+            "description": "The switch after the change: true lets the person's public posts be used for AI training, false asks every site to send the no-training signals and leave the person out of training datasets and feeds."
+          }
+        }
+      }
+    },
     "network.label-prefs": {
       "version": "1.0.0",
       "owner": "network",
