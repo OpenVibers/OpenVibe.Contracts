@@ -50,6 +50,7 @@
     "media.lifecycle.transition",
     "media.object.delete",
     "media.object.list",
+    "media.object.lookup",
     "media.object.read",
     "media.object.s3",
     "media.object.upload",
@@ -91,6 +92,7 @@
     "media.object.deleted",
     "media.object.uploaded",
     "media.object.visibility_changed",
+    "media.object.withdrawn",
     "media.provider.capacity_warning",
     "media.provider.health_degraded",
     "media.replica.draining",
@@ -115,6 +117,9 @@
     "media.broadcast.split",
     "media.transcript.ready",
     "media.moment.created",
+    "media.sound.rendered",
+    "media.sound.analyzed",
+    "media.sound.withdrawn",
     "ai.activity"
   ],
   "eventsConsumed": [

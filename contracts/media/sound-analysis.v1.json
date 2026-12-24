@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/sound-analysis.v1.json",
+  "title": "MediaSoundAnalysis",
+  "description": "media.sound-analysis@1 (plan audio 1222 §3.4, §4.1): GET /v1/sounds/:objectId/analysis?kinds=…, one entry per kind asked for. Each is either available:true with what was measured, or available:false with a reason; a missing result is never invented. Media measures (measure: EBU R128 loudness, silences, energy spikes ≥ 9 LU above the 60 s median, a tempo only when the beat is steady); AI understands (classes, speakers, chapters). Speakers are anonymous only (\"Speaker 1\"): no field can carry a name or a voiceprint. algo is <kind>@<algo version> and generation the source's content generation, which together with the variant name are the cache key. All times are the object's own ms.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "object_id", "analyses"],
+  "properties": {
+    "schema": { "const": "media.sound-analysis@1" },
+    "object_id": { "type": "string", "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "analyses": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "measure": { "oneOf": [{ "$ref": "#/$defs/unavailable" }, { "$ref": "#/$defs/measure" }] },
+        "classes": { "oneOf": [{ "$ref": "#/$defs/unavailable" }, { "$ref": "#/$defs/classes" }] },
+        "speakers": { "oneOf": [{ "$ref": "#/$defs/unavailable" }, { "$ref": "#/$defs/speakers" }] },
+        "chapters": { "oneOf": [{ "$ref": "#/$defs/unavailable" }, { "$ref": "#/$defs/chapters" }] }
+      }
+    }
+  },
+  "$defs": {
+    "ms": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from_ms", "to_ms"],
+      "properties": { "from_ms": { "$ref": "#/$defs/ms" }, "to_ms": { "$ref": "#/$defs/ms" } }
+    },
+    "algo": { "type": "string", "pattern": "^[a-z]+@[0-9]{1,6}$" },
+    "generation": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "made_at": { "type": "string", "format": "date-time" },
+    "unavailable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "reason"],
+      "properties": {
+        "available": { "const": false },
+        "reason": { "enum": ["not_deployed", "not_requested", "pending", "failed", "too_long", "no_audio"], "description": "not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream." },
+        "job_id": { "type": "string", "pattern": "^mjob_[0-9A-HJKMNP-TV-Z]{26}$" }
+      }
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "algo", "generation", "integrated_lufs", "true_peak_dbtp", "loudness_range_lu", "silences", "spikes"],
+      "properties": {
+        "available": { "const": true },
+        "algo": { "$ref": "#/$defs/algo" },
+        "generation": { "$ref": "#/$defs/generation" },
+        "made_at": { "$ref": "#/$defs/made_at" },
+        "integrated_lufs": { "type": "number", "minimum": -70, "maximum": 10 },
+        "max_short_term_lufs": { "type": "number", "minimum": -70, "maximum": 10 },
+        "true_peak_dbtp": { "type": "number", "minimum": -100, "maximum": 30 },
+        "loudness_range_lu": { "type": "number", "minimum": 0, "maximum": 100 },
+        "silences": { "type": "array", "maxItems": 20000, "items": { "$ref": "#/$defs/span" } },
+        "spikes": {
+          "type": "array",
+          "maxItems": 20000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at_ms", "lu_above_median"],
+            "properties": { "at_ms": { "$ref": "#/$defs/ms" }, "lu_above_median": { "type": "number", "minimum": 9, "maximum": 100 } }
+          }
+        },
+        "tempo": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["bpm", "beats_ms"],
+          "properties": {
+            "bpm": { "type": "number", "minimum": 20, "maximum": 300 },
+            "beats_ms": { "type": "array", "maxItems": 100000, "items": { "$ref": "#/$defs/ms" } }
+          }
+        }
+      }
+    },
+    "classes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "algo", "generation", "events"],
+      "properties": {
+        "available": { "const": true },
+        "algo": { "$ref": "#/$defs/algo" },
+        "generation": { "$ref": "#/$defs/generation" },
+        "made_at": { "$ref": "#/$defs/made_at" },
+        "events": {
+          "type": "array",
+          "maxItems": 50000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "from_ms", "to_ms", "confidence"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 80, "description": "The classifier's class name (Speech, Music, Laughter, Applause, Cheering, Screaming…)." },
+              "from_ms": { "$ref": "#/$defs/ms" },
+              "to_ms": { "$ref": "#/$defs/ms" },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "speakers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "algo", "generation", "turns"],
+      "properties": {
+        "available": { "const": true },
+        "algo": { "$ref": "#/$defs/algo" },
+        "generation": { "$ref": "#/$defs/generation" },
+        "made_at": { "$ref": "#/$defs/made_at" },
+        "turns": {
+          "type": "array",
+          "maxItems": 50000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["speaker", "from_ms", "to_ms"],
+            "properties": {
+              "speaker": { "type": "string", "pattern": "^Speaker [1-9][0-9]?$" },
+              "from_ms": { "$ref": "#/$defs/ms" },
+              "to_ms": { "$ref": "#/$defs/ms" },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "chapters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available", "algo", "generation", "chapters"],
+      "properties": {
+        "available": { "const": true },
+        "algo": { "$ref": "#/$defs/algo" },
+        "generation": { "$ref": "#/$defs/generation" },
+        "made_at": { "$ref": "#/$defs/made_at" },
+        "chapters": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "from_ms"],
+            "properties": { "title": { "type": "string", "minLength": 1, "maxLength": 200 }, "from_ms": { "$ref": "#/$defs/ms" } }
+          }
+        }
+      }
+    }
+  }
+}

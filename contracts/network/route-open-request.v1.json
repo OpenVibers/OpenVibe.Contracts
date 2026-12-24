@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-open-request.v1.json",
+  "title": "NetworkRouteOpenRequest",
+  "description": "network.route-open-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/open (capability network.routes.use). Ask for a short credential for one connection on a route. With location, the caller (openvibe-sdk/routes) has ordered the route's locations itself: Network answers for that location only, or a problem answer, and never picks another. Without it, Network picks a healthy location by the route's strategy (network.route-open-result@1).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "location": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "The location the caller chose. Not direct: direct needs no credential.", "not": { "const": "direct" } },
+    "host": { "type": "string", "maxLength": 253, "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$", "description": "Where the connection goes. Refused with 403 route.host_not_allowed unless the route lists it." },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "key": { "type": "string", "minLength": 1, "maxLength": 200, "description": "For sticky: the same key gets the same location while it is healthy." },
+    "avoid": { "type": "array", "maxItems": 16, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" }, "description": "Locations the caller just saw break (a roll or a failover). Never used to get around a refusal: a refusal pauses the route." }
+  },
+  "required": ["host", "port"]
+}

@@ -1,0 +1,15 @@
+{
+  "buckets": [
+    {
+      "key": {
+        "day": "2026-12-19"
+      },
+      "values": {
+        "events": -3
+      }
+    }
+  ],
+  "totals": {
+    "events": -3
+  }
+}

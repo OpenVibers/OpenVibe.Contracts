@@ -1,0 +1,16 @@
+{
+  "buckets": [
+    {
+      "key": {
+        "day": "2026-12-19",
+        "visitor": "v_9f2c1a"
+      },
+      "values": {
+        "events": 12
+      }
+    }
+  ],
+  "totals": {
+    "events": 12
+  }
+}

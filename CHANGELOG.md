@@ -1,6 +1,49 @@
 # Changelog
 
 
+## 0.494.0 — 2026-12-23
+
+- Contracts: the AI training opt-out switch (event, read and capability) (#612)
+
+## 0.493.0 — 2026-12-23
+
+- desk.v1 recheck: receipts never show a failed batch as confirmed, secret fields carry no text (#594)
+
+## 0.492.0 — 2026-12-23
+
+- Contracts: media.object.lookup and media.object.withdrawn for private trip diaries (#582)
+
+## 0.491.0 — 2026-12-23
+
+- Routes R1: route contracts and the network.routes capabilities (#577)
+
+## 0.490.0 — 2026-12-22
+
+- Contracts: agent sheet Access and the actor.agent.manage sheet routes (#574)
+- Contracts: the cross-site analytics query answer (#550)
+- Contracts: the sound contracts (recipe, sound, peaks, analysis, quote, frames batch, three events) (#584)
+
+## 0.489.0 — 2026-12-22
+
+- network.notification-upsert-request@1 1.1.0 (plan card 09, ID-05): an optional `revision` (integer, 1 or more) on
+  POST /internal/notifications/upsert and /resolve. Network keeps the highest revision it applied per (recipient,
+  service, key): a repeat or a late body (revision not larger) changes nothing and sends nothing, and a larger one
+  edits the notice in place without making it unread again. Without `revision` nothing changes. Fixtures and
+  test/notification-upsert-revision.test.js.
+- network.notifications.push names the five routes Network mounts behind it instead of the
+  `POST /internal/notifications/*` wildcard, each bound to its own schemas: push and push-bulk to
+  network.notification-push-request@1 / -result@1, upsert and resolve to network.notification-upsert-request@1 / the
+  new network.notification-upsert-result@1 (the keyed row, `created`, or `skipped: muted | unavailable`), and
+  mark-read to the new network.notification-mark-read-request@1 / -result@1 (`{ user_id, type, url_pattern? }` →
+  `{ ok, marked }`). The generated Network API now shows `revision` on the keyed routes. The grant (capability,
+  permission, visibility, quota class) is unchanged.
+- New network.notification-route-error@1: the plain JSON errors of those routes (`{ error }`, and
+  `{ ok: false, error, detail? }` on upsert/resolve). Each route's default response now documents it as
+  application/json beside the token guard's application/problem+json (errors.problem@1), through the new opt-in
+  routeSchemas `problemErrors` flag in capabilities.capability@1 and lib/openapi.js; routes without the flag are
+  generated as before. network.notification-push-request@1 1.0.1 corrects its description, which still said
+  mark-read was outside the capability.
+
 ## 0.488.0 — 2026-12-22
 
 - Contracts: the agents bus message is a published contract (#547)

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/frames-batch-result.v1.json",
+  "title": "MediaFramesBatchResult",
+  "description": "media.frames-batch-result@1 (plan audio 1222 §4.2): POST /v1/frames/:objectId/batch, up to 60 frames at any times with one crop, from the same cache as /image. at_ms is the time asked for and actual_ms the decoded frame's. Pixels are never upscaled: width is the smaller of the width asked for and the crop's real pixels. url is the frame asset under the same object, read with the same access as the object. budget_ms_used is the decode time spent, within the 15 s strip budget.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "object_id", "frames", "budget_ms_used"],
+  "properties": {
+    "schema": { "const": "media.frames-batch-result@1" },
+    "object_id": { "type": "string", "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$" },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["at_ms", "actual_ms", "width", "height", "cached", "url"],
+        "properties": {
+          "at_ms": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+          "actual_ms": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+          "width": { "type": "integer", "minimum": 1, "maximum": 1920 },
+          "height": { "type": "integer", "minimum": 1, "maximum": 4320 },
+          "cached": { "type": "boolean" },
+          "url": { "type": "string", "maxLength": 300, "pattern": "^/v1/frames/med_[0-9A-HJKMNP-TV-Z]{26}/assets/[0-9a-f]{8,64}-[0-9a-f]{3,64}\\.(webp|jpg|png)$" }
+        }
+      }
+    },
+    "budget_ms_used": { "type": "integer", "minimum": 0, "maximum": 15000 }
+  }
+}
