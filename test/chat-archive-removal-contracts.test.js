@@ -177,6 +177,62 @@ assert.equal(V({ ref: 'c12345', reason: 'mine', note: ' '.repeat(4096) + 'x' }),
 assert.equal(raw({ ref: 'c12345', reason: 'mine', note: ' '.repeat(4096) + 'x' }), false, 'published schema refuses a note over the raw field cap');
 assert.equal(raw({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(500) }), true, 'published schema accepts a 500-character note');
 assert.equal(raw({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(501) }), false, 'published schema refuses a 501-character note');
+
+// The note counts the way Chat counts it (OpenVibe.Chat server/archive/removal.js, cleanNote): the null
+// bytes out, the edges trimmed, at most 500 UTF-16 units. JSON Schema counts code points, so the published
+// pattern has to weigh a character beyond U+FFFF as two; a client reading the bundle must tell the requester
+// the same thing Chat will.
+const chatKeeps = (note) => note.replace(/\u0000/g, '').trim().length <= 500;
+const THUMB = '\u{1F44D}';
+for (const [note, ok, what] of [
+    [THUMB.repeat(250), true, '250 emoji are the five hundred characters Chat keeps'],
+    [THUMB.repeat(251), false, '251 emoji are 502 characters to Chat'],
+    ['  ' + THUMB.repeat(250) + '\n ', true, '250 emoji padded on both sides'],
+    ['  ' + THUMB.repeat(251) + '  ', false, '251 emoji padded on both sides'],
+    ['x' + THUMB.repeat(249) + 'x', true, 'a plain character on each side of 249 emoji is five hundred'],
+    ['x' + THUMB.repeat(249) + 'xx', false, 'and one more is five hundred and one'],
+    [THUMB.repeat(248) + 'x yz', true, 'emoji, then plain characters and a gap: five hundred'],
+    [THUMB.repeat(249) + 'xyz', false, 'emoji, then one plain character too many'],
+    ['x ' + THUMB + ' '.repeat(496), true, 'an emoji between plain characters counts two'],
+    ['x' + THUMB.repeat(124) + 'x' + THUMB.repeat(125), true, 'a plain character between emoji runs: five hundred'],
+    ['x' + THUMB.repeat(124) + 'x' + THUMB.repeat(125) + 'x', false, 'a plain character between emoji runs: five hundred and one'],
+    ['\u{10FFFF}'.repeat(250), true, 'the last code point is two characters too'],
+    ['\u{10000}'.repeat(251), false, 'and so is the first one beyond U+FFFF'],
+    ['\uD800'.repeat(500), true, 'a lone surrogate is one character'],
+    ['\uD800'.repeat(501), false, 'and 501 of them are too many'],
+    ['x'.repeat(500) + '\u0000', true, 'Chat takes the null bytes out before it counts'],
+    ['\u0000 ' + 'x'.repeat(500) + ' \u0000', true, 'and trims what the null bytes hid'],
+    ['x'.repeat(250) + '\u0000'.repeat(100) + 'x'.repeat(250), true, 'a null byte inside counts nothing'],
+    ['\u0000\u0000', true, 'a note of null bytes is no note'],
+    [' '.repeat(3700) + THUMB.repeat(250), true, 'a padded note of 250 emoji is under the raw cap in code points, for both validators'],
+]) {
+    assert.equal(chatKeeps(note), ok, `Chat's rule: ${what}`);
+    assert.equal(V({ ref: 'c12345', reason: 'mine', note }), ok, `library: ${what}`);
+    assert.equal(raw({ ref: 'c12345', reason: 'mine', note }), ok, `published schema: ${what}`);
+}
+// A seeded walk over notes near the limit, mixing plain, wide, null and space characters: the library and
+// the published schema say what Chat says for every one.
+{
+    const pieces = ['x', 'y', ' ', '\t', '\n', '\u00A0', '\uFEFF', '\u00E9', THUMB, '\u{10FFFF}', '\u0000', '\uD800', '\uDC00'];
+    let seed = 20261222;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (let i = 0; i < 3000; i++) {
+        const favourite = pieces[Math.floor(rnd() * pieces.length)];
+        const target = 440 + Math.floor(rnd() * 140);
+        let note = '';
+        while (note.length < target) note += rnd() < 0.5 ? favourite : pieces[Math.floor(rnd() * pieces.length)];
+        if (rnd() < 0.3) note = ' '.repeat(Math.floor(rnd() * 50)) + note + '\u0000 '.repeat(Math.floor(rnd() * 20));
+        const ok = chatKeeps(note);
+        assert.equal(V({ ref: 'c12345', reason: 'mine', note }), ok, `library agrees with Chat on ${JSON.stringify(note)}`);
+        assert.equal(raw({ ref: 'c12345', reason: 'mine', note }), ok, `published schema agrees with Chat on ${JSON.stringify(note)}`);
+    }
+}
+// The weighted pattern stays linear on the largest notes the raw cap lets through.
+for (const note of [THUMB.repeat(4000), (THUMB + 'x').repeat(1300), ' \u0000'.repeat(1500) + 'x\u0000'.repeat(501), ' '.repeat(3500) + (THUMB + 'x').repeat(190)]) {
+    startAt = Date.now();
+    assert.equal(raw({ ref: 'c12345', reason: 'mine', note }), false, 'an oversized wide note is refused (published schema)');
+    assert.ok(Date.now() - startAt < 500, `the weighted note pattern stays bounded (${Date.now() - startAt} ms)`);
+}
 for (const bad of [
     'http://exa_mple.com',
     'http://bad-.com',

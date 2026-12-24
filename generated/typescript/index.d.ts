@@ -414471,7 +414471,7 @@ export type ChatArchiveRemovalRequest = {
    */
   reason: "mine" | "about_me" | "private" | "illegal";
   /**
-   * The words, if there are any. Chat keeps the note trimmed and at most five hundred characters of it, so a note padded with spaces is still the five hundred characters it says. The raw field is capped at 4096 characters including padding so an oversized padded note cannot exhaust a validator.
+   * The words, if there are any. Chat takes the null bytes out, trims the edges and keeps at most five hundred characters, counted the way JavaScript counts them: a character beyond U+FFFF, such as an emoji, is two, so 250 thumbs-up emoji fit and 251 do not. The pattern weighs each such character as two and a null byte as none, pairing the characters left to right; it checks the parity of the plain characters with lookaheads that never backtrack, so it stays linear. The raw field is capped at 4096 characters including padding so an oversized padded note cannot exhaust a validator.
    */
   note?: string;
   /**
