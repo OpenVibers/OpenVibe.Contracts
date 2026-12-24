@@ -109,6 +109,13 @@ before lowercasing. Availability, a JWT username and a previous URL grant no rig
   from the internal subject resolver, never from a handle. This generation is separate from
   `profile_revision`; legacy `network.user.updated@1` does not order these events. Do not put
   history, reservations, account restrictions or credentials in the event.
+- `network.ai_training.changed@1` is **internal**, from Network's transactional outbox: the account switch "Use my
+  public posts for AI training" (on until the person turns it off; never touched = on at revision 0). Off means every
+  site that shows the person's public pages sends `noai, noimageai` (X-Robots-Tag, robots meta) and `ai-train=no`,
+  and datasets and open feeds for training leave them out; it never undoes a copy already made. Keep the newest
+  answer per person by `revision`, from the event or from `network.ai_training.read`
+  (`network.ai-training-check-request@1` → `-result@1`); with no answer at all, treat the person as off. It never
+  turns a `network.consent@1` purpose on, and it does not ride in `network.user.updated@1`.
 - JSON Schema cannot compare two fields. `contracts.validate` also checks the canonical/display
   pair and policy bounds on new v1 payloads. Consumers of the generated schemas alone must
   enforce those invariants too. Legacy projections/cards gain optional fields; hidden or

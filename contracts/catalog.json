@@ -9454,6 +9454,33 @@
       "status": "active"
     },
     {
+      "id": "network.ai-training-check-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/ai-training-check-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.ai-training-check-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/ai-training-check-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.ai_training.changed",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.ai_training.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "network.label-prefs",
       "version": "1.0.0",
       "owner": "network",
