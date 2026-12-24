@@ -211524,6 +211524,30 @@ export interface MediaObjectVisibilityChangedPayload {
   changed_at: string;
 }
 
+/** media.object.withdrawn@1.0.0 (owner: media) */
+/**
+ * media.object.withdrawn v1: a photo or clip that was open to anyone with its link (audience public or link) stopped being, so media.object.lookup now answers found false for its ref. A service that shows the item elsewhere (OpenVibe.Tours' trip diary, plan 227) takes it off when this arrives, without waiting for its next lookup. reason says why: deleted (the item or its object was deleted), narrowed (made private or shared with specific people only) or hidden (a review or moderation decision took it off public view). Written in the transaction of the change, at most once per change. Identity and state only, like media.object.deleted@1: never the owner, the title, the people it is shared with, storage keys or sizes. Developer-project sandbox tenants produce none. Envelope: subject { type: object, id: <object_id> }, visibility internal, priority important, actor service:media.
+ */
+export interface MediaObjectWithdrawnPayload {
+  object_id: string;
+  /**
+   * The tenant that holds the object.
+   */
+  app_id: string;
+  /**
+   * The item as a lookup names it (media.object-lookup-request@1): the photo's object id or the clip's id.
+   */
+  ref: {
+    kind: "photo" | "clip";
+    id: string;
+  };
+  reason: "deleted" | "narrowed" | "hidden";
+  /**
+   * When the change committed, ISO 8601 UTC.
+   */
+  withdrawn_at: string;
+}
+
 /** media.replica.requested@1.0.0 (owner: media) */
 /**
  * media.replica.requested v1 (OpenVibe.Media server/objects/tiering.js promote(), the recordPlacement inside the transaction that starts the copy; PR #18). Media decided to place a replica of a ready object: the canonical copy stays where it is and the bytes are copied to the target provider (R2, the popularity cache). Recorded before the copy, so a request with no following media.replica.ready means the copy never verified and no replica exists. The payload is deliberately narrow: the object id and its tenant, the placement class, the decision and the two providers. Envelope: subject { type: object, id: <object_id> }, visibility internal, priority low, actor service:media, source media. Sandbox tenants produce none. The event type is inside media.* because OpenVibe.Events gates a service's event_type to a prefix that starts with its source name.
@@ -343580,7 +343604,7 @@ export interface DeskTarget {
   terminal?: string;
 }
 
-/** link.desk-state@1.0.0 (owner: link) */
+/** link.desk-state@1.1.0 (owner: link) */
 /**
  * link.desk-state@1 (desk.v1, plan 5.2 Observe): one immutable observation of a root (a window, sheet, menu, browser page or terminal from roots()). Elements carry tokens that later actions target; changes(since) returns a state of kind diff holding only changed, added and removed elements. Reads (search, expand, inspect) are cached and never mutate.
  */
@@ -343634,9 +343658,13 @@ export type DeskState = {
     role: string;
     name?: string;
     /**
-     * Current value; a secret field (password) reports its length only, never the text.
+     * Current value; a secret field (password, PIN, one-time code) has no value, only secret_length.
      */
     value?: string;
+    /**
+     * A secret field's length in characters, the only thing it reports about its text.
+     */
+    secret_length?: number;
     /**
      * @maxItems 20
      */
@@ -348860,7 +348888,7 @@ export type DeskAction =
       session?: string;
     };
 
-/** link.desk-receipt@1.0.0 (owner: link) */
+/** link.desk-receipt@1.0.1 (owner: link) */
 /**
  * link.desk-receipt@1 (desk.v1, plan 5.2 Receipt): what one mutation did, for every action and every batch step. outcome says how sure the desk is; a refusal carries its code and a recovery hint, and nothing happened; escalation recommends the least intrusive way that would work; the side-effect flags say whether the person's cursor, foreground or clipboard were touched. A Link dispatch-only input ACK maps to unverifiable until verified. Confirmed requires an expect postcondition or the desk's own observation to prove the requested change.
  */
@@ -348868,11 +348896,11 @@ export type DeskReceipt = {
   [k: string]: unknown | undefined;
 } & {
   /**
-   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal).
+   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal). A batch is confirmed only when every step receipt is confirmed. A receipt that carries a refusal is never confirmed, and a batch with a refused step is partial or refused.
    */
   outcome: "confirmed" | "unverifiable" | "suspected_noop" | "partial" | "refused";
   /**
-   * Whether the expect postconditions (or the desk's own check) held.
+   * Whether the expect postconditions (or the desk's own check) held. true only with outcome confirmed: a refused, partial, unverifiable or suspected_noop receipt never reads as verified.
    */
   verified?: boolean;
   /**
@@ -413097,6 +413125,53 @@ export interface MediaFramesAtResult {
   object_id: string;
   at_ms: number;
   frame: MediaFrame;
+}
+
+/** media.object-lookup-request@1.0.0 (owner: media) */
+/**
+ * POST /internal/objects/lookup (capability media.object.lookup): a first-party service names up to 100 Media items by the link a person gave it, a photo (/o/<id>) or a clip (/c/<id>), and asks Media who owns each and whether it is open to anyone with its link. The first caller is OpenVibe.Tours' trip diary (plan 227), which keeps only the items a traveler owns. An id that is not a real id of that kind is not refused: it is answered found false, like a missing item.
+ */
+export interface MediaObjectLookupRequest {
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  refs: [
+    {
+      /**
+       * photo: the id in a /o/<id> link (a med_… object). clip: the id in a /c/<id> link.
+       */
+      kind: "photo" | "clip";
+      id: string;
+    },
+    ...{
+      /**
+       * photo: the id in a /o/<id> link (a med_… object). clip: the id in a /c/<id> link.
+       */
+      kind: "photo" | "clip";
+      id: string;
+    }[]
+  ];
+}
+
+/** media.object-lookup-result@1.0.0 (owner: media) */
+/**
+ * The answer to POST /internal/objects/lookup (media.object-lookup-request@1): one item for every ref asked, in the same order. found is true only for a ready item Media shows to anyone with its link (audience public or link) whose owner is a Network person (owner_subject usr_…); type is then always the kind asked. Everything else answers found false and nothing more, whatever the reason: missing, deleted, private, shared with specific people, hidden by a review, in a developer sandbox, a photo ref that is not a picture, or an owner Media cannot name. That is Media's private-equals-missing rule, so the lookup never says that a closed item exists or who owns it. A caller treats found false as Media's no and takes the item off; it must not guess from a public URL instead.
+ */
+export interface MediaObjectLookupResult {
+  /**
+   * @maxItems 100
+   */
+  items: (
+    | {
+        kind: "photo" | "clip";
+        id: string;
+        found: false;
+      }
+    | {
+        [k: string]: unknown | undefined;
+      }
+  )[];
 }
 
 /** media.frames-strip-query@1.0.0 (owner: media) */
