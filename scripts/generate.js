@@ -96,10 +96,36 @@ function conditionalTypeShape(node) {
 // and validate() keeps the pairing. agents.step.appended is that step whole (a bare $ref), so it follows it.
 const WIRE_TYPES = new Set(['agents.step', 'agents.step.appended']);
 function wholeRef(shape, file) {
-    if (typeof shape.$ref !== 'string' || shape.$ref.includes('#')) return shape;
-    const { $ref, ...own } = shape;
-    const { $id, $schema, title, description, ...target } = JSON.parse(fs.readFileSync(path.resolve(path.dirname(file), $ref), 'utf8'));
-    return { ...target, ...own };
+    // A file ref (agents.step.appended is agents.step; agents.step's CHILD.AGENT is agents.run@1's AGENT) becomes the
+    // schema it points at, read relative to the file that holds it, so the type has the fields and no dangling name.
+    const walk = (node, base, seen) => {
+        if (Array.isArray(node)) return node.map(v => walk(v, base, seen));
+        if (!node || typeof node !== 'object') return node;
+        const { $ref, ...own } = node;
+        if (typeof $ref === 'string' && !$ref.startsWith('#') && !/^[a-z]+:/i.test($ref)) {
+            const [ref, pointer = ''] = $ref.split('#');
+            const target = path.resolve(path.dirname(base), ref);
+            const key = `${target}#${pointer}`;
+            if (seen.has(key)) throw new Error(`${file}: circular $ref ${$ref}`);
+            const whole = JSON.parse(fs.readFileSync(target, 'utf8'));
+            let doc = whole;
+            for (const part of pointer.split('/').slice(1)) doc = doc?.[part.replace(/~1/g, '/').replace(/~0/g, '~')];
+            if (doc === undefined) throw new Error(`${file}: $ref ${$ref} points at nothing`);
+            // A field of another catalog type is that type's field, by name: AgentsRun["agent"], declared once.
+            const field = pointer.match(/^\/properties\/([^/]+)$/);
+            if (field && whole.title && !Object.keys(own).some(k => k !== 'description')) {
+                const type = `${whole.title}[${JSON.stringify(field[1])}]`;
+                return { ...own, tsType: (whole.required || []).includes(field[1]) ? type : `Exclude<${type}, undefined>` };
+            }
+            const { $id, $schema, title, ...rest } = doc;
+            if (!pointer) delete rest.description;
+            return walk({ ...rest, ...own }, target, new Set([...seen, key]));
+        }
+        const out = {};
+        for (const [k, v] of Object.entries(node)) out[k] = walk(v, base, seen);
+        return out;
+    };
+    return walk(shape, file, new Set());
 }
 
 // A schema that is one catalog type plus fields it makes required (network.route-location-record@1: a location

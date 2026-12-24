@@ -32,6 +32,26 @@ assert.deepEqual(child.properties.waiting.properties.for.enum, run.properties.wa
 assert.equal(child.properties.ref.pattern, run.properties.ref.pattern, 'child.ref is an agents.run@1 REF');
 assert.equal(child.properties.role.pattern, run.properties.role.pattern, 'child.role is an agents.run@1 ROLE');
 
+// A child run as agents.run@1 has it fits in CHILD unchanged: its agent's face and harness, its spend by rung and
+// its whole answer. Only the step's own pairing (an ended child says when it ended) is added where a run omits it.
+const RUNS = path.join(ROOT, 'fixtures/agents.run/valid');
+for (const file of fs.readdirSync(RUNS)) {
+    const r = JSON.parse(fs.readFileSync(path.join(RUNS, file), 'utf8'));
+    const copy = { run_id: r.id };
+    for (const k of ['ref', 'title', 'agent', 'role', 'status', 'doing', 'waiting', 'cost', 'result_summary', 'ended_at']) if (r[k] !== undefined) copy[k] = r[k];
+    if (['done', 'failed', 'stopped'].includes(copy.status) && !copy.ended_at) copy.ended_at = '2026-11-12T10:30:00Z';
+    check({ run_id: 'tsk_parent', seq: 3, kind: 'child', started_at: '2026-11-12T10:00:00Z', child_run: r.id, child: copy }, true, `agents.run@1 ${file} as a child`);
+}
+const at = fixture('valid', 'a-child-at-work');
+check({ ...at, child: { ...at.child, agent: { id: 'agt_reviewer' } } }, true, 'an agents.run@1 agent with only its id');
+check({ ...at, child: { ...at.child, result_summary: 'x'.repeat(8000) } }, true, 'an agents.run@1 answer of 8000 characters');
+check({ ...at, child: { ...at.child, result_summary: 'x'.repeat(8001) } }, false, 'an answer longer than agents.run@1 allows', '/child/result_summary');
+
+// CHILD.RUN_ID is CHILD_RUN: a step with CHILD still names its child where a 1.3.0 reader looks.
+check({ ...at, child_run: null }, false, 'a step with CHILD and a null CHILD_RUN', '/child_run');
+const { child_run: _gone, ...withoutRun } = at;
+check(withoutRun, false, 'a step with CHILD and no CHILD_RUN', '/');
+
 // Every run status a child can be in has its own fixture, and each one validates.
 const seen = new Set();
 for (const file of fs.readdirSync(path.join(DIR, 'valid'))) {
@@ -90,5 +110,19 @@ assert.ok(start >= 0, 'generated TypeScript names version 1.4.0');
 const block = dts.slice(start, dts.indexOf('\n}\n', start));
 assert.match(block, /\n {2}child\?: \{/, 'generated TypeScript has child?: { … }');
 assert.match(block, /\n {4}status: "planning" \| "running" \| "waiting" \| "done" \| "failed" \| "stopped";/, 'child.status is required and typed');
+// CHILD.AGENT, CHILD.COST and CHILD.RESULT_SUMMARY are agents.run@1's own field types in both step types, and every
+// type a child field names is declared (no dangling Agent or Cost).
+assert.match(dts, /\nexport interface AgentsRun \{/, 'generated TypeScript declares AgentsRun');
+const appendedAt = dts.indexOf('/** agents.step.appended@');
+assert.ok(appendedAt >= 0, 'generated TypeScript has agents.step.appended');
+for (const [label, typeBlock] of [['AgentsStep', block], ['AgentsStepAppendedPayload', dts.slice(appendedAt, dts.indexOf('\n}\n', appendedAt))]]) {
+    const childBlock = typeBlock.slice(typeBlock.indexOf('\n  child?: {'));
+    for (const [k, type] of [['agent', 'AgentsRun["agent"]'], ['cost', 'Exclude<AgentsRun["cost"], undefined>'], ['result_summary', 'Exclude<AgentsRun["result_summary"], undefined>']]) {
+        assert.ok(childBlock.includes(`\n    ${k}?: ${type};`), `${label}: child.${k} is agents.run@1's ${k.toUpperCase()}`);
+    }
+    for (const name of [...childBlock.matchAll(/\n {4}\w+\?: ([A-Z]\w*)(?: \| null)?;/g)].map(m => m[1])) {
+        assert.match(dts, new RegExp(`\\nexport (?:interface|type) ${name}\\b`), `${label}: child field type ${name} is declared`);
+    }
+}
 
 console.log(`agents.step@1 1.4.0 child: ${n} checks passed`);
