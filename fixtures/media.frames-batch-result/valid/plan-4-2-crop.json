@@ -1,0 +1,31 @@
+{
+  "schema": "media.frames-batch-result@1",
+  "object_id": "med_01JFA6X2Q8M4T7VBN3K9R5WZCD",
+  "frames": [
+    {
+      "at_ms": 812300,
+      "actual_ms": 812333,
+      "width": 640,
+      "height": 300,
+      "cached": false,
+      "url": "/v1/frames/med_01JFA6X2Q8M4T7VBN3K9R5WZCD/assets/f3a9c0d4e5b6a7c8-8e10f0a2b3c4.webp"
+    },
+    {
+      "at_ms": 815000,
+      "actual_ms": 815015,
+      "width": 640,
+      "height": 300,
+      "cached": false,
+      "url": "/v1/frames/med_01JFA6X2Q8M4T7VBN3K9R5WZCD/assets/f3a9c1d4e5b6a7c8-8e11f0a2b3c4.webp"
+    },
+    {
+      "at_ms": 819900,
+      "actual_ms": 819900,
+      "width": 640,
+      "height": 300,
+      "cached": true,
+      "url": "/v1/frames/med_01JFA6X2Q8M4T7VBN3K9R5WZCD/assets/f3a9c2d4e5b6a7c8-8e12f0a2b3c4.webp"
+    }
+  ],
+  "budget_ms_used": 2140
+}

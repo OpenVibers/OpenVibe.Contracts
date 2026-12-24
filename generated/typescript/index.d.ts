@@ -179983,6 +179983,358 @@ export interface MediaJobCancelledPayload {
   finished_at: string;
 }
 
+/** network.analytics-query-result@1.0.0 (owner: network) */
+/**
+ * network.analytics-query-result@1 (plan-analytics-1219.md, module 7): the answer POST /v1/analytics/query gives. Aggregates only: counts and rates, never a person - no visitor id, no session id, no account, no address - and a count under five is hidden by the answer service, which answers null instead of the number. The buckets are the rows of the answer, one per group of the query's dimensions, and the totals are the same numbers over the whole range. The period that is still running is not in the answer: in_progress names it.
+ */
+export interface NetworkAnalyticsQueryResult {
+  /**
+   * The rows, one per group of the query's dimensions. As many rows as the query's limit asks for, a thousand at most.
+   *
+   * @maxItems 1000
+   */
+  buckets: {
+    /**
+     * What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person.
+     */
+    key: {
+      /**
+       * The UTC day the bucket covers: a day that exists on the calendar (no 13th month, no 30 February, a 29 February only in a leap year).
+       */
+      day?: string;
+      /**
+       * The UTC hour the bucket covers, as its first moment: a real day, an hour of 00 to 23, and on the hour (minutes and seconds 00).
+       */
+      hour?: string;
+      /**
+       * The site the counts are from, by its own id (live, chat, media-hub).
+       */
+      site?: string;
+      /**
+       * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template. Never an email address and never an account id - a template names its own placeholders.
+       */
+      route?: string | null;
+      /**
+       * The method, as the store keeps it: the name of an HTTP method Node knows, in capitals, and OTHER for the one the collector does not know.
+       */
+      method?:
+        | "ACL"
+        | "BIND"
+        | "CHECKOUT"
+        | "CONNECT"
+        | "COPY"
+        | "DELETE"
+        | "GET"
+        | "HEAD"
+        | "LINK"
+        | "LOCK"
+        | "M-SEARCH"
+        | "MERGE"
+        | "MKACTIVITY"
+        | "MKCALENDAR"
+        | "MKCOL"
+        | "MOVE"
+        | "NOTIFY"
+        | "OPTIONS"
+        | "PATCH"
+        | "POST"
+        | "PROPFIND"
+        | "PROPPATCH"
+        | "PURGE"
+        | "PUT"
+        | "QUERY"
+        | "REBIND"
+        | "REPORT"
+        | "SEARCH"
+        | "SOURCE"
+        | "SUBSCRIBE"
+        | "TRACE"
+        | "UNBIND"
+        | "UNLINK"
+        | "UNLOCK"
+        | "UNSUBSCRIBE"
+        | "OTHER";
+      /**
+       * The status code.
+       */
+      status?: number;
+      /**
+       * What the request was.
+       */
+      kind?: "page" | "api" | "asset" | "websocket" | "feed" | "beacon";
+      /**
+       * The class of the caller.
+       */
+      client?: "browser" | "link" | "android" | "cli" | "api_key" | "agent" | "bot" | "unknown";
+      /**
+       * The class of the device.
+       */
+      device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
+      /**
+       * The host the visit came from, as the store keeps it, and nothing when the visit came from nowhere.
+       */
+      referrer?: string | null;
+      /**
+       * The campaign the visit came with, as the collector writes it: one allowlisted word, never an account id. Nothing when the visit came with none.
+       */
+      utm?: string | null;
+      /**
+       * The country the edge saw, by its two-letter code, and nothing when the edge did not say: XX, the edge's own unknown, is not a country the store keeps.
+       */
+      country?: string | null;
+    };
+    /**
+     * The counted measures in this row. A count under five is null: the number is not published.
+     */
+    values: {
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      events?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      views?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      visitors?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      sessions?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      errors?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      bytes?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      duration_ms?: null | number;
+    };
+  }[];
+  /**
+   * The counted measures over the whole range. A measure the answer does not carry is left out; a count the answer hides is null.
+   */
+  totals: {
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    events?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    views?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    visitors?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    sessions?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    errors?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    bytes?: null | number;
+    /**
+     * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+     */
+    duration_ms?: null | number;
+  };
+  /**
+   * The period the answer was compared with, when the query asked for a comparison.
+   */
+  compare?: {
+    /**
+     * The counted measures over the whole range. A measure the answer does not carry is left out; a count the answer hides is null.
+     */
+    totals?: {
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      events?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      views?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      visitors?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      sessions?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      errors?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      bytes?: null | number;
+      /**
+       * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+       */
+      duration_ms?: null | number;
+    };
+    /**
+     * The same rows over the compared period, at the answer's own granularity: a day answer compares days, an hour answer hours.
+     *
+     * @maxItems 1000
+     */
+    buckets?: {
+      /**
+       * What the row is grouped by: the query's dimensions, and the period the bucket covers. Never a person.
+       */
+      key: {
+        /**
+         * The UTC day the bucket covers: a day that exists on the calendar (no 13th month, no 30 February, a 29 February only in a leap year).
+         */
+        day?: string;
+        /**
+         * The UTC hour the bucket covers, as its first moment: a real day, an hour of 00 to 23, and on the hour (minutes and seconds 00).
+         */
+        hour?: string;
+        /**
+         * The site the counts are from, by its own id (live, chat, media-hub).
+         */
+        site?: string;
+        /**
+         * The route template, as the store keeps it: the path the request was made on, and nothing when the request had no template. Never an email address and never an account id - a template names its own placeholders.
+         */
+        route?: string | null;
+        /**
+         * The method, as the store keeps it: the name of an HTTP method Node knows, in capitals, and OTHER for the one the collector does not know.
+         */
+        method?:
+          | "ACL"
+          | "BIND"
+          | "CHECKOUT"
+          | "CONNECT"
+          | "COPY"
+          | "DELETE"
+          | "GET"
+          | "HEAD"
+          | "LINK"
+          | "LOCK"
+          | "M-SEARCH"
+          | "MERGE"
+          | "MKACTIVITY"
+          | "MKCALENDAR"
+          | "MKCOL"
+          | "MOVE"
+          | "NOTIFY"
+          | "OPTIONS"
+          | "PATCH"
+          | "POST"
+          | "PROPFIND"
+          | "PROPPATCH"
+          | "PURGE"
+          | "PUT"
+          | "QUERY"
+          | "REBIND"
+          | "REPORT"
+          | "SEARCH"
+          | "SOURCE"
+          | "SUBSCRIBE"
+          | "TRACE"
+          | "UNBIND"
+          | "UNLINK"
+          | "UNLOCK"
+          | "UNSUBSCRIBE"
+          | "OTHER";
+        /**
+         * The status code.
+         */
+        status?: number;
+        /**
+         * What the request was.
+         */
+        kind?: "page" | "api" | "asset" | "websocket" | "feed" | "beacon";
+        /**
+         * The class of the caller.
+         */
+        client?: "browser" | "link" | "android" | "cli" | "api_key" | "agent" | "bot" | "unknown";
+        /**
+         * The class of the device.
+         */
+        device?: "desktop" | "mobile" | "tablet" | "other" | "unknown";
+        /**
+         * The host the visit came from, as the store keeps it, and nothing when the visit came from nowhere.
+         */
+        referrer?: string | null;
+        /**
+         * The campaign the visit came with, as the collector writes it: one allowlisted word, never an account id. Nothing when the visit came with none.
+         */
+        utm?: string | null;
+        /**
+         * The country the edge saw, by its two-letter code, and nothing when the edge did not say: XX, the edge's own unknown, is not a country the store keeps.
+         */
+        country?: string | null;
+      };
+      /**
+       * The counted measures in this row. A count under five is null: the number is not published.
+       */
+      values: {
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        events?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        views?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        visitors?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        sessions?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        errors?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        bytes?: null | number;
+        /**
+         * A counted measure: a whole number, never negative, and null when the answer hides it - a count under five is hidden, and a zero with it - or the measure does not apply to the row. A measure the answer does not carry is left out; a count it hides is null.
+         */
+        duration_ms?: null | number;
+      };
+    }[];
+  };
+  /**
+   * The period of this answer that is still running: the answer carries the periods that are over, so the running one is not in it and is named here - a reader that draws the answer knows what is missing and draws it on pace, never as finished. A period that is not named here is over. It is the answer's own granularity: a day answer names the day, an hour answer the hour, and its rows are then all of that period. The week and the month are not periods this answer carries.
+   */
+  in_progress?: "day" | "hour";
+  /**
+   * The next page, as the cursor the next request carries.
+   */
+  next_cursor?: string;
+  /**
+   * The answer carries the first rows only; more rows are behind the cursor.
+   */
+  truncated?: boolean;
+  /**
+   * When the answer was drawn: a UTC moment that exists - a real day, an hour of 00 to 23, a minute and a second of 00 to 59.
+   */
+  generated_at?: string;
+}
+
 /** network.module.updated@1.0.0 (owner: network) */
 /**
  * network.module.updated v1 (OpenVibe.Network server/identity/module-events.js buildEnvelope, called from server/identity/modules.js). One event per change to one person's user-module record (modules.module-record@1): a write (created or updated), a delete by the person (delete) or by the owning service (owner_delete, also the retention sweep of a retired owner's delete-after-retention namespace), account removal (subject_removed: every record of the account is deleted) and account merge (subject_merged: the absorbed account's records are deleted, merged_into; a record moved to the surviving account is created there, merged_from; where the survivor already has one, the survivor's is kept and unchanged). Written into Network's event outbox in the transaction that makes the change. revision grows by one on every change to (owner, namespace), deletes included, and never restarts: a consumer keeps the highest revision it applied and ignores anything lower. Values of private fields never leave Network: keys names the changed fields, public carries only the new values of changed public fields. Envelope: subject { type: user_module, id: <owner id>:<namespace>, revision }, visibility internal, actor the person, the owning service or system:network.
@@ -211422,6 +211774,30 @@ export interface MediaObjectVisibilityChangedPayload {
   changed_at: string;
 }
 
+/** media.object.withdrawn@1.0.0 (owner: media) */
+/**
+ * media.object.withdrawn v1: a photo or clip that was open to anyone with its link (audience public or link) stopped being, so media.object.lookup now answers found false for its ref. A service that shows the item elsewhere (OpenVibe.Tours' trip diary, plan 227) takes it off when this arrives, without waiting for its next lookup. reason says why: deleted (the item or its object was deleted), narrowed (made private or shared with specific people only) or hidden (a review or moderation decision took it off public view). Written in the transaction of the change, at most once per change. Identity and state only, like media.object.deleted@1: never the owner, the title, the people it is shared with, storage keys or sizes. Developer-project sandbox tenants produce none. Envelope: subject { type: object, id: <object_id> }, visibility internal, priority important, actor service:media.
+ */
+export interface MediaObjectWithdrawnPayload {
+  object_id: string;
+  /**
+   * The tenant that holds the object.
+   */
+  app_id: string;
+  /**
+   * The item as a lookup names it (media.object-lookup-request@1): the photo's object id or the clip's id.
+   */
+  ref: {
+    kind: "photo" | "clip";
+    id: string;
+  };
+  reason: "deleted" | "narrowed" | "hidden";
+  /**
+   * When the change committed, ISO 8601 UTC.
+   */
+  withdrawn_at: string;
+}
+
 /** media.replica.requested@1.0.0 (owner: media) */
 /**
  * media.replica.requested v1 (OpenVibe.Media server/objects/tiering.js promote(), the recordPlacement inside the transaction that starts the copy; PR #18). Media decided to place a replica of a ready object: the canonical copy stays where it is and the bytes are copied to the target provider (R2, the popularity cache). Recorded before the copy, so a request with no following media.replica.ready means the copy never verified and no replica exists. The payload is deliberately narrow: the object id and its tenant, the placement class, the decision and the two providers. Envelope: subject { type: object, id: <object_id> }, visibility internal, priority low, actor service:media, source media. Sandbox tenants produce none. The event type is inside media.* because OpenVibe.Events gates a service's event_type to a prefix that starts with its source name.
@@ -218998,6 +219374,424 @@ export interface NetworkMachineRolesPut {
     | [string, string, string, string, string, string, string, string];
 }
 
+/** network.route@1.0.0 (owner: network) */
+/**
+ * network.route@1 (plan routes 12-22, R1; planned, nothing serves it yet): what one kind of outgoing connection is for (relay.robotstreamer, chat.twitch), the hosts and ports it may reach, and an ordered list of locations it may leave from. A route belongs to a developer project (prj_…) or, when project is null, to OpenVibe's own services. A refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route: paused is set, says why, and no location is tried to get around it until an admin resumes it. Failover is only for locations that broke. Each change raises revision and sends network.route.changed.
+ */
+export interface NetworkRoute {
+  /**
+   * The route's name, for example relay.robotstreamer.
+   */
+  name: string;
+  /**
+   * Plain words for the admin panel.
+   */
+  title: string;
+  /**
+   * The developer project whose apps may use the route; null for OpenVibe's own services.
+   */
+  project: string | null;
+  /**
+   * Only these hosts and ports. Public addresses only, resolved and checked at the location.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  allow: [
+    {
+      /**
+       * A host, or *. and a domain for every host below it. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    },
+    ...{
+      /**
+       * A host, or *. and a domain for every host below it. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    }[]
+  ];
+  /**
+   * tunnel: the site keeps the connection and the location only carries it (TCP, TLS end to end). connector: a worker at the location holds it and hands events and media to OpenVibe.
+   */
+  kind: "tunnel" | "connector";
+  /**
+   * failover: in order. rolling: move on a schedule, the new connection up before the old one closes. nearest: lowest connect time. sticky: the same location for one key. spread: by weight.
+   */
+  strategy: "failover" | "rolling" | "nearest" | "sticky" | "spread";
+  /**
+   * How often a rolling route moves on (the SDK uses 30 when absent). Only with strategy rolling.
+   */
+  roll_minutes?: number;
+  /**
+   * What happens when no location is healthy: connect from the site's own server, or wait.
+   */
+  when_none: "direct" | "wait";
+  /**
+   * The route carries signed-in traffic (tokens, stream keys), so only official locations and direct are used.
+   */
+  official_only?: boolean;
+  caps?: NetworkRouteCaps;
+  /**
+   * Off: open answers 403 route.disabled. A new route starts off.
+   */
+  enabled: boolean;
+  /**
+   * Set when the other side refused or an admin paused the route. Null or absent while the route runs.
+   */
+  paused?: {
+    code: "refused" | "banned" | "stopped" | "admin";
+    /**
+     * Why, in plain words: what the other side said or what the admin wrote, never a token or a key.
+     */
+    reason: string;
+    /**
+     * The HTTP status the other side answered, when there was one.
+     */
+    status?: number | null;
+    /**
+     * Where the refusal was seen.
+     */
+    location?: string;
+    at: string;
+  } | null;
+  /**
+   * The locations in order, each with its state on this route. A caller sees a location only as these fields: never its node, its address or the person behind it. direct is one location: its id and its kind are both direct or neither is (openvibe-sdk/routes knows it by id, Network by kind), and it is official.
+   *
+   * @maxItems 32
+   */
+  locations: {
+    id: string;
+    kind: "node" | "hosted" | "direct";
+    label: "official" | "community" | "yours";
+    region: string;
+    /**
+     * For spread.
+     */
+    weight?: number;
+    /**
+     * Finish what is open and take nothing new.
+     */
+    drain?: boolean;
+    /**
+     * From health reports: three failures in 10 minutes open the breaker for 1 minute, then 2, 4, up to 30.
+     */
+    state: "ok" | "slow" | "down" | "refused";
+    breaker_until?: string | null;
+    connect_ms?: number | null;
+  }[];
+  /**
+   * Raised on every change; network.route.changed carries it, so a cache knows it is behind.
+   */
+  revision: number;
+  updated_at?: string;
+}
+
+/** network.route-caps@1.0.0 (owner: network) */
+/**
+ * network.route-caps@1 (plan routes 12-22, R1; planned, nothing serves it yet): the limits of a route or of a location. A field that is absent has no limit. A connection over a cap is refused with 429 route.cap_reached; nothing moves to another location to get around a cap.
+ */
+export interface NetworkRouteCaps {
+  /**
+   * How many credentials may be open at once.
+   */
+  connections?: number;
+  /**
+   * Bytes carried in one calendar month (UTC).
+   */
+  bytes_per_month?: number;
+}
+
+/** network.route-location@1.0.0 (owner: network) */
+/**
+ * network.route-location@1 (plan routes 12-22, R1; planned, nothing serves it yet): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on: its id and its kind are both direct or neither is, it is official and no node carries it). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.
+ */
+export interface NetworkRouteLocation {
+  /**
+   * The location's own short name, for example ov-node-01 or direct.
+   */
+  id: string;
+  /**
+   * node: a paired machine carries the connection. hosted: a location OpenVibe rents. direct: the site's own server, no other address.
+   */
+  kind: "node" | "hosted" | "direct";
+  /**
+   * The node principal that carries a node location (admin view only). A revoked node carries nothing.
+   */
+  node_id?: string;
+  /**
+   * official: run by OpenVibe; only these carry signed-in traffic (tokens, stream keys). community: someone else's machine that its owner opened. yours: the caller's own.
+   */
+  label: "official" | "community" | "yours";
+  /**
+   * Where it is, roughly, for example eu-central.
+   */
+  region: string;
+  /**
+   * The ports this location permits (admin view). Absent: the ports of each route that uses it.
+   *
+   * @maxItems 32
+   */
+  ports?: number[];
+  caps?: NetworkRouteCaps;
+  /**
+   * Finish what is open and take nothing new.
+   */
+  drain?: boolean;
+  /**
+   * Off: the location takes nothing and every route skips it. A new location starts off; a community location stays off until its owner switches it on.
+   */
+  enabled?: boolean;
+  /**
+   * Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location. Every answer carries it (network.route-location-record@1).
+   */
+  revision?: number;
+}
+
+/** network.route-location-record@1.0.0 (owner: network) */
+/**
+ * network.route-location-record@1 (plan routes 12-22, R1; planned, nothing serves it yet): a location as Network answers it to an admin (GET /api/v1/admin/route-locations, and the answer to PUT and DELETE /api/v1/admin/route-locations/:id, capability network.routes.manage). It is network.route-location@1 with its revision always present, so the admin who reads it can send that revision back in the next PUT (a stale one is 412 revision.conflict); only a create leaves the revision out.
+ */
+export type NetworkRouteLocationRecord = NetworkRouteLocation & {revision: number};
+
+/** network.route-location-list-result@1.0.0 (owner: network) */
+/**
+ * network.route-location-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/admin/route-locations (capability network.routes.manage). Every location in the admin view (network.route-location-record@1, node included), each with the revision a PUT must name. Never answered to a caller of network.routes.read or network.routes.use.
+ */
+export interface NetworkRouteLocationListResult {
+  locations: NetworkRouteLocationRecord[];
+}
+
+/** network.route-list-result@1.0.0 (owner: network) */
+/**
+ * network.route-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/routes and GET /api/v1/routes/:name (capability network.routes.read). The routes the caller may use: its own project's, or OpenVibe's own for a first-party service. Locations appear as id, kind, label, region and state only.
+ */
+export interface NetworkRouteListResult {
+  routes: NetworkRoute[];
+}
+
+/** network.route-result@1.0.0 (owner: network) */
+/**
+ * network.route-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/routes/:name (capability network.routes.read), the one route openvibe-sdk/routes reads before it connects. 404 when the caller's project has no route by that name.
+ */
+export interface NetworkRouteResult {
+  route: NetworkRoute;
+}
+
+/** network.route-open-request@1.0.0 (owner: network) */
+/**
+ * network.route-open-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/open (capability network.routes.use). Ask for a short credential for one connection on a route. With location, the caller (openvibe-sdk/routes) has ordered the route's locations itself: Network answers for that location only, or a problem answer, and never picks another. Without it, Network picks a healthy location by the route's strategy (network.route-open-result@1).
+ */
+export interface NetworkRouteOpenRequest {
+  /**
+   * The location the caller chose. Not direct: direct needs no credential.
+   */
+  location?: string;
+  /**
+   * Where the connection goes. Refused with 403 route.host_not_allowed unless the route lists it.
+   */
+  host: string;
+  port: number;
+  /**
+   * For sticky: the same key gets the same location while it is healthy.
+   */
+  key?: string;
+  /**
+   * Locations the caller just saw break (a roll or a failover). Never used to get around a refusal: a refusal pauses the route.
+   *
+   * @maxItems 16
+   */
+  avoid?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+}
+
+/** network.route-open-result@1.0.0 (owner: network) */
+/**
+ * network.route-open-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to POST /api/v1/routes/:name/open. mode location: connect through the location at relay_url with session_id and credential; the location is never direct; the credential is random, shown once, stored only as a hash, valid until expires_at and rechecked each time the location opens a connection. mode direct: no location is healthy and the route says direct, so connect from the site's own server; a direct answer names only the direct location, a wait answer none, and neither a relay, session, credential or expiry. mode wait: no location is healthy and the route says wait; ask again after retry_after seconds. A paused or disabled route, a reached cap or a host the route does not list is a problem answer (403 or 429), never one of these.
+ */
+export interface NetworkRouteOpenResult {
+  route: string;
+  mode: "location" | "direct" | "wait";
+  location?: {
+    id: string;
+    kind: "node" | "hosted" | "direct";
+    label: "official" | "community" | "yours";
+    region: string;
+  };
+  session_id?: string;
+  /**
+   * 256 random bits, base64url. Shown once; Network keeps only its SHA-256.
+   */
+  credential?: string;
+  relay_url?: string;
+  expires_at?: string;
+  retry_after?: number;
+}
+
+/** network.route-health-request@1.0.0 (owner: network) */
+/**
+ * network.route-health-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/health (capability network.routes.use), what openvibe-sdk/routes sends when a location's state on the route changes. state refused (the other side answered 401, 403 or 429, banned or said stop) pauses the whole route at once and must say why in detail; a report whose status is 401, 403 or 429 is always refused, never down or slow, so no location is tried to get around it; down counts toward the location's breaker (three in 10 minutes open it for 1 minute, then 2, 4, up to 30).
+ */
+export interface NetworkRouteHealthRequest {
+  location: string;
+  state: "ok" | "slow" | "down" | "refused";
+  /**
+   * The last connect time; null before any connection got through.
+   */
+  connect_ms?: number | null;
+  /**
+   * What went wrong, in the other side's words where it said any; never a token or a key.
+   */
+  detail?: string | null;
+  /**
+   * The HTTP status the other side answered, when there was one.
+   */
+  status?: number;
+  /**
+   * Only with state refused: a plain refusal, a ban, or a stop from the other side.
+   */
+  code?: "refused" | "banned" | "stopped";
+}
+
+/** network.route-health-result@1.0.0 (owner: network) */
+/**
+ * network.route-health-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to a health report. The location's state on the route after it, and whether the route is paused. A refused state always comes with paused true: a refusal pauses the whole route, it is never a failed location to go around.
+ */
+export interface NetworkRouteHealthResult {
+  route: string;
+  location: string;
+  state: "ok" | "slow" | "down" | "refused";
+  paused: boolean;
+  breaker_until?: string | null;
+}
+
+/** network.route-manage-request@1.0.0 (owner: network) */
+/**
+ * network.route-manage-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. locations names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. pause sets paused { code: admin, reason } in the admin's words and sends network.route.changed (change paused). resume: true clears a pause after the admin has looked at the refusal: it names expected_revision, the revision the admin read, so a refusal that came after it is never cleared unseen. expected_revision: a stale one is 412 revision.conflict and nothing changes; an existing route changed without it is 428 revision.expected_required; absent only to create a route.
+ */
+export interface NetworkRouteManageRequest {
+  title: string;
+  project?: string | null;
+  /**
+   * Only these hosts and ports. Public addresses only, resolved and checked at the location.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  allow: [
+    {
+      /**
+       * A host, or *. and a domain for every host below it. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    },
+    ...{
+      /**
+       * A host, or *. and a domain for every host below it. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    }[]
+  ];
+  kind: "tunnel" | "connector";
+  strategy?: "failover" | "rolling" | "nearest" | "sticky" | "spread";
+  /**
+   * How often a rolling route moves on (the SDK uses 30 when absent). Only with strategy rolling.
+   */
+  roll_minutes?: number;
+  when_none?: "direct" | "wait";
+  /**
+   * Only official locations and direct carry it (signed-in traffic).
+   */
+  official_only?: boolean;
+  caps?: NetworkRouteCaps;
+  /**
+   * A new route starts off.
+   */
+  enabled?: boolean;
+  resume?: boolean;
+  /**
+   * Why, in plain words: what the other side said or what the admin wrote, never a token or a key.
+   */
+  pause?: string;
+  expected_revision?: number;
+  /**
+   * @maxItems 32
+   */
+  locations: {
+    id: string;
+    weight?: number;
+  }[];
+}
+
 /** network.machine-pairing@1.0.0 (owner: network) */
 /**
  * network.machine-pairing@1: a one-time code that pairs a machine with the person's account (POST /api/v1/machines/pairings, capability machines.manage). The code is shown once, expires, and works once: the machine redeems it and becomes the person's. The command is what the owner runs on the machine (openvibe.link/install). The code is never stored in the clear and never returned again.
@@ -219076,6 +219870,36 @@ export interface NetworkMachinePairedPayload {
    * The person the machine belongs to.
    */
   owner: string;
+  at: string;
+}
+
+/** network.route.changed@1.0.0 (owner: network) */
+/**
+ * network.route.changed v1 (plan routes 12-22, R1; planned, nothing sends it yet): a route or its locations changed, so every site reads it again within seconds, with no deploy. Carries the name and the new revision only: readers fetch GET /api/v1/routes/:name. Envelope: subject { type: route, id: <name> }, visibility internal, actor service:network.
+ */
+export interface NetworkRouteChangedPayload {
+  name: string;
+  change: "created" | "updated" | "deleted" | "paused" | "resumed" | "location";
+  /**
+   * The route's revision after the change; a cache at this revision or above is current.
+   */
+  revision: number;
+  at: string;
+}
+
+/** network.route.refused@1.0.0 (owner: network) */
+/**
+ * network.route.refused v1 (plan routes 12-22, R1; planned, nothing sends it yet): the other side refused a connection (401, 403, 429, a ban or a stop), so the whole route is paused, and reason says why, until an admin resumes it. No location is tried to get around it. Envelope: subject { type: route, id: <name> }, visibility internal, actor service:network.
+ */
+export interface NetworkRouteRefusedPayload {
+  name: string;
+  location: string;
+  code: "refused" | "banned" | "stopped";
+  /**
+   * Why, in plain words: what the other side said, never a token or a key.
+   */
+  reason: string;
+  status?: number | null;
   at: string;
 }
 
@@ -343030,7 +343854,7 @@ export interface DeskTarget {
   terminal?: string;
 }
 
-/** link.desk-state@1.0.0 (owner: link) */
+/** link.desk-state@1.1.0 (owner: link) */
 /**
  * link.desk-state@1 (desk.v1, plan 5.2 Observe): one immutable observation of a root (a window, sheet, menu, browser page or terminal from roots()). Elements carry tokens that later actions target; changes(since) returns a state of kind diff holding only changed, added and removed elements. Reads (search, expand, inspect) are cached and never mutate.
  */
@@ -343084,9 +343908,13 @@ export type DeskState = {
     role: string;
     name?: string;
     /**
-     * Current value; a secret field (password) reports its length only, never the text.
+     * Current value; a secret field (password, PIN, one-time code) has no value, only secret_length.
      */
     value?: string;
+    /**
+     * A secret field's length in characters, the only thing it reports about its text.
+     */
+    secret_length?: number;
     /**
      * @maxItems 20
      */
@@ -348310,7 +349138,7 @@ export type DeskAction =
       session?: string;
     };
 
-/** link.desk-receipt@1.0.0 (owner: link) */
+/** link.desk-receipt@1.0.1 (owner: link) */
 /**
  * link.desk-receipt@1 (desk.v1, plan 5.2 Receipt): what one mutation did, for every action and every batch step. outcome says how sure the desk is; a refusal carries its code and a recovery hint, and nothing happened; escalation recommends the least intrusive way that would work; the side-effect flags say whether the person's cursor, foreground or clipboard were touched. A Link dispatch-only input ACK maps to unverifiable until verified. Confirmed requires an expect postcondition or the desk's own observation to prove the requested change.
  */
@@ -348318,11 +349146,11 @@ export type DeskReceipt = {
   [k: string]: unknown | undefined;
 } & {
   /**
-   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal).
+   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal). A batch is confirmed only when every step receipt is confirmed. A receipt that carries a refusal is never confirmed, and a batch with a refused step is partial or refused.
    */
   outcome: "confirmed" | "unverifiable" | "suspected_noop" | "partial" | "refused";
   /**
-   * Whether the expect postconditions (or the desk's own check) held.
+   * Whether the expect postconditions (or the desk's own check) held. true only with outcome confirmed: a refused, partial, unverifiable or suspected_noop receipt never reads as verified.
    */
   verified?: boolean;
   /**
@@ -412549,6 +413377,53 @@ export interface MediaFramesAtResult {
   frame: MediaFrame;
 }
 
+/** media.object-lookup-request@1.0.0 (owner: media) */
+/**
+ * POST /internal/objects/lookup (capability media.object.lookup): a first-party service names up to 100 Media items by the link a person gave it, a photo (/o/<id>) or a clip (/c/<id>), and asks Media who owns each and whether it is open to anyone with its link. The first caller is OpenVibe.Tours' trip diary (plan 227), which keeps only the items a traveler owns. An id that is not a real id of that kind is not refused: it is answered found false, like a missing item.
+ */
+export interface MediaObjectLookupRequest {
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  refs: [
+    {
+      /**
+       * photo: the id in a /o/<id> link (a med_… object). clip: the id in a /c/<id> link.
+       */
+      kind: "photo" | "clip";
+      id: string;
+    },
+    ...{
+      /**
+       * photo: the id in a /o/<id> link (a med_… object). clip: the id in a /c/<id> link.
+       */
+      kind: "photo" | "clip";
+      id: string;
+    }[]
+  ];
+}
+
+/** media.object-lookup-result@1.0.0 (owner: media) */
+/**
+ * The answer to POST /internal/objects/lookup (media.object-lookup-request@1): one item for every ref asked, in the same order. found is true only for a ready item Media shows to anyone with its link (audience public or link) whose owner is a Network person (owner_subject usr_…); type is then always the kind asked. Everything else answers found false and nothing more, whatever the reason: missing, deleted, private, shared with specific people, hidden by a review, in a developer sandbox, a photo ref that is not a picture, or an owner Media cannot name. That is Media's private-equals-missing rule, so the lookup never says that a closed item exists or who owns it. A caller treats found false as Media's no and takes the item off; it must not guess from a public URL instead.
+ */
+export interface MediaObjectLookupResult {
+  /**
+   * @maxItems 100
+   */
+  items: (
+    | {
+        kind: "photo" | "clip";
+        id: string;
+        found: false;
+      }
+    | {
+        [k: string]: unknown | undefined;
+      }
+  )[];
+}
+
 /** media.frames-strip-query@1.0.0 (owner: media) */
 /**
  * A bounded window of actual frames in the half-open elapsed interval [from_ms,to_ms).
@@ -413859,4 +414734,476 @@ export interface MediaMomentCreatedPayload {
   to_ms: number;
   score: number;
   at?: string;
+}
+
+/** media.sound-recipe@1.0.0 (owner: media) */
+/**
+ * media.sound-recipe@1 (plan audio 1222 §3.1): a small, re-renderable edit over moments of Media sources. Times are always the source's own milliseconds, half-open [from_ms, to_ms); a part's mute ranges are in the part's own time (0 = the part's from_ms), so moving a part moves its bleep with it. The output format is chosen at render time, never here. Refused with no override, so no field exists for them: pitch or formant shifting, voice conversion, text-to-speech, reversing a part. contracts.validate also holds what JSON Schema cannot: every part and mute range has from_ms < to_ms, a part lasts 250 ms to 30 min (very short parts are how words get spliced), a mute range lies inside its part, the first part has no join, a crossfade is shorter than both parts it joins, at most 16 distinct sources (the bed included) and a body of at most 32 KB. Output length (≤ 60 min, ≤ 4 h when one person owns every source) depends on who asks and is checked by Media.
+ */
+export interface MediaSoundRecipe {
+  v: 1;
+  /**
+   * @minItems 1
+   * @maxItems 64
+   */
+  parts: [
+    {
+      src: string;
+      from_ms: number;
+      to_ms: number;
+      fade_in_ms?: number;
+      fade_out_ms?: number;
+      /**
+       * How this part meets the one before it: a crossfade (shortens the total) or a gap of silence (lengthens it). Absent: a hard join.
+       */
+      join?:
+        | {
+            crossfade_ms: number;
+          }
+        | {
+            gap_ms: number;
+          };
+      /**
+       * @maxItems 64
+       */
+      mute?: {
+        from_ms: number;
+        to_ms: number;
+        /**
+         * bleep: a 1 kHz tone; silence: volume 0.
+         */
+        with: "bleep" | "silence";
+      }[];
+      /**
+       * Read the source's separated stems instead of its mix.
+       */
+      take?: "voice" | "rest";
+      /**
+       * atempo; the pitch is kept.
+       */
+      speed?: number;
+    },
+    ...{
+      src: string;
+      from_ms: number;
+      to_ms: number;
+      fade_in_ms?: number;
+      fade_out_ms?: number;
+      /**
+       * How this part meets the one before it: a crossfade (shortens the total) or a gap of silence (lengthens it). Absent: a hard join.
+       */
+      join?:
+        | {
+            crossfade_ms: number;
+          }
+        | {
+            gap_ms: number;
+          };
+      /**
+       * @maxItems 64
+       */
+      mute?: {
+        from_ms: number;
+        to_ms: number;
+        /**
+         * bleep: a 1 kHz tone; silence: volume 0.
+         */
+        with: "bleep" | "silence";
+      }[];
+      /**
+       * Read the source's separated stems instead of its mix.
+       */
+      take?: "voice" | "rest";
+      /**
+       * atempo; the pitch is kept.
+       */
+      speed?: number;
+    }[]
+  ];
+  /**
+   * Music or room tone under the parts; ducked under them when duck is set.
+   */
+  bed?: {
+    src: string;
+    from_ms?: number;
+    loop?: boolean;
+    gain_db?: number;
+    duck?: {
+      amount_db: number;
+      attack_ms?: number;
+      release_ms?: number;
+    };
+  };
+  clean?: {
+    /**
+     * voice: arnndn with the shipped RNNoise model; light: afftdn.
+     */
+    denoise?: "voice" | "light";
+    /**
+     * silenceremove at -45 dB, at least 300 ms.
+     */
+    trim_silence?: "edges" | "all";
+  };
+  out?: {
+    /**
+     * Two-pass EBU R128 target: -16 podcast (Media's default), -14 music, -23 broadcast.
+     */
+    loudness_lufs?: -23 | -16 | -14;
+    channels?: 1 | 2;
+  };
+}
+
+/** media.sound@1.0.0 (owner: media) */
+/**
+ * media.sound@1 (plan audio 1222 §3, §4.2): a named, versioned edit over moments, as Media answers it (POST/GET /api/v2/:app/sounds, and the sound inside a quote or a live cut, where only id and status may be present). Cuts are always shown: every join, crossfade, gap, bleep or trim is listed with the moment it came from, and nothing hides them; a sound with one part and no edits has none. moments are the recipe's ranges as <med id>:<from>-<to> in the source's own ms. media_id is the playback render (m4a) once status is ready, null before. A withdrawn or deleted sound, or one with a source the reader may not hear, is a 404, never a body. contracts.validate also checks each moment is a non-empty range and cuts are in time order.
+ */
+export interface MediaSound {
+  id: string;
+  /**
+   * The recipe version this answer describes; old versions stay readable.
+   */
+  version?: number;
+  status: "rendering" | "ready" | "failed";
+  title?: string;
+  /**
+   * Never more visible than its least visible source.
+   */
+  visibility?: "public" | "unlisted" | "private";
+  allow_remix?: boolean;
+  /**
+   * The sound this one remixes (the credit chain).
+   */
+  parent_sound_id?: string | null;
+  duration_ms?: number;
+  /**
+   * @maxItems 4096
+   */
+  cuts?: {
+    /**
+     * Where the cut sits in the sound's own time.
+     */
+    at_ms: number;
+    kind: "join" | "crossfade" | "gap" | "bleep" | "trim";
+    /**
+     * The source and its ms where the audio after the cut comes from.
+     */
+    from: string;
+  }[];
+  /**
+   * @maxItems 64
+   */
+  moments?: string[];
+  recipe?: MediaSoundRecipe;
+  /**
+   * The sound.render job while it runs.
+   */
+  job_id?: string | null;
+  url?: string;
+  media_id?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+/** media.sound-peaks@1.0.0 (owner: media) */
+/**
+ * media.sound-peaks@1 (plan audio 1222 §3.4, §4.2): a slice of an object's waveform for drawing, GET /v1/sounds/:objectId/peaks?level=0..3&from_ms&to_ms. The fields from version to data are audiowaveform's v2 JSON, so outside tools read it as is. Media keeps four fixed levels (20, 80, 320 and 1280 ms per point) of 8-bit min/max pairs from an 8 kHz mono decode; data holds length points × channels × [min, max]. cuts_ms marks where a sound was cut, so the player draws them. contracts.validate also checks from_ms < to_ms ≤ duration_ms, that bucket_ms is one of levels_ms and equals samples_per_pixel at sample_rate, and that data has exactly 2 × length × channels values.
+ */
+export interface MediaSoundPeaks {
+  schema: "media.sound-peaks@1";
+  object_id: string;
+  /**
+   * audiowaveform's JSON format version.
+   */
+  version: 2;
+  channels: 1 | 2;
+  bits: 8;
+  sample_rate: number;
+  samples_per_pixel: number;
+  bucket_ms: 20 | 80 | 320 | 1280;
+  levels_ms: [20, 80, 320, 1280];
+  from_ms: number;
+  to_ms: number;
+  length: number;
+  duration_ms: number;
+  /**
+   * @maxItems 800000
+   */
+  data: number[];
+  /**
+   * @maxItems 4096
+   */
+  cuts_ms?: number[];
+}
+
+/** media.sound-analysis@1.0.0 (owner: media) */
+/**
+ * media.sound-analysis@1 (plan audio 1222 §3.4, §4.1): GET /v1/sounds/:objectId/analysis?kinds=…, one entry per kind asked for. Each is either available:true with what was measured, or available:false with a reason; a missing result is never invented. Media measures (measure: EBU R128 loudness, silences, energy spikes ≥ 9 LU above the 60 s median, a tempo only when the beat is steady); AI understands (classes, speakers, chapters). Speakers are anonymous only ("Speaker 1"): no field can carry a name or a voiceprint. algo is <kind>@<algo version> and generation the source's content generation, which together with the variant name are the cache key. All times are the object's own ms.
+ */
+export interface MediaSoundAnalysis {
+  schema: "media.sound-analysis@1";
+  object_id: string;
+  analyses: {
+    measure?:
+      | {
+          available: false;
+          /**
+           * not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream.
+           */
+          reason: "not_deployed" | "not_requested" | "pending" | "failed" | "too_long" | "no_audio";
+          job_id?: string;
+        }
+      | {
+          available: true;
+          algo: string;
+          generation: number;
+          made_at?: string;
+          integrated_lufs: number;
+          max_short_term_lufs?: number;
+          true_peak_dbtp: number;
+          loudness_range_lu: number;
+          /**
+           * @maxItems 20000
+           */
+          silences: {
+            from_ms: number;
+            to_ms: number;
+          }[];
+          /**
+           * @maxItems 20000
+           */
+          spikes: {
+            at_ms: number;
+            lu_above_median: number;
+          }[];
+          tempo?: {
+            bpm: number;
+            /**
+             * @maxItems 100000
+             */
+            beats_ms: number[];
+          } | null;
+        };
+    classes?:
+      | {
+          available: false;
+          /**
+           * not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream.
+           */
+          reason: "not_deployed" | "not_requested" | "pending" | "failed" | "too_long" | "no_audio";
+          job_id?: string;
+        }
+      | {
+          available: true;
+          algo: string;
+          generation: number;
+          made_at?: string;
+          /**
+           * @maxItems 50000
+           */
+          events: {
+            /**
+             * The classifier's class name (Speech, Music, Laughter, Applause, Cheering, Screaming…).
+             */
+            label: string;
+            from_ms: number;
+            to_ms: number;
+            confidence: number;
+          }[];
+        };
+    speakers?:
+      | {
+          available: false;
+          /**
+           * not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream.
+           */
+          reason: "not_deployed" | "not_requested" | "pending" | "failed" | "too_long" | "no_audio";
+          job_id?: string;
+        }
+      | {
+          available: true;
+          algo: string;
+          generation: number;
+          made_at?: string;
+          /**
+           * @maxItems 50000
+           */
+          turns: {
+            speaker: string;
+            from_ms: number;
+            to_ms: number;
+            confidence?: number;
+          }[];
+        };
+    chapters?:
+      | {
+          available: false;
+          /**
+           * not_deployed: the AI kind is not served yet; not_requested: an on-request kind nobody asked for (POST …/analyze); pending: its job runs (job_id); too_long: over the kind's length limit; no_audio: the object has no audio stream.
+           */
+          reason: "not_deployed" | "not_requested" | "pending" | "failed" | "too_long" | "no_audio";
+          job_id?: string;
+        }
+      | {
+          available: true;
+          algo: string;
+          generation: number;
+          made_at?: string;
+          /**
+           * @maxItems 500
+           */
+          chapters: {
+            title: string;
+            from_ms: number;
+          }[];
+        };
+  };
+}
+
+/** media.sound-quote-result@1.0.0 (owner: media) */
+/**
+ * media.sound-quote-result@1 (plan audio 1222 §4.3): POST /v1/sounds/quote turns a sentence or a rough range into one exact moment. Each edge is snapped to the first or last matching word, then outward to the quietest 20 ms within 250 ms when there is one (word+quiet), else it stays on the word (word). The words are one contiguous stretch of the transcript: a quote is never assembled from scattered words, and a text that does not match is 422 sound.quote_not_found instead of this body. speaker is anonymous or null. sound is present only when render:true was asked. contracts.validate also checks from_ms < to_ms and that moment names exactly from_ms-to_ms.
+ */
+export interface MediaSoundQuoteResult {
+  moment: string;
+  from_ms: number;
+  to_ms: number;
+  text: string;
+  speaker?: string | null;
+  snapped: {
+    start: "word" | "word+quiet";
+    end: "word" | "word+quiet";
+  };
+  /**
+   * @minItems 1
+   * @maxItems 1000
+   */
+  words: [
+    {
+      text: string;
+      from_ms: number;
+      to_ms: number;
+    },
+    ...{
+      text: string;
+      from_ms: number;
+      to_ms: number;
+    }[]
+  ];
+  /**
+   * The moment page with a few seconds around the quote, so anyone can hear what was said before and after.
+   */
+  context_url: string;
+  sound?: MediaSound;
+}
+
+/** media.frames-batch-result@1.0.0 (owner: media) */
+/**
+ * media.frames-batch-result@1 (plan audio 1222 §4.2): POST /v1/frames/:objectId/batch, up to 60 frames at any times with one crop, from the same cache as /image. at_ms is the time asked for and actual_ms the decoded frame's. Pixels are never upscaled: width is the smaller of the width asked for and the crop's real pixels. url is the frame asset under the same object, read with the same access as the object. budget_ms_used is the decode time spent, within the 15 s strip budget.
+ */
+export interface MediaFramesBatchResult {
+  schema: "media.frames-batch-result@1";
+  object_id: string;
+  /**
+   * @minItems 1
+   * @maxItems 60
+   */
+  frames: [
+    {
+      at_ms: number;
+      actual_ms: number;
+      width: number;
+      height: number;
+      cached: boolean;
+      url: string;
+    },
+    ...{
+      at_ms: number;
+      actual_ms: number;
+      width: number;
+      height: number;
+      cached: boolean;
+      url: string;
+    }[]
+  ];
+  budget_ms_used: number;
+}
+
+/** media.sound.rendered@1.0.0 (owner: media) */
+/**
+ * media.sound.rendered v1 (plan audio 1222 §4.6): one recipe version of a sound finished rendering in one format, written to the outbox in the transaction that records the render. Ids, state and an ISO time only: never the recipe body, the title, the sources, a URL or an error (the same rule as media.job.*). Read the sound with a token that may hear it. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.
+ */
+export interface MediaSoundRenderedPayload {
+  sound_id: string;
+  version: number;
+  /**
+   * The render, an asset object derived from every source.
+   */
+  media_id: string;
+  format: "m4a" | "opus" | "mp3" | "wav" | "flac";
+  duration_ms: number;
+  at: string;
+}
+
+/** media.sound.analyzed@1.0.0 (owner: media) */
+/**
+ * media.sound.analyzed v1 (plan audio 1222 §4.6): new analyses of one object are ready to read at GET /v1/sounds/:objectId/analysis (or /peaks). Ids, kinds and an ISO time only: never a result, a label, a speaker or a loudness value. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.
+ */
+export interface MediaSoundAnalyzedPayload {
+  object_id: string;
+  /**
+   * @minItems 1
+   * @maxItems 7
+   */
+  kinds:
+    | ["peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ]
+    | [
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print",
+        "peaks" | "measure" | "classes" | "speakers" | "chapters" | "stems" | "print"
+      ];
+  at: string;
+}
+
+/** media.sound.withdrawn@1.0.0 (owner: media) */
+/**
+ * media.sound.withdrawn v1 (plan audio 1222 §3.6, §4.6): a sound was withdrawn and now answers 404 to everyone but its maker. Consumers that show it (a chat !command, a card, a feed item) remove it. by says who: the owner of one of its sources, its maker, or moderation; never which person. Written to the outbox in the transaction of the withdrawal. Envelope: subject { type: sound, id: <sound_id> } (object for analyzed), actor service:media. Developer-project sandbox tenants produce none.
+ */
+export interface MediaSoundWithdrawnPayload {
+  sound_id: string;
+  by: "source_owner" | "maker" | "moderation";
+  at: string;
 }

@@ -177,7 +177,9 @@
     "network.link.access.answered",
     "network.link.access.revoked",
     "network.agent.task.created",
-    "network.agent.task.updated"
+    "network.agent.task.updated",
+    "network.route.changed",
+    "network.route.refused"
   ],
   "eventsConsumed": [
     "billing.staff.action",

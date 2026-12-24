@@ -9,10 +9,10 @@
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { compare } = require('../scripts/compat.js');
+const { compare, problems } = require('../scripts/compat.js');
 
 const ROOT = path.join(__dirname, '..');
-const breaks = (a, b) => { const problems = []; compare(problems, 'x.test', a, b, ''); return problems; };
+const breaks = (a, b) => { problems.length = 0; compare('x.test', a, b, ''); const out = problems.slice(); problems.length = 0; return out; };
 const object = (properties, extra = {}) => ({ type: 'object', additionalProperties: false, properties, ...extra });
 
 // The contract that turned the gate red: every schema compared with itself has no breaking change.
@@ -20,8 +20,9 @@ const creation = require('../contracts/ai/creation.v1.json');
 assert.deepStrictEqual(breaks(creation, JSON.parse(JSON.stringify(creation))), [], 'ai.creation@1 compared with itself is unchanged');
 assert.deepStrictEqual(breaks(object({ note: false }), object({ note: false })), [], 'a forbidden property kept forbidden is unchanged');
 
-// Widening is not a break: a forbidden property dropped, or allowed.
-assert.deepStrictEqual(breaks(object({ a: { type: 'string' }, note: false }), object({ a: { type: 'string' } })), [], 'dropping a forbidden property only widens');
+// Allowing a forbidden property only widens. A forbidden key that goes away is still reported as removed (main's
+// rule, test/compat-false-property.test.js): the gate flags every key that is gone.
+assert.deepStrictEqual(breaks(object({ a: { type: 'string' }, note: false }), object({ a: { type: 'string' } })), ['x.test : property "note" removed'], 'a forbidden key that goes away is reported');
 assert.deepStrictEqual(breaks(object({ note: false }), object({ note: { type: 'string' } })), [], 'allowing a forbidden property only widens');
 
 // Narrowing still breaks: a property removed, or turned into `false`, and the same inside a oneOf branch.

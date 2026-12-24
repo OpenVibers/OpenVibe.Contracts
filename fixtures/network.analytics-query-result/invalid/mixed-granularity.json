@@ -1,0 +1,33 @@
+{
+  "buckets": [
+    {
+      "key": {
+        "day": "2026-12-19",
+        "site": "blog"
+      },
+      "values": {
+        "events": 12
+      }
+    }
+  ],
+  "totals": {
+    "events": 12
+  },
+  "compare": {
+    "totals": {
+      "events": 9
+    },
+    "buckets": [
+      {
+        "key": {
+          "hour": "2026-12-18T08:00:00Z",
+          "site": "blog"
+        },
+        "values": {
+          "events": 9
+        }
+      }
+    ]
+  },
+  "in_progress": "day"
+}
