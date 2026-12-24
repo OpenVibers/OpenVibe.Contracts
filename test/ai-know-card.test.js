@@ -82,6 +82,12 @@ assert.ok(!valid(withTimes('2026-12-22T09:00:00.000+02:00', '2026-12-22T08:00:00
 assert.ok(valid(withTimes('2026-12-22T08:00:00.000Z', '2026-12-22T08:00:00.000Z')), 'a review at the write covers it');
 assert.ok(valid(withTimes('2026-12-22T10:00:00.000+02:00', '2026-12-22T08:00:00.000Z')), 'the same instant with an offset');
 assert.ok(valid(withTimes('2026-12-23T08:00:00.000Z', '2026-12-22T08:00:00.000Z')), 'a review after the write covers it');
+// Past the millisecond too: Python writes microseconds, and a review 0.8 ms before the write does not cover it.
+assert.ok(!valid(withTimes('2026-12-22T08:00:00.0001Z', '2026-12-22T08:00:00.0009Z')), 'a review sub-millisecond before the write');
+assert.ok(!valid(withTimes('2026-12-22T08:00:00.123Z', '2026-12-22T08:00:00.123456+00:00')), 'microseconds after the review');
+assert.ok(valid(withTimes('2026-12-22T08:00:00.1234561Z', '2026-12-22T08:00:00.123456Z')), 'a review later in the seventh digit');
+assert.ok(valid(withTimes('2026-12-22T08:00:00.5Z', '2026-12-22T08:00:00.500000Z')), 'trailing zeros are the same instant');
+assert.ok(valid(withTimes('2026-12-22T10:00:00.0009+02:00', '2026-12-22T08:00:00.0001Z')), 'an offset with a fraction');
 const stale = c.validate(ID, fx('invalid', 'review-before-last-write.json'));
 assert.deepStrictEqual(stale.errors, [{ path: '/consent/reviewed_at', message: 'must not be earlier than provenance.last_write.at' }]);
 assert.throws(() => c.assertValid(ID, fx('invalid', 'review-before-last-write.json')), (e) => e.code === 'contract.invalid');
@@ -96,6 +102,12 @@ for (const key of ['format', 'version', 'id', 'revision', 'text', 'kind', 'bound
     assert.ok(!valid(bad), `${key} is required`);
 }
 assert.ok(!valid({ ...clone(card), revision: 0 }));
+// A revision every JSON reader holds exactly: past 2^53 - 1 raising it by one gives the same number, so an honest write
+// would read as a conflict (or 'same') for ever.
+assert.ok(valid({ ...clone(card), revision: Number.MAX_SAFE_INTEGER }));
+assert.ok(!valid({ ...clone(card), revision: Number.MAX_SAFE_INTEGER + 1 }), 'revision 2^53 is refused');
+assert.ok(!valid({ ...clone(card), revision: 1e300 }));
+assert.ok(!valid(JSON.parse(JSON.stringify(card).replace('"revision":2', '"revision":9007199254740993'))), 'a revision JSON cannot hold');
 assert.ok(!valid({ ...clone(card), format: 'openvibe.memory-export@1' }));
 
 // No identity travels with a card: no owner, user or email field, and an id is never an email.
@@ -195,7 +207,9 @@ const withPath = (p) => { const x = clone(suggested); x.provenance.source_ref.pa
 for (const p of ['notes/rules.md', '.cursor/rules/style.md', 'a..b/c.md', 'notes:2026.md', 'docs/file:x.md', '100%.md', 'price$.md']) assert.ok(valid(withPath(p)), `path ${p}`);
 for (const p of ['/etc/passwd', '~/notes.md', 'C:\\notes.md', '../secrets.md', 'docs/../../x.md', '\\\\server\\share',
     'file:///home/someone/notes.md', 'FILE:///etc/passwd', 'file:/etc/passwd', 'vscode-remote://host/home/x.md', 'smb:\\\\server\\x',
-    '$HOME/notes.md', '${HOME}/notes.md', '%USERPROFILE%\\notes.md', '%HOMEPATH%/notes.md']) {
+    '$HOME/notes.md', '${HOME}/notes.md', '%USERPROFILE%\\notes.md', '%HOMEPATH%/notes.md',
+    // A special URL scheme needs no slashes: new URL('file:etc/passwd') and fileURLToPath read it as /etc/passwd.
+    'file:etc/passwd', 'FILE:C:/Users/someone/x.md', 'file:~/notes.md', 'http:host/x.md', 'HTTPS:host/x.md', 'ftp:host/x', 'ws:host', 'wss:host']) {
     assert.ok(!valid(withPath(p)), `path ${p} is refused`);
 }
 

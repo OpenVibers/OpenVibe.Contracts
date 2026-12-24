@@ -306468,7 +306468,7 @@ export interface AiKnowCard {
    */
   id: string;
   /**
-   * Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks. Two copies with the same id and revision but different content are a conflict too; `knowCard.compare(held, incoming)` in this package decides it, so every reader keeps the same rule.
+   * At most 2^53 - 1, the largest integer every JSON reader holds exactly, so raising it by one always gives a higher revision. Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks. Two copies with the same id and revision but different content are a conflict too; `knowCard.compare(held, incoming)` in this package decides it, so every reader keeps the same rule.
    */
   revision: number;
   /**
@@ -306549,7 +306549,7 @@ export interface AiKnowCard {
      */
     source_ref?: {
       /**
-       * The file path relative to the root the owner chose to scan. Never absolute (nor a file:// or other URL), never a home folder (nor $HOME, %USERPROFILE% or any other variable a reader would expand), never above the root.
+       * The file path relative to the root the owner chose to scan. Never absolute (nor a file:// or other URL, nor file:, http:, https:, ftp:, ws: or wss: without slashes, which a URL parser still reads as absolute: file:etc/passwd is /etc/passwd), never a home folder (nor $HOME, %USERPROFILE% or any other variable a reader would expand), never above the root.
        */
       path?: string;
       heading?: string;
