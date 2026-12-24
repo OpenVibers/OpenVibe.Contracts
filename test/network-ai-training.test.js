@@ -88,4 +88,25 @@ assert.ok(!valid('network.ai-training-check-result', { subjects: answer.subjects
 assert.ok(c.schema('network.ai-training-check-result').description.includes('treats the person as off'),
     'a failed read is never taken as on');
 
+// Changes the person does not make by hand. Deleted: the default is on, so answering a deleted account "like one that
+// never changed the switch" turned a person who had said off back on for every site that had not erased them yet.
+// Merged: the merged-away id answers with the survivor's revision, another counter; a site that knew the old id at a
+// higher revision ignored the survivor's off as "not newer". So both are off at a revision above everything known.
+const resultDesc = c.schema('network.ai-training-check-result').description;
+assert.ok(!resultDesc.includes('unknown or deleted subject answers the same'), 'a deleted account is not "never changed"');
+for (const words of ['A deleted account (network.account.deleted@1', 'answers use_for_training false at a revision above its last change, whatever the switch was',
+    'the survivor is off if either account was off', "its revision goes above both accounts' last revisions",
+    'A person asked but missing from subjects is unanswered']) {
+    assert.ok(resultDesc.includes(words), `the answer says: ${words}`);
+}
+for (const words of ['a revision above every revision the ids involved had', 'is use_for_training false for that account, whatever the switch was',
+    'gives the survivor false if either account was off']) {
+    assert.ok(desc.includes(words), `the event says: ${words}`);
+}
+assert.ok(cap.description.includes('A deleted account answers off') && cap.description.includes('off if either account was'),
+    'the capability says the same');
+// The deleted account's answer and its event fit the shapes: off at a revision above the last one.
+assert.ok(valid('network.ai-training-check-result', { subjects: { [A]: { use_for_training: false, revision: on.revision + 1 } }, checked_at: answer.checked_at }));
+assert.ok(valid('network.ai_training.changed', { ...on, revision: on.revision + 1, use_for_training: false }));
+
 console.log('network-ai-training: network.ai_training.changed@1, the check request/result and network.ai_training.read');

@@ -114,8 +114,9 @@ before lowercasing. Availability, a JWT username and a previous URL grant no rig
   site that shows the person's public pages sends `noai, noimageai` (X-Robots-Tag, robots meta) and `ai-train=no`,
   and datasets and open feeds for training leave them out; it never undoes a copy already made. Keep the newest
   answer per person by `revision`, from the event or from `network.ai_training.read`
-  (`network.ai-training-check-request@1` → `-result@1`); with no answer at all, treat the person as off. It never
-  turns a `network.consent@1` purpose on, and it does not ride in `network.user.updated@1`.
+  (`network.ai-training-check-request@1` → `-result@1`); with no answer at all, treat the person as off. A deleted
+  account is off whatever its switch was, and after a merge the survivor is off if either account was, at a revision
+  above both. It never turns a `network.consent@1` purpose on, and it does not ride in `network.user.updated@1`.
 - JSON Schema cannot compare two fields. `contracts.validate` also checks the canonical/display
   pair and policy bounds on new v1 payloads. Consumers of the generated schemas alone must
   enforce those invariants too. Legacy projections/cards gain optional fields; hidden or
