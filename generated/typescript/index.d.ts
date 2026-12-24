@@ -164336,12 +164336,14 @@ export type AiRunReadResult =
 
 /** ai.action-cancel-result@1.0.0 (owner: ai) */
 /**
- * ai.action-cancel-result@1: the answer of POST /api/v1/actions/:id/cancel on OpenVibe.AI (capability ai.actions.cancel). outcome cancelled: the run was queued or running, was made for the person named in X-OV-Subject, and is now cancelled. outcome already_ended: it had already succeeded, failed or been cancelled, and nothing changed. item is the run as an Action Center item as it is now, so the Action Center can redraw it without a second read. A run that does not exist, or was not made for that person, is never answered here: it is a 404 problem (actions.not_found), the same for both.
+ * ai.action-cancel-result@1: the answer of POST /api/v1/actions/:id/cancel on OpenVibe.AI (capability ai.actions.cancel). outcome cancelled: the run was queued or running, was made for the person named in X-OV-Subject, and is now cancelled. outcome already_ended: it had already succeeded, failed or been cancelled, and nothing changed. item is the run as an Action Center item as it is now, so the Action Center can redraw it without a second read, and it must agree with outcome: cancelled carries the run as cancelled (state cancelled, bucket failed), already_ended carries it as ended (bucket done or failed, never queued, running or waiting), so a run still working is never reported stopped. A run that does not exist, or was not made for that person, is never answered here: it is a 404 problem (actions.not_found), the same for both.
  */
-export interface AiActionCancelResult {
+export type AiActionCancelResult = {
+  [k: string]: unknown | undefined;
+} & {
   outcome: "cancelled" | "already_ended";
   item: ActionItem;
-}
+};
 
 /** tips.interaction.ready@1.0.0 (owner: tips) */
 /**

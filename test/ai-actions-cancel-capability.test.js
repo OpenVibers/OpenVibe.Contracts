@@ -40,4 +40,20 @@ assert.strictEqual(fits({ outcome: 'cancelled' }), false, 'the item is required'
 assert.strictEqual(fits({ outcome: 'cancelled', item: { ...item, actions: ['stop'] } }), false, 'the item is a common.action-item@1');
 assert.strictEqual(fits({ outcome: 'cancelled', item, run: {} }), false, 'no other fields ride along');
 
+// The outcome and the item agree, so a run still working (and spending) is never reported to its person as stopped:
+// a late or lost cancel that AI answers from a stale read must not pass as "cancelled" or "already ended".
+const still = { ...item, bucket: 'running', state: 'running', actions: ['open'] };
+assert.strictEqual(fits({ outcome: 'cancelled', item: still }), false, 'cancelled with a run still running is refused');
+assert.strictEqual(fits({ outcome: 'cancelled', item: { ...still, state: 'queued' } }), false, 'cancelled with a run still queued is refused');
+assert.strictEqual(fits({ outcome: 'cancelled', item: { ...item, bucket: 'done', state: 'succeeded', actions: ['open'] } }), false,
+    'cancelled with a run that succeeded is refused: that is already_ended');
+assert.strictEqual(fits({ outcome: 'already_ended', item: still }), false, 'already_ended with a run still running is refused');
+assert.strictEqual(fits({ outcome: 'already_ended', item: { ...item, bucket: 'running', state: 'cancelled' } }), false,
+    'already_ended in the running bucket is refused');
+assert.strictEqual(fits({ outcome: 'already_ended', item: { ...item, bucket: 'failed', state: 'waiting' } }), false,
+    'already_ended with a waiting state word is refused');
+for (const [bucket, state] of [['done', 'succeeded'], ['done', 'cached'], ['failed', 'failed'], ['failed', 'cancelled']]) {
+    assert.strictEqual(fits({ outcome: 'already_ended', item: { ...item, bucket, state } }), true, `already_ended with ${state} fits`);
+}
+
 console.log('ai-actions-cancel-capability: ai.actions.cancel is its own first-party AI capability, not carried by list or run grants');
