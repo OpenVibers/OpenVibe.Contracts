@@ -5543,6 +5543,15 @@
       "status": "active"
     },
     {
+      "id": "media.object.withdrawn",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.object.withdrawn.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "media.replica.requested",
       "version": "1.0.0",
       "owner": "media",
@@ -12053,7 +12062,7 @@
     },
     {
       "id": "link.desk-state",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "link",
       "schema": "link/desk-state.v1.json",
       "visibility": "first-party",
@@ -12071,7 +12080,7 @@
     },
     {
       "id": "link.desk-receipt",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "link",
       "schema": "link/desk-receipt.v1.json",
       "visibility": "first-party",
@@ -12641,6 +12650,24 @@
       "version": "1.0.0",
       "owner": "media",
       "schema": "media/frames-at-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.object-lookup-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/object-lookup-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.object-lookup-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/object-lookup-result.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "planned"
