@@ -9183,7 +9183,7 @@
     },
     {
       "id": "run.session",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "run/session.v1.json",
       "visibility": "public",
@@ -12839,6 +12839,24 @@
       "version": "1.0.0",
       "owner": "media",
       "schema": "media/timeline-event-query.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-signals",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-signals.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-signals-query",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-signals-query.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "planned"

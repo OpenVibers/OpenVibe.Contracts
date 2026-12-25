@@ -285813,9 +285813,9 @@ export interface ChatInboxConversationsResult {
   replies?: {}[];
 }
 
-/** run.session@1.0.0 (owner: run) */
+/** run.session@1.1.0 (owner: run) */
 /**
- * run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>).
+ * run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>). BILLING (1.1.0, plan 281): a desktop on OpenVibe's own machines (placement trust first-party) is held at OpenVibe.Billing at the person's own approved price before its desk is leased and settled for the desk seconds it ran when it ends; billing says where that stands, so a page can show the hold while it runs and the charge once it ends. Absent or null when Run asked nothing of Billing (a browser, the person's own machine, a community host, or desktop billing off).
  */
 export type RunSession = {
   [k: string]: unknown | undefined;
@@ -285911,6 +285911,32 @@ export type RunSession = {
    * Curtain now (the privacy screen): while it is up the session's still answers the curtain picture, never the screen. The person raises and lifts it with POST /api/v1/sessions/{id}/curtain.
    */
   curtain?: boolean;
+  /**
+   * Where this session's money stands at OpenVibe.Billing, as Run keeps it with the session. Absent or null: nothing was held, and nothing is charged for this session here.
+   */
+  billing?: {
+    state: "quoted" | "held" | "settled" | "released" | "refused" | "free" | "unresolved";
+    /**
+     * The price of an hour this session is held and charged at, fixed when it was quoted (Billing's computer.hour for the person, never above what they approved): a later price change never reprices it.
+     */
+    hour_nano_usd: string;
+    /**
+     * The most this session can cost: ceil(ttl_s x hour_nano_usd / 3600).
+     */
+    hold_nano_usd: string;
+    /**
+     * What Billing says it charged, from its own receipt: ceil(desk ms x hour_nano_usd / 3 600 000), never more than hold_nano_usd. Null while it is not known (quoted, held, unresolved); "0" when nothing was charged (released, refused, free).
+     */
+    charged_nano_usd: string | null;
+    /**
+     * Usage beyond the hold and the free balance: owed, not collected (Billing's receipt). Null unless settled.
+     */
+    shortfall_nano_usd: string | null;
+    /**
+     * When the money was final (settled, released, refused, free or unresolved); null while quoted or held.
+     */
+    settled_at: string | null;
+  } | null;
 };
 
 /** run.session-create-request@1.0.0 (owner: run) */
@@ -413907,6 +413933,67 @@ export interface MediaTimelineEventList {
 export interface MediaTimelineEventQuery {
   cursor?: string;
   limit?: number;
+}
+
+/** media.timeline-signals@1.0.0 (owner: media) */
+/**
+ * The answer of GET /v1/timelines/{objectId}/signals: chart-sized buckets of an authorized object's cheap signals over the half-open elapsed window [from_ms,to_ms), read from the same timeline snapshot (revision) and transcript as the other timeline reads. At most one track per requested kind. Buckets come in order, never overlap, start on the bucket_ms grid from from_ms and are bucket_ms wide, except the last, which ends at to_ms. A speech value is the covered fraction of its bucket (0..1); a sound value counts the sound events that start in it; a markers value counts the authorized timeline markers in it. No words, sound labels, marker text, URLs or identities are returned. A speech or sound track whose transcript is disabled, missing or unavailable is available false with a reason and no buckets, never invented zeroes; a markers track always comes from the snapshot.
+ */
+export interface MediaTimelineSignals {
+  object_id: string;
+  revision: number;
+  from_ms: number;
+  to_ms: number;
+  bucket_ms: number;
+  /**
+   * @maxItems 3
+   */
+  tracks: (
+    | {
+        kind: "speech";
+        available: true;
+        /**
+         * @maxItems 600
+         */
+        values: {
+          from_ms: number;
+          to_ms: number;
+          value: number;
+        }[];
+      }
+    | {
+        kind: "sound" | "markers";
+        available: true;
+        /**
+         * @maxItems 600
+         */
+        values: {
+          from_ms: number;
+          to_ms: number;
+          value: number;
+        }[];
+      }
+    | {
+        kind: "speech" | "sound";
+        available: false;
+        reason: "transcript_disabled" | "transcript_missing" | "transcript_unavailable";
+        /**
+         * @maxItems 0
+         */
+        values: unknown[];
+      }
+  )[];
+}
+
+/** media.timeline-signals-query@1.0.0 (owner: media) */
+/**
+ * The query of GET /v1/timelines/{objectId}/signals: which signal kinds (a comma-separated subset of speech, sound and markers, each at most once; all three when absent), the half-open elapsed window [from_ms,to_ms) in integer milliseconds (from 0 to the known end of the timeline when absent) and the bucket width. A window is at most 30 days and at most 600 buckets; to_ms is greater than from_ms. Media refuses anything else with 400 timeline.invalid_query.
+ */
+export interface MediaTimelineSignalsQuery {
+  kinds?: string;
+  from_ms?: number;
+  to_ms?: number;
+  bucket_ms?: number;
 }
 
 /** media.timeline-chapters@1.0.0 (owner: media) */
