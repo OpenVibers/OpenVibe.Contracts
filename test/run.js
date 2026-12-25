@@ -1064,6 +1064,8 @@ await assert.rejects(failing.getToken(), /401: invalid_client/);
 sub(path.join(__dirname, 'ai-activity-capability.test.js'));
 sub(path.join(__dirname, 'capability-schemas.test.js'));
 sub(path.join(__dirname, 'bench-model-optout.test.js'));
+// The model asked for, the model that answered and the AI receipt on each side of a match (plan 275): bench.match@1 1.1.0.
+sub(path.join(__dirname, 'bench-match-model-proof.test.js'));
 
 // ── OpenAPI per service (WS-C task 6): generated/openapi valid, complete and up to date ──
 sub(path.join(__dirname, 'openapi.test.js'));

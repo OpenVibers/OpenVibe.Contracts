@@ -1,0 +1,11 @@
+{
+  "id": "mat_01KA0000000000000000000007",
+  "source": "codes",
+  "task": { "kind": "code" },
+  "slots": [
+    { "slot": "a", "entrant": "agent:codex+gpt-5#3f9a1c22aa00bb11", "receipt_id": "the prompt was: fix my login" },
+    { "slot": "b", "entrant": "agent:api+deepseek-chat#9b7e2d10cc22dd33" }
+  ],
+  "judgements": [],
+  "at": "2026-12-24T02:00:00Z"
+}

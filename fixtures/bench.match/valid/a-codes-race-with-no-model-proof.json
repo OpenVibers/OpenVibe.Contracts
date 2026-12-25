@@ -1,0 +1,11 @@
+{
+  "id": "mat_01KA0000000000000000000005",
+  "source": "codes",
+  "task": { "kind": "code" },
+  "slots": [
+    { "slot": "a", "entrant": "agent:codex+gpt-5#3f9a1c22aa00bb11", "requested_model": "gpt-5", "received_model": null, "model_matched": null, "receipt_id": null },
+    { "slot": "b", "entrant": "agent:api+auto#9b7e2d10cc22dd33", "requested_model": "auto", "received_model": "deepseek/deepseek-chat@v3", "model_matched": null }
+  ],
+  "judgements": [],
+  "at": "2026-12-24T02:00:00Z"
+}

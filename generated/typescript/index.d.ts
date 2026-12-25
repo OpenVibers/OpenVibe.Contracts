@@ -300737,9 +300737,9 @@ export type BenchEntrant = {
   } | null;
 };
 
-/** bench.match@1.0.0 (owner: bench) */
+/** bench.match@1.1.0 (owner: bench) */
 /**
- * bench.match@1 (compare-arena-ecosystem.md, 2026-11-13): one task given to two or more entrants under the same budget and machine class, the receipts of each side, and every judgement that came in. Every comparison on the network is one: an Arena vote, a Chat draft picked, a Codes race whose patch was merged, a check job's tests, a rubric model, a game, a Live chat's poll. SOURCE says where it came from; SLOTS are the sides (a, b, …) with the entrant, the run that answered and its receipts; SHOWN is the order the sides were shown in (position bias is modelled, never ignored); BLIND says whether the names were hidden until the first judgement. OpenVibe.Bench keeps matches and rates entrants from them (bench.rating@1).
+ * bench.match@1 (compare-arena-ecosystem.md, 2026-11-13): one task given to two or more entrants under the same budget and machine class, the receipts of each side, and every judgement that came in. Every comparison on the network is one: an Arena vote, a Chat draft picked, a Codes race whose patch was merged, a check job's tests, a rubric model, a game, a Live chat's poll. SOURCE says where it came from; SLOTS are the sides (a, b, …) with the entrant, the run that answered and its receipts, and (1.1.0) the model each side was asked for next to the model that answered and its AI receipt, so a comparison claims two opinions only where two models are proved; SHOWN is the order the sides were shown in (position bias is modelled, never ignored); BLIND says whether the names were hidden until the first judgement. OpenVibe.Bench keeps matches and rates entrants from them (bench.rating@1).
  */
 export interface BenchMatch {
   id: string;
@@ -300782,6 +300782,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -300811,6 +300827,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -300842,6 +300874,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -300871,6 +300919,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -300900,6 +300964,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -300931,6 +301011,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -300960,6 +301056,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -300989,6 +301101,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301018,6 +301146,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301049,6 +301193,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301078,6 +301238,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301107,6 +301283,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301136,6 +301328,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301165,6 +301373,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301196,6 +301420,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301225,6 +301465,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301254,6 +301510,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301283,6 +301555,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301312,6 +301600,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301341,6 +301645,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301372,6 +301692,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301401,6 +301737,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301430,6 +301782,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301459,6 +301827,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301488,6 +301872,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301517,6 +301917,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301546,6 +301962,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301577,6 +302009,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301606,6 +302054,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301635,6 +302099,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301664,6 +302144,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301693,6 +302189,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301722,6 +302234,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301751,6 +302279,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301780,6 +302324,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
