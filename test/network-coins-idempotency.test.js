@@ -34,9 +34,18 @@ for (const [id, caps] of Object.entries(REQUESTS)) {
 
     // The key itself says it is per app and what a reuse answers.
     const key = schema.properties.idempotency_key.description;
-    assert.match(key, /^Unique per app and mutation/, `${id}: the key is unique per app`);
+    assert.match(key, /^Unique per app_id and mutation/, `${id}: the key is unique per app_id`);
     assert.match(key, /409 idempotency_mismatch/, `${id}: the key names the mismatch`);
     assert.match(key, /400 missing_idempotency_key/, `${id}: a missing key is still 400`);
+
+    // The scope is the app_id the body names, not the token: Network's forApp lets any token leave app_id out, and
+    // every such row is the app ''. Two services that both leave it out share one key scope: the second one's credit
+    // with the same key, person and amount answers as a replay and moves nothing. The contract must not promise that
+    // another app's key is its own movement without saying this.
+    assert.doesNotMatch(key, /from another app is its own movement/, `${id}: the key does not promise a per-app scope without app_id`);
+    assert.match(key, /every caller that leaves app_id out shares one scope/, `${id}: the key names the shared scope`);
+    assert.match(key, /replay \(nothing moves\)/, `${id}: the key says a shared-scope reuse can be a replay that moves nothing`);
+    assert.match(schema.properties.app_id.description, /shares one scope with every caller that also leaves app_id out/, `${id}: app_id names the shared scope`);
 
     // The published artifacts carry the same words (npm run generate was run).
     assert.deepStrictEqual(bundle.contracts[id].schema, schema, `${id}: bundle.json matches the schema`);
@@ -49,6 +58,7 @@ for (const [id, caps] of Object.entries(REQUESTS)) {
         assert.ok(m, `${cap} exists`);
         assert.strictEqual(m.inputSchema, `${id}@1`, `${cap} takes ${id}@1`);
         assert.match(m.description, /409 idempotency_mismatch/, `${cap}: the manifest names idempotency_mismatch`);
+        if (/Idempotent by/.test(m.description)) assert.match(m.description, /callers that leave app_id out share one scope/, `${cap}: its idempotency scope names the missing app_id`);
     }
 }
 
