@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.500.0 — 2026-12-25
+
+- bot.command@1 1.2.0: a browser routine, and the routine and receipt contracts (plan 310) (#618)
+
 ## 0.499.0 — 2026-12-25
 
 - Coins contracts: list 409 idempotency_mismatch for a reused key (#621)
