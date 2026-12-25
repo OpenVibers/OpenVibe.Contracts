@@ -272110,7 +272110,7 @@ export type BotDeviceMessage =
       robot_id?: string;
     };
 
-/** bot.command@1.1.0 (owner: bot) */
+/** bot.command@1.2.0 (owner: bot) */
 /**
  * bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level.
  */
@@ -272145,7 +272145,7 @@ export type BotCommand = {
   ms?: number;
 };
 
-/** bot.command-result@1.1.0 (owner: bot) */
+/** bot.command-result@1.1.1 (owner: bot) */
 /**
  * bot.command-result@1: the command_result frame OpenVibe.Bot answers a bot.command@1 with on the operator WebSocket (server/realtime.js). result: ack or nack (the device answered; reason is its fault code, latency_ms the round trip), refused (the gate refused it; code is Bot's refusal code such as bot.cooldown or bot.device_offline, and reason says why), expired (no answer before the deadline) or pending (the same id is still in flight). cached is true when a repeated id is answered from the first result. An ack of a computer command (exec, fs, screen) carries its answer in data. delivery says whether the command reached the machine (delivered, not_delivered, uncertain); retry says whether repeating it is safe. Only not_delivered is safe to repeat: a delivered command already ran, and an uncertain one may have. mixed (1.1.0): on a crowd robot a crowd member's drive is an input for the mixer, never a command of its own; steering says how many are steering.
  */
@@ -272165,7 +272165,7 @@ export interface BotCommandResult {
    */
   steering?: number;
   /**
-   * A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; screen: format, width, height, content_b64). Present only on an ack of exec, fs or screen.
+   * A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; screen: format, width, height, content_b64; browser: the page, and for a routine its masked link.browser-routine-receipt@1). Present only on an ack of exec, fs, screen or browser.
    */
   data?: {};
   /**
@@ -349052,6 +349052,246 @@ export type DeskReceipt = {
       [k: string]: unknown | undefined;
     })[]
   ];
+};
+
+/** link.browser-routine@1.0.0 (owner: link) */
+/**
+ * link.browser-routine@1 (plan item 310): one version of an approved browser routine, the steps a person's Link replays on the page in front without a model (bot.command@1 kind browser, action routine). Actor keeps every version; a change is a new version, and the same name and version with other steps is refused. Its revision is the sha256 of its canonical JSON (keys sorted, no spaces). Each step names its element by match: up to four candidates, each up to four CSS selectors that must all fit the same single element; the first candidate that fits exactly one is used and nothing is healed. Every click and press needs expect; so does the last step. The Link also checks what a schema cannot: step ids are unique, a fill types one of the declared inputs, an expect url is on the routine's origin, and the origin is one the task allows. No input value is part of a routine: values come with each run.
+ */
+export interface BrowserRoutine {
+  /**
+   * the routine's name, as the person gave it
+   */
+  name: string;
+  version: number;
+  /**
+   * the one exact https origin the routine runs on (no path); the page must already be there
+   */
+  origin: string;
+  /**
+   * the names of the values a run types (fill steps); the values themselves are never part of the routine
+   *
+   * @maxItems 20
+   */
+  inputs?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  steps: [
+    {
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    },
+    ...({
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    })[]
+  ];
+}
+
+/** link.browser-routine-receipt@1.0.0 (owner: link) */
+/**
+ * link.browser-routine-receipt@1 (plan item 310): the masked receipt a Link answers a browser routine with (bot.command-result@1 data of kind browser, action routine). state done, or held with why (hold), the step it held at and the checkpoint (the steps before it were verified or sent; a failed step is never one). steps lists each done step's id, action, tries, outcome, the candidate used and, for a fill, only how many characters were typed. counts are how many elements each candidate fitted at a not_found or ambiguous hold. uncertain names a step that may have happened: a resume only looks at it again, never sends it again. resume is a one-time token of that Link for that revision, inputs and desk. No input value and no page text is ever part of a receipt, so it can be kept and shown.
+ */
+export type BrowserRoutineReceipt = {
+  [k: string]: unknown | undefined;
+} & {
+  routine: string;
+  version: number;
+  state: "done" | "held";
+  hold?:
+    | "confirm"
+    | "uncertain"
+    | "not_found"
+    | "ambiguous"
+    | "disabled"
+    | "covered"
+    | "outside_origin"
+    | "left_origin"
+    | "context"
+    | "stopped"
+    | "level"
+    | "expired"
+    | "lost";
+  /**
+   * the id of the step it held at
+   */
+  at?: string;
+  checkpoint: number;
+  tries?: number;
+  /**
+   * @minItems 1
+   * @maxItems 4
+   */
+  counts?: [number] | [number, number] | [number, number, number] | [number, number, number, number];
+  /**
+   * the step that acted but whose expect did not show: it may have happened
+   */
+  uncertain?: {
+    id: string;
+    do: "click" | "fill" | "press";
+    /**
+     * 0: a step looked at again on a resume, never sent again
+     */
+    tries: number;
+    outcome?: "verified" | "sent";
+    candidate?: number;
+    chars?: number;
+  } & {};
+  resume?: string;
+  /**
+   * @maxItems 50
+   */
+  steps: ({
+    id: string;
+    do: "click" | "fill" | "press";
+    /**
+     * 0: a step looked at again on a resume, never sent again
+     */
+    tries: number;
+    outcome?: "verified" | "sent";
+    candidate?: number;
+    chars?: number;
+  } & {})[];
 };
 
 /** link.desk-session@1.0.0 (owner: link) */

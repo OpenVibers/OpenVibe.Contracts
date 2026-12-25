@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/link/browser-routine-receipt.v1.json",
+  "title": "BrowserRoutineReceipt",
+  "description": "link.browser-routine-receipt@1 (plan item 310): the masked receipt a Link answers a browser routine with (bot.command-result@1 data of kind browser, action routine). state done, or held with why (hold), the step it held at and the checkpoint (the steps before it were verified or sent; a failed step is never one). steps lists each done step's id, action, tries, outcome, the candidate used and, for a fill, only how many characters were typed. counts are how many elements each candidate fitted at a not_found or ambiguous hold. uncertain names a step that may have happened: a resume only looks at it again, never sends it again. resume is a one-time token of that Link for that revision, inputs and desk. No input value and no page text is ever part of a receipt, so it can be kept and shown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "routine",
+    "version",
+    "state",
+    "checkpoint",
+    "steps"
+  ],
+  "properties": {
+    "routine": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "state": {
+      "enum": [
+        "done",
+        "held"
+      ]
+    },
+    "hold": {
+      "enum": [
+        "confirm",
+        "uncertain",
+        "not_found",
+        "ambiguous",
+        "disabled",
+        "covered",
+        "outside_origin",
+        "left_origin",
+        "context",
+        "stopped",
+        "level",
+        "expired",
+        "lost"
+      ]
+    },
+    "at": {
+      "$ref": "browser-routine.v1.json#/$defs/name",
+      "description": "the id of the step it held at"
+    },
+    "checkpoint": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "tries": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "counts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "uncertain": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/row"
+        },
+        {
+          "type": "object",
+          "not": {
+            "required": [
+              "outcome"
+            ]
+          }
+        }
+      ],
+      "description": "the step that acted but whose expect did not show: it may have happened"
+    },
+    "resume": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "steps": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/row"
+          },
+          {
+            "type": "object",
+            "required": [
+              "outcome"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "held"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "hold",
+          "at"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "hold"
+              ]
+            },
+            {
+              "required": [
+                "at"
+              ]
+            },
+            {
+              "required": [
+                "resume"
+              ]
+            },
+            {
+              "required": [
+                "uncertain"
+              ]
+            },
+            {
+              "required": [
+                "counts"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hold": {
+            "const": "uncertain"
+          }
+        },
+        "required": [
+          "hold"
+        ]
+      },
+      "then": {
+        "required": [
+          "uncertain"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "uncertain"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "do",
+        "tries"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "browser-routine.v1.json#/$defs/name"
+        },
+        "do": {
+          "enum": [
+            "click",
+            "fill",
+            "press"
+          ]
+        },
+        "tries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "0: a step looked at again on a resume, never sent again"
+        },
+        "outcome": {
+          "enum": [
+            "verified",
+            "sent"
+          ]
+        },
+        "candidate": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "chars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        }
+      },
+      "if": {
+        "properties": {
+          "do": {
+            "const": "fill"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "chars"
+          ]
+        }
+      }
+    }
+  }
+}

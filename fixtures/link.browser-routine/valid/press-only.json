@@ -1,0 +1,15 @@
+{
+  "name": "Close the panel",
+  "version": 1,
+  "origin": "https://example.org:8443",
+  "steps": [
+    {
+      "id": "close",
+      "do": "press",
+      "key": "Escape",
+      "expect": {
+        "text": "Panel closed"
+      }
+    }
+  ]
+}
