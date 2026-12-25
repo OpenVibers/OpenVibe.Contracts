@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/route-health-request.v1.json",
+  "title": "NetworkRouteHealthRequest",
+  "description": "network.route-health-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/health (capability network.routes.use), what openvibe-sdk/routes sends when a location's state on the route changes. state refused (the other side answered 401, 403 or 429, banned or said stop) pauses the whole route at once and must say why in detail; a report whose status is 401, 403 or 429 is always refused, never down or slow, so no location is tried to get around it; down counts toward the location's breaker (three in 10 minutes open it for 1 minute, then 2, 4, up to 30).",
+  "type": "object",
+  "required": ["location", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "location": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" },
+    "state": { "type": "string", "enum": ["ok", "slow", "down", "refused"] },
+    "connect_ms": { "type": ["integer", "null"], "minimum": 0, "maximum": 600000, "description": "The last connect time; null before any connection got through." },
+    "detail": { "type": ["string", "null"], "maxLength": 500, "description": "What went wrong, in the other side's words where it said any; never a token or a key." },
+    "status": { "type": "integer", "minimum": 100, "maximum": 599, "description": "The HTTP status the other side answered, when there was one." },
+    "code": { "type": "string", "enum": ["refused", "banned", "stopped"], "description": "Only with state refused: a plain refusal, a ban, or a stop from the other side." }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "state": { "const": "refused" } } },
+      "then": { "required": ["detail"], "properties": { "detail": { "type": "string", "minLength": 1 } } },
+      "else": { "not": { "required": ["code"] } }
+    },
+    {
+      "if": { "required": ["status"], "properties": { "status": { "enum": [401, 403, 429] } } },
+      "then": { "properties": { "state": { "const": "refused" } } }
+    }
+  ]
+}

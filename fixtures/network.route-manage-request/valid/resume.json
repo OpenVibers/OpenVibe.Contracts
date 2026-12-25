@@ -1,0 +1,1 @@
+{"title":"RobotStreamer relay","allow":[{"host":"robotstreamer.com","ports":[443]}],"kind":"tunnel","resume":true,"expected_revision":8,"locations":[{"id":"direct"}]}
