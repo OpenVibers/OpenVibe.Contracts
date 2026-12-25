@@ -43,10 +43,17 @@ assert.match(stream.id, /^std_[0-9A-HJKMNP-TV-Z]{26}$/);
 assert.ok(c.validate('common.resource-summary@1', stream).valid);
 assert.strictEqual(c.resources.nameOf(stream), null);
 
-// AI's batches (plan item 212): ai.resource.read is planned and first-party, owned by AI and listed in its manifest, so
-// Services' registry (listed AND active) leaves AI out until AI serves its index and a release turns it on.
+// AI's batches (plan item 212): ai.resource.read is active and first-party, owned by AI and listed in its manifest. AI
+// serves the index (OpenVibe.AI #1036), so Services' registry (listed AND active AND an internalOrigin) now takes AI in.
 const aiRead = c.capabilities.get('ai.resource.read');
-assert.ok(aiRead && aiRead.owner === 'ai' && aiRead.status === 'planned' && aiRead.visibility === 'first-party', 'ai.resource.read is a planned first-party capability of AI');
+assert.ok(aiRead && aiRead.owner === 'ai' && aiRead.status === 'active' && aiRead.visibility === 'first-party', 'ai.resource.read is an active first-party capability of AI');
+// The authorities OpenVibe.Services reads: its server/authorities/index.js keeps a service that is not retired or a
+// placeholder, lists <id>.resource.read, has that capability active, and names an internalOrigin.
+const authorities = c.services.manifests.filter((m) => m.id !== 'services' && !['retired', 'placeholder'].includes(m.status)
+    && (m.capabilities || []).includes(`${m.id}.resource.read`)
+    && (c.capabilities.get(`${m.id}.resource.read`) || {}).status === 'active' && m.internalOrigin).map((m) => m.id);
+assert.ok(authorities.includes('ai'), 'Services takes AI in as an authority of its resource index');
+assert.ok(!c.services.manifests.find((m) => m.id === 'ai').capabilities.includes('ai.resource.control'), 'Services can find AI\'s batches but sends AI no control request');
 assert.deepStrictEqual([aiRead.inputSchema, aiRead.outputSchema], ['common.no-body@1', 'common.resource-list-result@1']);
 assert.deepStrictEqual(aiRead.implementedBy, ['GET /api/v1/resources', 'GET /api/v1/resources/:ovrn']);
 assert.ok(c.services.manifests.find((m) => m.id === 'ai').capabilities.includes('ai.resource.read'), 'the AI manifest lists it');
