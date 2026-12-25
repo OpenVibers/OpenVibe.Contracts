@@ -11251,6 +11251,15 @@
       "status": "active"
     },
     {
+      "id": "common.activity-entry",
+      "version": "1.0.0",
+      "owner": "contracts",
+      "schema": "common/activity-entry.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "mail.agent_inbox.received",
       "version": "1.0.0",
       "owner": "mail",

@@ -333122,6 +333122,45 @@ export interface SyncClock {
   seq: number;
 }
 
+/** common.activity-entry@1.0.0 (owner: contracts) */
+/**
+ * common.activity-entry@1: one row of a live activity feed, the entry Shared's OVFeed draws (openvibe-shared/ov-feed.js, plan 5.1). Bot's robot activity beside the player and Chat's vibe-coding steps are the same feed, so both publish this shape and an SDK or API caller can send to either. It is a read-only record of what happened: it carries no command, no control and no permission, and showing it never moves a robot or lets an agent act. Text only, never HTML. A repeat of the newest row (the same who and what) is not a new row: the publisher raises that row's count, keeps its id and moves its at.
+ */
+export interface ActivityEntry {
+  /**
+   * Stable for the row's life: the feed keeps a row by its id, so a merged repeat keeps the first entry's id.
+   */
+  id: string;
+  /**
+   * When it happened (ISO 8601); for a merged repeat, when the last one happened.
+   */
+  at: string;
+  /**
+   * Who or what did it, as shown: a display name, a robot's name, a tool's name or the kind of step. A label for the reader, never an identity or a grant.
+   */
+  who: string;
+  /**
+   * What happened, in plain words. May be empty when who says it all. Up to 2000 characters: Chat keeps a step's summary at that length and its owner may show up to 1320 of it.
+   */
+  what: string;
+  /**
+   * How many times in a row it happened; the feed shows ×N above 1 and counts up when it grows.
+   */
+  count?: number;
+  /**
+   * An extra word beside what, such as a tool call's argument preview; empty when there is none. Chat's vibe-coding rows always carry it (feed-view.js entryOf) and draw it as code.
+   */
+  arg?: string;
+  /**
+   * A data-ov-icon name drawn before what.
+   */
+  icon?: string;
+  /**
+   * How the row reads: good (it worked), bad (it failed) or muted (background).
+   */
+  tone?: "good" | "bad" | "muted";
+}
+
 /** mail.agent_inbox.received@1.0.0 (owner: mail) */
 /**
  * mail.agent_inbox.received v1 (OpenVibe.Mail server/jobs/agent-mail.js). A message arrived at an agent's own address and the person has switched that address's answering on, so their agent may read it and answer. The payload carries enough for the agent's system to decide, and to show the person what arrived: the inbox and the agent it belongs to, the owner's subject, the mail server's message id, the sender, the subject and a plain-text EXCERPT of at most 4000 characters. It never carries the attachments, the HTML, or the whole body: the agent's system reads the whole text through mail.agent.read, on the owner's behalf, and only once it has decided to answer. Mail publishes it only for an inbox whose answering is on (off by default) and never for a sender on the owner's block list or a message the mail server marked as spam.
