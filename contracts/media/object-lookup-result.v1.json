@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/object-lookup-result.v1.json",
+  "title": "MediaObjectLookupResult",
+  "description": "The answer to POST /internal/objects/lookup (media.object-lookup-request@1): one item for every ref asked, in the same order. found is true only for a ready item Media shows to anyone with its link (audience public or link) whose owner is a Network person (owner_subject usr_…); type is then always the kind asked. Everything else answers found false and nothing more, whatever the reason: missing, deleted, private, shared with specific people, hidden by a review, in a developer sandbox, a photo ref that is not a picture, or an owner Media cannot name. That is Media's private-equals-missing rule, so the lookup never says that a closed item exists or who owns it. A caller treats found false as Media's no and takes the item off; it must not guess from a public URL instead.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "items"
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id",
+              "found"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "photo",
+                  "clip"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "found": {
+                "const": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id",
+              "found",
+              "type",
+              "owner_subject",
+              "audience"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "photo",
+                  "clip"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "found": {
+                "const": true
+              },
+              "type": {
+                "enum": [
+                  "photo",
+                  "clip"
+                ],
+                "description": "What Media says the item is; always equal to kind."
+              },
+              "owner_subject": {
+                "type": "string",
+                "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+                "description": "The Network person who owns the item."
+              },
+              "audience": {
+                "enum": [
+                  "public",
+                  "link"
+                ],
+                "description": "Who Media shows it to: everyone (public) or anyone with the link (link)."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "photo"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "type": {
+                      "const": "photo"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "type": {
+                      "const": "clip"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
