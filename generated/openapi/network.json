@@ -2671,7 +2671,7 @@
    "post": {
     "operationId": "post_internal_coins_credit",
     "summary": "Credit OpenCoins (loyalty, never money) to a Network user.",
-    "description": "**network.coins.credit** (internal): Credit OpenCoins (loyalty, never money) to a Network user. Idempotent by idempotency_key. A token may only act for its own app_id.",
+    "description": "**network.coins.credit** (internal): Credit OpenCoins (loyalty, never money) to a Network user. Idempotent by app_id and idempotency_key (callers that leave app_id out share one scope); a key reused for another movement is 409 idempotency_mismatch. A token may only act for its own app_id.",
     "tags": [
      "network.coins"
     ],
@@ -2726,8 +2726,8 @@
   "/internal/coins/debit": {
    "post": {
     "operationId": "post_internal_coins_debit",
-    "summary": "Debit OpenCoins; 409 insufficient_funds.",
-    "description": "**network.coins.debit** (internal): Debit OpenCoins; 409 insufficient_funds. A token may only act for its own app_id.",
+    "summary": "Debit OpenCoins; 409 insufficient_funds, or 409 idempotency_mismatch for a key reused for another movement.",
+    "description": "**network.coins.debit** (internal): Debit OpenCoins; 409 insufficient_funds, or 409 idempotency_mismatch for a key reused for another movement. A token may only act for its own app_id.",
     "tags": [
      "network.coins"
     ],
@@ -2828,8 +2828,8 @@
   "/internal/coins/transfer": {
    "post": {
     "operationId": "post_internal_coins_transfer",
-    "summary": "Atomically move OpenCoins between two Network users.",
-    "description": "**network.coins.transfer** (internal): Atomically move OpenCoins between two Network users. A token may only act for its own app_id.",
+    "summary": "Atomically move OpenCoins between two Network users; 409 insufficient_funds, or 409 idempotency_mismatch for a key reused for another movement.",
+    "description": "**network.coins.transfer** (internal): Atomically move OpenCoins between two Network users; 409 insufficient_funds, or 409 idempotency_mismatch for a key reused for another movement. A token may only act for its own app_id.",
     "tags": [
      "network.coins"
     ],
@@ -6697,7 +6697,7 @@
    },
    "network.coins-change-request.v1": {
     "title": "NetworkCoinsChangeRequest",
-    "description": "network.coins-change-request@1: bodies of network.coins.credit and network.coins.debit on OpenVibe.Network (OpenCoins: loyalty, never money). POST /internal/coins/credit and POST /internal/coins/debit: { user_id, app_id?, amount, reason?, ref?, idempotency_key }. user_id is the Network user id (the integer, never a subject). Refusals are { error } bodies: 400 invalid_user_id, invalid_amount or missing_idempotency_key; 404 user_not_found; a debit larger than the balance is 409 { error: insufficient_funds, balance }. Unknown fields are ignored.",
+    "description": "network.coins-change-request@1: bodies of network.coins.credit and network.coins.debit on OpenVibe.Network (OpenCoins: loyalty, never money). POST /internal/coins/credit and POST /internal/coins/debit: { user_id, app_id?, amount, reason?, ref?, idempotency_key }. user_id is the Network user id (the integer, never a subject). Refusals are { error } bodies: 400 invalid_user_id, invalid_amount or missing_idempotency_key; 404 user_not_found; a debit larger than the balance is 409 { error: insufficient_funds, balance }; an idempotency_key this app already used for another person, amount or direction is 409 { error: idempotency_mismatch } with no balance, and nothing moves. Unknown fields are ignored.",
     "type": "object",
     "required": [
      "user_id",
@@ -6716,7 +6716,7 @@
      },
      "app_id": {
       "type": "string",
-      "description": "The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any."
+      "description": "The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any. Leave it out and the movement belongs to no app: its idempotency_key then shares one scope with every caller that also leaves app_id out."
      },
      "amount": {
       "type": "integer",
@@ -6740,7 +6740,7 @@
      "idempotency_key": {
       "type": "string",
       "minLength": 1,
-      "description": "Unique per mutation. A replay returns the first answer and changes nothing (400 missing_idempotency_key without it)."
+      "description": "Unique per app_id and mutation: the same text under another app_id is its own movement, but every caller that leaves app_id out shares one scope, where another service's key can answer as a replay (nothing moves) or as 409 idempotency_mismatch. An exact replay returns the first answer and changes nothing; the same key for another person, amount or direction is 409 idempotency_mismatch (400 missing_idempotency_key without it)."
      }
     }
    },
@@ -6822,7 +6822,7 @@
    },
    "network.coins-transfer-request.v1": {
     "title": "NetworkCoinsTransferRequest",
-    "description": "network.coins-transfer-request@1: the body of network.coins.transfer on OpenVibe.Network. POST /internal/coins/transfer: { from_user_id, to_user_id, app_id?, amount, reason?, ref?, idempotency_key } moves OpenCoins between two Network users atomically (the two ids are Network user ids and must differ). Refusals are { error } bodies: 400 invalid_from_user_id, invalid_to_user_id, invalid_transfer (the same person), invalid_amount or missing_idempotency_key; 404 user_not_found; 409 { error: insufficient_funds, balance } when the sender cannot cover it. Unknown fields are ignored.",
+    "description": "network.coins-transfer-request@1: the body of network.coins.transfer on OpenVibe.Network. POST /internal/coins/transfer: { from_user_id, to_user_id, app_id?, amount, reason?, ref?, idempotency_key } moves OpenCoins between two Network users atomically (the two ids are Network user ids and must differ). Refusals are { error } bodies: 400 invalid_from_user_id, invalid_to_user_id, invalid_transfer (the same person), invalid_amount or missing_idempotency_key; 404 user_not_found; 409 { error: insufficient_funds, balance } when the sender cannot cover it; 409 { error: idempotency_mismatch } with no balance when this app already used the idempotency_key (or <key>:in, the receiving half) for another sender, receiver or amount, and nothing moves. Unknown fields are ignored.",
     "type": "object",
     "required": [
      "from_user_id",
@@ -6851,7 +6851,7 @@
      },
      "app_id": {
       "type": "string",
-      "description": "The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any."
+      "description": "The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any. Leave it out and the movement belongs to no app: its idempotency_key then shares one scope with every caller that also leaves app_id out."
      },
      "amount": {
       "type": "integer",
@@ -6875,7 +6875,7 @@
      "idempotency_key": {
       "type": "string",
       "minLength": 1,
-      "description": "Unique per mutation. A replay returns the first answer and changes nothing (400 missing_idempotency_key without it)."
+      "description": "Unique per app_id and mutation: the same text under another app_id is its own movement, but every caller that leaves app_id out shares one scope, where another service's key can answer as a replay (nothing moves) or as 409 idempotency_mismatch. The transfer keeps two rows, <key> for the sender and <key>:in for the receiver. An exact replay returns the first answer and changes nothing; the same key for another sender, receiver or amount is 409 idempotency_mismatch (400 missing_idempotency_key without it)."
      }
     }
    },
