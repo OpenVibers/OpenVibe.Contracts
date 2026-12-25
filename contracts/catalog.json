@@ -5543,6 +5543,15 @@
       "status": "active"
     },
     {
+      "id": "media.object.withdrawn",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "events/payloads/media.object.withdrawn.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "media.replica.requested",
       "version": "1.0.0",
       "owner": "media",
@@ -8967,7 +8976,7 @@
     },
     {
       "id": "codes.task",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "owner": "codes",
       "schema": "codes/task.v2.json",
       "visibility": "first-party",
@@ -8976,7 +8985,7 @@
     },
     {
       "id": "codes.task-summary",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "codes",
       "schema": "codes/task-summary.v1.json",
       "visibility": "first-party",
@@ -9174,7 +9183,7 @@
     },
     {
       "id": "run.session",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "run/session.v1.json",
       "visibility": "public",
@@ -9443,6 +9452,33 @@
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"
+    },
+    {
+      "id": "network.ai-training-check-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/ai-training-check-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.ai-training-check-result",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/ai-training-check-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "network.ai_training.changed",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "events/payloads/network.ai_training.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
     },
     {
       "id": "network.label-prefs",
@@ -12053,7 +12089,7 @@
     },
     {
       "id": "link.desk-state",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "link",
       "schema": "link/desk-state.v1.json",
       "visibility": "first-party",
@@ -12071,7 +12107,7 @@
     },
     {
       "id": "link.desk-receipt",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "link",
       "schema": "link/desk-receipt.v1.json",
       "visibility": "first-party",
@@ -12646,6 +12682,24 @@
       "status": "planned"
     },
     {
+      "id": "media.object-lookup-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/object-lookup-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.object-lookup-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/object-lookup-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "media.frames-strip-query",
       "version": "1.0.0",
       "owner": "media",
@@ -12767,6 +12821,24 @@
       "version": "1.0.0",
       "owner": "media",
       "schema": "media/timeline-event-query.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-signals",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-signals.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-signals-query",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-signals-query.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "planned"

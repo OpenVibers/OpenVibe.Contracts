@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/timeline-signals.v1.json",
+  "title": "MediaTimelineSignals",
+  "description": "The answer of GET /v1/timelines/{objectId}/signals: chart-sized buckets of an authorized object's cheap signals over the half-open elapsed window [from_ms,to_ms), read from the same timeline snapshot (revision) and transcript as the other timeline reads. At most one track per requested kind. Buckets come in order, never overlap, start on the bucket_ms grid from from_ms and are bucket_ms wide, except the last, which ends at to_ms. A speech value is the covered fraction of its bucket (0..1); a sound value counts the sound events that start in it; a markers value counts the authorized timeline markers in it. No words, sound labels, marker text, URLs or identities are returned. A speech or sound track whose transcript is disabled, missing or unavailable is available false with a reason and no buckets, never invented zeroes; a markers track always comes from the snapshot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object_id",
+    "revision",
+    "from_ms",
+    "to_ms",
+    "bucket_ms",
+    "tracks"
+  ],
+  "properties": {
+    "object_id": {
+      "type": "string",
+      "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "from_ms": {
+      "$ref": "#/$defs/elapsed"
+    },
+    "to_ms": {
+      "$ref": "#/$defs/elapsed"
+    },
+    "bucket_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 2592000000
+    },
+    "tracks": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/speechTrack"
+          },
+          {
+            "$ref": "#/$defs/countTrack"
+          },
+          {
+            "$ref": "#/$defs/unavailableTrack"
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "speech"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "sound"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "markers"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "elapsed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "speechTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "available",
+        "values"
+      ],
+      "properties": {
+        "kind": {
+          "const": "speech"
+        },
+        "available": {
+          "const": true
+        },
+        "values": {
+          "type": "array",
+          "maxItems": 600,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from_ms",
+              "to_ms",
+              "value"
+            ],
+            "properties": {
+              "from_ms": {
+                "$ref": "#/$defs/elapsed"
+              },
+              "to_ms": {
+                "$ref": "#/$defs/elapsed"
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "countTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "available",
+        "values"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "sound",
+            "markers"
+          ]
+        },
+        "available": {
+          "const": true
+        },
+        "values": {
+          "type": "array",
+          "maxItems": 600,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from_ms",
+              "to_ms",
+              "value"
+            ],
+            "properties": {
+              "from_ms": {
+                "$ref": "#/$defs/elapsed"
+              },
+              "to_ms": {
+                "$ref": "#/$defs/elapsed"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    "unavailableTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "available",
+        "reason",
+        "values"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "speech",
+            "sound"
+          ]
+        },
+        "available": {
+          "const": false
+        },
+        "reason": {
+          "enum": [
+            "transcript_disabled",
+            "transcript_missing",
+            "transcript_unavailable"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    }
+  }
+}
