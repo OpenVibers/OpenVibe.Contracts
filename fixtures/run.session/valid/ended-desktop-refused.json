@@ -1,0 +1,39 @@
+{
+  "id": "ses_01JD2C3D4E5F6G7H8J9K0MNPQR",
+  "owner": {
+    "type": "user",
+    "id": "usr_01JAB2C3D4E5F6G7H8J9K0MNPQ"
+  },
+  "via": null,
+  "kind": "desktop",
+  "state": "ended",
+  "size": {
+    "width": 1280,
+    "height": 800
+  },
+  "ttl_s": 3600,
+  "idle_s": 900,
+  "placement": null,
+  "timings": {
+    "created_at": "2026-10-28T10:00:00Z",
+    "started_at": null,
+    "last_used_at": null,
+    "ended_at": "2026-10-28T10:00:01Z"
+  },
+  "end": {
+    "reason": "failed",
+    "detail": "Not enough Vibes for a desktop on OpenVibe's machines: it holds up to $0.10 for 60 minutes, and you pay only the minutes used."
+  },
+  "usage": {
+    "desk_seconds": 0
+  },
+  "idempotency_key": null,
+  "billing": {
+    "state": "refused",
+    "hour_nano_usd": "100000000",
+    "hold_nano_usd": "100000000",
+    "charged_nano_usd": "0",
+    "shortfall_nano_usd": null,
+    "settled_at": "2026-10-28T10:00:01Z"
+  }
+}
