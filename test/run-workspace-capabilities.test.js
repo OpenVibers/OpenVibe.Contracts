@@ -57,6 +57,18 @@ assert.match(d, /OpenVibe\.Actor opens and ends attempts/, 'Actor sends the atte
 assert.match(d, /OpenVibe\.Bot sends the lease/, 'Bot sends the lease');
 assert.match(d, /Run fills the allocation and the harness itself/, 'Run keeps its own links');
 assert.match(d, /link whose owner is not the calling service is refused 403 run\.workspace\.not_your_part/, 'no service writes another one\'s link');
+// Opening an attempt: every attempt of run.workspace-binding@1 carries an allocation (service:run), a lease (service:bot)
+// and a harness (service:run), none of them Actor's. If the part rule alone applied, the attempt Actor opens would be 403
+// and no attempt could ever be opened; the write must say who fills those links and keep the part rule for the rest.
+const opening = /An attempt Actor opens names the Run allocation it runs on by id/.exec(d);
+assert.ok(opening, 'the write says how Actor opens an attempt');
+for (const link of [/allocation \(with the generation Run holds\)/, /its harness/, /its first lease \(the one Bot gave Run when it leased that allocation's desk\)/]) {
+    assert.match(d.slice(opening.index), new RegExp(`Run fills that new attempt's [^.]*${link.source}`), `Run fills the new attempt's ${link.source}`);
+}
+assert.match(d, /replacing whatever the change put in them, so opening an attempt is never refused for links Actor does not own/, 'Actor\'s values for those links are never trusted and never a refusal');
+assert.match(d, /an allocation Run does not hold for the binding's owner is 404 run\.workspace_not_found/, 'an attempt cannot name another person\'s allocation');
+const partRule = /Any other change that adds or changes a link whose owner is not the calling service is refused 403/.exec(d);
+assert.ok(partRule && partRule.index > opening.index, 'the part rule covers every change but the links Run fills for a new attempt');
 assert.match(d, /Only OpenVibe\.Actor makes a workspace/, 'only Actor makes a workspace');
 assert.match(d, /held by OpenVibe\.Actor and OpenVibe\.Bot,/, 'only Actor and Bot write');
 assert.match(read.description, /held by OpenVibe\.Actor, OpenVibe\.Bot and OpenVibe\.Computer,/, 'Computer reads but does not write');
