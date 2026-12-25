@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/object-lookup-request.v1.json",
+  "title": "MediaObjectLookupRequest",
+  "description": "POST /internal/objects/lookup (capability media.object.lookup): a first-party service names up to 100 Media items by the link a person gave it, a photo (/o/<id>) or a clip (/c/<id>), and asks Media who owns each and whether it is open to anyone with its link. The first caller is OpenVibe.Tours' trip diary (plan 227), which keeps only the items a traveler owns. An id that is not a real id of that kind is not refused: it is answered found false, like a missing item.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "refs"
+  ],
+  "properties": {
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "photo",
+              "clip"
+            ],
+            "description": "photo: the id in a /o/<id> link (a med_… object). clip: the id in a /c/<id> link."
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        }
+      }
+    }
+  }
+}

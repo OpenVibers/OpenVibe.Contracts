@@ -464,9 +464,10 @@
                   "back",
                   "read",
                   "screenshot",
+                  "routine",
                   "close"
                 ],
-                "description": "open takes url; click takes selector or text; fill takes selector and text; press takes key; screenshot may take max_width"
+                "description": "open takes url; click takes selector or text; fill takes selector and text; press takes key; screenshot may take max_width; routine takes routine (link.browser-routine@1), inputs, and to go on after a hold resume and confirm (plan item 310): answered by a link.browser-routine-receipt@1"
               },
               "url": {
                 "type": "string",
@@ -514,6 +515,39 @@
                   "End",
                   "Space"
                 ]
+              },
+              "routine": {
+                "$ref": "../link/browser-routine.v1.json",
+                "description": "routine: the approved version to replay on the page in front, without a model; the page must already be on its origin"
+              },
+              "inputs": {
+                "type": "object",
+                "maxProperties": 20,
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "pattern": "^[^\\x00]*$"
+                },
+                "description": "routine: one value for each of the routine's declared inputs; a log or a receipt keeps only their lengths"
+              },
+              "resume": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{22,64}$",
+                "description": "routine: the one-time token a held run answered, to go on from where it held"
+              },
+              "confirm": {
+                "type": "array",
+                "maxItems": 50,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+                },
+                "description": "routine: steps still ahead marked confirm that this run may pass; the person at the machine approves the command first, at every level"
               },
               "max_width": {
                 "type": "integer",
@@ -603,6 +637,78 @@
                       ]
                     }
                   ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "action": {
+                      "const": "routine"
+                    }
+                  },
+                  "required": [
+                    "action"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "routine"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "url"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "selector"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "text"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "key"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "max_width"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "else": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "routine"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "inputs"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "resume"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "confirm"
+                        ]
+                      }
+                    ]
+                  }
                 }
               }
             ]

@@ -85,7 +85,8 @@ function conditionalTypeShape(node) {
     const out = {};
     for (const [key, value] of Object.entries(node)) {
         if (key === 'allOf') {
-            const staticRules = value.filter(rule => !Object.hasOwn(rule, 'if'));
+            // A contains/maxContains rule (one track per kind) is a count, not a shape: leave it to validate().
+            const staticRules = value.filter(rule => !Object.hasOwn(rule, 'if') && !Object.hasOwn(rule, 'contains'));
             if (staticRules.length) out[key] = conditionalTypeShape(staticRules);
         } else out[key] = conditionalTypeShape(value);
     }
@@ -134,14 +135,16 @@ function requiredRefTypeShape(schema, file, owners, schemas) {
         const reportUsage = entry.id === 'report.ai-usage-result' || entry.id === 'report.ai-usage-me-result';
         // The analytics answer's one-granularity rule (day rows, hour rows, never both) is a root if/then pair.
         const analyticsAnswer = entry.id === 'network.analytics-query-result';
+        // The timeline signals answer holds one track per kind with array-level contains rules.
+        const timelineSignals = entry.id === 'media.timeline-signals';
         // A route schema's root rules are all if/then pairs (a 401, 403 or 429 is refused; mode location carries
         // a credential): compiled, they open the type to any key, so a mistyped field (stats for status) would
         // compile. Keep the closed object type; the pairings stay in the bundle and validate().
         const route = entry.id.startsWith('network.route');
         const shape = inlineDefs(route ? requiredRefTypeShape(schema, file, routeOwners, routeSchemas) : schema, file, namedRefs);
-        const typeShape = streaming || reportUsage || analyticsAnswer || route ? conditionalTypeShape(shape) : shape;
+        const typeShape = streaming || reportUsage || analyticsAnswer || route || timelineSignals ? conditionalTypeShape(shape) : shape;
         const ts = await compile(typeShape, schema.title, {
-            ignoreMinAndMaxItems: streaming,  // a bounded track/range list is still an array for callers
+            ignoreMinAndMaxItems: streaming || timelineSignals,  // a bounded track/range list is still an array for callers
             bannerComment: '', cwd: path.dirname(file), declareExternallyReferenced: schema.title === 'AgentUiEvent',
             additionalProperties: false, strictIndexSignatures: true, format: true,
             $refOptions: { resolve: { http: false } },
