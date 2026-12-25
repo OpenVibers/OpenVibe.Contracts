@@ -7605,7 +7605,7 @@
     },
     {
       "id": "bot.command",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "bot",
       "schema": "bot/command.v1.json",
       "visibility": "first-party",
@@ -7615,7 +7615,7 @@
     },
     {
       "id": "bot.command-result",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "owner": "bot",
       "schema": "bot/command-result.v1.json",
       "visibility": "first-party",
@@ -12110,6 +12110,24 @@
       "version": "1.0.1",
       "owner": "link",
       "schema": "link/desk-receipt.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "link.browser-routine",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/browser-routine.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "link.browser-routine-receipt",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/browser-routine-receipt.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"

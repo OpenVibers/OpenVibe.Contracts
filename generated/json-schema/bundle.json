@@ -88962,7 +88962,7 @@
       }
     },
     "bot.command": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "bot",
       "status": "active",
       "schema": {
@@ -89431,9 +89431,10 @@
                         "back",
                         "read",
                         "screenshot",
+                        "routine",
                         "close"
                       ],
-                      "description": "open takes url; click takes selector or text; fill takes selector and text; press takes key; screenshot may take max_width"
+                      "description": "open takes url; click takes selector or text; fill takes selector and text; press takes key; screenshot may take max_width; routine takes routine (link.browser-routine@1), inputs, and to go on after a hold resume and confirm (plan item 310): answered by a link.browser-routine-receipt@1"
                     },
                     "url": {
                       "type": "string",
@@ -89481,6 +89482,39 @@
                         "End",
                         "Space"
                       ]
+                    },
+                    "routine": {
+                      "$ref": "../link/browser-routine.v1.json",
+                      "description": "routine: the approved version to replay on the page in front, without a model; the page must already be on its origin"
+                    },
+                    "inputs": {
+                      "type": "object",
+                      "maxProperties": 20,
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "pattern": "^[^\\x00]*$"
+                      },
+                      "description": "routine: one value for each of the routine's declared inputs; a log or a receipt keeps only their lengths"
+                    },
+                    "resume": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{22,64}$",
+                      "description": "routine: the one-time token a held run answered, to go on from where it held"
+                    },
+                    "confirm": {
+                      "type": "array",
+                      "maxItems": 50,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+                      },
+                      "description": "routine: steps still ahead marked confirm that this run may pass; the person at the machine approves the command first, at every level"
                     },
                     "max_width": {
                       "type": "integer",
@@ -89570,6 +89604,78 @@
                             ]
                           }
                         ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "action": {
+                            "const": "routine"
+                          }
+                        },
+                        "required": [
+                          "action"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "routine"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "url"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "selector"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "text"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "key"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "max_width"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "else": {
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "routine"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "inputs"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "resume"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "confirm"
+                              ]
+                            }
+                          ]
+                        }
                       }
                     }
                   ]
@@ -89957,7 +90063,7 @@
       }
     },
     "bot.command-result": {
-      "version": "1.1.0",
+      "version": "1.1.1",
       "owner": "bot",
       "status": "active",
       "schema": {
@@ -90030,7 +90136,7 @@
           },
           "data": {
             "type": "object",
-            "description": "A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; screen: format, width, height, content_b64). Present only on an ack of exec, fs or screen."
+            "description": "A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; screen: format, width, height, content_b64; browser: the page, and for a routine its masked link.browser-routine-receipt@1). Present only on an ack of exec, fs, screen or browser."
           },
           "delivery": {
             "type": "string",
@@ -141333,6 +141439,514 @@
             }
           }
         ]
+      }
+    },
+    "link.browser-routine": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/browser-routine.v1.json",
+        "title": "BrowserRoutine",
+        "description": "link.browser-routine@1 (plan item 310): one version of an approved browser routine, the steps a person's Link replays on the page in front without a model (bot.command@1 kind browser, action routine). Actor keeps every version; a change is a new version, and the same name and version with other steps is refused. Its revision is the sha256 of its canonical JSON (keys sorted, no spaces). Each step names its element by match: up to four candidates, each up to four CSS selectors that must all fit the same single element; the first candidate that fits exactly one is used and nothing is healed. Every click and press needs expect; so does the last step. The Link also checks what a schema cannot: step ids are unique, a fill types one of the declared inputs, an expect url is on the routine's origin, and the origin is one the task allows. No input value is part of a routine: values come with each run.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version",
+          "origin",
+          "steps"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "\\S",
+            "description": "the routine's name, as the person gave it"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "origin": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^https://[a-z0-9.-]+(:[0-9]{1,5})?$",
+            "description": "the one exact https origin the routine runs on (no path); the page must already be there"
+          },
+          "inputs": {
+            "type": "array",
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/name"
+            },
+            "description": "the names of the values a run types (fill steps); the values themselves are never part of the routine"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/$defs/step"
+            }
+          }
+        },
+        "$defs": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^[^\\x00]*[^\\x00\\s][^\\x00]*$"
+          },
+          "match": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/selector"
+              },
+              "description": "one candidate: CSS selectors that must all fit the same single element (an AND)"
+            }
+          },
+          "step": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "do"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/name"
+              },
+              "do": {
+                "enum": [
+                  "click",
+                  "fill",
+                  "press"
+                ]
+              },
+              "match": {
+                "$ref": "#/$defs/match"
+              },
+              "input": {
+                "$ref": "#/$defs/name",
+                "description": "fill: which declared input it types"
+              },
+              "key": {
+                "enum": [
+                  "Enter",
+                  "Tab",
+                  "Escape",
+                  "Backspace",
+                  "Delete",
+                  "ArrowUp",
+                  "ArrowDown",
+                  "ArrowLeft",
+                  "ArrowRight",
+                  "PageUp",
+                  "PageDown",
+                  "Home",
+                  "End",
+                  "Space"
+                ],
+                "description": "press: the key"
+              },
+              "expect": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "text"
+                    ],
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "url"
+                    ],
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2048,
+                        "pattern": "^https://"
+                      }
+                    }
+                  }
+                ],
+                "description": "what shows after the step: text on the page, or a url on the routine's origin the address starts with"
+              },
+              "retries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2,
+                "description": "how many more times to look for the element; an effect is never sent twice"
+              },
+              "confirm": {
+                "type": "boolean",
+                "description": "true: the run holds here until the person at the machine confirms this step"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "do": {
+                      "const": "click"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "match",
+                    "expect"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "input"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "key"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "do": {
+                      "const": "fill"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "match",
+                    "input"
+                  ],
+                  "not": {
+                    "required": [
+                      "key"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "do": {
+                      "const": "press"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "key",
+                    "expect"
+                  ],
+                  "not": {
+                    "required": [
+                      "input"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "link.browser-routine-receipt": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/browser-routine-receipt.v1.json",
+        "title": "BrowserRoutineReceipt",
+        "description": "link.browser-routine-receipt@1 (plan item 310): the masked receipt a Link answers a browser routine with (bot.command-result@1 data of kind browser, action routine). state done, or held with why (hold), the step it held at and the checkpoint (the steps before it were verified or sent; a failed step is never one). steps lists each done step's id, action, tries, outcome, the candidate used and, for a fill, only how many characters were typed. counts are how many elements each candidate fitted at a not_found or ambiguous hold (-1: a selector the page could not read). uncertain names a step that may have happened: a resume only looks at it again, never sends it again. It comes with the hold uncertain, and stays on a hold that stopped a resume before it could look again (context, left_origin, stopped, level, expired, lost), so the step is still never sent twice. resume is a one-time token of that Link for that revision, inputs and desk. No input value and no page text is ever part of a receipt, so it can be kept and shown.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "routine",
+          "version",
+          "state",
+          "checkpoint",
+          "steps"
+        ],
+        "properties": {
+          "routine": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "state": {
+            "enum": [
+              "done",
+              "held"
+            ]
+          },
+          "hold": {
+            "enum": [
+              "confirm",
+              "uncertain",
+              "not_found",
+              "ambiguous",
+              "disabled",
+              "covered",
+              "outside_origin",
+              "left_origin",
+              "context",
+              "stopped",
+              "level",
+              "expired",
+              "lost"
+            ]
+          },
+          "at": {
+            "$ref": "browser-routine.v1.json#/$defs/name",
+            "description": "the id of the step it held at"
+          },
+          "checkpoint": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "tries": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "counts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": -1
+            },
+            "description": "how many elements each candidate fitted, in order; -1: a selector the page could not read"
+          },
+          "uncertain": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/row"
+              },
+              {
+                "type": "object",
+                "not": {
+                  "required": [
+                    "outcome"
+                  ]
+                }
+              }
+            ],
+            "description": "the step that acted but whose expect did not show: it may have happened. A hold other than uncertain carries it when a resume was stopped before it looked at that step again"
+          },
+          "resume": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{22,64}$"
+          },
+          "steps": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/row"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "outcome"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "held"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "hold",
+                "at"
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "hold"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "at"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "resume"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "uncertain"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "counts"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "hold": {
+                  "const": "uncertain"
+                }
+              },
+              "required": [
+                "hold"
+              ]
+            },
+            "then": {
+              "required": [
+                "uncertain"
+              ]
+            },
+            "else": {
+              "if": {
+                "properties": {
+                  "hold": {
+                    "enum": [
+                      "context",
+                      "left_origin",
+                      "stopped",
+                      "level",
+                      "expired",
+                      "lost"
+                    ]
+                  }
+                },
+                "required": [
+                  "hold"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "uncertain"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "$defs": {
+          "row": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "do",
+              "tries"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "browser-routine.v1.json#/$defs/name"
+              },
+              "do": {
+                "enum": [
+                  "click",
+                  "fill",
+                  "press"
+                ]
+              },
+              "tries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3,
+                "description": "0: a step looked at again on a resume, never sent again"
+              },
+              "outcome": {
+                "enum": [
+                  "verified",
+                  "sent"
+                ]
+              },
+              "candidate": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "chars": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            },
+            "if": {
+              "properties": {
+                "do": {
+                  "const": "fill"
+                }
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "chars"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "link.desk-session": {
