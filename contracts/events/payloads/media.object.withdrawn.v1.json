@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/media.object.withdrawn.v1.json",
+  "title": "MediaObjectWithdrawnPayload",
+  "description": "media.object.withdrawn v1: a photo or clip that was open to anyone with its link (audience public or link) stopped being, so media.object.lookup now answers found false for its ref. A service that shows the item elsewhere (OpenVibe.Tours' trip diary, plan 227) takes it off when this arrives, without waiting for its next lookup. reason says why: deleted (the item or its object was deleted), narrowed (made private or shared with specific people only) or hidden (a review or moderation decision took it off public view). Written in the transaction of the change, at most once per change. Identity and state only, like media.object.deleted@1: never the owner, the title, the people it is shared with, storage keys or sizes. Developer-project sandbox tenants produce none. Envelope: subject { type: object, id: <object_id> }, visibility internal, priority important, actor service:media.",
+  "type": "object",
+  "required": [
+    "object_id",
+    "app_id",
+    "ref",
+    "reason",
+    "withdrawn_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "object_id": {
+      "type": "string",
+      "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "app_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The tenant that holds the object."
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "description": "The item as a lookup names it (media.object-lookup-request@1): the photo's object id or the clip's id.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "photo",
+            "clip"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      }
+    },
+    "reason": {
+      "enum": [
+        "deleted",
+        "narrowed",
+        "hidden"
+      ]
+    },
+    "withdrawn_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the change committed, ISO 8601 UTC."
+    }
+  }
+}
