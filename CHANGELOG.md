@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 0.501.0 — 2026-12-25
+
+- Contracts: common.activity-entry@1, the one activity feed entry (#597)
+- Contracts: opt-in strip dedupe and the skipped times on the frames strip (#593)
+- Presence: the seen person chooses who sees their status (descriptions) (#598)
+
 ## 0.500.0 — 2026-12-25
 
 - bot.command@1 1.2.0: a browser routine, and the routine and receipt contracts (plan 310) (#618)
