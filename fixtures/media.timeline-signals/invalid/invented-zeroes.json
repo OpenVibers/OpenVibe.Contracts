@@ -1,0 +1,17 @@
+{
+  "object_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+  "revision": 42,
+  "from_ms": 0,
+  "to_ms": 60000,
+  "bucket_ms": 60000,
+  "tracks": [
+    {
+      "kind": "speech",
+      "available": false,
+      "reason": "transcript_disabled",
+      "values": [
+        { "from_ms": 0, "to_ms": 60000, "value": 0 }
+      ]
+    }
+  ]
+}

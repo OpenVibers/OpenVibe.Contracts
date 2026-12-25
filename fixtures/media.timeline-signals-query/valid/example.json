@@ -1,0 +1,6 @@
+{
+  "kinds": "speech,markers",
+  "from_ms": 0,
+  "to_ms": 3600000,
+  "bucket_ms": 60000
+}

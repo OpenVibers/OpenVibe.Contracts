@@ -67,6 +67,7 @@ sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/desk-receipt-honesty.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
 sub(path.join(ROOT, 'test/routes.test.js'));
+sub(path.join(ROOT, 'test/codes-task-keep.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
 const files = [];
@@ -1077,6 +1078,8 @@ sub(path.join(__dirname, 'bot-manifest.test.js'));
 sub(path.join(__dirname, 'product-catalog.test.js'));
 // The cross-site analytics query answer: aggregates only, a count under five hidden (plan-analytics-1219.md, module 7).
 sub(path.join(__dirname, 'analytics-query-result-contracts.test.js'));
+// The timeline Signals answer: one bounded shape for Media and both SDK clients (plan new 324).
+sub(path.join(__dirname, 'media-timeline-signals-contracts.test.js'));
 // Named object zones: identity, retired names, list limits and per-zone usage (ADR-031 amendment 2026-10-02).
 sub(path.join(__dirname, 'zones.test.js'));
 // *.usage.recorded rollups are counts: only network, services and zone may consume one, never billing (T5 step 8).
@@ -1093,6 +1096,8 @@ sub(path.join(__dirname, 'agent-ui-event.test.js'));
 sub(path.join(__dirname, 'agent-bus-contracts.test.js'));
 // The agent sheet's Access: routes under actor.agent.manage and display-only access in actor.agent-sheet@1.
 sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
+// A desktop's hold and charge on Run's session record (plan 281): run.session@1 1.1.0 billing.
+sub(path.join(__dirname, 'run-session-billing.test.js'));
 sub(path.join(__dirname, 'network-consent.test.js'));
 // The machines hub (plan L34): one catalogue of roles, declared by the products that own them.
 sub(path.join(__dirname, 'machines.test.js'));
@@ -1153,6 +1158,7 @@ sub(path.join(__dirname, 'views-milestone.test.js'));
 sub(path.join(__dirname, 'media-timeline.test.js'));
 sub(path.join(__dirname, 'media-frames.test.js'));
 sub(path.join(__dirname, 'media-object-lookup.test.js'));
+sub(path.join(__dirname, 'network-ai-training.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));
