@@ -12826,6 +12826,24 @@
       "status": "planned"
     },
     {
+      "id": "media.timeline-signals",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-signals.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.timeline-signals-query",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/timeline-signals-query.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
       "id": "media.timeline-chapters",
       "version": "1.0.0",
       "owner": "media",
