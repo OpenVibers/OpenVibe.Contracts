@@ -413695,6 +413695,67 @@ export interface MediaTimelineEventQuery {
   limit?: number;
 }
 
+/** media.timeline-signals@1.0.0 (owner: media) */
+/**
+ * The answer of GET /v1/timelines/{objectId}/signals: chart-sized buckets of an authorized object's cheap signals over the half-open elapsed window [from_ms,to_ms), read from the same timeline snapshot (revision) and transcript as the other timeline reads. At most one track per requested kind. Buckets come in order, never overlap, start on the bucket_ms grid from from_ms and are bucket_ms wide, except the last, which ends at to_ms. A speech value is the covered fraction of its bucket (0..1); a sound value counts the sound events that start in it; a markers value counts the authorized timeline markers in it. No words, sound labels, marker text, URLs or identities are returned. A speech or sound track whose transcript is disabled, missing or unavailable is available false with a reason and no buckets, never invented zeroes; a markers track always comes from the snapshot.
+ */
+export interface MediaTimelineSignals {
+  object_id: string;
+  revision: number;
+  from_ms: number;
+  to_ms: number;
+  bucket_ms: number;
+  /**
+   * @maxItems 3
+   */
+  tracks: (
+    | {
+        kind: "speech";
+        available: true;
+        /**
+         * @maxItems 600
+         */
+        values: {
+          from_ms: number;
+          to_ms: number;
+          value: number;
+        }[];
+      }
+    | {
+        kind: "sound" | "markers";
+        available: true;
+        /**
+         * @maxItems 600
+         */
+        values: {
+          from_ms: number;
+          to_ms: number;
+          value: number;
+        }[];
+      }
+    | {
+        kind: "speech" | "sound";
+        available: false;
+        reason: "transcript_disabled" | "transcript_missing" | "transcript_unavailable";
+        /**
+         * @maxItems 0
+         */
+        values: unknown[];
+      }
+  )[];
+}
+
+/** media.timeline-signals-query@1.0.0 (owner: media) */
+/**
+ * The query of GET /v1/timelines/{objectId}/signals: which signal kinds (a comma-separated subset of speech, sound and markers, each at most once; all three when absent), the half-open elapsed window [from_ms,to_ms) in integer milliseconds (from 0 to the known end of the timeline when absent) and the bucket width. A window is at most 30 days and at most 600 buckets; to_ms is greater than from_ms. Media refuses anything else with 400 timeline.invalid_query.
+ */
+export interface MediaTimelineSignalsQuery {
+  kinds?: string;
+  from_ms?: number;
+  to_ms?: number;
+  bucket_ms?: number;
+}
+
 /** media.timeline-chapters@1.0.0 (owner: media) */
 /**
  * Optional public-safe canonical chapter projection for any video Media object. Playback mapping is null unless the full chapter covers one verified contiguous playable span. Unavailable or pending does not carry fictitious chapters.

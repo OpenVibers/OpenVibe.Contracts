@@ -1077,6 +1077,8 @@ sub(path.join(__dirname, 'bot-manifest.test.js'));
 sub(path.join(__dirname, 'product-catalog.test.js'));
 // The cross-site analytics query answer: aggregates only, a count under five hidden (plan-analytics-1219.md, module 7).
 sub(path.join(__dirname, 'analytics-query-result-contracts.test.js'));
+// The timeline Signals answer: one bounded shape for Media and both SDK clients (plan new 324).
+sub(path.join(__dirname, 'media-timeline-signals-contracts.test.js'));
 // Named object zones: identity, retired names, list limits and per-zone usage (ADR-031 amendment 2026-10-02).
 sub(path.join(__dirname, 'zones.test.js'));
 // *.usage.recorded rollups are counts: only network, services and zone may consume one, never billing (T5 step 8).
