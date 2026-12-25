@@ -1,0 +1,23 @@
+{
+  "id": "network.ai_training.read",
+  "version": "1.0",
+  "owner": "network",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "Read, for up to 500 people, their account switch \"Use my public posts for AI training\" and its revision, so a site that shows their public pages, chat lines, pastes, videos or posts knows whether to send the no-training signals, and a dataset or open feed build knows whom to leave out. A site keeps the newest answer it has, from this read or from network.ai_training.changed, and with no answer at all treats the person as off. A deleted account answers off; a merged-away one answers its survivor's switch, which is off if either account was. Separate from network.consent.read: that grant does not authorize this read, and this switch never turns a consent purpose on.",
+  "inputSchema": "network.ai-training-check-request@1",
+  "outputSchema": "network.ai-training-check-result@1",
+  "permissions": [
+    "network:read"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "identity-read",
+  "events": [
+    "network.ai_training.changed"
+  ],
+  "implementedBy": [
+    "POST /internal/ai-training/check"
+  ]
+}
