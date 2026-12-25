@@ -84,4 +84,18 @@ ok(!receipt({ ...done, uncertain: { id: 'send', do: 'click', tries: 1 } }), 'a d
 ok(!receipt({ ...ambiguous, uncertain: { id: 'send', do: 'click', tries: 1 } }), 'only an uncertain hold names an uncertain step');
 ok(!receipt({ ...ambiguous, hold: 'uncertain', counts: undefined, tries: undefined, uncertain: { id: 'send', do: 'click', tries: 1, outcome: 'verified' } }), 'an uncertain step is never verified');
 
+// What the Link's routine.replay answers (Link #271, run with a fake driver): a selector the page cannot read counts -1,
+// and a resume of an uncertain step that its stop, level, deadline or page change meets before it looks again keeps the
+// step in `uncertain`, so the Link's next resume only looks at it (its held run keeps "uncertain" in out). A contract
+// that refused these would have a validating consumer drop the receipt, or keep a hold that forgot the step may have
+// happened and send it again.
+ok(receipt({ routine: 'Send a note', version: 3, state: 'held', hold: 'not_found', at: 'type', checkpoint: 0, steps: [], tries: 1, counts: [-1], resume: 'Zx3_k9-QmLp2Rt7vWy4nAbCdEfGhIjKl' }), 'a selector the page cannot read counts -1');
+ok(!receipt({ ...ambiguous, counts: [-2, 0] }), 'no count below -1');
+for (const hold of ['context', 'left_origin', 'stopped', 'level', 'expired', 'lost']) {
+    ok(receipt({ routine: 'Send a note', version: 3, state: 'held', hold, at: 'send', checkpoint: 1, steps: [], uncertain: { id: 'send', do: 'click', tries: 0 }, resume: 'Zx3_k9-QmLp2Rt7vWy4nAbCdEfGhIjKl' }), `a resume held ${hold} before it looked again keeps its uncertain step`);
+}
+for (const hold of ['confirm', 'not_found', 'disabled', 'covered', 'outside_origin']) {
+    ok(!receipt({ ...ambiguous, hold, counts: undefined, uncertain: { id: 'send', do: 'click', tries: 0 } }), `a ${hold} hold names no uncertain step`);
+}
+
 console.log(`browser routine: Bot passes a routine command, the routine-only fields stay on routine, the routine and its receipt are bounded and masked (${n} checks)`);

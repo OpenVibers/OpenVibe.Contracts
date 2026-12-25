@@ -349256,7 +349256,7 @@ export interface BrowserRoutine {
 
 /** link.browser-routine-receipt@1.0.0 (owner: link) */
 /**
- * link.browser-routine-receipt@1 (plan item 310): the masked receipt a Link answers a browser routine with (bot.command-result@1 data of kind browser, action routine). state done, or held with why (hold), the step it held at and the checkpoint (the steps before it were verified or sent; a failed step is never one). steps lists each done step's id, action, tries, outcome, the candidate used and, for a fill, only how many characters were typed. counts are how many elements each candidate fitted at a not_found or ambiguous hold. uncertain names a step that may have happened: a resume only looks at it again, never sends it again. resume is a one-time token of that Link for that revision, inputs and desk. No input value and no page text is ever part of a receipt, so it can be kept and shown.
+ * link.browser-routine-receipt@1 (plan item 310): the masked receipt a Link answers a browser routine with (bot.command-result@1 data of kind browser, action routine). state done, or held with why (hold), the step it held at and the checkpoint (the steps before it were verified or sent; a failed step is never one). steps lists each done step's id, action, tries, outcome, the candidate used and, for a fill, only how many characters were typed. counts are how many elements each candidate fitted at a not_found or ambiguous hold (-1: a selector the page could not read). uncertain names a step that may have happened: a resume only looks at it again, never sends it again. It comes with the hold uncertain, and stays on a hold that stopped a resume before it could look again (context, left_origin, stopped, level, expired, lost), so the step is still never sent twice. resume is a one-time token of that Link for that revision, inputs and desk. No input value and no page text is ever part of a receipt, so it can be kept and shown.
  */
 export type BrowserRoutineReceipt = {
   [k: string]: unknown | undefined;
@@ -349285,12 +349285,14 @@ export type BrowserRoutineReceipt = {
   checkpoint: number;
   tries?: number;
   /**
+   * how many elements each candidate fitted, in order; -1: a selector the page could not read
+   *
    * @minItems 1
    * @maxItems 4
    */
   counts?: [number] | [number, number] | [number, number, number] | [number, number, number, number];
   /**
-   * the step that acted but whose expect did not show: it may have happened
+   * the step that acted but whose expect did not show: it may have happened. A hold other than uncertain carries it when a resume was stopped before it looked at that step again
    */
   uncertain?: {
     id: string;
