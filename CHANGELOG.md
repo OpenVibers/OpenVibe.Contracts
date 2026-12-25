@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.499.0 — 2026-12-25
+
+- Coins contracts: list 409 idempotency_mismatch for a reused key (#621)
+
 ## 0.498.0 — 2026-12-24
 
 - Contracts: the timeline Signals answer (media.timeline-signals@1 and its query) (#592)
