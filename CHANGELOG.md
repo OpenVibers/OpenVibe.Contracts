@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.498.0 — 2026-12-24
+
+- Contracts: the timeline Signals answer (media.timeline-signals@1 and its query) (#592)
+
 ## 0.497.0 — 2026-12-24
 
 - run.session@1 1.1.0: a desktop's hold and charge on the session record (#591)
