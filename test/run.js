@@ -1158,6 +1158,8 @@ sub(path.join(__dirname, 'exchange-c2.test.js'));
 sub(path.join(__dirname, 'views-milestone.test.js'));
 sub(path.join(__dirname, 'media-timeline.test.js'));
 sub(path.join(__dirname, 'media-frames.test.js'));
+// Strip dedupe: the opt-in dedupe flag and the skipped_ms list on the strip query/result.
+sub(path.join(__dirname, 'media-frames-strip-dedupe.test.js'));
 sub(path.join(__dirname, 'media-object-lookup.test.js'));
 sub(path.join(__dirname, 'network-ai-training.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));

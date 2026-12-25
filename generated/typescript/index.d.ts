@@ -413532,7 +413532,7 @@ export interface MediaObjectLookupResult {
   )[];
 }
 
-/** media.frames-strip-query@1.0.0 (owner: media) */
+/** media.frames-strip-query@1.1.0 (owner: media) */
 /**
  * A bounded window of actual frames in the half-open elapsed interval [from_ms,to_ms).
  */
@@ -413540,9 +413540,13 @@ export interface MediaFramesStripQuery {
   from_ms: number;
   to_ms: number;
   limit?: number;
+  /**
+   * Opt in to leaving out near-identical frames: each sampled frame is compared with the last frame kept from the same source, and a frame that looks the same is left out of recent and its elapsed time listed in skipped_ms. Default false, which keeps every sampled frame.
+   */
+  dedupe?: boolean;
 }
 
-/** media.frames-strip-result@1.0.0 (owner: media) */
+/** media.frames-strip-result@1.1.0 (owner: media) */
 /**
  * Object-time subwindow with the same ready/pending/unavailable frame metadata as the primary timeline snapshot.
  */
@@ -413551,6 +413555,12 @@ export interface MediaFramesStripResult {
   from_ms: number;
   to_ms: number;
   frames: MediaFramesPreview;
+  /**
+   * Only with dedupe, and only on a ready strip: the sampled elapsed times, in ascending order, left out because their frame looked the same as the last frame kept before them from the same source. The kept frame covers them; frame_url_template still answers each one. A pending or unavailable strip kept no frame, so it skips none.
+   *
+   * @maxItems 60
+   */
+  skipped_ms?: number[];
 }
 
 /** media.frames-search-request@1.0.0 (owner: media) */
