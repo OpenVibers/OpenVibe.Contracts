@@ -1,6 +1,38 @@
 # Changelog
 
 
+## 0.500.0 — 2026-12-25
+
+- bot.command@1 1.2.0: a browser routine, and the routine and receipt contracts (plan 310) (#618)
+
+## 0.499.0 — 2026-12-25
+
+- Coins contracts: list 409 idempotency_mismatch for a reused key (#621)
+
+## 0.498.0 — 2026-12-24
+
+- Contracts: the timeline Signals answer (media.timeline-signals@1 and its query) (#592)
+
+## 0.497.0 — 2026-12-24
+
+- run.session@1 1.1.0: a desktop's hold and charge on the session record (#591)
+
+## 0.496.0 — 2026-12-24
+
+- Contracts: ai.resource.read is active, so Services finds AI's batches (#603)
+
+## 0.495.0 — 2026-12-24
+
+- codes.task and codes.task-summary carry pinned_at and archived_at (plan 273) (#607)
+
+## 0.494.0 — 2026-12-23
+
+- Contracts: the AI training opt-out switch (event, read and capability) (#612)
+
+## 0.493.0 — 2026-12-23
+
+- desk.v1 recheck: receipts never show a failed batch as confirmed, secret fields carry no text (#594)
+
 ## 0.492.0 — 2026-12-23
 
 - Contracts: media.object.lookup and media.object.withdrawn for private trip diaries (#582)

@@ -1,0 +1,7 @@
+{
+  "subjects": {
+    "usr_01JAB2C3D4E5F6G7H8J9K0MNPQ": { "use_for_training": false, "revision": 3 },
+    "usr_01JF2KXN7Q8M4T5V6W7X8Y9Z0B": { "use_for_training": true, "revision": 0 }
+  },
+  "checked_at": "2026-12-23T20:00:00.000Z"
+}
