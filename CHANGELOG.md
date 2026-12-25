@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.497.0 — 2026-12-24
+
+- run.session@1 1.1.0: a desktop's hold and charge on the session record (#591)
+
 ## 0.496.0 — 2026-12-24
 
 - Contracts: ai.resource.read is active, so Services finds AI's batches (#603)
