@@ -181038,7 +181038,7 @@ export interface NetworkCoinsBalanceResult {
 
 /** network.coins-change-request@1.0.0 (owner: network) */
 /**
- * network.coins-change-request@1: bodies of network.coins.credit and network.coins.debit on OpenVibe.Network (OpenCoins: loyalty, never money). POST /internal/coins/credit and POST /internal/coins/debit: { user_id, app_id?, amount, reason?, ref?, idempotency_key }. user_id is the Network user id (the integer, never a subject). Refusals are { error } bodies: 400 invalid_user_id, invalid_amount or missing_idempotency_key; 404 user_not_found; a debit larger than the balance is 409 { error: insufficient_funds, balance }. Unknown fields are ignored.
+ * network.coins-change-request@1: bodies of network.coins.credit and network.coins.debit on OpenVibe.Network (OpenCoins: loyalty, never money). POST /internal/coins/credit and POST /internal/coins/debit: { user_id, app_id?, amount, reason?, ref?, idempotency_key }. user_id is the Network user id (the integer, never a subject). Refusals are { error } bodies: 400 invalid_user_id, invalid_amount or missing_idempotency_key; 404 user_not_found; a debit larger than the balance is 409 { error: insufficient_funds, balance }; an idempotency_key this app already used for another person, amount or direction is 409 { error: idempotency_mismatch } with no balance, and nothing moves. Unknown fields are ignored.
  */
 export interface NetworkCoinsChangeRequest {
   /**
@@ -181046,7 +181046,7 @@ export interface NetworkCoinsChangeRequest {
    */
   user_id: number | string;
   /**
-   * The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any.
+   * The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any. Leave it out and the movement belongs to no app: its idempotency_key then shares one scope with every caller that also leaves app_id out.
    */
   app_id?: string;
   /**
@@ -181062,14 +181062,14 @@ export interface NetworkCoinsChangeRequest {
    */
   ref?: string | null;
   /**
-   * Unique per mutation. A replay returns the first answer and changes nothing (400 missing_idempotency_key without it).
+   * Unique per app_id and mutation: the same text under another app_id is its own movement, but every caller that leaves app_id out shares one scope, where another service's key can answer as a replay (nothing moves) or as 409 idempotency_mismatch. An exact replay returns the first answer and changes nothing; the same key for another person, amount or direction is 409 idempotency_mismatch (400 missing_idempotency_key without it).
    */
   idempotency_key: string;
 }
 
 /** network.coins-transfer-request@1.0.0 (owner: network) */
 /**
- * network.coins-transfer-request@1: the body of network.coins.transfer on OpenVibe.Network. POST /internal/coins/transfer: { from_user_id, to_user_id, app_id?, amount, reason?, ref?, idempotency_key } moves OpenCoins between two Network users atomically (the two ids are Network user ids and must differ). Refusals are { error } bodies: 400 invalid_from_user_id, invalid_to_user_id, invalid_transfer (the same person), invalid_amount or missing_idempotency_key; 404 user_not_found; 409 { error: insufficient_funds, balance } when the sender cannot cover it. Unknown fields are ignored.
+ * network.coins-transfer-request@1: the body of network.coins.transfer on OpenVibe.Network. POST /internal/coins/transfer: { from_user_id, to_user_id, app_id?, amount, reason?, ref?, idempotency_key } moves OpenCoins between two Network users atomically (the two ids are Network user ids and must differ). Refusals are { error } bodies: 400 invalid_from_user_id, invalid_to_user_id, invalid_transfer (the same person), invalid_amount or missing_idempotency_key; 404 user_not_found; 409 { error: insufficient_funds, balance } when the sender cannot cover it; 409 { error: idempotency_mismatch } with no balance when this app already used the idempotency_key (or <key>:in, the receiving half) for another sender, receiver or amount, and nothing moves. Unknown fields are ignored.
  */
 export interface NetworkCoinsTransferRequest {
   /**
@@ -181081,7 +181081,7 @@ export interface NetworkCoinsTransferRequest {
    */
   to_user_id: number | string;
   /**
-   * The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any.
+   * The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any. Leave it out and the movement belongs to no app: its idempotency_key then shares one scope with every caller that also leaves app_id out.
    */
   app_id?: string;
   /**
@@ -181097,7 +181097,7 @@ export interface NetworkCoinsTransferRequest {
    */
   ref?: string | null;
   /**
-   * Unique per mutation. A replay returns the first answer and changes nothing (400 missing_idempotency_key without it).
+   * Unique per app_id and mutation: the same text under another app_id is its own movement, but every caller that leaves app_id out shares one scope, where another service's key can answer as a replay (nothing moves) or as 409 idempotency_mismatch. The transfer keeps two rows, <key> for the sender and <key>:in for the receiver. An exact replay returns the first answer and changes nothing; the same key for another sender, receiver or amount is 409 idempotency_mismatch (400 missing_idempotency_key without it).
    */
   idempotency_key: string;
 }
@@ -272110,9 +272110,9 @@ export type BotDeviceMessage =
       robot_id?: string;
     };
 
-/** bot.command@1.2.0 (owner: bot) */
+/** bot.command@1.3.0 (owner: bot) */
 /**
- * bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level. fs send (added in 1.2.0, plan 129: a deliberate transfer of selected work) hands one file at path to another of the owner's own paired machines, named by its Link id in to, through Link Send: the sending Link seals it for the receiving machine and the receiving machine's own Send settings decide whether it is accepted or saved. It acts (refused at observe, approved one by one at ask), never deletes the file it sends, and its answer names the relay item, so the transfer can be followed and undone.
+ * bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level. fs send (added in 1.3.0, plan 129: a deliberate transfer of selected work) hands one file at path to another of the owner's own paired machines, named by its Link id in to, through Link Send: the sending Link seals it for the receiving machine and the receiving machine's own Send settings decide whether it is accepted or saved. It acts (refused at observe, approved one by one at ask), never deletes the file it sends, and its answer names the relay item, so the transfer can be followed and undone.
  */
 export type BotCommand = {
   [k: string]: unknown | undefined;
@@ -272145,7 +272145,7 @@ export type BotCommand = {
   ms?: number;
 };
 
-/** bot.command-result@1.1.1 (owner: bot) */
+/** bot.command-result@1.1.2 (owner: bot) */
 /**
  * bot.command-result@1: the command_result frame OpenVibe.Bot answers a bot.command@1 with on the operator WebSocket (server/realtime.js). result: ack or nack (the device answered; reason is its fault code, latency_ms the round trip), refused (the gate refused it; code is Bot's refusal code such as bot.cooldown or bot.device_offline, and reason says why), expired (no answer before the deadline) or pending (the same id is still in flight). cached is true when a repeated id is answered from the first result. An ack of a computer command (exec, fs, screen) carries its answer in data. delivery says whether the command reached the machine (delivered, not_delivered, uncertain); retry says whether repeating it is safe. Only not_delivered is safe to repeat: a delivered command already ran, and an uncertain one may have. mixed (1.1.0): on a crowd robot a crowd member's drive is an input for the mixer, never a command of its own; steering says how many are steering.
  */
@@ -272165,7 +272165,7 @@ export interface BotCommandResult {
    */
   steering?: number;
   /**
-   * A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; fs send (bot.command@1 1.2.0): item, the Link Send relay item (snd_…), to, name and bytes; screen: format, width, height, content_b64). Present only on an ack of exec, fs or screen.
+   * A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; fs send (bot.command@1 1.3.0): item, the Link Send relay item (snd_…), to, name and bytes; screen: format, width, height, content_b64; browser: the page, and for a routine its masked link.browser-routine-receipt@1). Present only on an ack of exec, fs, screen or browser.
    */
   data?: {};
   /**
@@ -284512,11 +284512,11 @@ export interface CodesTask {
   } | null;
 }
 
-/** codes.task@2.1.0 (owner: codes) */
+/** codes.task@2.2.0 (owner: codes) */
 
-/** codes.task-summary@1.1.0 (owner: codes) */
+/** codes.task-summary@1.2.0 (owner: codes) */
 /**
- * codes.task-summary@1: a coding task on OpenVibe.Codes as the Dock's Code tab lists it (GET /api/v1/me/tasks, newest and running first). STATUS is the task in the Dock's words: queued (waiting for one of the person's machines), running, needs-you (it waits on the person: an approval in its inbox), done, failed or stopped. MODE is where the request started: create (built on openvibe.space, no Codes task), openvibe (one of OpenVibe's own projects) or repo (the person's own repository). STEPS counts the attempts the task has run. URL is the task's page on openvibe.codes; PREVIEW_URL is its live preview when one exists (a Space build), else null; PR_URL is the pull request it opened, else null. MADE_REPO (1.1.0) is the repository Codes made for the task on OpenVibe Git when the person asked with no repository (a scratch repository in their name), else absent or null: its owner/name and its page.
+ * codes.task-summary@1: a coding task on OpenVibe.Codes as the Dock's Code tab lists it (GET /api/v1/me/tasks, newest and running first). STATUS is the task in the Dock's words: queued (waiting for one of the person's machines), running, needs-you (it waits on the person: an approval in its inbox), done, failed or stopped. MODE is where the request started: create (built on openvibe.space, no Codes task), openvibe (one of OpenVibe's own projects) or repo (the person's own repository). STEPS counts the attempts the task has run. URL is the task's page on openvibe.codes; PREVIEW_URL is its live preview when one exists (a Space build), else null; PR_URL is the pull request it opened, else null. MADE_REPO (1.1.0) is the repository Codes made for the task on OpenVibe Git when the person asked with no repository (a scratch repository in their name), else absent or null: its owner/name and its page. PINNED_AT and ARCHIVED_AT (1.2.0) are the person's own choice to keep the task at the top of the list or put it away: the time they did it, else null; absent from an older Codes means neither. A task is never both (archiving takes the pin off, pinning takes it out of the archive). GET /api/v1/me/tasks leaves archived tasks out; ?archived=1 lists only them.
  */
 export interface CodesTaskSummary {
   /**
@@ -284564,6 +284564,14 @@ export interface CodesTaskSummary {
     full_name: string;
     url: string;
   } | null;
+  /**
+   * When the person pinned the task to the top of their list, else null. Absent on an answer from before this field: read it as not pinned.
+   */
+  pinned_at?: string | null;
+  /**
+   * When the person put the task away in their archive, else null. Absent on an answer from before this field: read it as not archived. Nothing is deleted.
+   */
+  archived_at?: string | null;
 }
 
 /** play.title-definition@1.0.0 (owner: play) */
@@ -285805,9 +285813,9 @@ export interface ChatInboxConversationsResult {
   replies?: {}[];
 }
 
-/** run.session@1.0.0 (owner: run) */
+/** run.session@1.1.0 (owner: run) */
 /**
- * run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>).
+ * run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>). BILLING (1.1.0, plan 281): a desktop on OpenVibe's own machines (placement trust first-party) is held at OpenVibe.Billing at the person's own approved price before its desk is leased and settled for the desk seconds it ran when it ends; billing says where that stands, so a page can show the hold while it runs and the charge once it ends. Absent or null when Run asked nothing of Billing (a browser, the person's own machine, a community host, or desktop billing off).
  */
 export type RunSession = {
   [k: string]: unknown | undefined;
@@ -285903,6 +285911,32 @@ export type RunSession = {
    * Curtain now (the privacy screen): while it is up the session's still answers the curtain picture, never the screen. The person raises and lifts it with POST /api/v1/sessions/{id}/curtain.
    */
   curtain?: boolean;
+  /**
+   * Where this session's money stands at OpenVibe.Billing, as Run keeps it with the session. Absent or null: nothing was held, and nothing is charged for this session here.
+   */
+  billing?: {
+    state: "quoted" | "held" | "settled" | "released" | "refused" | "free" | "unresolved";
+    /**
+     * The price of an hour this session is held and charged at, fixed when it was quoted (Billing's computer.hour for the person, never above what they approved): a later price change never reprices it.
+     */
+    hour_nano_usd: string;
+    /**
+     * The most this session can cost: ceil(ttl_s x hour_nano_usd / 3600).
+     */
+    hold_nano_usd: string;
+    /**
+     * What Billing says it charged, from its own receipt: ceil(desk ms x hour_nano_usd / 3 600 000), never more than hold_nano_usd. Null while it is not known (quoted, held, unresolved); "0" when nothing was charged (released, refused, free).
+     */
+    charged_nano_usd: string | null;
+    /**
+     * Usage beyond the hold and the free balance: owed, not collected (Billing's receipt). Null unless settled.
+     */
+    shortfall_nano_usd: string | null;
+    /**
+     * When the money was final (settled, released, refused, free or unresolved); null while quoted or held.
+     */
+    settled_at: string | null;
+  } | null;
 };
 
 /** run.session-create-request@1.0.0 (owner: run) */
@@ -298469,6 +298503,58 @@ export interface NetworkConsentCheckResult {
     [k: string]: ("cc-by-4.0" | "cc0-1.0") | undefined;
   };
   checked_at: string;
+}
+
+/** network.ai-training-check-request@1.0.0 (owner: network) */
+/**
+ * network.ai-training-check-request@1: what is the "Use my public posts for AI training" switch of these people now? POST /internal/ai-training/check on OpenVibe.Network with a service token holding network.ai_training.read. Up to 500 people a call (a page's authors, a dataset build's batch).
+ */
+export interface NetworkAiTrainingCheckRequest {
+  /**
+   * The people whose switch is asked.
+   *
+   * @minItems 1
+   * @maxItems 500
+   */
+  subjects: [string, ...string[]];
+}
+
+/** network.ai-training-check-result@1.0.0 (owner: network) */
+/**
+ * network.ai-training-check-result@1: the answer to network.ai-training-check-request@1. Every person asked is in subjects with the switch as it is now and its revision, the same counter as network.ai_training.changed@1, so a consumer keeps whichever of an answer and an event is newer. Revision 0 is an account that never changed the switch: use_for_training true. An unknown subject answers the same, so the answer never says whether an account exists. A deleted account (network.account.deleted@1, which every first-party service already gets) answers use_for_training false at a revision above its last change, whatever the switch was, so nothing of a person who left is used for training while sites are still erasing it. A merged-away subject (network.subject.merged@1) answers with its survivor's switch and revision: at the merge the survivor is off if either account was off, and its revision goes above both accounts' last revisions, so an answer under either id is newer than anything a site knew about either. A person asked but missing from subjects is unanswered, and a caller that gets no valid answer (a timeout, an error, a malformed body) keeps what it knew and, knowing nothing, treats the person as off.
+ */
+export interface NetworkAiTrainingCheckResult {
+  /**
+   * Each person asked, and their switch now.
+   */
+  subjects: {
+    [k: string]:
+      | {
+          use_for_training: boolean;
+          revision: number;
+        }
+      | undefined;
+  };
+  checked_at: string;
+}
+
+/** network.ai_training.changed@1.0.0 (owner: network) */
+/**
+ * network.ai_training.changed v1 (internal, from OpenVibe.Network's transactional outbox): a person turned the account switch "Use my public posts for AI training" on or off. The switch is on until the person turns it off, so an account that never touched it (one made before the switch existed, too) is use_for_training true at revision 0. Off means: on every site that shows that person's public pages, chat lines, pastes, videos and posts, those pages carry the no-training signals (X-Robots-Tag and robots meta noai, noimageai; ai-train=no in the Content-Signal and TDM answers), and the person is left out of every dataset and open feed OpenVibe hands out for training, from its next build on; a build or feed already running when the switch goes off checks again right before it hands anything out. It never claims to undo a copy somebody already made. It only narrows: it never turns on network.consent@1 ai.train or data.public, which stay separate and off until chosen; a person who is off here is left out even where those are on. The envelope subject is { type: user, id: payload.subject_id, revision: payload.revision }. A consumer keeps, per person, the answer with the highest revision and ignores one whose revision is not newer (an event can come late or twice, and a network.ai-training-check-result@1 answer uses the same revision). A site that has not heard of a change keeps the last answer it knew; one that knows nothing about a person asks network.ai_training.read, and until it has an answer it treats that person as off. A failed read is never an answer. Network also queues it for the changes a person does not make by hand, each at a revision above every revision the ids involved had: an account deletion (network.account.deleted@1) is use_for_training false for that account, whatever the switch was; an account merge (network.subject.merged@1) gives the survivor false if either account was off, and from then on the merged-away id answers with the survivor's switch and revision.
+ */
+export interface NetworkAiTrainingChangedPayload {
+  /**
+   * The person (a Network account; guests have no switch).
+   */
+  subject_id: string;
+  /**
+   * Grows by one with every change of this person's switch; only a higher revision replaces what a consumer knows.
+   */
+  revision: number;
+  /**
+   * The switch after the change: true lets the person's public posts be used for AI training, false asks every site to send the no-training signals and leave the person out of training datasets and feeds.
+   */
+  use_for_training: boolean;
 }
 
 /** network.label-prefs@1.0.0 (owner: network) */
@@ -343595,7 +343681,7 @@ export interface DeskTarget {
   terminal?: string;
 }
 
-/** link.desk-state@1.0.0 (owner: link) */
+/** link.desk-state@1.1.0 (owner: link) */
 /**
  * link.desk-state@1 (desk.v1, plan 5.2 Observe): one immutable observation of a root (a window, sheet, menu, browser page or terminal from roots()). Elements carry tokens that later actions target; changes(since) returns a state of kind diff holding only changed, added and removed elements. Reads (search, expand, inspect) are cached and never mutate.
  */
@@ -343649,9 +343735,13 @@ export type DeskState = {
     role: string;
     name?: string;
     /**
-     * Current value; a secret field (password) reports its length only, never the text.
+     * Current value; a secret field (password, PIN, one-time code) has no value, only secret_length.
      */
     value?: string;
+    /**
+     * A secret field's length in characters, the only thing it reports about its text.
+     */
+    secret_length?: number;
     /**
      * @maxItems 20
      */
@@ -348875,7 +348965,7 @@ export type DeskAction =
       session?: string;
     };
 
-/** link.desk-receipt@1.0.0 (owner: link) */
+/** link.desk-receipt@1.0.1 (owner: link) */
 /**
  * link.desk-receipt@1 (desk.v1, plan 5.2 Receipt): what one mutation did, for every action and every batch step. outcome says how sure the desk is; a refusal carries its code and a recovery hint, and nothing happened; escalation recommends the least intrusive way that would work; the side-effect flags say whether the person's cursor, foreground or clipboard were touched. A Link dispatch-only input ACK maps to unverifiable until verified. Confirmed requires an expect postcondition or the desk's own observation to prove the requested change.
  */
@@ -348883,11 +348973,11 @@ export type DeskReceipt = {
   [k: string]: unknown | undefined;
 } & {
   /**
-   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal).
+   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal). A batch is confirmed only when every step receipt is confirmed. A receipt that carries a refusal is never confirmed, and a batch with a refused step is partial or refused.
    */
   outcome: "confirmed" | "unverifiable" | "suspected_noop" | "partial" | "refused";
   /**
-   * Whether the expect postconditions (or the desk's own check) held.
+   * Whether the expect postconditions (or the desk's own check) held. true only with outcome confirmed: a refused, partial, unverifiable or suspected_noop receipt never reads as verified.
    */
   verified?: boolean;
   /**
@@ -348988,6 +349078,248 @@ export type DeskReceipt = {
       [k: string]: unknown | undefined;
     })[]
   ];
+};
+
+/** link.browser-routine@1.0.0 (owner: link) */
+/**
+ * link.browser-routine@1 (plan item 310): one version of an approved browser routine, the steps a person's Link replays on the page in front without a model (bot.command@1 kind browser, action routine). Actor keeps every version; a change is a new version, and the same name and version with other steps is refused. Its revision is the sha256 of its canonical JSON (keys sorted, no spaces). Each step names its element by match: up to four candidates, each up to four CSS selectors that must all fit the same single element; the first candidate that fits exactly one is used and nothing is healed. Every click and press needs expect; so does the last step. The Link also checks what a schema cannot: step ids are unique, a fill types one of the declared inputs, an expect url is on the routine's origin, and the origin is one the task allows. No input value is part of a routine: values come with each run.
+ */
+export interface BrowserRoutine {
+  /**
+   * the routine's name, as the person gave it
+   */
+  name: string;
+  version: number;
+  /**
+   * the one exact https origin the routine runs on (no path); the page must already be there
+   */
+  origin: string;
+  /**
+   * the names of the values a run types (fill steps); the values themselves are never part of the routine
+   *
+   * @maxItems 20
+   */
+  inputs?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  steps: [
+    {
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    },
+    ...({
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    })[]
+  ];
+}
+
+/** link.browser-routine-receipt@1.0.0 (owner: link) */
+/**
+ * link.browser-routine-receipt@1 (plan item 310): the masked receipt a Link answers a browser routine with (bot.command-result@1 data of kind browser, action routine). state done, or held with why (hold), the step it held at and the checkpoint (the steps before it were verified or sent; a failed step is never one). steps lists each done step's id, action, tries, outcome, the candidate used and, for a fill, only how many characters were typed. counts are how many elements each candidate fitted at a not_found or ambiguous hold (-1: a selector the page could not read). uncertain names a step that may have happened: a resume only looks at it again, never sends it again. It comes with the hold uncertain, and stays on a hold that stopped a resume before it could look again (context, left_origin, stopped, level, expired, lost), so the step is still never sent twice. resume is a one-time token of that Link for that revision, inputs and desk. No input value and no page text is ever part of a receipt, so it can be kept and shown.
+ */
+export type BrowserRoutineReceipt = {
+  [k: string]: unknown | undefined;
+} & {
+  routine: string;
+  version: number;
+  state: "done" | "held";
+  hold?:
+    | "confirm"
+    | "uncertain"
+    | "not_found"
+    | "ambiguous"
+    | "disabled"
+    | "covered"
+    | "outside_origin"
+    | "left_origin"
+    | "context"
+    | "stopped"
+    | "level"
+    | "expired"
+    | "lost";
+  /**
+   * the id of the step it held at
+   */
+  at?: string;
+  checkpoint: number;
+  tries?: number;
+  /**
+   * how many elements each candidate fitted, in order; -1: a selector the page could not read
+   *
+   * @minItems 1
+   * @maxItems 4
+   */
+  counts?: [number] | [number, number] | [number, number, number] | [number, number, number, number];
+  /**
+   * the step that acted but whose expect did not show: it may have happened. A hold other than uncertain carries it when a resume was stopped before it looked at that step again
+   */
+  uncertain?: {
+    id: string;
+    do: "click" | "fill" | "press";
+    /**
+     * 0: a step looked at again on a resume, never sent again
+     */
+    tries: number;
+    outcome?: "verified" | "sent";
+    candidate?: number;
+    chars?: number;
+  } & {};
+  resume?: string;
+  /**
+   * @maxItems 50
+   */
+  steps: ({
+    id: string;
+    do: "click" | "fill" | "press";
+    /**
+     * 0: a step looked at again on a resume, never sent again
+     */
+    tries: number;
+    outcome?: "verified" | "sent";
+    candidate?: number;
+    chars?: number;
+  } & {})[];
 };
 
 /** link.desk-session@1.0.0 (owner: link) */
@@ -413603,6 +413935,67 @@ export interface MediaTimelineEventList {
 export interface MediaTimelineEventQuery {
   cursor?: string;
   limit?: number;
+}
+
+/** media.timeline-signals@1.0.0 (owner: media) */
+/**
+ * The answer of GET /v1/timelines/{objectId}/signals: chart-sized buckets of an authorized object's cheap signals over the half-open elapsed window [from_ms,to_ms), read from the same timeline snapshot (revision) and transcript as the other timeline reads. At most one track per requested kind. Buckets come in order, never overlap, start on the bucket_ms grid from from_ms and are bucket_ms wide, except the last, which ends at to_ms. A speech value is the covered fraction of its bucket (0..1); a sound value counts the sound events that start in it; a markers value counts the authorized timeline markers in it. No words, sound labels, marker text, URLs or identities are returned. A speech or sound track whose transcript is disabled, missing or unavailable is available false with a reason and no buckets, never invented zeroes; a markers track always comes from the snapshot.
+ */
+export interface MediaTimelineSignals {
+  object_id: string;
+  revision: number;
+  from_ms: number;
+  to_ms: number;
+  bucket_ms: number;
+  /**
+   * @maxItems 3
+   */
+  tracks: (
+    | {
+        kind: "speech";
+        available: true;
+        /**
+         * @maxItems 600
+         */
+        values: {
+          from_ms: number;
+          to_ms: number;
+          value: number;
+        }[];
+      }
+    | {
+        kind: "sound" | "markers";
+        available: true;
+        /**
+         * @maxItems 600
+         */
+        values: {
+          from_ms: number;
+          to_ms: number;
+          value: number;
+        }[];
+      }
+    | {
+        kind: "speech" | "sound";
+        available: false;
+        reason: "transcript_disabled" | "transcript_missing" | "transcript_unavailable";
+        /**
+         * @maxItems 0
+         */
+        values: unknown[];
+      }
+  )[];
+}
+
+/** media.timeline-signals-query@1.0.0 (owner: media) */
+/**
+ * The query of GET /v1/timelines/{objectId}/signals: which signal kinds (a comma-separated subset of speech, sound and markers, each at most once; all three when absent), the half-open elapsed window [from_ms,to_ms) in integer milliseconds (from 0 to the known end of the timeline when absent) and the bucket width. A window is at most 30 days and at most 600 buckets; to_ms is greater than from_ms. Media refuses anything else with 400 timeline.invalid_query.
+ */
+export interface MediaTimelineSignalsQuery {
+  kinds?: string;
+  from_ms?: number;
+  to_ms?: number;
+  bucket_ms?: number;
 }
 
 /** media.timeline-chapters@1.0.0 (owner: media) */

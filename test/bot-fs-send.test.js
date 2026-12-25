@@ -1,5 +1,5 @@
 'use strict';
-// Plan 129 (deliberate transfer of selected work): bot.command@1 1.2.0 lets an fs command send one file to another of
+// Plan 129 (deliberate transfer of selected work): bot.command@1 1.3.0 lets an fs command send one file to another of
 // the owner's own machines through Link Send. The receiving machine is named by its Link id, a send carries nothing
 // but the path and that id, and no other file op may name a receiver.
 const assert = require('assert');
@@ -13,7 +13,7 @@ const ref = 'bot.command@1';
 const to = 'lnk_01JAB2C3D4E5F6G7H8J9K0MNPQ';
 const cmd = (value) => ({ v: 1, seq: 1, ts: 1, type: 'command', id: 'op-1', kind: 'fs', value });
 
-assert.strictEqual(c.catalog.find((e) => e.id === 'bot.command').version, '1.2.0', 'bot.command@1 carries the additive send version');
+assert.strictEqual(c.catalog.find((e) => e.id === 'bot.command').version, '1.3.0', 'bot.command@1 carries the additive send version');
 assert.ok(c.schema(ref).description.includes('fs send'), 'the description says what a send does');
 
 assert.ok(c.validate(ref, read('fixtures/bot.command/valid/fs-send.json')).valid, 'a send with a path and a machine validates');
@@ -27,6 +27,11 @@ assert.ok(!c.validate(ref, cmd({ op: 'write', path: '/home/ada/a.txt', content_b
 assert.ok(c.validate(ref, read('fixtures/bot.command/valid/fs-read.json')).valid, 'a read from before send stays valid');
 assert.ok(c.validate(ref, cmd({ op: 'write', path: '/home/ada/a.txt', content_b64: 'aGk=', mode: 'create' })).valid, 'a write stays valid');
 assert.ok(!c.validate(ref, cmd({ op: 'delete', path: '/home/ada' })).valid, 'fs still has no delete');
+// 1.2.0 (main, plan 310) is the browser routine; send is the next minor, 1.3.0, and leaves the routine as it was.
+assert.strictEqual(c.catalog.find((e) => e.id === 'bot.command-result').version, '1.1.2', 'bot.command-result@1 describes the send answer after the browser one');
+assert.ok(c.validate(ref, read('fixtures/bot.command/valid/browser-routine.json')).valid, 'a browser routine stays valid');
+assert.ok(!c.validate(ref, read('fixtures/bot.command/invalid/browser-routine-with-url.json')).valid, 'a routine still takes no url');
+assert.ok(c.schema('bot.command-result@1').properties.data.description.includes('link.browser-routine-receipt@1'), 'the answer still describes a routine receipt');
 
 // The answer names the relay item, so the transfer can be followed and undone.
 assert.ok(c.schema('bot.command-result@1').properties.data.description.includes('snd_'), 'the answer names the relay item');
