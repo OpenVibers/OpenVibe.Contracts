@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/timeline-signals-query.v1.json",
+  "title": "MediaTimelineSignalsQuery",
+  "description": "The query of GET /v1/timelines/{objectId}/signals: which signal kinds (a comma-separated subset of speech, sound and markers, each at most once; all three when absent), the half-open elapsed window [from_ms,to_ms) in integer milliseconds (from 0 to the known end of the timeline when absent) and the bucket width. A window is at most 30 days and at most 600 buckets; to_ms is greater than from_ms. Media refuses anything else with 400 timeline.invalid_query.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "kinds": {
+      "type": "string",
+      "pattern": "^(?!.*\\b(speech|sound|markers)\\b.*\\b\\1\\b)(?:speech|sound|markers)(?:,(?:speech|sound|markers)){0,2}$"
+    },
+    "from_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "to_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "bucket_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 2592000000
+    }
+  }
+}

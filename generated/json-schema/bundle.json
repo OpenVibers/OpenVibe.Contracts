@@ -22072,6 +22072,103 @@
         ]
       }
     },
+    "ai.action-cancel-result": {
+      "version": "1.0.0",
+      "owner": "ai",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/ai/action-cancel-result.v1.json",
+        "title": "AiActionCancelResult",
+        "description": "ai.action-cancel-result@1: the answer of POST /api/v1/actions/:id/cancel on OpenVibe.AI (capability ai.actions.cancel). outcome cancelled: the run was queued or running, was made for the person named in X-OV-Subject, and is now cancelled. outcome already_ended: it had already succeeded, failed or been cancelled, and nothing changed. item is the run as an Action Center item as it is now, so the Action Center can redraw it without a second read, and it must agree with outcome: cancelled carries the run as cancelled (state cancelled, bucket failed), already_ended carries it as ended (bucket done or failed, never queued, running or waiting), so a run still working is never reported stopped. A run that does not exist, or was not made for that person, is never answered here: it is a 404 problem (actions.not_found), the same for both.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "outcome",
+          "item"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "cancelled",
+              "already_ended"
+            ]
+          },
+          "item": {
+            "$ref": "../common/action-item.v1.json"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "cancelled"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "const": "cancelled"
+                    },
+                    "bucket": {
+                      "const": "failed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "already_ended"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "not": {
+                        "enum": [
+                          "queued",
+                          "running",
+                          "waiting"
+                        ]
+                      }
+                    },
+                    "bucket": {
+                      "enum": [
+                        "done",
+                        "failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
     "tips.interaction.ready": {
       "version": "1.0.0",
       "owner": "tips",
@@ -37631,7 +37728,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/network/coins-change-request.v1.json",
         "title": "NetworkCoinsChangeRequest",
-        "description": "network.coins-change-request@1: bodies of network.coins.credit and network.coins.debit on OpenVibe.Network (OpenCoins: loyalty, never money). POST /internal/coins/credit and POST /internal/coins/debit: { user_id, app_id?, amount, reason?, ref?, idempotency_key }. user_id is the Network user id (the integer, never a subject). Refusals are { error } bodies: 400 invalid_user_id, invalid_amount or missing_idempotency_key; 404 user_not_found; a debit larger than the balance is 409 { error: insufficient_funds, balance }. Unknown fields are ignored.",
+        "description": "network.coins-change-request@1: bodies of network.coins.credit and network.coins.debit on OpenVibe.Network (OpenCoins: loyalty, never money). POST /internal/coins/credit and POST /internal/coins/debit: { user_id, app_id?, amount, reason?, ref?, idempotency_key }. user_id is the Network user id (the integer, never a subject). Refusals are { error } bodies: 400 invalid_user_id, invalid_amount or missing_idempotency_key; 404 user_not_found; a debit larger than the balance is 409 { error: insufficient_funds, balance }; an idempotency_key this app already used for another person, amount or direction is 409 { error: idempotency_mismatch } with no balance, and nothing moves. Unknown fields are ignored.",
         "type": "object",
         "required": [
           "user_id",
@@ -37650,7 +37747,7 @@
           },
           "app_id": {
             "type": "string",
-            "description": "The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any."
+            "description": "The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any. Leave it out and the movement belongs to no app: its idempotency_key then shares one scope with every caller that also leaves app_id out."
           },
           "amount": {
             "type": "integer",
@@ -37674,7 +37771,7 @@
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "description": "Unique per mutation. A replay returns the first answer and changes nothing (400 missing_idempotency_key without it)."
+            "description": "Unique per app_id and mutation: the same text under another app_id is its own movement, but every caller that leaves app_id out shares one scope, where another service's key can answer as a replay (nothing moves) or as 409 idempotency_mismatch. An exact replay returns the first answer and changes nothing; the same key for another person, amount or direction is 409 idempotency_mismatch (400 missing_idempotency_key without it)."
           }
         }
       }
@@ -37687,7 +37784,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/network/coins-transfer-request.v1.json",
         "title": "NetworkCoinsTransferRequest",
-        "description": "network.coins-transfer-request@1: the body of network.coins.transfer on OpenVibe.Network. POST /internal/coins/transfer: { from_user_id, to_user_id, app_id?, amount, reason?, ref?, idempotency_key } moves OpenCoins between two Network users atomically (the two ids are Network user ids and must differ). Refusals are { error } bodies: 400 invalid_from_user_id, invalid_to_user_id, invalid_transfer (the same person), invalid_amount or missing_idempotency_key; 404 user_not_found; 409 { error: insufficient_funds, balance } when the sender cannot cover it. Unknown fields are ignored.",
+        "description": "network.coins-transfer-request@1: the body of network.coins.transfer on OpenVibe.Network. POST /internal/coins/transfer: { from_user_id, to_user_id, app_id?, amount, reason?, ref?, idempotency_key } moves OpenCoins between two Network users atomically (the two ids are Network user ids and must differ). Refusals are { error } bodies: 400 invalid_from_user_id, invalid_to_user_id, invalid_transfer (the same person), invalid_amount or missing_idempotency_key; 404 user_not_found; 409 { error: insufficient_funds, balance } when the sender cannot cover it; 409 { error: idempotency_mismatch } with no balance when this app already used the idempotency_key (or <key>:in, the receiving half) for another sender, receiver or amount, and nothing moves. Unknown fields are ignored.",
         "type": "object",
         "required": [
           "from_user_id",
@@ -37716,7 +37813,7 @@
           },
           "app_id": {
             "type": "string",
-            "description": "The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any."
+            "description": "The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any. Leave it out and the movement belongs to no app: its idempotency_key then shares one scope with every caller that also leaves app_id out."
           },
           "amount": {
             "type": "integer",
@@ -37740,7 +37837,7 @@
           "idempotency_key": {
             "type": "string",
             "minLength": 1,
-            "description": "Unique per mutation. A replay returns the first answer and changes nothing (400 missing_idempotency_key without it)."
+            "description": "Unique per app_id and mutation: the same text under another app_id is its own movement, but every caller that leaves app_id out shares one scope, where another service's key can answer as a replay (nothing moves) or as 409 idempotency_mismatch. The transfer keeps two rows, <key> for the sender and <key>:in for the receiver. An exact replay returns the first answer and changes nothing; the same key for another sender, receiver or amount is 409 idempotency_mismatch (400 missing_idempotency_key without it)."
           }
         }
       }
@@ -88962,14 +89059,14 @@
       }
     },
     "bot.command": {
-      "version": "1.1.0",
+      "version": "1.3.0",
       "owner": "bot",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/bot/command.v1.json",
         "title": "BotCommand",
-        "description": "bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level.",
+        "description": "bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level. fs send (added in 1.3.0, plan 129: a deliberate transfer of selected work) hands one file at path to another of the owner's own paired machines, named by its Link id in to, through Link Send: the sending Link seals it for the receiving machine and the receiving machine's own Send settings decide whether it is accepted or saved. It acts (refused at observe, approved one by one at ask), never deletes the file it sends, and its answer names the relay item, so the transfer can be followed and undone.",
         "type": "object",
         "required": [
           "type",
@@ -89200,7 +89297,8 @@
                         "stat",
                         "read",
                         "write",
-                        "mkdir"
+                        "mkdir",
+                        "send"
                       ]
                     },
                     "path": {
@@ -89230,8 +89328,63 @@
                         "append"
                       ],
                       "description": "write: create (default) never replaces a file"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^lnk_[0-9A-HJKMNP-TV-Z]{26}$",
+                      "description": "send: the receiving machine, one of the owner's own paired machines (its Link id), never the sender"
                     }
-                  }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "op": {
+                            "const": "send"
+                          }
+                        },
+                        "required": [
+                          "op"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "to"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "offset"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "length"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "content_b64"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "mode"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "else": {
+                        "not": {
+                          "required": [
+                            "to"
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -89431,9 +89584,10 @@
                         "back",
                         "read",
                         "screenshot",
+                        "routine",
                         "close"
                       ],
-                      "description": "open takes url; click takes selector or text; fill takes selector and text; press takes key; screenshot may take max_width"
+                      "description": "open takes url; click takes selector or text; fill takes selector and text; press takes key; screenshot may take max_width; routine takes routine (link.browser-routine@1), inputs, and to go on after a hold resume and confirm (plan item 310): answered by a link.browser-routine-receipt@1"
                     },
                     "url": {
                       "type": "string",
@@ -89481,6 +89635,39 @@
                         "End",
                         "Space"
                       ]
+                    },
+                    "routine": {
+                      "$ref": "../link/browser-routine.v1.json",
+                      "description": "routine: the approved version to replay on the page in front, without a model; the page must already be on its origin"
+                    },
+                    "inputs": {
+                      "type": "object",
+                      "maxProperties": 20,
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "pattern": "^[^\\x00]*$"
+                      },
+                      "description": "routine: one value for each of the routine's declared inputs; a log or a receipt keeps only their lengths"
+                    },
+                    "resume": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{22,64}$",
+                      "description": "routine: the one-time token a held run answered, to go on from where it held"
+                    },
+                    "confirm": {
+                      "type": "array",
+                      "maxItems": 50,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+                      },
+                      "description": "routine: steps still ahead marked confirm that this run may pass; the person at the machine approves the command first, at every level"
                     },
                     "max_width": {
                       "type": "integer",
@@ -89570,6 +89757,78 @@
                             ]
                           }
                         ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "action": {
+                            "const": "routine"
+                          }
+                        },
+                        "required": [
+                          "action"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "routine"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "url"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "selector"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "text"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "key"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "max_width"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "else": {
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "routine"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "inputs"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "resume"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "confirm"
+                              ]
+                            }
+                          ]
+                        }
                       }
                     }
                   ]
@@ -89957,7 +90216,7 @@
       }
     },
     "bot.command-result": {
-      "version": "1.1.0",
+      "version": "1.1.2",
       "owner": "bot",
       "status": "active",
       "schema": {
@@ -90030,7 +90289,7 @@
           },
           "data": {
             "type": "object",
-            "description": "A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; screen: format, width, height, content_b64). Present only on an ack of exec, fs or screen."
+            "description": "A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; fs send (bot.command@1 1.3.0): item, the Link Send relay item (snd_…), to, name and bytes; screen: format, width, height, content_b64; browser: the page, and for a routine its masked link.browser-routine-receipt@1). Present only on an ack of exec, fs, screen or browser."
           },
           "delivery": {
             "type": "string",
@@ -101908,14 +102167,14 @@
       }
     },
     "codes.task@2": {
-      "version": "2.1.0",
+      "version": "2.2.0",
       "owner": "codes",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/codes/task.v2.json",
         "title": "CodesTask",
-        "description": "codes.task@2: a coding task on OpenVibe.Codes, as GET /api/v1/tasks/:id answers it (capability codes.task.read) and POST /api/v1/tasks creates it. It is codes.task@1 with two added fields: ATTEMPTS, the task's timeline (each try of the task, with the state it ended in and why), and OUTCOME, what the task's attempts added up to (done, unfinished with what is left, or stopped). STATE follows the OpenVibe.Run job that carries it: queued (waiting for one of the person's machines), placed, running, then succeeded, failed, cancelled or expired (no machine of theirs took it in time). URL is the task's page on openvibe.codes, where its owner follows it live. RESULT is present once it has ended: OK says whether the agents finished, SUMMARY what they said, FILES and PATCH the change (the patch at most 256 KiB, PATCH_TRUNCATED when cut), PUSH where it went when asked, COST_USD the model use on the person's own keys, DURATION_MS the time on their machine. ERROR says why a task that never ran ended (Run refused it, or the job failed before a result).",
+        "description": "codes.task@2: a coding task on OpenVibe.Codes, as GET /api/v1/tasks/:id answers it (capability codes.task.read) and POST /api/v1/tasks creates it. It is codes.task@1 with two added fields: ATTEMPTS, the task's timeline (each try of the task, with the state it ended in and why), and OUTCOME, what the task's attempts added up to (done, unfinished with what is left, or stopped). STATE follows the OpenVibe.Run job that carries it: queued (waiting for one of the person's machines), placed, running, then succeeded, failed, cancelled or expired (no machine of theirs took it in time). URL is the task's page on openvibe.codes, where its owner follows it live. RESULT is present once it has ended: OK says whether the agents finished, SUMMARY what they said, FILES and PATCH the change (the patch at most 256 KiB, PATCH_TRUNCATED when cut), PUSH where it went when asked, COST_USD the model use on the person's own keys, DURATION_MS the time on their machine. ERROR says why a task that never ran ended (Run refused it, or the job failed before a result). PINNED_AT and ARCHIVED_AT (2.2.0) are the person's own choice to keep the task at the top of their list or put it away: the time they did it, else null; absent from an older Codes means neither. A task is never both.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -102384,19 +102643,49 @@
                 "maxLength": 1000
               }
             }
+          },
+          "pinned_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the person pinned the task to the top of their list, else null. Absent on an answer from before this field: read it as not pinned."
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the person put the task away in their archive, else null. Absent on an answer from before this field: read it as not archived. Nothing is deleted."
+          }
+        },
+        "not": {
+          "required": [
+            "pinned_at",
+            "archived_at"
+          ],
+          "properties": {
+            "pinned_at": {
+              "type": "string"
+            },
+            "archived_at": {
+              "type": "string"
+            }
           }
         }
       }
     },
     "codes.task-summary": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "codes",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/codes/task-summary.v1.json",
         "title": "CodesTaskSummary",
-        "description": "codes.task-summary@1: a coding task on OpenVibe.Codes as the Dock's Code tab lists it (GET /api/v1/me/tasks, newest and running first). STATUS is the task in the Dock's words: queued (waiting for one of the person's machines), running, needs-you (it waits on the person: an approval in its inbox), done, failed or stopped. MODE is where the request started: create (built on openvibe.space, no Codes task), openvibe (one of OpenVibe's own projects) or repo (the person's own repository). STEPS counts the attempts the task has run. URL is the task's page on openvibe.codes; PREVIEW_URL is its live preview when one exists (a Space build), else null; PR_URL is the pull request it opened, else null. MADE_REPO (1.1.0) is the repository Codes made for the task on OpenVibe Git when the person asked with no repository (a scratch repository in their name), else absent or null: its owner/name and its page.",
+        "description": "codes.task-summary@1: a coding task on OpenVibe.Codes as the Dock's Code tab lists it (GET /api/v1/me/tasks, newest and running first). STATUS is the task in the Dock's words: queued (waiting for one of the person's machines), running, needs-you (it waits on the person: an approval in its inbox), done, failed or stopped. MODE is where the request started: create (built on openvibe.space, no Codes task), openvibe (one of OpenVibe's own projects) or repo (the person's own repository). STEPS counts the attempts the task has run. URL is the task's page on openvibe.codes; PREVIEW_URL is its live preview when one exists (a Space build), else null; PR_URL is the pull request it opened, else null. MADE_REPO (1.1.0) is the repository Codes made for the task on OpenVibe Git when the person asked with no repository (a scratch repository in their name), else absent or null: its owner/name and its page. PINNED_AT and ARCHIVED_AT (1.2.0) are the person's own choice to keep the task at the top of the list or put it away: the time they did it, else null; absent from an older Codes means neither. A task is never both (archiving takes the pin off, pinning takes it out of the archive). GET /api/v1/me/tasks leaves archived tasks out; ?archived=1 lists only them.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -102506,6 +102795,36 @@
               }
             },
             "description": "The repository Codes made for this task on OpenVibe Git (Code mode with no repository), or null."
+          },
+          "pinned_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the person pinned the task to the top of their list, else null. Absent on an answer from before this field: read it as not pinned."
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the person put the task away in their archive, else null. Absent on an answer from before this field: read it as not archived. Nothing is deleted."
+          }
+        },
+        "not": {
+          "required": [
+            "pinned_at",
+            "archived_at"
+          ],
+          "properties": {
+            "pinned_at": {
+              "type": "string"
+            },
+            "archived_at": {
+              "type": "string"
+            }
           }
         }
       }
@@ -104068,14 +104387,14 @@
       }
     },
     "run.session": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/run/session.v1.json",
         "title": "RunSession",
-        "description": "run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>).",
+        "description": "run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>). BILLING (1.1.0, plan 281): a desktop on OpenVibe's own machines (placement trust first-party) is held at OpenVibe.Billing at the person's own approved price before its desk is leased and settled for the desk seconds it ran when it ends; billing says where that stands, so a page can show the hold while it runs and the charge once it ends. Absent or null when Run asked nothing of Billing (a browser, the person's own machine, a community host, or desktop billing off).",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -104191,6 +104510,17 @@
             "type": "boolean",
             "default": false,
             "description": "Curtain now (the privacy screen): while it is up the session's still answers the curtain picture, never the screen. The person raises and lifts it with POST /api/v1/sessions/{id}/curtain."
+          },
+          "billing": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/billing"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where this session's money stands at OpenVibe.Billing, as Run keeps it with the session. Absent or null: nothing was held, and nothing is charged for this session here."
           }
         },
         "allOf": [
@@ -104254,6 +104584,240 @@
               "properties": {
                 "placement": {
                   "type": "object"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "billing"
+              ],
+              "properties": {
+                "billing": {
+                  "type": "object"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "kind": {
+                  "const": "desktop"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "billing"
+              ],
+              "properties": {
+                "billing": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "const": "settled"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "placement"
+              ],
+              "properties": {
+                "state": {
+                  "const": "ended"
+                },
+                "placement": {
+                  "type": "object",
+                  "required": [
+                    "trust"
+                  ],
+                  "properties": {
+                    "trust": {
+                      "const": "first-party"
+                    }
+                  }
+                },
+                "timings": {
+                  "type": "object",
+                  "required": [
+                    "started_at"
+                  ],
+                  "properties": {
+                    "started_at": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "billing"
+              ],
+              "properties": {
+                "billing": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "quoted",
+                        "held"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "billing": {
+                  "type": "object",
+                  "properties": {
+                    "charged_nano_usd": {
+                      "type": "null"
+                    },
+                    "shortfall_nano_usd": {
+                      "type": "null"
+                    },
+                    "settled_at": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "billing"
+              ],
+              "properties": {
+                "billing": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "settled"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "billing": {
+                  "type": "object",
+                  "properties": {
+                    "charged_nano_usd": {
+                      "$ref": "#/$defs/money-nano-usd"
+                    },
+                    "shortfall_nano_usd": {
+                      "$ref": "#/$defs/money-nano-usd"
+                    },
+                    "settled_at": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "billing"
+              ],
+              "properties": {
+                "billing": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "released",
+                        "refused",
+                        "free"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "billing": {
+                  "type": "object",
+                  "properties": {
+                    "charged_nano_usd": {
+                      "const": "0"
+                    },
+                    "shortfall_nano_usd": {
+                      "type": "null"
+                    },
+                    "settled_at": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "billing"
+              ],
+              "properties": {
+                "billing": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "unresolved"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "billing": {
+                  "type": "object",
+                  "properties": {
+                    "charged_nano_usd": {
+                      "type": "null"
+                    },
+                    "shortfall_nano_usd": {
+                      "type": "null"
+                    },
+                    "settled_at": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -104425,6 +104989,79 @@
                   "null"
                 ],
                 "maxLength": 500
+              }
+            }
+          },
+          "money-nano-usd": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "Integer nano-USD (1e-9 USD), stored as a string, as billing.credit-hold-settle-result@1 writes it."
+          },
+          "billing": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "hour_nano_usd",
+              "hold_nano_usd",
+              "charged_nano_usd",
+              "shortfall_nano_usd",
+              "settled_at"
+            ],
+            "description": "A desktop's hold and charge. STATES: quoted (the price and the hold are written down and Billing is being asked) -> held (Billing holds hold_nano_usd; the desk may run) -> settled (charged_nano_usd for the desk seconds it ran, never more than the hold; the rest went back; only on an ended session that started on OpenVibe's machines, placement trust first-party). A session that never ran on OpenVibe's machines ends released (the hold went back, nothing charged); refused is Billing's 402 (not enough Vibes; nothing held or charged); free is paying not yet open to this person (billing.not_enabled; it runs free); unresolved is a Billing answer Run could not take as a receipt, kept for a person to look at: what was charged is not known, never shown as nothing.",
+            "properties": {
+              "state": {
+                "enum": [
+                  "quoted",
+                  "held",
+                  "settled",
+                  "released",
+                  "refused",
+                  "free",
+                  "unresolved"
+                ]
+              },
+              "hour_nano_usd": {
+                "$ref": "#/$defs/money-nano-usd",
+                "description": "The price of an hour this session is held and charged at, fixed when it was quoted (Billing's computer.hour for the person, never above what they approved): a later price change never reprices it."
+              },
+              "hold_nano_usd": {
+                "$ref": "#/$defs/money-nano-usd",
+                "description": "The most this session can cost: ceil(ttl_s x hour_nano_usd / 3600)."
+              },
+              "charged_nano_usd": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/money-nano-usd"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What Billing says it charged, from its own receipt: ceil(desk ms x hour_nano_usd / 3 600 000), never more than hold_nano_usd. Null while it is not known (quoted, held, unresolved); \"0\" when nothing was charged (released, refused, free)."
+              },
+              "shortfall_nano_usd": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/money-nano-usd"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Usage beyond the hold and the free balance: owed, not collected (Billing's receipt). Null unless settled."
+              },
+              "settled_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "When the money was final (settled, released, refused, free or unresolved); null while quoted or held."
               }
             }
           }
@@ -106837,6 +107474,120 @@
           "checked_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      }
+    },
+    "network.ai-training-check-request": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/ai-training-check-request.v1.json",
+        "title": "NetworkAiTrainingCheckRequest",
+        "description": "network.ai-training-check-request@1: what is the \"Use my public posts for AI training\" switch of these people now? POST /internal/ai-training/check on OpenVibe.Network with a service token holding network.ai_training.read. Up to 500 people a call (a page's authors, a dataset build's batch).",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subjects"
+        ],
+        "properties": {
+          "subjects": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "description": "The people whose switch is asked."
+          }
+        }
+      }
+    },
+    "network.ai-training-check-result": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/ai-training-check-result.v1.json",
+        "title": "NetworkAiTrainingCheckResult",
+        "description": "network.ai-training-check-result@1: the answer to network.ai-training-check-request@1. Every person asked is in subjects with the switch as it is now and its revision, the same counter as network.ai_training.changed@1, so a consumer keeps whichever of an answer and an event is newer. Revision 0 is an account that never changed the switch: use_for_training true. An unknown subject answers the same, so the answer never says whether an account exists. A deleted account (network.account.deleted@1, which every first-party service already gets) answers use_for_training false at a revision above its last change, whatever the switch was, so nothing of a person who left is used for training while sites are still erasing it. A merged-away subject (network.subject.merged@1) answers with its survivor's switch and revision: at the merge the survivor is off if either account was off, and its revision goes above both accounts' last revisions, so an answer under either id is newer than anything a site knew about either. A person asked but missing from subjects is unanswered, and a caller that gets no valid answer (a timeout, an error, a malformed body) keeps what it knew and, knowing nothing, treats the person as off.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subjects",
+          "checked_at"
+        ],
+        "properties": {
+          "subjects": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 500,
+            "propertyNames": {
+              "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "use_for_training",
+                "revision"
+              ],
+              "properties": {
+                "use_for_training": {
+                  "type": "boolean"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "description": "Each person asked, and their switch now."
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "network.ai_training.changed": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/events/payloads/network.ai_training.changed.v1.json",
+        "title": "NetworkAiTrainingChangedPayload",
+        "description": "network.ai_training.changed v1 (internal, from OpenVibe.Network's transactional outbox): a person turned the account switch \"Use my public posts for AI training\" on or off. The switch is on until the person turns it off, so an account that never touched it (one made before the switch existed, too) is use_for_training true at revision 0. Off means: on every site that shows that person's public pages, chat lines, pastes, videos and posts, those pages carry the no-training signals (X-Robots-Tag and robots meta noai, noimageai; ai-train=no in the Content-Signal and TDM answers), and the person is left out of every dataset and open feed OpenVibe hands out for training, from its next build on; a build or feed already running when the switch goes off checks again right before it hands anything out. It never claims to undo a copy somebody already made. It only narrows: it never turns on network.consent@1 ai.train or data.public, which stay separate and off until chosen; a person who is off here is left out even where those are on. The envelope subject is { type: user, id: payload.subject_id, revision: payload.revision }. A consumer keeps, per person, the answer with the highest revision and ignores one whose revision is not newer (an event can come late or twice, and a network.ai-training-check-result@1 answer uses the same revision). A site that has not heard of a change keeps the last answer it knew; one that knows nothing about a person asks network.ai_training.read, and until it has an answer it treats that person as off. A failed read is never an answer. Network also queues it for the changes a person does not make by hand, each at a revision above every revision the ids involved had: an account deletion (network.account.deleted@1) is use_for_training false for that account, whatever the switch was; an account merge (network.subject.merged@1) gives the survivor false if either account was off, and from then on the merged-away id answers with the survivor's switch and revision.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject_id",
+          "revision",
+          "use_for_training"
+        ],
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The person (a Network account; guests have no switch)."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Grows by one with every change of this person's switch; only a higher revision replaces what a consumer knows."
+          },
+          "use_for_training": {
+            "type": "boolean",
+            "description": "The switch after the change: true lets the person's public posts be used for AI training, false asks every site to send the no-training signals and leave the person out of training datasets and feeds."
           }
         }
       }
@@ -115079,6 +115830,308 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "ai.know-card": {
+      "version": "1.0.0",
+      "owner": "ai",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/ai/know-card.v1.json",
+        "title": "AiKnowCard",
+        "description": "ai.know-card@1 (OpenVibe.AI; plan 240): one portable, owner-controlled memory card that any tool may read and write. A card says what is remembered, where it came from (provenance), how far it may travel (boundary: person, project or organization) and what AI may do with it (consent). It carries no account id, email or owner field: whoever holds the file owns it, so a card moves between tools and accounts without carrying anyone's identity. Rules a reader and a writer keep: a card outside the boundary of the current work is never read; AI reads a card only when the owner reviewed it and allowed `ai_read`; AI writes a card only when `ai_write` allows it, and a card AI wrote last is unreviewed until the owner accepts it; a write names the revision it changed, and an older revision is a conflict to show the owner, never an overwrite.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format",
+          "version",
+          "id",
+          "revision",
+          "text",
+          "kind",
+          "boundary",
+          "consent",
+          "provenance",
+          "updated_at"
+        ],
+        "properties": {
+          "format": {
+            "const": "openvibe.know-card@1"
+          },
+          "version": {
+            "const": 1
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^(?!(?:.*[._:-])?(?:[Uu][Ss][Rr]|[Gg][Ss][Tt]|[Aa][Gg][Tt]|[Aa][Pp][Pp]|[Mm][Oo][Dd])_)[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "description": "The card's own id, chosen by the tool that first wrote it and kept by every tool after. Never an account, user or email id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_), in any case."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "At most 2^53 - 1, the largest integer every JSON reader holds exactly, so raising it by one always gives a higher revision. Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks. Two copies with the same id and revision but different content are a conflict too; `knowCard.compare(held, incoming)` in this package decides it, so every reader keeps the same rule."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000,
+            "description": "What is remembered, after the writer's redaction. A secret is never kept in a card."
+          },
+          "kind": {
+            "enum": [
+              "preference",
+              "fact",
+              "project_rule",
+              "procedure",
+              "decision",
+              "lesson"
+            ],
+            "description": "The same kinds as ai.memory-item@1."
+          },
+          "boundary": {
+            "description": "How far the card may travel; a reader outside it never sees the card. person: only the owner's own work. project: only work in that project (of that organization, when one is named). organization: work anywhere in that organization.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "level"
+                ],
+                "properties": {
+                  "level": {
+                    "const": "person"
+                  },
+                  "project": false,
+                  "organization": false
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "level",
+                  "project"
+                ],
+                "properties": {
+                  "level": {
+                    "const": "project"
+                  },
+                  "project": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "organization": {
+                    "$ref": "#/$defs/slug"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "level",
+                  "organization"
+                ],
+                "properties": {
+                  "level": {
+                    "const": "organization"
+                  },
+                  "organization": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "project": false
+                }
+              }
+            ]
+          },
+          "consent": {
+            "description": "What the owner allowed. reviewed: the owner looked at this revision and chose. unreviewed: nobody has yet, so AI may not read it. A review covers only what was written before it: reviewed_at is never earlier than provenance.last_write.at (validate refuses it), so any write after the review, by anyone, leaves the card unreviewed until the owner looks again.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewed",
+                  "reviewed_at",
+                  "ai_read",
+                  "ai_write"
+                ],
+                "properties": {
+                  "reviewed": {
+                    "const": true
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "ai_read": {
+                    "type": "boolean",
+                    "description": "AI may read the card inside its boundary."
+                  },
+                  "ai_write": {
+                    "type": "boolean",
+                    "description": "AI may propose a new revision; it lands unreviewed. `knowCard.compare` reports an AI revision of a card that does not allow it, or one that moves the boundary, as a conflict for the owner, never a replacement."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewed",
+                  "ai_read",
+                  "ai_write"
+                ],
+                "properties": {
+                  "reviewed": {
+                    "const": false
+                  },
+                  "ai_read": {
+                    "const": false,
+                    "description": "An unreviewed card is never read by AI."
+                  },
+                  "ai_write": {
+                    "type": "boolean"
+                  },
+                  "reviewed_at": false
+                }
+              }
+            ]
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "origin",
+              "source",
+              "captured_at",
+              "last_write"
+            ],
+            "description": "Where the memory came from and who changed it last.",
+            "properties": {
+              "origin": {
+                "enum": [
+                  "imported",
+                  "tool",
+                  "person",
+                  "ai"
+                ],
+                "description": "imported: from a provider export (a ChatGPT, Claude, Gemini or Grok file); tool: read from a coding tool's own memory file; person: typed by the owner; ai: suggested by an assistant."
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^(?![\\s\\S]*@)(?!(?:[\\s\\S]*[^A-Za-z0-9])?(?:[Uu][Ss][Rr]|[Gg][Ss][Tt]|[Aa][Gg][Tt]|[Aa][Pp][Pp]|[Mm][Oo][Dd])_)",
+                "description": "Never an email or an account id (no @, no part starting with usr_, gst_, agt_, app_ or mod_, in any case). The adapter, tool or service it came from (chatgpt, claude-code, cursor, know, …), as in ai.memory-export@1."
+              },
+              "source_ref": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "pattern": "^(?![/\\\\~$])(?![A-Za-z]:)(?![Ff][Ii][Ll][Ee]:|[Hh][Tt][Tt][Pp][Ss]?:|[Ff][Tt][Pp]:|[Ww][Ss][Ss]?:)(?![A-Za-z][A-Za-z0-9+.-]*:[/\\\\])(?!%[^%/\\\\]*%)(?!(.*[/\\\\])?\\.\\.([/\\\\]|$)).+$",
+                    "description": "The file path relative to the root the owner chose to scan. Never absolute (nor a file:// or other URL, nor file:, http:, https:, ftp:, ws: or wss: without slashes, which a URL parser still reads as absolute: file:etc/passwd is /etc/passwd), never a home folder (nor $HOME, %USERPROFILE% or any other variable a reader would expand), never above the root."
+                  },
+                  "heading": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                "description": "Where in the source, when it came from a file."
+              },
+              "captured_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the memory was first taken from its source."
+              },
+              "last_write": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "by",
+                  "tool",
+                  "at"
+                ],
+                "properties": {
+                  "by": {
+                    "enum": [
+                      "person",
+                      "ai",
+                      "tool"
+                    ],
+                    "description": "Who wrote this revision: the owner, an assistant, or a tool copying it without change."
+                  },
+                  "tool": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "pattern": "^(?![\\s\\S]*@)(?!(?:[\\s\\S]*[^A-Za-z0-9])?(?:[Uu][Ss][Rr]|[Gg][Ss][Tt]|[Aa][Gg][Tt]|[Aa][Pp][Pp]|[Mm][Oo][Dd])_)",
+                    "description": "The tool that wrote it (openvibe.ai, cursor, …). Never an email or an account id, as for source."
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "if": {
+          "properties": {
+            "provenance": {
+              "type": "object",
+              "properties": {
+                "last_write": {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "const": "ai"
+                    }
+                  },
+                  "required": [
+                    "by"
+                  ]
+                }
+              },
+              "required": [
+                "last_write"
+              ]
+            }
+          },
+          "required": [
+            "provenance"
+          ]
+        },
+        "then": {
+          "properties": {
+            "consent": {
+              "type": "object",
+              "properties": {
+                "reviewed": {
+                  "const": false
+                }
+              }
+            }
+          }
+        },
+        "$defs": {
+          "slug": {
+            "type": "string",
+            "pattern": "^(?!(?:.*[._-])?(?:usr|gst|agt|app|mod)_)[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_)."
           }
         }
       }
@@ -126396,14 +127449,14 @@
       }
     },
     "network.presence": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/network/presence.v1.json",
         "title": "NetworkPresence",
-        "description": "network.presence@1 (plan 2026-10-22 track X item 9): one person's online status as another person may see it. OpenVibe.Network owns presence: POST /api/v1/me/presence/heartbeat keeps it fresh, PUT /api/v1/me/presence sets the chosen state, status line and emoji, and GET /api/v1/presence?subjects=… answers for the people the asker follows or has a DM with. The state is derived: online while the newest heartbeat is under 2 minutes old, away after 10 minutes without input (the client's heartbeat says idle), offline after 3 minutes without a heartbeat. Invisible and show_status off are seen as offline, and an invisible person is left out of the answer entirely; last seen is never returned. live is true while the person is streaming on OpenVibe.Live, and only for someone who would otherwise be visible. (The event is network.presence.changed@1.)",
+        "description": "network.presence@1 (plan 2026-10-22 track X item 9): one person's online status as another person may see it. OpenVibe.Network owns presence: POST /api/v1/me/presence/heartbeat keeps it fresh, PUT /api/v1/me/presence sets the chosen state, status line and emoji, and GET /api/v1/presence?subjects=… answers only for the people who chose the asker: each person seen must follow the asker or be their mutual friend (a friendship active both ways), and someone who blocked the asker is never answered. Following a person, or sharing a DM with them, never shows their status. The state is derived: online while the newest heartbeat is under 2 minutes old, away after 10 minutes without input (the client's heartbeat says idle), offline after 3 minutes without a heartbeat. Invisible and show_status off are seen as offline, and an invisible person is left out of the answer entirely; last seen is never returned. live is true while the person is streaming on OpenVibe.Live, and only for someone who would otherwise be visible. (The event is network.presence.changed@1.)",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -126557,14 +127610,14 @@
       }
     },
     "network.presence-list-result": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/network/presence-list-result.v1.json",
         "title": "NetworkPresenceListResult",
-        "description": "network.presence-list-result@1: the public presence of the people one person may see, from GET /api/v1/presence?subjects=… (the person's own token) or GET /internal/presence?for=…&subjects=… (a first-party service with network.presence.read). Only people the asker follows or has a DM with, and themselves, are answered; a stranger and an invisible person are left out (the caller reads them as offline), never as an error. At most 100 subjects per call.",
+        "description": "network.presence-list-result@1: the public presence of the people one person may see, from GET /api/v1/presence?subjects=… (the person's own token) or GET /internal/presence?for=…&subjects=… (a first-party service with network.presence.read). Only the asker themselves and the people who follow the asker or are their mutual friends are answered (the seen person chooses: following someone, or sharing a DM with them, never shows their status, and someone who blocked the asker is never answered); a stranger and an invisible person are left out (the caller reads them as offline), never as an error. At most 100 subjects per call.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -126583,14 +127636,14 @@
       }
     },
     "chat.dm-peers-result": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "chat",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/chat/dm-peers-result.v1.json",
         "title": "ChatDmPeersResult",
-        "description": "chat.dm-peers-result@1: which of the candidate people share a conversation with one person on OpenVibe.Chat (POST /internal/chat/dm/peers, chat.dm.peers.read). It answers with subjects only; a candidate with no shared conversation is simply absent. Used by OpenVibe.Network's presence privacy rule.",
+        "description": "chat.dm-peers-result@1: which of the candidate people share a conversation with one person on OpenVibe.Chat (POST /internal/chat/dm/peers, chat.dm.peers.read). It answers with subjects only; a candidate with no shared conversation is simply absent. It is not a presence audience: anyone can open a conversation with anyone, so a shared one never shows a person's status (network.presence@1).",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -127078,6 +128131,74 @@
             "type": "integer",
             "minimum": 1,
             "description": "The timeline version: starts at 1 and increments on every accepted change. A client ignores a state with a seq it has already seen."
+          }
+        }
+      }
+    },
+    "common.activity-entry": {
+      "version": "1.0.0",
+      "owner": "contracts",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/common/activity-entry.v1.json",
+        "title": "ActivityEntry",
+        "description": "common.activity-entry@1: one row of a live activity feed, the entry Shared's OVFeed draws (openvibe-shared/ov-feed.js, plan 5.1). Bot's robot activity beside the player and Chat's vibe-coding steps are the same feed, so both publish this shape and an SDK or API caller can send to either. It is a read-only record of what happened: it carries no command, no control and no permission, and showing it never moves a robot or lets an agent act. Text only, never HTML. A repeat of the newest row (the same who and what) is not a new row: the publisher raises that row's count, keeps its id and moves its at.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "at",
+          "who",
+          "what"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Stable for the row's life: the feed keeps a row by its id, so a merged repeat keeps the first entry's id."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it happened (ISO 8601); for a merged repeat, when the last one happened."
+          },
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Who or what did it, as shown: a display name, a robot's name, a tool's name or the kind of step. A label for the reader, never an identity or a grant."
+          },
+          "what": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "What happened, in plain words. May be empty when who says it all. Up to 2000 characters: Chat keeps a step's summary at that length and its owner may show up to 1320 of it."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "default": 1,
+            "description": "How many times in a row it happened; the feed shows ×N above 1 and counts up when it grows."
+          },
+          "arg": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "An extra word beside what, such as a tool call's argument preview; empty when there is none. Chat's vibe-coding rows always carry it (feed-view.js entryOf) and draw it as code."
+          },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "description": "A data-ov-icon name drawn before what."
+          },
+          "tone": {
+            "enum": [
+              "good",
+              "bad",
+              "muted"
+            ],
+            "description": "How the row reads: good (it worked), bad (it failed) or muted (background)."
           }
         }
       }
@@ -140848,6 +141969,514 @@
         ]
       }
     },
+    "link.browser-routine": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/browser-routine.v1.json",
+        "title": "BrowserRoutine",
+        "description": "link.browser-routine@1 (plan item 310): one version of an approved browser routine, the steps a person's Link replays on the page in front without a model (bot.command@1 kind browser, action routine). Actor keeps every version; a change is a new version, and the same name and version with other steps is refused. Its revision is the sha256 of its canonical JSON (keys sorted, no spaces). Each step names its element by match: up to four candidates, each up to four CSS selectors that must all fit the same single element; the first candidate that fits exactly one is used and nothing is healed. Every click and press needs expect; so does the last step. The Link also checks what a schema cannot: step ids are unique, a fill types one of the declared inputs, an expect url is on the routine's origin, and the origin is one the task allows. No input value is part of a routine: values come with each run.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version",
+          "origin",
+          "steps"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "\\S",
+            "description": "the routine's name, as the person gave it"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "origin": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^https://[a-z0-9.-]+(:[0-9]{1,5})?$",
+            "description": "the one exact https origin the routine runs on (no path); the page must already be there"
+          },
+          "inputs": {
+            "type": "array",
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/name"
+            },
+            "description": "the names of the values a run types (fill steps); the values themselves are never part of the routine"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/$defs/step"
+            }
+          }
+        },
+        "$defs": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^[^\\x00]*[^\\x00\\s][^\\x00]*$"
+          },
+          "match": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/selector"
+              },
+              "description": "one candidate: CSS selectors that must all fit the same single element (an AND)"
+            }
+          },
+          "step": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "do"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/name"
+              },
+              "do": {
+                "enum": [
+                  "click",
+                  "fill",
+                  "press"
+                ]
+              },
+              "match": {
+                "$ref": "#/$defs/match"
+              },
+              "input": {
+                "$ref": "#/$defs/name",
+                "description": "fill: which declared input it types"
+              },
+              "key": {
+                "enum": [
+                  "Enter",
+                  "Tab",
+                  "Escape",
+                  "Backspace",
+                  "Delete",
+                  "ArrowUp",
+                  "ArrowDown",
+                  "ArrowLeft",
+                  "ArrowRight",
+                  "PageUp",
+                  "PageDown",
+                  "Home",
+                  "End",
+                  "Space"
+                ],
+                "description": "press: the key"
+              },
+              "expect": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "text"
+                    ],
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "url"
+                    ],
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2048,
+                        "pattern": "^https://"
+                      }
+                    }
+                  }
+                ],
+                "description": "what shows after the step: text on the page, or a url on the routine's origin the address starts with"
+              },
+              "retries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2,
+                "description": "how many more times to look for the element; an effect is never sent twice"
+              },
+              "confirm": {
+                "type": "boolean",
+                "description": "true: the run holds here until the person at the machine confirms this step"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "do": {
+                      "const": "click"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "match",
+                    "expect"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "input"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "key"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "do": {
+                      "const": "fill"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "match",
+                    "input"
+                  ],
+                  "not": {
+                    "required": [
+                      "key"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "do": {
+                      "const": "press"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "key",
+                    "expect"
+                  ],
+                  "not": {
+                    "required": [
+                      "input"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "link.browser-routine-receipt": {
+      "version": "1.0.0",
+      "owner": "link",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/link/browser-routine-receipt.v1.json",
+        "title": "BrowserRoutineReceipt",
+        "description": "link.browser-routine-receipt@1 (plan item 310): the masked receipt a Link answers a browser routine with (bot.command-result@1 data of kind browser, action routine). state done, or held with why (hold), the step it held at and the checkpoint (the steps before it were verified or sent; a failed step is never one). steps lists each done step's id, action, tries, outcome, the candidate used and, for a fill, only how many characters were typed. counts are how many elements each candidate fitted at a not_found or ambiguous hold (-1: a selector the page could not read). uncertain names a step that may have happened: a resume only looks at it again, never sends it again. It comes with the hold uncertain, and stays on a hold that stopped a resume before it could look again (context, left_origin, stopped, level, expired, lost), so the step is still never sent twice. resume is a one-time token of that Link for that revision, inputs and desk. No input value and no page text is ever part of a receipt, so it can be kept and shown.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "routine",
+          "version",
+          "state",
+          "checkpoint",
+          "steps"
+        ],
+        "properties": {
+          "routine": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "state": {
+            "enum": [
+              "done",
+              "held"
+            ]
+          },
+          "hold": {
+            "enum": [
+              "confirm",
+              "uncertain",
+              "not_found",
+              "ambiguous",
+              "disabled",
+              "covered",
+              "outside_origin",
+              "left_origin",
+              "context",
+              "stopped",
+              "level",
+              "expired",
+              "lost"
+            ]
+          },
+          "at": {
+            "$ref": "browser-routine.v1.json#/$defs/name",
+            "description": "the id of the step it held at"
+          },
+          "checkpoint": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "tries": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "counts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": -1
+            },
+            "description": "how many elements each candidate fitted, in order; -1: a selector the page could not read"
+          },
+          "uncertain": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/row"
+              },
+              {
+                "type": "object",
+                "not": {
+                  "required": [
+                    "outcome"
+                  ]
+                }
+              }
+            ],
+            "description": "the step that acted but whose expect did not show: it may have happened. A hold other than uncertain carries it when a resume was stopped before it looked at that step again"
+          },
+          "resume": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{22,64}$"
+          },
+          "steps": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/row"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "outcome"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "held"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "hold",
+                "at"
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "hold"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "at"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "resume"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "uncertain"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "counts"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "hold": {
+                  "const": "uncertain"
+                }
+              },
+              "required": [
+                "hold"
+              ]
+            },
+            "then": {
+              "required": [
+                "uncertain"
+              ]
+            },
+            "else": {
+              "if": {
+                "properties": {
+                  "hold": {
+                    "enum": [
+                      "context",
+                      "left_origin",
+                      "stopped",
+                      "level",
+                      "expired",
+                      "lost"
+                    ]
+                  }
+                },
+                "required": [
+                  "hold"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "uncertain"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "$defs": {
+          "row": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "do",
+              "tries"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "browser-routine.v1.json#/$defs/name"
+              },
+              "do": {
+                "enum": [
+                  "click",
+                  "fill",
+                  "press"
+                ]
+              },
+              "tries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3,
+                "description": "0: a step looked at again on a resume, never sent again"
+              },
+              "outcome": {
+                "enum": [
+                  "verified",
+                  "sent"
+                ]
+              },
+              "candidate": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "chars": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            },
+            "if": {
+              "properties": {
+                "do": {
+                  "const": "fill"
+                }
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "chars"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "link.desk-session": {
       "version": "1.0.0",
       "owner": "link",
@@ -148416,14 +150045,14 @@
       }
     },
     "agents.step": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "owner": "actor",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/agents/step.v1.json",
         "title": "AgentsStep",
-        "description": "agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to.",
+        "description": "agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to. Since 1.4.0 (plan 126, Q9) a KIND child step carries the child run itself (CHILD): its status, what it does or waits for, its approval, its spend and its answer, so a parent's card nests the child's state from the contract and never from TEXT. A step with CHILD is KIND child, names the same run in CHILD_RUN, and its own COST stays empty so a child's spend is counted once.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -148656,7 +150285,7 @@
               "null"
             ],
             "maxLength": 160,
-            "description": "The child run this step started, on KIND child. Null elsewhere."
+            "description": "The child run this step started, on KIND child. Null elsewhere. Since 1.4.0 CHILD.RUN_ID says the same, with the child's state."
           },
           "from": {
             "enum": [
@@ -148868,8 +150497,241 @@
             "type": "integer",
             "minimum": 0,
             "description": "The turn the step belongs to. A person's message opens a turn (turn 0 is what the run started with); every step until their next message is in it. A fork, a hand-off or a regenerated answer starts at a turn boundary (agents.run@1's LINEAGE.AT_TURN)."
+          },
+          "child": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run_id",
+              "status"
+            ],
+            "description": "Since 1.4.0 (plan 126, Q9): the child run this step started (a sub-agent, a worker of a fan-out, a reviewer), as its parent's card shows it without reading the child. The words are agents.run@1's: RUN_ID is the child's id (the same as CHILD_RUN, which a step with CHILD always carries), REF its address, TITLE what a person calls it, AGENT who runs it (agents.run@1's AGENT as it is), ROLE its part in the play, STATUS where it is now. DOING is what it does while it runs; WAITING says why it waits, and names the agents.approval@1 id when it asked, so the parent's card can answer it in place. COST is the child's own spend so far (agents.run@1's COST, with STEPS, the steps it has appended). RESULT_SUMMARY is its answer, or what is left, in plain words; ENDED_AT is set exactly when STATUS is an end status (done, failed, stopped), and an ended child has no DOING. The product sends the same SEQ again when the child moves, as it does for a step that is still running.",
+            "properties": {
+              "run_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "description": "The child run's id (agents.run@1's ID)."
+              },
+              "ref": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[a-z][a-z0-9-]{0,30}:[A-Za-z0-9._~-]{1,160}$",
+                "description": "The child run's address on the Frame (agents.run@1's REF)."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "What a person calls the child run."
+              },
+              "agent": {
+                "$ref": "run.v1.json#/properties/agent",
+                "description": "Who runs the child: agents.run@1's AGENT as it is (its id, the name a person reads, the product, its face and harness)."
+              },
+              "role": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,60}$",
+                "description": "A child run's role in its parent's play (one of the play's role ids: planner, executor, advisor, grader, reviewer, searcher, worker…)."
+              },
+              "status": {
+                "enum": [
+                  "planning",
+                  "running",
+                  "waiting",
+                  "done",
+                  "failed",
+                  "stopped"
+                ],
+                "description": "The child run's status, agents.run@1's STATUS word for word."
+              },
+              "doing": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "text"
+                ],
+                "description": "What the child does now, in a few words. Null or absent when it is not working.",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,40}$"
+                  }
+                }
+              },
+              "waiting": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "for"
+                ],
+                "description": "Why the child waits, as agents.run@1's WAITING. On FOR approval, APPROVAL is required. Present exactly when STATUS is waiting.",
+                "properties": {
+                  "for": {
+                    "enum": [
+                      "message",
+                      "approval",
+                      "takeover",
+                      "payment"
+                    ]
+                  },
+                  "what": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "approval": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "The agents.approval@1 id the child waits on."
+                  },
+                  "since": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "for": {
+                          "const": "approval"
+                        }
+                      },
+                      "required": [
+                        "for"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "approval"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "cost": {
+                "$ref": "run.v1.json#/properties/cost",
+                "description": "The child's own spend so far: agents.run@1's COST as it is (with STEPS, the steps it has appended, and BY, the spend by rung). Null before anything is known."
+              },
+              "result_summary": {
+                "$ref": "run.v1.json#/properties/result_summary",
+                "description": "The child's answer or what is left, in plain words: agents.run@1's RESULT_SUMMARY as it is. Null until there is one."
+              },
+              "ended_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When the child reached an end status. Null or absent while it runs or waits."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "waiting"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "waiting"
+                  ],
+                  "properties": {
+                    "waiting": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "waiting": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "done",
+                        "failed",
+                        "stopped"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "ended_at"
+                  ],
+                  "properties": {
+                    "ended_at": {
+                      "type": "string"
+                    },
+                    "doing": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "ended_at": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "child"
+              ]
+            },
+            "then": {
+              "properties": {
+                "kind": {
+                  "const": "child"
+                },
+                "cost": {
+                  "type": "null"
+                },
+                "child_run": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "child_run"
+              ]
+            }
+          }
+        ]
       }
     },
     "agents.approval": {
@@ -153749,7 +155611,7 @@
       }
     },
     "media.frames-strip-query": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "media",
       "status": "planned",
       "schema": {
@@ -153778,12 +155640,16 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 60
+          },
+          "dedupe": {
+            "type": "boolean",
+            "description": "Opt in to leaving out near-identical frames: each sampled frame is compared with the last frame kept from the same source, and a frame that looks the same is left out of recent and its elapsed time listed in skipped_ms. Default false, which keeps every sampled frame."
           }
         }
       }
     },
     "media.frames-strip-result": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "media",
       "status": "planned",
       "schema": {
@@ -153816,6 +155682,43 @@
           },
           "frames": {
             "$ref": "frames-preview.v1.json"
+          },
+          "skipped_ms": {
+            "type": "array",
+            "description": "Only with dedupe, and only on a ready strip: the sampled elapsed times, in ascending order, left out because their frame looked the same as the last frame kept before them from the same source. The kept frame covers them; frame_url_template still answers each one. A pending or unavailable strip kept no frame, so it skips none.",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "uniqueItems": true,
+            "maxItems": 60
+          }
+        },
+        "if": {
+          "required": [
+            "skipped_ms"
+          ],
+          "properties": {
+            "skipped_ms": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "frames": {
+              "type": "object",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "const": "ready"
+                }
+              }
+            }
           }
         }
       }
@@ -155894,6 +157797,276 @@
           }
         },
         "required": []
+      }
+    },
+    "media.timeline-signals": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-signals.v1.json",
+        "title": "MediaTimelineSignals",
+        "description": "The answer of GET /v1/timelines/{objectId}/signals: chart-sized buckets of an authorized object's cheap signals over the half-open elapsed window [from_ms,to_ms), read from the same timeline snapshot (revision) and transcript as the other timeline reads. At most one track per requested kind. Buckets come in order, never overlap, start on the bucket_ms grid from from_ms and are bucket_ms wide, except the last, which ends at to_ms. A speech value is the covered fraction of its bucket (0..1); a sound value counts the sound events that start in it; a markers value counts the authorized timeline markers in it. No words, sound labels, marker text, URLs or identities are returned. A speech or sound track whose transcript is disabled, missing or unavailable is available false with a reason and no buckets, never invented zeroes; a markers track always comes from the snapshot.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object_id",
+          "revision",
+          "from_ms",
+          "to_ms",
+          "bucket_ms",
+          "tracks"
+        ],
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "from_ms": {
+            "$ref": "#/$defs/elapsed"
+          },
+          "to_ms": {
+            "$ref": "#/$defs/elapsed"
+          },
+          "bucket_ms": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 2592000000
+          },
+          "tracks": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/speechTrack"
+                },
+                {
+                  "$ref": "#/$defs/countTrack"
+                },
+                {
+                  "$ref": "#/$defs/unavailableTrack"
+                }
+              ]
+            },
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "speech"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "minContains": 0,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "sound"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "minContains": 0,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "markers"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "minContains": 0,
+                "maxContains": 1
+              }
+            ]
+          }
+        },
+        "$defs": {
+          "elapsed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "speechTrack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "available",
+              "values"
+            ],
+            "properties": {
+              "kind": {
+                "const": "speech"
+              },
+              "available": {
+                "const": true
+              },
+              "values": {
+                "type": "array",
+                "maxItems": 600,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from_ms",
+                    "to_ms",
+                    "value"
+                  ],
+                  "properties": {
+                    "from_ms": {
+                      "$ref": "#/$defs/elapsed"
+                    },
+                    "to_ms": {
+                      "$ref": "#/$defs/elapsed"
+                    },
+                    "value": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "countTrack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "available",
+              "values"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "sound",
+                  "markers"
+                ]
+              },
+              "available": {
+                "const": true
+              },
+              "values": {
+                "type": "array",
+                "maxItems": 600,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from_ms",
+                    "to_ms",
+                    "value"
+                  ],
+                  "properties": {
+                    "from_ms": {
+                      "$ref": "#/$defs/elapsed"
+                    },
+                    "to_ms": {
+                      "$ref": "#/$defs/elapsed"
+                    },
+                    "value": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "unavailableTrack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "available",
+              "reason",
+              "values"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "speech",
+                  "sound"
+                ]
+              },
+              "available": {
+                "const": false
+              },
+              "reason": {
+                "enum": [
+                  "transcript_disabled",
+                  "transcript_missing",
+                  "transcript_unavailable"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "media.timeline-signals-query": {
+      "version": "1.0.0",
+      "owner": "media",
+      "status": "planned",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/media/timeline-signals-query.v1.json",
+        "title": "MediaTimelineSignalsQuery",
+        "description": "The query of GET /v1/timelines/{objectId}/signals: which signal kinds (a comma-separated subset of speech, sound and markers, each at most once; all three when absent), the half-open elapsed window [from_ms,to_ms) in integer milliseconds (from 0 to the known end of the timeline when absent) and the bucket width. A window is at most 30 days and at most 600 buckets; to_ms is greater than from_ms. Media refuses anything else with 400 timeline.invalid_query.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "kinds": {
+            "type": "string",
+            "pattern": "^(?!.*\\b(speech|sound|markers)\\b.*\\b\\1\\b)(?:speech|sound|markers)(?:,(?:speech|sound|markers)){0,2}$"
+          },
+          "from_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "to_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "bucket_ms": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 2592000000
+          }
+        }
       }
     },
     "media.timeline-chapters": {
