@@ -52,6 +52,8 @@ TypeScript types: `generated/typescript/index.d.ts` (`"types"` in package.json).
 
 OpenAPI 3.1 per service: `generated/openapi/<service>.json` (index in `generated/openapi/index.json`; `require('openvibe-contracts').openapi.document('tools')`). Each is built from the capabilities (`implementedBy` routes, input and output schemas) by `lib/openapi.js`. It lists every route a capability names, with the capabilities it performs, its request and response schemas and problem+json errors. OpenVibe.Codes serves them together as the API explorer.
 
+Python client: `generated/python/openvibe_contracts` (standard library only, Python 3.8+), built by `lib/python.js` from the same OpenAPI documents. It covers the journeys Python callers use today: `AiClient`, the `ai.app.run` operations of OpenVibe.AI (chat, generate, summarize, classify, extract, embed, read a run). A refusal raises `Problem` (errors.problem@1: `status`, `code`, `detail`, `request_id`, `retry_after`); a lost, cut or garbled answer raises `OutcomeUnknown`, and a 5xx raises `ServerError` (both a `Problem` and an `OutcomeUnknown`, since the run may have been made); the fix for either is to repeat the call with the same `idempotency_key`. The default timeout (90 s) outlasts the 60 s OpenVibe.AI holds a call before it answers 202 with the run. The client never retries by itself, never follows a redirect, and sends a token over plain http only to a loopback host. Runnable example: `OV_TOKEN=… python3 examples/python/ai_chat.py "Say hi"`; `test/python-client.test.js` runs it against a stub that answers only what the contracts allow.
+
 ## What's in v0.1
 
 | Contract | Owner | Purpose |

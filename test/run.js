@@ -1073,6 +1073,8 @@ sub(path.join(__dirname, 'bench-model-optout.test.js'));
 
 // ── OpenAPI per service (WS-C task 6): generated/openapi valid, complete and up to date ──
 sub(path.join(__dirname, 'openapi.test.js'));
+// The Python client generated from the same documents (ADR-034 §4): an allowed call and a typed refusal, run.
+sub(path.join(__dirname, 'python-client.test.js'));
 // Loyalty is never money (ADR-012, WS-K task 9).
 sub(path.join(__dirname, 'loyalty-policy.test.js'));
 // Presence is ephemeral, in Chat's delivery plane; no Events topic (ADR-005 amendment 1).
