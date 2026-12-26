@@ -19,5 +19,6 @@ assert.deepEqual(run(obj({ note: false }), obj({})), ['x : property "note" remov
 assert.deepEqual(run(obj({ note: { type: 'string' } }), obj({ note: false })), ['x : property "note" now forbidden'], 'an allowed property newly forbidden breaks');
 assert.deepEqual(run(obj({ n: { type: 'string' } }), obj({ n: { type: 'number' } })), ['x .n: type "string" -> "number"'], 'nested changes are still compared');
 assert.deepEqual(run({ oneOf: [obj({ check: false })] }, { oneOf: [obj({ check: false })] }), [], 'a oneOf branch keeps a forbidden property unchanged');
+assert.deepEqual(run({ oneOf: [obj({ check: false })] }, { oneOf: [obj({ check: { type: 'string' } })] }), [], 'a oneOf branch allowing a forbidden property only widens');
 problems.length = 0;
-console.log('compat gate: a `false` property schema is declared, a missing key or a newly forbidden one breaks (8 cases)');
+console.log('compat gate: a `false` property schema is declared, a missing key or a newly forbidden one breaks (9 cases)');

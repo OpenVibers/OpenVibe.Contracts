@@ -306542,6 +306542,123 @@ export interface AiMemoryExportV1 {
   }[];
 }
 
+/** ai.know-card@1.0.0 (owner: ai) */
+/**
+ * ai.know-card@1 (OpenVibe.AI; plan 240): one portable, owner-controlled memory card that any tool may read and write. A card says what is remembered, where it came from (provenance), how far it may travel (boundary: person, project or organization) and what AI may do with it (consent). It carries no account id, email or owner field: whoever holds the file owns it, so a card moves between tools and accounts without carrying anyone's identity. Rules a reader and a writer keep: a card outside the boundary of the current work is never read; AI reads a card only when the owner reviewed it and allowed `ai_read`; AI writes a card only when `ai_write` allows it, and a card AI wrote last is unreviewed until the owner accepts it; a write names the revision it changed, and an older revision is a conflict to show the owner, never an overwrite.
+ */
+export interface AiKnowCard {
+  format: "openvibe.know-card@1";
+  version: 1;
+  /**
+   * The card's own id, chosen by the tool that first wrote it and kept by every tool after. Never an account, user or email id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_), in any case.
+   */
+  id: string;
+  /**
+   * At most 2^53 - 1, the largest integer every JSON reader holds exactly, so raising it by one always gives a higher revision. Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks. Two copies with the same id and revision but different content are a conflict too; `knowCard.compare(held, incoming)` in this package decides it, so every reader keeps the same rule.
+   */
+  revision: number;
+  /**
+   * What is remembered, after the writer's redaction. A secret is never kept in a card.
+   */
+  text: string;
+  /**
+   * The same kinds as ai.memory-item@1.
+   */
+  kind: "preference" | "fact" | "project_rule" | "procedure" | "decision" | "lesson";
+  /**
+   * How far the card may travel; a reader outside it never sees the card. person: only the owner's own work. project: only work in that project (of that organization, when one is named). organization: work anywhere in that organization.
+   */
+  boundary:
+    | {
+        level: "person";
+        project?: never;
+        organization?: never;
+      }
+    | {
+        level: "project";
+        /**
+         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_).
+         */
+        project: string;
+        /**
+         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_).
+         */
+        organization?: string;
+      }
+    | {
+        level: "organization";
+        /**
+         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_).
+         */
+        organization: string;
+        project?: never;
+      };
+  /**
+   * What the owner allowed. reviewed: the owner looked at this revision and chose. unreviewed: nobody has yet, so AI may not read it. A review covers only what was written before it: reviewed_at is never earlier than provenance.last_write.at (validate refuses it), so any write after the review, by anyone, leaves the card unreviewed until the owner looks again.
+   */
+  consent:
+    | {
+        reviewed: true;
+        reviewed_at: string;
+        /**
+         * AI may read the card inside its boundary.
+         */
+        ai_read: boolean;
+        /**
+         * AI may propose a new revision; it lands unreviewed. `knowCard.compare` reports an AI revision of a card that does not allow it, or one that moves the boundary, as a conflict for the owner, never a replacement.
+         */
+        ai_write: boolean;
+      }
+    | {
+        reviewed: false;
+        /**
+         * An unreviewed card is never read by AI.
+         */
+        ai_read: false;
+        ai_write: boolean;
+        reviewed_at?: never;
+      };
+  /**
+   * Where the memory came from and who changed it last.
+   */
+  provenance: {
+    /**
+     * imported: from a provider export (a ChatGPT, Claude, Gemini or Grok file); tool: read from a coding tool's own memory file; person: typed by the owner; ai: suggested by an assistant.
+     */
+    origin: "imported" | "tool" | "person" | "ai";
+    /**
+     * Never an email or an account id (no @, no part starting with usr_, gst_, agt_, app_ or mod_, in any case). The adapter, tool or service it came from (chatgpt, claude-code, cursor, know, …), as in ai.memory-export@1.
+     */
+    source: string;
+    /**
+     * Where in the source, when it came from a file.
+     */
+    source_ref?: {
+      /**
+       * The file path relative to the root the owner chose to scan. Never absolute (nor a file:// or other URL, nor file:, http:, https:, ftp:, ws: or wss: without slashes, which a URL parser still reads as absolute: file:etc/passwd is /etc/passwd), never a home folder (nor $HOME, %USERPROFILE% or any other variable a reader would expand), never above the root.
+       */
+      path?: string;
+      heading?: string;
+    };
+    /**
+     * When the memory was first taken from its source.
+     */
+    captured_at: string;
+    last_write: {
+      /**
+       * Who wrote this revision: the owner, an assistant, or a tool copying it without change.
+       */
+      by: "person" | "ai" | "tool";
+      /**
+       * The tool that wrote it (openvibe.ai, cursor, …). Never an email or an account id, as for source.
+       */
+      tool: string;
+      at: string;
+    };
+  };
+  updated_at: string;
+}
+
 /** ai.me-credential@1.0.0 (owner: ai) */
 /**
  * ai.me-credential@1 (OpenVibe.AI; L36 Y1): one of the person's own provider keys as the person reads it from GET /api/v1/me/credentials. It is never the key: `hint` is the last four characters, and `last_error` is a redacted line that never carries the key. `status` is what the last save-time or run-time check found: ok, failing or untested. `models_count` is how many models the provider listed when it was last tested. Own keys are free to their owner: no fee, no cap and no network budget.
