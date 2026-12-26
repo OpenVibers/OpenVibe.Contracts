@@ -4,7 +4,7 @@
   "owner": "network",
   "status": "active",
   "visibility": "first-party",
-  "description": "Read the public presence of people on behalf of one person: the online/away/dnd/offline state, status line and emoji, and whether they are streaming on OpenVibe.Live. It answers only for people that person follows or has a DM with (and themselves); invisible, show_status off and strangers are never disclosed, and last seen is never returned. First-party services only (Chat draws the dots in its DMs and member lists); never grantable to an app or an agent.",
+  "description": "Read the public presence of people on behalf of one person: the online/away/dnd/offline state, status line and emoji, and whether they are streaming on OpenVibe.Live. It answers only for that person and the people who follow them or are their mutual friends, so the seen person chooses who sees them (following someone or sharing a DM with them is not enough, and a block hides the blocker); invisible, show_status off and strangers are never disclosed, and last seen is never returned. First-party services only (Chat draws the dots in its DMs and member lists); never grantable to an app or an agent.",
   "permissions": [
     "presence:read"
   ],

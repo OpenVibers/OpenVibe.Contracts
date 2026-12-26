@@ -4,7 +4,7 @@
   "owner": "network",
   "status": "active",
   "visibility": "internal",
-  "description": "Debit OpenCoins; 409 insufficient_funds. A token may only act for its own app_id.",
+  "description": "Debit OpenCoins; 409 insufficient_funds, or 409 idempotency_mismatch for a key reused for another movement. A token may only act for its own app_id.",
   "permissions": [
     "coins:write"
   ],
