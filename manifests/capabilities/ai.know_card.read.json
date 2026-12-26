@@ -1,0 +1,17 @@
+{
+  "id": "ai.know_card.read",
+  "version": "1.0",
+  "owner": "ai",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "PLANNED (plan 240): read a person's Know cards (ai.know-card, the portable memory card) on their behalf. No route serves it yet and no token carries it. The holder decides each card with knowAccess.read(claims, card, work) in this package, built from its own records right before the read: a person card only for work for its owner, a project card only in that project (and the same organization, or none when the card names none), an organization card only in that organization; AI reads a card only when the owner reviewed it and allowed ai_read. A card or a work context in any other shape is refused (know_card.invalid), never read as having no limit.",
+  "permissions": [
+    "ai:know_card:read"
+  ],
+  "resourceConstraints": [
+    "owner",
+    "project"
+  ],
+  "quotaClass": "ai-memory",
+  "events": []
+}
