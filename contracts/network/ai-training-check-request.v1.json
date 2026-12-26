@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/ai-training-check-request.v1.json",
+  "title": "NetworkAiTrainingCheckRequest",
+  "description": "network.ai-training-check-request@1: what is the \"Use my public posts for AI training\" switch of these people now? POST /internal/ai-training/check on OpenVibe.Network with a service token holding network.ai_training.read. Up to 500 people a call (a page's authors, a dataset build's batch).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subjects"],
+  "properties": {
+    "subjects": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$" },
+      "description": "The people whose switch is asked."
+    }
+  }
+}

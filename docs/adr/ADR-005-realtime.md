@@ -94,6 +94,9 @@ the person carries it across every site, and a DM list must show it when the per
   the "Show my status" switch. Invisible and the switch off read as offline to everyone.
 - `GET /api/v1/presence?subjects=…` answers only for people the asker follows or has a DM with (and
   themselves), up to 100 subjects, and never for an invisible person. Last seen is never returned.
+  *Updated 2026-12-22 (plan item 20):* the rule reads from the person seen. Only the people they follow or are
+  mutual friends with see their status, never someone they blocked. Following them is not enough, and neither
+  is a DM, because anyone can open one with anyone.
 - `network.presence.changed` is written to Network's outbox on a real change, at most once per person per
   30 seconds, with the public view only (invisible is offline). It is an administrative event for first-party
   consumers, not a per-join realtime topic: no join or leave is ever published, and the event carries no
@@ -110,10 +113,12 @@ the person carries it across every site, and a DM list must show it when the per
 
 **Consequences.** Network stores one row per person who has ever sent a heartbeat (erased with the account and
 included in its export, ADR-033). Services read the API with a person's own token, or with a service token and
-`network.presence.read` on behalf of one person; the DM part of the rule is read from Chat through
-`chat.dm.peers.read`. A stranger's presence is indistinguishable from an offline one.
+`network.presence.read` on behalf of one person. *Updated 2026-12-22 (plan item 20):* nothing in the rule is
+read from Chat any more, because a shared conversation is not the seen person's choice. A stranger's presence is
+indistinguishable from an offline one.
 
-**Acceptance.** A stranger gets no row; a follower gets online/away/dnd; an invisible person gets no row and
-the event says offline; a heartbeat older than 3 minutes reads offline; an idle heartbeat does not move
+**Acceptance.** A stranger gets no row; someone the person follows, or a mutual friend, gets online/away/dnd,
+while the person's own follower, a DM peer, a one-way friend request and someone they blocked get no row; an
+invisible person gets no row and the event says offline; a heartbeat older than 3 minutes reads offline; an idle heartbeat does not move
 `last_active_at`; the event is debounced. These are Network `test/presence.test.js` and Chat
 `test/presence.test.js`.

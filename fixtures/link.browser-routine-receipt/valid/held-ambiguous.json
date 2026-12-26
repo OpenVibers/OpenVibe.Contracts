@@ -1,0 +1,23 @@
+{
+  "routine": "Send a note",
+  "version": 3,
+  "state": "held",
+  "hold": "ambiguous",
+  "at": "send",
+  "checkpoint": 1,
+  "tries": 2,
+  "counts": [
+    2
+  ],
+  "steps": [
+    {
+      "id": "type",
+      "do": "fill",
+      "tries": 1,
+      "outcome": "sent",
+      "candidate": 0,
+      "chars": 5
+    }
+  ],
+  "resume": "Zx3_k9-QmLp2Rt7vWy4nAb"
+}

@@ -1,0 +1,22 @@
+{
+  "outcome": "already_ended",
+  "item": {
+    "service": "ai",
+    "id": "run_01JAB2C3D4E5F6G7H8J9K0MNPR",
+    "kind": "ai_run",
+    "title": "Deep dive",
+    "summary": "Three sources agree on the date.",
+    "bucket": "done",
+    "state": "succeeded",
+    "agent": "deepseek-flash",
+    "cost_usd": 0.002,
+    "steps": null,
+    "error": null,
+    "created_at": "2026-12-22T09:00:00Z",
+    "updated_at": "2026-12-22T09:00:40Z",
+    "href": "https://ai.openvibe.services/runs/run_01JAB2C3D4E5F6G7H8J9K0MNPR",
+    "actions": [
+      "open"
+    ]
+  }
+}

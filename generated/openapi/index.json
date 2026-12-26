@@ -12,8 +12,8 @@
       "service": "ai",
       "name": "OpenVibe.AI",
       "origin": "https://ai.openvibe.services",
-      "operations": 73,
-      "capabilities": 20
+      "operations": 76,
+      "capabilities": 22
     },
     {
       "service": "bench",

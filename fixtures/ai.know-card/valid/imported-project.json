@@ -1,0 +1,17 @@
+{
+  "format": "openvibe.know-card@1",
+  "version": 1,
+  "id": "kc-01JF8Z3Q6W2X4Y5Z6A7B8C9D0E",
+  "revision": 2,
+  "text": "Tests in this project run with `ov test <file>`, one file at a time.",
+  "kind": "project_rule",
+  "boundary": { "level": "project", "project": "openvibe.live", "organization": "openvibe" },
+  "consent": { "reviewed": true, "reviewed_at": "2026-12-20T10:05:00.000Z", "ai_read": true, "ai_write": false },
+  "provenance": {
+    "origin": "imported",
+    "source": "chatgpt",
+    "captured_at": "2026-12-19T08:00:00.000Z",
+    "last_write": { "by": "person", "tool": "openvibe.ai", "at": "2026-12-20T10:05:00.000Z" }
+  },
+  "updated_at": "2026-12-20T10:05:00.000Z"
+}
