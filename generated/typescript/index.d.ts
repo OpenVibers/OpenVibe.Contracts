@@ -381093,9 +381093,9 @@ export interface AgentsRun {
   } | null;
 }
 
-/** agents.step@1.3.0 (owner: actor) */
+/** agents.step@1.4.0 (owner: actor) */
 /**
- * agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to.
+ * agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to. Since 1.4.0 (plan 126, Q9) a KIND child step carries the child run itself (CHILD): its status, what it does or waits for, its approval, its spend and its answer, so a parent's card nests the child's state from the contract and never from TEXT. A step with CHILD is KIND child, names the same run in CHILD_RUN, and its own COST stays empty so a child's spend is counted once.
  */
 export interface AgentsStep {
   /**
@@ -381182,7 +381182,7 @@ export interface AgentsStep {
    */
   ended_at?: string | null;
   /**
-   * The child run this step started, on KIND child. Null elsewhere.
+   * The child run this step started, on KIND child. Null elsewhere. Since 1.4.0 CHILD.RUN_ID says the same, with the child's state.
    */
   child_run?: string | null;
   /**
@@ -384868,6 +384868,66 @@ export interface AgentsStep {
    * The turn the step belongs to. A person's message opens a turn (turn 0 is what the run started with); every step until their next message is in it. A fork, a hand-off or a regenerated answer starts at a turn boundary (agents.run@1's LINEAGE.AT_TURN).
    */
   turn?: number;
+  /**
+   * Since 1.4.0 (plan 126, Q9): the child run this step started (a sub-agent, a worker of a fan-out, a reviewer), as its parent's card shows it without reading the child. The words are agents.run@1's: RUN_ID is the child's id (the same as CHILD_RUN, which a step with CHILD always carries), REF its address, TITLE what a person calls it, AGENT who runs it (agents.run@1's AGENT as it is), ROLE its part in the play, STATUS where it is now. DOING is what it does while it runs; WAITING says why it waits, and names the agents.approval@1 id when it asked, so the parent's card can answer it in place. COST is the child's own spend so far (agents.run@1's COST, with STEPS, the steps it has appended). RESULT_SUMMARY is its answer, or what is left, in plain words; ENDED_AT is set exactly when STATUS is an end status (done, failed, stopped), and an ended child has no DOING. The product sends the same SEQ again when the child moves, as it does for a step that is still running.
+   */
+  child?: {
+    /**
+     * The child run's id (agents.run@1's ID).
+     */
+    run_id: string;
+    /**
+     * The child run's address on the Frame (agents.run@1's REF).
+     */
+    ref?: string;
+    /**
+     * What a person calls the child run.
+     */
+    title?: string;
+    /**
+     * Who runs the child: agents.run@1's AGENT as it is (its id, the name a person reads, the product, its face and harness).
+     */
+    agent?: AgentsRun["agent"];
+    /**
+     * A child run's role in its parent's play (one of the play's role ids: planner, executor, advisor, grader, reviewer, searcher, worker…).
+     */
+    role?: string;
+    /**
+     * The child run's status, agents.run@1's STATUS word for word.
+     */
+    status: "planning" | "running" | "waiting" | "done" | "failed" | "stopped";
+    /**
+     * What the child does now, in a few words. Null or absent when it is not working.
+     */
+    doing?: {
+      text: string;
+      glyph?: string;
+    } | null;
+    /**
+     * Why the child waits, as agents.run@1's WAITING. On FOR approval, APPROVAL is required. Present exactly when STATUS is waiting.
+     */
+    waiting?: {
+      for: "message" | "approval" | "takeover" | "payment";
+      what?: string;
+      /**
+       * The agents.approval@1 id the child waits on.
+       */
+      approval?: string;
+      since?: string;
+    } | null;
+    /**
+     * The child's own spend so far: agents.run@1's COST as it is (with STEPS, the steps it has appended, and BY, the spend by rung). Null before anything is known.
+     */
+    cost?: AgentsRun["cost"];
+    /**
+     * The child's answer or what is left, in plain words: agents.run@1's RESULT_SUMMARY as it is. Null until there is one.
+     */
+    result_summary?: AgentsRun["result_summary"];
+    /**
+     * When the child reached an end status. Null or absent while it runs or waits.
+     */
+    ended_at?: string | null;
+  };
 }
 
 /** agents.approval@1.0.0 (owner: actor) */
@@ -385155,7 +385215,7 @@ export interface AgentsStepAppendedPayload {
    */
   ended_at?: string | null;
   /**
-   * The child run this step started, on KIND child. Null elsewhere.
+   * The child run this step started, on KIND child. Null elsewhere. Since 1.4.0 CHILD.RUN_ID says the same, with the child's state.
    */
   child_run?: string | null;
   /**
@@ -388841,6 +388901,66 @@ export interface AgentsStepAppendedPayload {
    * The turn the step belongs to. A person's message opens a turn (turn 0 is what the run started with); every step until their next message is in it. A fork, a hand-off or a regenerated answer starts at a turn boundary (agents.run@1's LINEAGE.AT_TURN).
    */
   turn?: number;
+  /**
+   * Since 1.4.0 (plan 126, Q9): the child run this step started (a sub-agent, a worker of a fan-out, a reviewer), as its parent's card shows it without reading the child. The words are agents.run@1's: RUN_ID is the child's id (the same as CHILD_RUN, which a step with CHILD always carries), REF its address, TITLE what a person calls it, AGENT who runs it (agents.run@1's AGENT as it is), ROLE its part in the play, STATUS where it is now. DOING is what it does while it runs; WAITING says why it waits, and names the agents.approval@1 id when it asked, so the parent's card can answer it in place. COST is the child's own spend so far (agents.run@1's COST, with STEPS, the steps it has appended). RESULT_SUMMARY is its answer, or what is left, in plain words; ENDED_AT is set exactly when STATUS is an end status (done, failed, stopped), and an ended child has no DOING. The product sends the same SEQ again when the child moves, as it does for a step that is still running.
+   */
+  child?: {
+    /**
+     * The child run's id (agents.run@1's ID).
+     */
+    run_id: string;
+    /**
+     * The child run's address on the Frame (agents.run@1's REF).
+     */
+    ref?: string;
+    /**
+     * What a person calls the child run.
+     */
+    title?: string;
+    /**
+     * Who runs the child: agents.run@1's AGENT as it is (its id, the name a person reads, the product, its face and harness).
+     */
+    agent?: AgentsRun["agent"];
+    /**
+     * A child run's role in its parent's play (one of the play's role ids: planner, executor, advisor, grader, reviewer, searcher, worker…).
+     */
+    role?: string;
+    /**
+     * The child run's status, agents.run@1's STATUS word for word.
+     */
+    status: "planning" | "running" | "waiting" | "done" | "failed" | "stopped";
+    /**
+     * What the child does now, in a few words. Null or absent when it is not working.
+     */
+    doing?: {
+      text: string;
+      glyph?: string;
+    } | null;
+    /**
+     * Why the child waits, as agents.run@1's WAITING. On FOR approval, APPROVAL is required. Present exactly when STATUS is waiting.
+     */
+    waiting?: {
+      for: "message" | "approval" | "takeover" | "payment";
+      what?: string;
+      /**
+       * The agents.approval@1 id the child waits on.
+       */
+      approval?: string;
+      since?: string;
+    } | null;
+    /**
+     * The child's own spend so far: agents.run@1's COST as it is (with STEPS, the steps it has appended, and BY, the spend by rung). Null before anything is known.
+     */
+    cost?: AgentsRun["cost"];
+    /**
+     * The child's answer or what is left, in plain words: agents.run@1's RESULT_SUMMARY as it is. Null until there is one.
+     */
+    result_summary?: AgentsRun["result_summary"];
+    /**
+     * When the child reached an end status. Null or absent while it runs or waits.
+     */
+    ended_at?: string | null;
+  };
 }
 
 /** agents.run-start@1.2.0 (owner: network) */
