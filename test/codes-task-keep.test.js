@@ -12,7 +12,8 @@ const at = '2026-12-23T10:00:00.000Z';
 const later = '2026-12-23T11:00:00.000Z';
 
 const cases = [
-    ['codes.task@2', fx('codes.task', 'valid', 'queued.json'), '2.2.0'],
+    // pinned_at and archived_at came in at 2.2.0; 2.3.0 (plan 271) adds hosted and keeps them.
+    ['codes.task@2', fx('codes.task', 'valid', 'queued.json'), '2.3.0'],
     ['codes.task-summary@1', fx('codes.task-summary', 'valid', 'running.json'), '1.2.0'],
 ];
 
@@ -23,10 +24,7 @@ for (const [ref, before, version] of cases) {
     };
     const refused = (value, what) => assert.equal(validate(ref, value).valid, false, `${ref} refuses ${what}`);
 
-    // The fields came in at this version; a later minor (codes.task@2 2.3.0 adds hosted) still carries them.
-    const [ma, mi] = resolve(ref).version.split('.').map(Number);
-    const [wa, wi] = version.split('.').map(Number);
-    assert.ok(ma === wa && mi >= wi, `${ref} is ${version} or a later minor, not ${resolve(ref).version}`);
+    assert.equal(resolve(ref).version, version, `${ref} is ${version}`);
     ok(before, 'an answer from before the fields');
     ok({ ...before, pinned_at: at }, 'a pinned task');
     ok({ ...before, archived_at: at }, 'an archived task');
