@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 0.511.0 — 2026-12-26
+
+- Plan run.workspace.write and run.workspace.read: the route Run stores and serves the workspace binding on (#617)
+- bench.match@1 1.1.0: each side may name the model asked for and the model that answered (plan 275) (#619)
+
 ## 0.510.0 — 2026-12-26
 
 - run.workspace-binding@1 1.1.0: the windows attached to a workspace (#611)
