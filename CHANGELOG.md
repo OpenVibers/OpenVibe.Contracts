@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.507.0 — 2026-12-26
+
+- Generate a Python client from the contracts, starting with the AI app journey (#600)
+
 ## 0.506.0 — 2026-12-25
 
 - actor.assignment@1 1.1.0: an optional grant (tools, files, budget) on each node (#583)
