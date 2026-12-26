@@ -38,5 +38,6 @@ module.exports = {
     moneyReasons: require('./lib/money-reasons'),
     openapi: require('./lib/openapi'),
     systemMap: require('./lib/system-map'),
+    knowCard: require('./lib/know-card'),
     knowAccess: require('./lib/know-access'),
 };

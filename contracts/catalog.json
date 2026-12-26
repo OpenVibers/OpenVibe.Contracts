@@ -10192,6 +10192,15 @@
       "status": "active"
     },
     {
+      "id": "ai.know-card",
+      "version": "1.0.0",
+      "owner": "ai",
+      "schema": "ai/know-card.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "ai.me-credential",
       "version": "1.0.0",
       "owner": "ai",

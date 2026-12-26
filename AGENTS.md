@@ -46,10 +46,10 @@ expiry, and grants a capability only by exact id or a `family.*` grant. Producti
 
 - **Public API:** [index.js](index.js) — `catalog`, `resolve`, `validate`, `assertValid`, `schema`,
   `ids`, `http`, `capabilities`, `knowAccess`, `services`, `products`, `serviceAuth`, `modules`, `tools`, `zones`,
-  `usage`, `resources`, `staff`, `openapi`.
+  `usage`, `resources`, `staff`, `openapi`, `knowCard`.
 - **Implementation:** [lib/](lib/) — `registry.js` (catalog loading/resolution), `ids.js`, `http.js`,
   `capabilities.js`, `services.js`, `products.js`, `service-auth.js`, `modules.js`, `tools.js`,
-  `zones.js`, `usage.js`, `resources.js`, `staff.js`, `openapi.js`, `money-reasons.js`,
+  `zones.js`, `usage.js`, `resources.js`, `staff.js`, `openapi.js`, `money-reasons.js`, `know-card.js`,
   `know-access.js` (who may read and write a Know card: its person, project and organization limits).
 - **Schemas:** [contracts/](contracts/) grouped by area (`actor/`, `agent/`, `ai/`, `bench/`, `billing/`,
   `blog/`, …), indexed by [contracts/catalog.json](contracts/catalog.json).
