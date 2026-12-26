@@ -415268,6 +415268,70 @@ export interface ChatArchiveSearchRequest {
   relayChannel?: string;
 }
 
+/** chat.archive-removal-request@1.0.0 (owner: chat) */
+/**
+ * chat.archive-removal-request@1 (plan-public-chat-1218.md, the removal section): the request a person sends to have one message, or every message under a name, taken down from the public chat archive. A guest or a relayed user says what it is about and why, and how staff can reach them; a signed-in person needs nothing else. Every request is read by staff before anything comes down, and a request never brings back a message that moderation removed. The request is never public: it carries no account id and nothing about a person beyond what that person wrote. The reasons are the four Chat accepts (mine, about_me, private, illegal), and a message is named by its archive ref (c, r or l and the id).
+ */
+export type ChatArchiveRemovalRequest = {
+  /**
+   * The message the request is about: the archive ref (c, r or l and the id), with the spaces around it as Chat trims them. The archive shows it in lower case, and the id is a message that can exist: never zero, and never beyond the largest integer a number holds exactly (9007199254740991).
+   */
+  ref?: string;
+  /**
+   * The name whose messages are all asked to come down: a person, a relayed user or a guest label, as the archive shows it. A name has to say something.
+   */
+  person?: string;
+  /**
+   * Why it should come down: it is mine, it is about me, it is private information, or it is illegal.
+   */
+  reason: "mine" | "about_me" | "private" | "illegal";
+  /**
+   * The words, if there are any. Chat takes the null bytes out, trims the edges and keeps at most five hundred characters, counted the way JavaScript counts them: a character beyond U+FFFF, such as an emoji, is two, so 250 thumbs-up emoji fit and 251 do not. The pattern weighs each such character as two and a null byte as none, pairing the characters left to right; it checks the parity of the plain characters with lookaheads that never backtrack, so it stays linear. The raw field is capped at 4096 characters including padding so an oversized padded note cannot exhaust a validator.
+   */
+  note?: string;
+  /**
+   * The platform a relayed name comes from (twitch, kick, youtube, robotstreamer), when the name is a relayed one.
+   */
+  platform?: string;
+  /**
+   * How staff reach the person: one of the three ways, and the one they give.
+   */
+  contact?:
+    | {
+        /**
+         * Where staff answer: an address, and not an empty one.
+         */
+        email: string;
+        profile_url?: never;
+        proof?: never;
+      }
+    | {
+        email?: never;
+        /**
+         * The person's page on the platform the message came from: an http or https url with a host, and not an empty one.
+         */
+        profile_url: string;
+        proof?: never;
+      }
+    | {
+        email?: never;
+        profile_url?: never;
+        /**
+         * How they prove they control that page: a code in their bio, a post, a screenshot of the account's settings. It says something, so it is not empty.
+         */
+        proof: string;
+      };
+} & (
+  | {
+      ref: string;
+      person?: never;
+    }
+  | {
+      ref?: never;
+      person: string;
+    }
+);
+
 /** ai.activity@1.0.0 (owner: ai) */
 /**
  * Planned first-party ai.activity v1. A producer emits only verified public work; private channels/posts, DMs, unlisted media and unknown eligibility produce no event, even for counting. Never publish or replay the raw event publicly. Actor is null unless the producer currently verifies the person's explicit naming consent; lender naming requires both switches. A future highlight consumer must recheck consent before showing names. No prompts, outputs, messages, files, addresses, machine names or free-form metadata.

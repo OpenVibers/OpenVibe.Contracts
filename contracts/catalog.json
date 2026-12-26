@@ -13096,6 +13096,15 @@
       "status": "active"
     },
     {
+      "id": "chat.archive-removal-request",
+      "version": "1.0.0",
+      "owner": "chat",
+      "schema": "chat/archive-removal-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "ai.activity",
       "version": "1.0.0",
       "owner": "ai",
