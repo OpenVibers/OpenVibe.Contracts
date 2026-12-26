@@ -7614,7 +7614,7 @@
     },
     {
       "id": "bot.command",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "owner": "bot",
       "schema": "bot/command.v1.json",
       "visibility": "first-party",
@@ -7624,7 +7624,7 @@
     },
     {
       "id": "bot.command-result",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "owner": "bot",
       "schema": "bot/command-result.v1.json",
       "visibility": "first-party",

@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "seq": 38,
+  "ts": 1759600000000,
+  "type": "command",
+  "id": "op-38",
+  "kind": "fs",
+  "value": {
+    "op": "read",
+    "path": "/home/ada/projects/site/report.pdf",
+    "to": "lnk_01JAB2C3D4E5F6G7H8J9K0MNPQ"
+  }
+}

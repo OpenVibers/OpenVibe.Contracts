@@ -1077,6 +1077,8 @@ sub(path.join(__dirname, 'loyalty-policy.test.js'));
 sub(path.join(__dirname, 'presence-policy.test.js'));
 // OpenVibe.Bot's manifest matches the capabilities and events Bot declares (ADR-043).
 sub(path.join(__dirname, 'bot-manifest.test.js'));
+// Plan 129: an fs command sends one file to another of the owner's machines through Link Send.
+sub(path.join(__dirname, 'bot-fs-send.test.js'));
 // Every OpenVibe.Sites catalog domain has one home in Contracts (plan T11 lane D).
 sub(path.join(__dirname, 'product-catalog.test.js'));
 // The cross-site analytics query answer: aggregates only, a count under five hidden (plan-analytics-1219.md, module 7).
@@ -1154,6 +1156,8 @@ sub(path.join(__dirname, 'platform-run.test.js'));
 sub(path.join(__dirname, 'site-neighbourhoods.test.js'));
 sub(path.join(ROOT, 'scripts/generate.js'), '--check');
 sub(path.join(__dirname, 'compat-false-property.test.js'));
+// The compatibility gate reads a `false` property schema as forbidden, not removed.
+sub(path.join(__dirname, 'compat-forbidden-property.test.js'));
 sub(path.join(ROOT, 'scripts/compat.js'));
 sub(path.join(__dirname, 'compat-false-schema.test.js'));
 sub(path.join(__dirname, 'compat-gate.test.js'));
