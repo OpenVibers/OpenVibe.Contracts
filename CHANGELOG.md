@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.509.0 — 2026-12-26
+
+- actor.assignment@1: a child's effective level is capped at the parent's level (#605)
+
 ## 0.508.0 — 2026-12-26
 
 - Contracts: a basic video analysis that reads the sound only (ai.video-analysis@1 1.1.0) (#599)
