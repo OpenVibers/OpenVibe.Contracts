@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/sound-live-result.v1.json",
+  "title": "MediaSoundLiveResult",
+  "description": "media.sound-live-result@1 (plan audio 1222 §4.2): Media's answer to a live cut, a sound made from the last stretch of a broadcast while it is still live. sound is the new sound, usually only its id and status rendering. range is the stretch that was cut, as <med id>:<from>-<to> in the broadcast object's own ms, so it names the same moment as the sound's one part. behind_live_ms is how far range's end sits behind the live edge when the cut was made (0 at the edge), so a player can show it. contracts.validate also checks range is 250 ms to 30 min long and ends at most at 9007199254740991 ms, the same bounds as a recipe part, that the sound's moments, when present, are exactly [range] (compared as text, as a quote's moment is, so range writes each ms without leading zeros), and that the sound's recipe, when present, has exactly one part, the range.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sound", "range", "behind_live_ms"],
+  "properties": {
+    "sound": { "$ref": "sound.v1.json" },
+    "range": { "type": "string", "pattern": "^med_[0-9A-HJKMNP-TV-Z]{26}:[0-9]{1,16}-[0-9]{1,16}$" },
+    "behind_live_ms": { "type": "integer", "minimum": 0, "maximum": 14400000 }
+  }
+}

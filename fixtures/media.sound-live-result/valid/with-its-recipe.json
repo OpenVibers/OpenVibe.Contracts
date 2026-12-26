@@ -1,0 +1,21 @@
+{
+  "sound": {
+    "id": "snd_01JH6P3Q8T2W5X9K4M7R1BVZDC",
+    "status": "rendering",
+    "moments": [
+      "med_01JFA6X2Q8M4T7VBN3K9R5WZCD:3690000-3720000"
+    ],
+    "recipe": {
+      "v": 1,
+      "parts": [
+        {
+          "src": "med_01JFA6X2Q8M4T7VBN3K9R5WZCD",
+          "from_ms": 3690000,
+          "to_ms": 3720000
+        }
+      ]
+    }
+  },
+  "range": "med_01JFA6X2Q8M4T7VBN3K9R5WZCD:3690000-3720000",
+  "behind_live_ms": 0
+}

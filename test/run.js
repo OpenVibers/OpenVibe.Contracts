@@ -1105,6 +1105,8 @@ sub(path.join(__dirname, 'agent-bus-contracts.test.js'));
 sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
 // Input aimed at a desk's picture: bot.command@1's input seq and where it is allowed.
 sub(path.join(__dirname, 'bot-command-input-seq.test.js'));
+// The design-only workspace binding (plan 283): owned, expiring references and the idempotent reconcile rule.
+sub(path.join(__dirname, 'run-workspace-binding.test.js'));
 // A desktop's hold and charge on Run's session record (plan 281): run.session@1 1.1.0 billing.
 sub(path.join(__dirname, 'run-session-billing.test.js'));
 sub(path.join(__dirname, 'network-consent.test.js'));
@@ -1175,6 +1177,7 @@ sub(path.join(__dirname, 'network-ai-training.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));
+sub(path.join(__dirname, 'media-sound-bodies.test.js'));
 sub(path.join(__dirname, 'presence-audience.test.js'));
 {
     // A $ref with sibling keywords (SubjectRef1 & co.) or to a $defs entry (Tld, Service...) makes
