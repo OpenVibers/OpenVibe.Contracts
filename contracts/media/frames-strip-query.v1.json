@@ -24,6 +24,10 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 60
+    },
+    "dedupe": {
+      "type": "boolean",
+      "description": "Opt in to leaving out near-identical frames: each sampled frame is compared with the last frame kept from the same source, and a frame that looks the same is left out of recent and its elapsed time listed in skipped_ms. Default false, which keeps every sampled frame."
     }
   }
 }
