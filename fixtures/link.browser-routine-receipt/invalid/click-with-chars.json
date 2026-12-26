@@ -1,0 +1,15 @@
+{
+  "routine": "Send a note",
+  "version": 3,
+  "state": "done",
+  "checkpoint": 1,
+  "steps": [
+    {
+      "id": "send",
+      "do": "click",
+      "tries": 1,
+      "outcome": "verified",
+      "chars": 5
+    }
+  ]
+}

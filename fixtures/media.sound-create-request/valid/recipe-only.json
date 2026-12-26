@@ -1,0 +1,14 @@
+{
+  "recipe": {
+    "v": 1,
+    "parts": [
+      {
+        "src": "med_01JFA6X2Q8M4T7VBN3K9R5WZCD",
+        "from_ms": 812300,
+        "to_ms": 819900,
+        "fade_in_ms": 20,
+        "fade_out_ms": 80
+      }
+    ]
+  }
+}

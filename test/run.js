@@ -52,8 +52,10 @@ function sub(file, ...args) {
 
 sub(path.join(ROOT, 'test/compare-comparison.test.js'));
 sub(path.join(ROOT, 'test/ai-creation-catalogue.test.js'));
+sub(path.join(ROOT, 'test/ai-know-card.test.js'));
 sub(path.join(ROOT, 'test/feed-group-item-text.test.js'));
 sub(path.join(ROOT, 'test/notification-upsert-revision.test.js'));
+sub(path.join(ROOT, 'test/agents-step-child.test.js'));
 sub(path.join(ROOT, 'test/account-export-truncated.test.js'));
 sub(path.join(ROOT, 'test/link-brand.test.js'));
 sub(path.join(ROOT, 'test/usernames.test.js'));
@@ -64,6 +66,7 @@ sub(path.join(ROOT, 'test/system-map.test.js'));
 sub(path.join(ROOT, 'test/streaming-contracts.test.js'));
 sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/desk-receipt-honesty.test.js'));
+sub(path.join(ROOT, 'test/browser-routine.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
 sub(path.join(ROOT, 'test/routes.test.js'));
 sub(path.join(ROOT, 'test/codes-task-keep.test.js'));
@@ -1062,6 +1065,7 @@ await assert.rejects(failing.getToken(), /401: invalid_client/);
 
 // ── Capability schemas (WS-C task 4): a ratchet over compatibility/capability-schema-gaps.json ──
 sub(path.join(__dirname, 'ai-activity-capability.test.js'));
+sub(path.join(__dirname, 'ai-actions-cancel-capability.test.js'));
 sub(path.join(__dirname, 'capability-schemas.test.js'));
 sub(path.join(__dirname, 'bench-model-optout.test.js'));
 
@@ -1073,10 +1077,16 @@ sub(path.join(__dirname, 'loyalty-policy.test.js'));
 sub(path.join(__dirname, 'presence-policy.test.js'));
 // OpenVibe.Bot's manifest matches the capabilities and events Bot declares (ADR-043).
 sub(path.join(__dirname, 'bot-manifest.test.js'));
+// Plan 129: an fs command sends one file to another of the owner's machines through Link Send.
+sub(path.join(__dirname, 'bot-fs-send.test.js'));
 // Every OpenVibe.Sites catalog domain has one home in Contracts (plan T11 lane D).
 sub(path.join(__dirname, 'product-catalog.test.js'));
 // The cross-site analytics query answer: aggregates only, a count under five hidden (plan-analytics-1219.md, module 7).
 sub(path.join(__dirname, 'analytics-query-result-contracts.test.js'));
+// The one activity feed entry Bot's robot activity and Chat's vibe-coding steps share (plan new 180).
+sub(path.join(__dirname, 'activity-entry.test.js'));
+// The timeline Signals answer: one bounded shape for Media and both SDK clients (plan new 324).
+sub(path.join(__dirname, 'media-timeline-signals-contracts.test.js'));
 // Named object zones: identity, retired names, list limits and per-zone usage (ADR-031 amendment 2026-10-02).
 sub(path.join(__dirname, 'zones.test.js'));
 // *.usage.recorded rollups are counts: only network, services and zone may consume one, never billing (T5 step 8).
@@ -1095,6 +1105,8 @@ sub(path.join(__dirname, 'agent-bus-contracts.test.js'));
 sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
 // A Run job's earliest start (plan 377): starts_at on the create body and in the job's timings.
 sub(path.join(__dirname, 'run-job-starts-at.test.js'));
+// The design-only workspace binding (plan 283): owned, expiring references and the idempotent reconcile rule.
+sub(path.join(__dirname, 'run-workspace-binding.test.js'));
 // A desktop's hold and charge on Run's session record (plan 281): run.session@1 1.1.0 billing.
 sub(path.join(__dirname, 'run-session-billing.test.js'));
 sub(path.join(__dirname, 'network-consent.test.js'));
@@ -1148,18 +1160,25 @@ sub(path.join(__dirname, 'platform-run.test.js'));
 sub(path.join(__dirname, 'site-neighbourhoods.test.js'));
 sub(path.join(ROOT, 'scripts/generate.js'), '--check');
 sub(path.join(__dirname, 'compat-false-property.test.js'));
+// The compatibility gate reads a `false` property schema as forbidden, not removed.
+sub(path.join(__dirname, 'compat-forbidden-property.test.js'));
 sub(path.join(ROOT, 'scripts/compat.js'));
 sub(path.join(__dirname, 'compat-false-schema.test.js'));
+sub(path.join(__dirname, 'compat-gate.test.js'));
 sub(path.join(__dirname, 'changelog-history.test.js'));
 sub(path.join(__dirname, 'exchange-c2.test.js'));
 sub(path.join(__dirname, 'views-milestone.test.js'));
 sub(path.join(__dirname, 'media-timeline.test.js'));
 sub(path.join(__dirname, 'media-frames.test.js'));
+// Strip dedupe: the opt-in dedupe flag and the skipped_ms list on the strip query/result.
+sub(path.join(__dirname, 'media-frames-strip-dedupe.test.js'));
 sub(path.join(__dirname, 'media-object-lookup.test.js'));
 sub(path.join(__dirname, 'network-ai-training.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));
+sub(path.join(__dirname, 'media-sound-bodies.test.js'));
+sub(path.join(__dirname, 'presence-audience.test.js'));
 {
     // A $ref with sibling keywords (SubjectRef1 & co.) or to a $defs entry (Tld, Service...) makes
     // json-schema-to-typescript emit a type name it never declares; every name used as a type must be declared.

@@ -1,6 +1,43 @@
 # Changelog
 
 
+## 0.504.0 — 2026-12-25
+
+- agents.step@1 1.4.0: a child step carries the child run's state (#575)
+- bot.command@1 1.2.0: an fs send hands one file to another of the owner's machines through Link Send (#585)
+- Contracts: the sound create and live-cut bodies (media.sound-create-request@1, media.sound-live-result@1) (#586)
+
+## 0.503.0 — 2026-12-25
+
+- Contracts: plan help.resource.read so Services can find support tickets (#581)
+- Contracts: ai.actions.cancel, so the Action Center can cancel an AI run made for its person (#579)
+
+## 0.502.0 — 2026-12-25
+
+- Contracts: the open Know card for portable memory (ai.know-card@1) (#580)
+
+## 0.501.0 — 2026-12-25
+
+- Contracts: common.activity-entry@1, the one activity feed entry (#597)
+- Contracts: opt-in strip dedupe and the skipped times on the frames strip (#593)
+- Presence: the seen person chooses who sees their status (descriptions) (#598)
+
+## 0.500.0 — 2026-12-25
+
+- bot.command@1 1.2.0: a browser routine, and the routine and receipt contracts (plan 310) (#618)
+
+## 0.499.0 — 2026-12-25
+
+- Coins contracts: list 409 idempotency_mismatch for a reused key (#621)
+
+## 0.498.0 — 2026-12-24
+
+- Contracts: the timeline Signals answer (media.timeline-signals@1 and its query) (#592)
+
+## 0.497.0 — 2026-12-24
+
+- run.session@1 1.1.0: a desktop's hold and charge on the session record (#591)
+
 ## 0.496.0 — 2026-12-24
 
 - Contracts: ai.resource.read is active, so Services finds AI's batches (#603)

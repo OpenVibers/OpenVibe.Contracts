@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/ai/know-card.v1.json",
+  "title": "AiKnowCard",
+  "description": "ai.know-card@1 (OpenVibe.AI; plan 240): one portable, owner-controlled memory card that any tool may read and write. A card says what is remembered, where it came from (provenance), how far it may travel (boundary: person, project or organization) and what AI may do with it (consent). It carries no account id, email or owner field: whoever holds the file owns it, so a card moves between tools and accounts without carrying anyone's identity. Rules a reader and a writer keep: a card outside the boundary of the current work is never read; AI reads a card only when the owner reviewed it and allowed `ai_read`; AI writes a card only when `ai_write` allows it, and a card AI wrote last is unreviewed until the owner accepts it; a write names the revision it changed, and an older revision is a conflict to show the owner, never an overwrite.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "id",
+    "revision",
+    "text",
+    "kind",
+    "boundary",
+    "consent",
+    "provenance",
+    "updated_at"
+  ],
+  "properties": {
+    "format": {
+      "const": "openvibe.know-card@1"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?!(?:.*[._:-])?(?:[Uu][Ss][Rr]|[Gg][Ss][Tt]|[Aa][Gg][Tt]|[Aa][Pp][Pp]|[Mm][Oo][Dd])_)[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "description": "The card's own id, chosen by the tool that first wrote it and kept by every tool after. Never an account, user or email id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_), in any case."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "At most 2^53 - 1, the largest integer every JSON reader holds exactly, so raising it by one always gives a higher revision. Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks. Two copies with the same id and revision but different content are a conflict too; `knowCard.compare(held, incoming)` in this package decides it, so every reader keeps the same rule."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000,
+      "description": "What is remembered, after the writer's redaction. A secret is never kept in a card."
+    },
+    "kind": {
+      "enum": [
+        "preference",
+        "fact",
+        "project_rule",
+        "procedure",
+        "decision",
+        "lesson"
+      ],
+      "description": "The same kinds as ai.memory-item@1."
+    },
+    "boundary": {
+      "description": "How far the card may travel; a reader outside it never sees the card. person: only the owner's own work. project: only work in that project (of that organization, when one is named). organization: work anywhere in that organization.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "level"
+          ],
+          "properties": {
+            "level": {
+              "const": "person"
+            },
+            "project": false,
+            "organization": false
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "level",
+            "project"
+          ],
+          "properties": {
+            "level": {
+              "const": "project"
+            },
+            "project": {
+              "$ref": "#/$defs/slug"
+            },
+            "organization": {
+              "$ref": "#/$defs/slug"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "level",
+            "organization"
+          ],
+          "properties": {
+            "level": {
+              "const": "organization"
+            },
+            "organization": {
+              "$ref": "#/$defs/slug"
+            },
+            "project": false
+          }
+        }
+      ]
+    },
+    "consent": {
+      "description": "What the owner allowed. reviewed: the owner looked at this revision and chose. unreviewed: nobody has yet, so AI may not read it. A review covers only what was written before it: reviewed_at is never earlier than provenance.last_write.at (validate refuses it), so any write after the review, by anyone, leaves the card unreviewed until the owner looks again.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewed",
+            "reviewed_at",
+            "ai_read",
+            "ai_write"
+          ],
+          "properties": {
+            "reviewed": {
+              "const": true
+            },
+            "reviewed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ai_read": {
+              "type": "boolean",
+              "description": "AI may read the card inside its boundary."
+            },
+            "ai_write": {
+              "type": "boolean",
+              "description": "AI may propose a new revision; it lands unreviewed. `knowCard.compare` reports an AI revision of a card that does not allow it, or one that moves the boundary, as a conflict for the owner, never a replacement."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewed",
+            "ai_read",
+            "ai_write"
+          ],
+          "properties": {
+            "reviewed": {
+              "const": false
+            },
+            "ai_read": {
+              "const": false,
+              "description": "An unreviewed card is never read by AI."
+            },
+            "ai_write": {
+              "type": "boolean"
+            },
+            "reviewed_at": false
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "source",
+        "captured_at",
+        "last_write"
+      ],
+      "description": "Where the memory came from and who changed it last.",
+      "properties": {
+        "origin": {
+          "enum": [
+            "imported",
+            "tool",
+            "person",
+            "ai"
+          ],
+          "description": "imported: from a provider export (a ChatGPT, Claude, Gemini or Grok file); tool: read from a coding tool's own memory file; person: typed by the owner; ai: suggested by an assistant."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^(?![\\s\\S]*@)(?!(?:[\\s\\S]*[^A-Za-z0-9])?(?:[Uu][Ss][Rr]|[Gg][Ss][Tt]|[Aa][Gg][Tt]|[Aa][Pp][Pp]|[Mm][Oo][Dd])_)",
+          "description": "Never an email or an account id (no @, no part starting with usr_, gst_, agt_, app_ or mod_, in any case). The adapter, tool or service it came from (chatgpt, claude-code, cursor, know, …), as in ai.memory-export@1."
+        },
+        "source_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^(?![/\\\\~$])(?![A-Za-z]:)(?![Ff][Ii][Ll][Ee]:|[Hh][Tt][Tt][Pp][Ss]?:|[Ff][Tt][Pp]:|[Ww][Ss][Ss]?:)(?![A-Za-z][A-Za-z0-9+.-]*:[/\\\\])(?!%[^%/\\\\]*%)(?!(.*[/\\\\])?\\.\\.([/\\\\]|$)).+$",
+              "description": "The file path relative to the root the owner chose to scan. Never absolute (nor a file:// or other URL, nor file:, http:, https:, ftp:, ws: or wss: without slashes, which a URL parser still reads as absolute: file:etc/passwd is /etc/passwd), never a home folder (nor $HOME, %USERPROFILE% or any other variable a reader would expand), never above the root."
+            },
+            "heading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "description": "Where in the source, when it came from a file."
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the memory was first taken from its source."
+        },
+        "last_write": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "by",
+            "tool",
+            "at"
+          ],
+          "properties": {
+            "by": {
+              "enum": [
+                "person",
+                "ai",
+                "tool"
+              ],
+              "description": "Who wrote this revision: the owner, an assistant, or a tool copying it without change."
+            },
+            "tool": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^(?![\\s\\S]*@)(?!(?:[\\s\\S]*[^A-Za-z0-9])?(?:[Uu][Ss][Rr]|[Gg][Ss][Tt]|[Aa][Gg][Tt]|[Aa][Pp][Pp]|[Mm][Oo][Dd])_)",
+              "description": "The tool that wrote it (openvibe.ai, cursor, …). Never an email or an account id, as for source."
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "if": {
+    "properties": {
+      "provenance": {
+        "type": "object",
+        "properties": {
+          "last_write": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "const": "ai"
+              }
+            },
+            "required": [
+              "by"
+            ]
+          }
+        },
+        "required": [
+          "last_write"
+        ]
+      }
+    },
+    "required": [
+      "provenance"
+    ]
+  },
+  "then": {
+    "properties": {
+      "consent": {
+        "type": "object",
+        "properties": {
+          "reviewed": {
+            "const": false
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^(?!(?:.*[._-])?(?:usr|gst|agt|app|mod)_)[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_)."
+    }
+  }
+}
