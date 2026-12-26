@@ -1,6 +1,12 @@
 # Changelog
 
 
+## 0.508.0 — 2026-12-26
+
+- Contracts: a basic video analysis that reads the sound only (ai.video-analysis@1 1.1.0) (#599)
+- Contracts: chat.event-request no longer offers the call frames, vibe-coding or a user target (#601)
+- bot.command@1 1.2.0: desk input can name the picture it was aimed at (seq) (#602)
+
 ## 0.507.0 — 2026-12-26
 
 - Generate a Python client from the contracts, starting with the AI app journey (#600)
