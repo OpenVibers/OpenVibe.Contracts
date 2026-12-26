@@ -1,6 +1,13 @@
 # Changelog
 
 
+## 0.506.0 — 2026-12-25
+
+- actor.assignment@1 1.1.0: an optional grant (tools, files, budget) on each node (#583)
+- Codes task start: a hosted worker choice with a budget, and the task says whether it really ran hosted (plan 271) (#588)
+- Contracts: a Run job may name its earliest start (starts_at) (#596)
+- Contracts: the chat archive removal request (#549)
+
 ## 0.505.0 — 2026-12-25
 
 - Contracts: plan run.workspace-binding@1, an Actor task's workspace across attempts (#590)
