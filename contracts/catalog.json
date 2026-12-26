@@ -9255,7 +9255,7 @@
     },
     {
       "id": "run.workspace-binding",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "run/workspace-binding.v1.json",
       "visibility": "internal",

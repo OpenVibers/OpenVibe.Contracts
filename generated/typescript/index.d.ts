@@ -286125,9 +286125,9 @@ export interface RunSessionListResult {
   next_cursor: string | null;
 }
 
-/** run.workspace-binding@1.0.0 (owner: run) */
+/** run.workspace-binding@1.1.0 (owner: run) */
 /**
- * run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token, a URL or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database, one writer per dataset as ADR-007 says): service:run, the writer this binding names, alone mints a revision, one at a time per workspace, each one above the last; the other services and the workers send their changes to it and never mint a revision themselves. A change carries in revision the revision it was made from, and the writer checks, in this order: a key it already took for this workspace changes nothing (a retry after a timeout gets the answer it had); a change made from any revision but the one it holds is refused as a conflict, and the sender reads the binding again and makes its change on top of it, so two changes made at once never overwrite each other; a change that removes or renumbers an attempt it holds, or makes an ended attempt current again, is refused, so a late write from an earlier attempt can neither revive it nor drop the attempt that replaced it, whatever allocation either ran on; an attempt whose allocation generation is lower than the one it holds for that allocation id is refused, so a worker that lost its allocation cannot write after the new holder took over. Only then does it mint the next revision. Every other service keeps its own copy and applies only a binding the writer sent (the caller's service token is the writer's), by (workspace_id, idempotency_key): the same key again changes nothing, a lower or equal revision than the one it holds is ignored, a binding from any other caller is refused, and an allocation generation lower than the one it holds for that allocation id is refused. Because one sequence of revisions exists, every copy ends on the same binding whatever order the writes reach it in. At most one attempt is current; a binding with no current attempt is between tries or done.
+ * run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token, a URL or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database, one writer per dataset as ADR-007 says): service:run, the writer this binding names, alone mints a revision, one at a time per workspace, each one above the last; the other services and the workers send their changes to it and never mint a revision themselves. A change carries in revision the revision it was made from, and the writer checks, in this order: a key it already took for this workspace changes nothing (a retry after a timeout gets the answer it had); a change made from any revision but the one it holds is refused as a conflict, and the sender reads the binding again and makes its change on top of it, so two changes made at once never overwrite each other; a change that removes or renumbers an attempt it holds, or makes an ended attempt current again, is refused, so a late write from an earlier attempt can neither revive it nor drop the attempt that replaced it, whatever allocation either ran on; an attempt whose allocation generation is lower than the one it holds for that allocation id is refused, so a worker that lost its allocation cannot write after the new holder took over. Only then does it mint the next revision. Every other service keeps its own copy and applies only a binding the writer sent (the caller's service token is the writer's), by (workspace_id, idempotency_key): the same key again changes nothing, a lower or equal revision than the one it holds is ignored, a binding from any other caller is refused, and an allocation generation lower than the one it holds for that allocation id is refused. Because one sequence of revisions exists, every copy ends on the same binding whatever order the writes reach it in. At most one attempt is current; a binding with no current attempt is between tries or done. VIEWS (1.1.0): views lists the windows attached to the workspace, each with the attempt it shows, the one service that keeps the window and a finite expires_at. A window is only a view: attaching, closing or expiring it never starts, ends or changes an attempt, and the workspace outlives every view. A view carries no person: it is a window of the binding's owner only, so no one else's window is ever attached. The writer takes a view that a change adds or changes only from the service the view names as its owner (the caller's service token is that service's), which attaches only a window it keeps for the binding's owner, and a reader looks a window up for the binding's owner only, so a window of anyone else counts as detached. The writer refuses a change whose views name an attempt that is not in attempts, name one window twice (attaching a window again replaces its entry) or add or change a view whose expires_at has already passed. It drops a view once its expires_at has passed: a view a change carries unchanged from the revision it was made from that has expired since is dropped as the writer mints the next revision, never a reason to refuse the change, so a window that expires while a change waits never blocks a write to an attempt. A reader never shows a workspace through an expired view, and a window it cannot look up counts as detached, never as attached. views absent (a binding made before 1.1.0) means no window is attached, exactly as an empty list does; a copy replaces its views with the binding's whenever it applies one.
  */
 export interface RunWorkspaceBinding {
   /**
@@ -286226,6 +286226,29 @@ export interface RunWorkspaceBinding {
     }[];
     started_at: string;
     ended_at: string | null;
+  }[];
+  /**
+   * Since 1.1.0: the windows attached to the workspace now. Absent or empty: none is attached.
+   *
+   * @maxItems 32
+   */
+  views?: {
+    /**
+     * The window's id, which its owner resolves: never a URL or a token.
+     */
+    window_id: string;
+    /**
+     * The number of the attempt the window shows; the writer refuses one that is not in attempts.
+     */
+    attempt: number;
+    /**
+     * The one service that keeps the window (service:computer, service:actor).
+     */
+    owner: string;
+    /**
+     * When the window is detached unless it is attached again; never null.
+     */
+    expires_at: string;
   }[];
   updated_at: string;
 }
