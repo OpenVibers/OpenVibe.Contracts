@@ -1,0 +1,19 @@
+{
+  "id": "run.workspace.read",
+  "version": "1.0",
+  "owner": "run",
+  "status": "planned",
+  "visibility": "internal",
+  "description": "PLANNED (plan 283): read the workspace binding Run stores for an OpenVibe.Actor task, so a service can show or resume the task's work across views and worker attempts. GET /internal/workspaces/:workspace_id/binding answers the current revision for the person the caller names in X-OV-Subject, and only when that person owns it: anyone else's workspace, or one that does not exist, is 404 run.workspace_not_found, never 403. A link whose expires_at has passed is left out of the answer and is never followed, and a view whose window has expired counts as detached. A store that does not answer is 503 run.workspace.unavailable, never an empty binding, and a task with no binding (every task made before this) is 404, never a binding with no attempts. Internal first-party service-to-service only: loopback, a service token for audience openvibe.run held by OpenVibe.Actor, OpenVibe.Bot and OpenVibe.Computer, never an app's or a person's token, and reading never opens the write. Off until Run's RUN_WORKSPACE_BINDINGS switch is on; while it is off the route is 404.",
+  "permissions": [
+    "run:workspace:read"
+  ],
+  "resourceConstraints": [
+    "owner"
+  ],
+  "quotaClass": "internal-read",
+  "events": [],
+  "implementedBy": [
+    "GET /internal/workspaces/:workspace_id/binding"
+  ]
+}

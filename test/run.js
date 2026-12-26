@@ -73,6 +73,7 @@ sub(path.join(ROOT, 'test/browser-routine.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
 sub(path.join(ROOT, 'test/chat-event-retired-frames.test.js'));
 sub(path.join(ROOT, 'test/routes.test.js'));
+sub(path.join(ROOT, 'test/run-workspace-capabilities.test.js'));
 sub(path.join(ROOT, 'test/codes-task-keep.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
