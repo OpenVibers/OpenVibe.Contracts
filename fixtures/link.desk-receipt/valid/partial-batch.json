@@ -1,0 +1,1 @@
+{"outcome": "partial", "duration_ms": 6, "steps": [{"outcome": "confirmed", "verified": true, "duration_ms": 4}, {"outcome": "refused", "duration_ms": 1, "refusal": {"code": "target_lost", "hint": "Observe the window again."}}]}

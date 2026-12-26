@@ -1,0 +1,22 @@
+{
+  "id": "help.resource.read",
+  "version": "1.0",
+  "owner": "help",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "Read OpenVibe.Help's resource index (ADR-048, plan item 212: OpenVibe.Services finds each product's resources while the product keeps its data and its own checks). Support's resources live in OpenVibe.Help, which owns help_tickets; Chat only carries a ticket's conversation for a calling service (chat.ticket.write) and is not their authority. GET /api/v1/resources lists Help's tickets as a page of common.resource-summary@1 (common.resource-list-result@1). Kind help.ticket, id the ticket's tkt_ id, state its state (open, waiting, solved), owner the person who opened it (user:usr_…), created_at and updated_at its own. Its name is the catalog domain the ticket is about (openvibe.live); a ticket not about one site has no name. A ticket belongs to a person, not a project, so it carries no project_id and no OVRN, and GET /api/v1/resources/:ovrn answers 404 for every name. The summary is metadata only: never the subject, a message, the page address the person typed, or who on staff answered; reading a ticket stays on OpenVibe.Help behind its own sign-in. Planned: Services reads Help once this is active.",
+  "permissions": [
+    "resources:read"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/resources",
+    "GET /api/v1/resources/:ovrn"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "common.resource-list-result@1"
+}

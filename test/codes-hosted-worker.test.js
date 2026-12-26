@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { validate, capabilities } = require('..');
+const { validate, capabilities, resolve } = require('..');
 
 const ROOT = path.join(__dirname, '..');
 const ok = (ref, value) => validate(ref, value).valid;
@@ -55,6 +55,10 @@ const { why, ...noWhy } = evidence;
 assert.equal(ok('codes.hosted-evidence@1', noWhy), false, 'why is always stated');
 
 // Both task majors carry it, as the evidence or null; a task without it is unchanged.
+// Each schema the PR adds a field to is a new minor above main's: codes.task@2 2.2.0 is pinned_at and archived_at (#607).
+assert.equal(resolve('codes.task-start-request@1').version, '1.3.0');
+assert.equal(resolve('codes.task@1').version, '1.2.0');
+assert.equal(resolve('codes.task@2').version, '2.3.0', 'hosted on codes.task@2 is 2.3.0, after main\'s 2.2.0');
 const task = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/codes.task/valid/queued.json'), 'utf8'));
 for (const ref of ['codes.task@1', 'codes.task@2']) {
     assert.equal(ok(ref, task), true, ref);
