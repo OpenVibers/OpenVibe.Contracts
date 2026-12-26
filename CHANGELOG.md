@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.510.0 — 2026-12-26
+
+- run.workspace-binding@1 1.1.0: the windows attached to a workspace (#611)
+
 ## 0.509.0 — 2026-12-26
 
 - actor.assignment@1: a child's effective level is capped at the parent's level (#605)
