@@ -22072,6 +22072,103 @@
         ]
       }
     },
+    "ai.action-cancel-result": {
+      "version": "1.0.0",
+      "owner": "ai",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/ai/action-cancel-result.v1.json",
+        "title": "AiActionCancelResult",
+        "description": "ai.action-cancel-result@1: the answer of POST /api/v1/actions/:id/cancel on OpenVibe.AI (capability ai.actions.cancel). outcome cancelled: the run was queued or running, was made for the person named in X-OV-Subject, and is now cancelled. outcome already_ended: it had already succeeded, failed or been cancelled, and nothing changed. item is the run as an Action Center item as it is now, so the Action Center can redraw it without a second read, and it must agree with outcome: cancelled carries the run as cancelled (state cancelled, bucket failed), already_ended carries it as ended (bucket done or failed, never queued, running or waiting), so a run still working is never reported stopped. A run that does not exist, or was not made for that person, is never answered here: it is a 404 problem (actions.not_found), the same for both.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "outcome",
+          "item"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "cancelled",
+              "already_ended"
+            ]
+          },
+          "item": {
+            "$ref": "../common/action-item.v1.json"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "cancelled"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "const": "cancelled"
+                    },
+                    "bucket": {
+                      "const": "failed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "already_ended"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "item": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "not": {
+                        "enum": [
+                          "queued",
+                          "running",
+                          "waiting"
+                        ]
+                      }
+                    },
+                    "bucket": {
+                      "enum": [
+                        "done",
+                        "failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
     "tips.interaction.ready": {
       "version": "1.0.0",
       "owner": "tips",
@@ -88962,14 +89059,14 @@
       }
     },
     "bot.command": {
-      "version": "1.2.0",
+      "version": "1.3.0",
       "owner": "bot",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/bot/command.v1.json",
         "title": "BotCommand",
-        "description": "bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level.",
+        "description": "bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level. fs send (added in 1.3.0, plan 129: a deliberate transfer of selected work) hands one file at path to another of the owner's own paired machines, named by its Link id in to, through Link Send: the sending Link seals it for the receiving machine and the receiving machine's own Send settings decide whether it is accepted or saved. It acts (refused at observe, approved one by one at ask), never deletes the file it sends, and its answer names the relay item, so the transfer can be followed and undone.",
         "type": "object",
         "required": [
           "type",
@@ -89200,7 +89297,8 @@
                         "stat",
                         "read",
                         "write",
-                        "mkdir"
+                        "mkdir",
+                        "send"
                       ]
                     },
                     "path": {
@@ -89230,8 +89328,63 @@
                         "append"
                       ],
                       "description": "write: create (default) never replaces a file"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^lnk_[0-9A-HJKMNP-TV-Z]{26}$",
+                      "description": "send: the receiving machine, one of the owner's own paired machines (its Link id), never the sender"
                     }
-                  }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "op": {
+                            "const": "send"
+                          }
+                        },
+                        "required": [
+                          "op"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "to"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "offset"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "length"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "content_b64"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "mode"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "else": {
+                        "not": {
+                          "required": [
+                            "to"
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -90063,7 +90216,7 @@
       }
     },
     "bot.command-result": {
-      "version": "1.1.1",
+      "version": "1.1.2",
       "owner": "bot",
       "status": "active",
       "schema": {
@@ -90136,7 +90289,7 @@
           },
           "data": {
             "type": "object",
-            "description": "A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; screen: format, width, height, content_b64; browser: the page, and for a routine its masked link.browser-routine-receipt@1). Present only on an ack of exec, fs, screen or browser."
+            "description": "A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; fs send (bot.command@1 1.3.0): item, the Link Send relay item (snd_…), to, name and bytes; screen: format, width, height, content_b64; browser: the page, and for a routine its masked link.browser-routine-receipt@1). Present only on an ack of exec, fs, screen or browser."
           },
           "delivery": {
             "type": "string",
@@ -150383,14 +150536,14 @@
       }
     },
     "agents.step": {
-      "version": "1.3.0",
+      "version": "1.4.0",
       "owner": "actor",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/agents/step.v1.json",
         "title": "AgentsStep",
-        "description": "agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to.",
+        "description": "agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to. Since 1.4.0 (plan 126, Q9) a KIND child step carries the child run itself (CHILD): its status, what it does or waits for, its approval, its spend and its answer, so a parent's card nests the child's state from the contract and never from TEXT. A step with CHILD is KIND child, names the same run in CHILD_RUN, and its own COST stays empty so a child's spend is counted once.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -150623,7 +150776,7 @@
               "null"
             ],
             "maxLength": 160,
-            "description": "The child run this step started, on KIND child. Null elsewhere."
+            "description": "The child run this step started, on KIND child. Null elsewhere. Since 1.4.0 CHILD.RUN_ID says the same, with the child's state."
           },
           "from": {
             "enum": [
@@ -150835,8 +150988,241 @@
             "type": "integer",
             "minimum": 0,
             "description": "The turn the step belongs to. A person's message opens a turn (turn 0 is what the run started with); every step until their next message is in it. A fork, a hand-off or a regenerated answer starts at a turn boundary (agents.run@1's LINEAGE.AT_TURN)."
+          },
+          "child": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run_id",
+              "status"
+            ],
+            "description": "Since 1.4.0 (plan 126, Q9): the child run this step started (a sub-agent, a worker of a fan-out, a reviewer), as its parent's card shows it without reading the child. The words are agents.run@1's: RUN_ID is the child's id (the same as CHILD_RUN, which a step with CHILD always carries), REF its address, TITLE what a person calls it, AGENT who runs it (agents.run@1's AGENT as it is), ROLE its part in the play, STATUS where it is now. DOING is what it does while it runs; WAITING says why it waits, and names the agents.approval@1 id when it asked, so the parent's card can answer it in place. COST is the child's own spend so far (agents.run@1's COST, with STEPS, the steps it has appended). RESULT_SUMMARY is its answer, or what is left, in plain words; ENDED_AT is set exactly when STATUS is an end status (done, failed, stopped), and an ended child has no DOING. The product sends the same SEQ again when the child moves, as it does for a step that is still running.",
+            "properties": {
+              "run_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "description": "The child run's id (agents.run@1's ID)."
+              },
+              "ref": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[a-z][a-z0-9-]{0,30}:[A-Za-z0-9._~-]{1,160}$",
+                "description": "The child run's address on the Frame (agents.run@1's REF)."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "What a person calls the child run."
+              },
+              "agent": {
+                "$ref": "run.v1.json#/properties/agent",
+                "description": "Who runs the child: agents.run@1's AGENT as it is (its id, the name a person reads, the product, its face and harness)."
+              },
+              "role": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,60}$",
+                "description": "A child run's role in its parent's play (one of the play's role ids: planner, executor, advisor, grader, reviewer, searcher, worker…)."
+              },
+              "status": {
+                "enum": [
+                  "planning",
+                  "running",
+                  "waiting",
+                  "done",
+                  "failed",
+                  "stopped"
+                ],
+                "description": "The child run's status, agents.run@1's STATUS word for word."
+              },
+              "doing": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "text"
+                ],
+                "description": "What the child does now, in a few words. Null or absent when it is not working.",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,40}$"
+                  }
+                }
+              },
+              "waiting": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "for"
+                ],
+                "description": "Why the child waits, as agents.run@1's WAITING. On FOR approval, APPROVAL is required. Present exactly when STATUS is waiting.",
+                "properties": {
+                  "for": {
+                    "enum": [
+                      "message",
+                      "approval",
+                      "takeover",
+                      "payment"
+                    ]
+                  },
+                  "what": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "approval": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "The agents.approval@1 id the child waits on."
+                  },
+                  "since": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "for": {
+                          "const": "approval"
+                        }
+                      },
+                      "required": [
+                        "for"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "approval"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "cost": {
+                "$ref": "run.v1.json#/properties/cost",
+                "description": "The child's own spend so far: agents.run@1's COST as it is (with STEPS, the steps it has appended, and BY, the spend by rung). Null before anything is known."
+              },
+              "result_summary": {
+                "$ref": "run.v1.json#/properties/result_summary",
+                "description": "The child's answer or what is left, in plain words: agents.run@1's RESULT_SUMMARY as it is. Null until there is one."
+              },
+              "ended_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When the child reached an end status. Null or absent while it runs or waits."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "waiting"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "waiting"
+                  ],
+                  "properties": {
+                    "waiting": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "waiting": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "done",
+                        "failed",
+                        "stopped"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "ended_at"
+                  ],
+                  "properties": {
+                    "ended_at": {
+                      "type": "string"
+                    },
+                    "doing": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "ended_at": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "child"
+              ]
+            },
+            "then": {
+              "properties": {
+                "kind": {
+                  "const": "child"
+                },
+                "cost": {
+                  "type": "null"
+                },
+                "child_run": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "child_run"
+              ]
+            }
+          }
+        ]
       }
     },
     "agents.approval": {

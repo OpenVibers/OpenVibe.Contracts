@@ -1,6 +1,15 @@
 # Changelog
 
 
+## 0.503.0 — 2026-12-25
+
+- Contracts: plan help.resource.read so Services can find support tickets (#581)
+- Contracts: ai.actions.cancel, so the Action Center can cancel an AI run made for its person (#579)
+
+## 0.502.0 — 2026-12-25
+
+- Contracts: the open Know card for portable memory (ai.know-card@1) (#580)
+
 ## 0.501.0 — 2026-12-25
 
 - Contracts: common.activity-entry@1, the one activity feed entry (#597)
