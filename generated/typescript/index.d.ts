@@ -272829,9 +272829,9 @@ export interface SandboxProviderJobState {
   } | null;
 }
 
-/** run.job-create-request@1.0.0 (owner: run) */
+/** run.job-create-request@1.1.0 (owner: run) */
 /**
- * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c).
+ * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c). STARTS_AT (1.1.0) delays placement to a stated time, held as a durable wait rather than a poll.
  */
 export type RunJobCreateRequest = {
   [k: string]: unknown | undefined;
@@ -272886,9 +272886,13 @@ export type RunJobCreateRequest = {
     mem_bytes: number;
   };
   /**
-   * Lifetime from creation, covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
+   * Lifetime from creation (from the later of creation and starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
    */
   ttl_ms?: number;
+  /**
+   * The earliest time Run places the job: an RFC 3339 date-time with its offset in the one form openvibe-sdk createPgWaits reads (upper-case T and Z, at most nine fractional digits; a lower-case t or z, a space for the T or a longer fraction it refuses), never a leap second (:60, which no clock can wait for). Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time a job a first-party service submitted for a person (via) is first confirmed again as on create: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed (an answer read on create is never reused after the wait). It is then placed like any other job, and its ttl_ms counts from the later of creation and starts_at, so a time already past never shortens the lifetime. At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits.
+   */
+  starts_at?: string;
   /**
    * OpenVibe Link worker.egress values: none (no network), public (the internet without private, link-local or the network's own ranges), openvibe-only (the network's own endpoints only).
    */
@@ -272913,7 +272917,7 @@ export interface RunJobCreateResult {
   job: RunJobReadResult;
 }
 
-/** run.job-read-result@1.0.0 (owner: run) */
+/** run.job-read-result@1.1.0 (owner: run) */
 /**
  * run.job-read-result@1 (PLANNED; plan T14 R1, ADR-034): one job on OpenVibe.Run, as GET /api/v1/jobs/{id} answers it (capability run.job.read), POST /api/v1/jobs/{id}/cancel answers it after the cancel (run.job.cancel), and run.job-create-result@1 and run.job-list-result@1 carry it. STATES: queued (stored, waiting for a node) -> placed (sent to a node as platform.job@1, not yet started) -> running (the node sent job_started) -> one end state: succeeded (job_exit reason exited with code 0), failed (exited with another code, or reason limit, stopped or failed), cancelled (POST /api/v1/jobs/{id}/cancel, or job_exit reason cancelled), expired (ttl_ms ran out: before placement, before start, or while running, job_exit reason ttl). An end state never changes. Run mints the id (job_<ULID>) and sends it unchanged as platform.job@1 `id`, so every metering reading of the job is `run:<id>:<n>` (platform.job-frame@1 job_usage). usage.seconds is wall_ms / 1000: the sum of the job's readings (service run, operation function.invoke, unit s). Never carries the job's stdout (GET /api/v1/jobs/{id}/stream) or a credential. More fields may be added.
  */
@@ -272971,7 +272975,7 @@ export type RunJobReadResult = {
     mem_bytes: number;
   };
   /**
-   * The job's lifetime from created_at, the default filled in.
+   * The job's lifetime from created_at (from the later of created_at and timings.starts_at when set), the default filled in.
    */
   ttl_ms: number;
   /**
@@ -272996,6 +273000,10 @@ export type RunJobReadResult = {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-create-request@1 starts_at), or null when it had none; ttl_ms counts from the later of created_at and starts_at when set (1.1.0).
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     /**
      * From job_started started_ms; null until the process started.
@@ -273045,7 +273053,7 @@ export type RunJobReadResult = {
    */
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl.
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -273129,7 +273137,7 @@ export type RunJobStreamEvent = {
   state?: "queued" | "placed" | "running" | "succeeded" | "failed" | "cancelled" | "expired";
 };
 
-/** run.job.queued@1.0.0 (owner: run) */
+/** run.job.queued@1.1.0 (owner: run) */
 /**
  * run.job.queued v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). A job was stored queued (POST /api/v1/jobs created it; not published for an idempotent repeat). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority low, actor service:run.
  */
@@ -273156,6 +273164,10 @@ export interface RunJobQueuedPayload {
   placement: null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: null;
     started_at: null;
     finished_at: null;
@@ -273179,7 +273191,7 @@ export interface RunJobQueuedPayload {
   error: null;
 }
 
-/** run.job.started@1.0.0 (owner: run) */
+/** run.job.started@1.1.0 (owner: run) */
 /**
  * run.job.started v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The node sent job_started: the process runs. Usage seconds count from started_at. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority low, actor service:run.
  */
@@ -273216,6 +273228,10 @@ export interface RunJobStartedPayload {
   };
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string;
     started_at: string;
     finished_at: null;
@@ -273239,7 +273255,7 @@ export interface RunJobStartedPayload {
   error: null;
 }
 
-/** run.job.succeeded@1.0.0 (owner: run) */
+/** run.job.succeeded@1.1.0 (owner: run) */
 /**
  * run.job.succeeded v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended succeeded: job_exit reason exited with code 0. Carries no result (read it with GET /api/v1/jobs/{id}). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -273276,6 +273292,10 @@ export interface RunJobSucceededPayload {
   };
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string;
     started_at: string;
     finished_at: string;
@@ -273311,9 +273331,9 @@ export interface RunJobSucceededPayload {
   error: null;
 }
 
-/** run.job.failed@1.0.0 (owner: run) */
+/** run.job.failed@1.1.0 (owner: run) */
 /**
- * run.job.failed v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended failed: job_exit with a non-zero code or reason limit, stopped or failed, or an input digest mismatch before the process started. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority important, actor service:run.
+ * run.job.failed v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended failed: job_exit with a non-zero code or reason limit, stopped or failed, or an input digest mismatch before the process started, or, before placement, a starts_at wait that ended with the person a service submitted the job for no longer confirmed as an admin or owner of the project (run.job.requester_unconfirmed, 1.1.0). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority important, actor service:run.
  */
 export interface RunJobFailedPayload {
   job_id: string;
@@ -273348,6 +273368,10 @@ export interface RunJobFailedPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -273379,14 +273403,14 @@ export interface RunJobFailedPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl.
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
   };
 }
 
-/** run.job.cancelled@1.0.0 (owner: run) */
+/** run.job.cancelled@1.1.0 (owner: run) */
 /**
  * run.job.cancelled v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended cancelled (POST /api/v1/jobs/{id}/cancel by its project or run.job.admin, or job_exit reason cancelled). A job cancelled before placement has no placement and no exit. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -273423,6 +273447,10 @@ export interface RunJobCancelledPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -273455,7 +273483,7 @@ export interface RunJobCancelledPayload {
   error: null;
 }
 
-/** run.job.expired@1.0.0 (owner: run) */
+/** run.job.expired@1.1.0 (owner: run) */
 /**
  * run.job.expired v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended expired: its ttl_ms ran out before a node took it (run.job.unplaceable), before it started, or while it ran (job_exit reason ttl, run.job.ttl). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -273492,6 +273520,10 @@ export interface RunJobExpiredPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -273523,7 +273555,7 @@ export interface RunJobExpiredPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl.
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;

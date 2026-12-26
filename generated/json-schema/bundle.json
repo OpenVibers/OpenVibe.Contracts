@@ -91751,14 +91751,14 @@
       }
     },
     "run.job-create-request": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "status": "planned",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/run/job-create-request.v1.json",
         "title": "RunJobCreateRequest",
-        "description": "run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c).",
+        "description": "run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c). STARTS_AT (1.1.0) delays placement to a stated time, held as a durable wait rather than a poll.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -91791,7 +91791,13 @@
             "type": "integer",
             "minimum": 1000,
             "maximum": 86400000,
-            "description": "Lifetime from creation, covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000."
+            "description": "Lifetime from creation (from the later of creation and starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000."
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$",
+            "description": "The earliest time Run places the job: an RFC 3339 date-time with its offset in the one form openvibe-sdk createPgWaits reads (upper-case T and Z, at most nine fractional digits; a lower-case t or z, a space for the T or a longer fraction it refuses), never a leap second (:60, which no clock can wait for). Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time a job a first-party service submitted for a person (via) is first confirmed again as on create: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed (an answer read on create is never reused after the wait). It is then placed like any other job, and its ttl_ms counts from the later of creation and starts_at, so a time already past never shortens the lifetime. At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits."
           },
           "egress": {
             "$ref": "#/$defs/egress"
@@ -91979,7 +91985,7 @@
       }
     },
     "run.job-read-result": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "status": "planned",
       "schema": {
@@ -92061,7 +92067,7 @@
           "ttl_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "The job's lifetime from created_at, the default filled in."
+            "description": "The job's lifetime from created_at (from the later of created_at and timings.starts_at when set), the default filled in."
           },
           "egress": {
             "$ref": "job-create-request.v1.json#/$defs/egress"
@@ -92104,6 +92110,14 @@
               "created_at": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "starts_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The earliest placement time the job was created with (run.job-create-request@1 starts_at), or null when it had none; ttl_ms counts from the later of created_at and starts_at when set (1.1.0)."
               },
               "placed_at": {
                 "type": [
@@ -92268,7 +92282,7 @@
               "code": {
                 "type": "string",
                 "pattern": "^run\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
-                "description": "run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl."
+                "description": "run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0)."
               },
               "detail": {
                 "type": [
@@ -92780,7 +92794,7 @@
       }
     },
     "run.job.queued": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "status": "planned",
       "schema": {
@@ -92853,6 +92867,14 @@
                 "type": "string",
                 "format": "date-time"
               },
+              "starts_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0."
+              },
               "placed_at": {
                 "type": "null"
               },
@@ -92877,7 +92899,7 @@
       }
     },
     "run.job.started": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "status": "planned",
       "schema": {
@@ -92950,6 +92972,14 @@
                 "type": "string",
                 "format": "date-time"
               },
+              "starts_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0."
+              },
               "placed_at": {
                 "type": "string",
                 "format": "date-time"
@@ -92976,7 +93006,7 @@
       }
     },
     "run.job.succeeded": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "status": "planned",
       "schema": {
@@ -93049,6 +93079,14 @@
                 "type": "string",
                 "format": "date-time"
               },
+              "starts_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0."
+              },
               "placed_at": {
                 "type": "string",
                 "format": "date-time"
@@ -93091,14 +93129,14 @@
       }
     },
     "run.job.failed": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "status": "planned",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/events/payloads/run.job.failed.v1.json",
         "title": "RunJobFailedPayload",
-        "description": "run.job.failed v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended failed: job_exit with a non-zero code or reason limit, stopped or failed, or an input digest mismatch before the process started. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority important, actor service:run.",
+        "description": "run.job.failed v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended failed: job_exit with a non-zero code or reason limit, stopped or failed, or an input digest mismatch before the process started, or, before placement, a starts_at wait that ended with the person a service submitted the job for no longer confirmed as an admin or owner of the project (run.job.requester_unconfirmed, 1.1.0). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority important, actor service:run.",
         "type": "object",
         "required": [
           "job_id",
@@ -93171,6 +93209,14 @@
                 "type": "string",
                 "format": "date-time"
               },
+              "starts_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0."
+              },
               "placed_at": {
                 "type": [
                   "string",
@@ -93211,7 +93257,7 @@
       }
     },
     "run.job.cancelled": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "status": "planned",
       "schema": {
@@ -93291,6 +93337,14 @@
                 "type": "string",
                 "format": "date-time"
               },
+              "starts_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0."
+              },
               "placed_at": {
                 "type": [
                   "string",
@@ -93331,7 +93385,7 @@
       }
     },
     "run.job.expired": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "status": "planned",
       "schema": {
@@ -93410,6 +93464,14 @@
               "created_at": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "starts_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0."
               },
               "placed_at": {
                 "type": [

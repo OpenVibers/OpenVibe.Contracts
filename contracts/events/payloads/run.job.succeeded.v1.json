@@ -68,6 +68,14 @@
           "type": "string",
           "format": "date-time"
         },
+        "starts_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0."
+        },
         "placed_at": {
           "type": "string",
           "format": "date-time"

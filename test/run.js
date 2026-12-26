@@ -1105,6 +1105,8 @@ sub(path.join(__dirname, 'agent-ui-event.test.js'));
 sub(path.join(__dirname, 'agent-bus-contracts.test.js'));
 // The agent sheet's Access: routes under actor.agent.manage and display-only access in actor.agent-sheet@1.
 sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
+// A Run job's earliest start (plan 377): starts_at on the create body and in the job's timings.
+sub(path.join(__dirname, 'run-job-starts-at.test.js'));
 // Read-aloud in a voice on the person's own Link machine: the planned speech value of bot.command@1's ai kind.
 sub(path.join(__dirname, 'bot-command-ai-speech.test.js'));
 // The design-only workspace binding (plan 283): owned, expiring references and the idempotent reconcile rule.
