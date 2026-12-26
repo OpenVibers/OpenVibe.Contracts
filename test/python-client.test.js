@@ -3,7 +3,8 @@
  * The generated Python client (lib/python.js → generated/python) against a stub OpenVibe.AI that answers only what
  * the contracts allow (each answer is validated first): the runnable example gets an allowed run, a typed refusal
  * (errors.problem@1), and after a lost answer one repeat with the same idempotency key that is replayed, not charged
- * twice. A 502 page, a redirect and an empty success are errors, never an empty answer; the token is never sent to a
+ * twice. A 502 page, a redirect and an empty success are errors, never an empty answer; an empty or garbled success
+ * is an unknown outcome the example repeats once with the same key, then exits 3. The token is never sent to a
  * redirect target or over plain http to another host. Needs python3; prints a skip line without it.
  */
 const assert = require('assert');
@@ -91,6 +92,9 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
             if (token === 'gateway' && seen.filter((s) => s.key === body.idempotency_key).length === 1) {
                 return answer(res, 504, '<html>Gateway Timeout</html>', 'text/html');   // done; the gateway gave up
             }
+            if (token === 'garbled' && seen.filter((s) => s.key === body.idempotency_key).length === 1) {
+                return answer(res, 201, '{"run":');   // done; a complete answer that is not JSON
+            }
             if (token === 'cut') {   // done; the answer is cut off after its status line
                 res.writeHead(201, { 'Content-Type': 'application/json', 'Content-Length': '500' });
                 return res.write('{"run":', () => res.destroy());
@@ -140,6 +144,28 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
             assert.strictEqual(again[0].key, again[1].key, `${token}: the repeat carries the same idempotency key`);
         }
 
+        // A 201 whose body is garbled JSON is an unknown outcome, not a crash: the same key again is replayed.
+        {
+            const m = seen.length;
+            r = await python([EXAMPLE, 'hello'], env('garbled', { OV_TIMEOUT: '5' }));
+            assert.strictEqual(r.code, 0, `garbled: ${r.stdout}${r.stderr}`);
+            assert.match(r.stdout, / succeeded replayed\n/, 'garbled');
+            const again = seen.slice(m);
+            assert.strictEqual(again.length, 2, 'garbled: one repeat');
+            assert.strictEqual(again[0].key, again[1].key, 'garbled: the repeat carries the same idempotency key');
+            assert.strictEqual([...charged.keys()].filter((k) => k === again[0].key).length, 1, 'garbled: charged once');
+        }
+        // A 201 that stays empty: one repeat with the same key, then exit 3 with no traceback.
+        {
+            const m = seen.length;
+            r = await python([EXAMPLE, 'hello'], env('empty', { OV_TIMEOUT: '5' }));
+            assert.strictEqual(r.code, 3, `empty: ${r.stdout}${r.stderr}`);
+            assert.match(r.stderr, /^no answer: POST \/api\/v1\/chat: 201 without a JSON object\n$/);
+            const again = seen.slice(m);
+            assert.strictEqual(again.length, 2, 'empty: one repeat, no more');
+            assert.strictEqual(again[0].key, again[1].key, 'empty: the repeat carries the same idempotency key');
+        }
+
         // Errors are never read as an empty answer; the token stays with OpenVibe.
         const probe = `
 import sys, json
@@ -152,7 +178,9 @@ def call(name, token, fn, base=${JSON.stringify(url)}):
         out[name] = ["ok", fn(AiClient(token=token, base_url=base, timeout=2))]
     except Problem as e:
         out[name] = ["problem", e.status, e.code, e.valid, str(e), isinstance(e, OutcomeUnknown)]
-    except (ContractError, OutcomeUnknown, ValueError) as e:
+    except ContractError as e:
+        out[name] = [type(e).__name__, isinstance(e, OutcomeUnknown)]
+    except (OutcomeUnknown, ValueError) as e:
         out[name] = [type(e).__name__]
 call("legacy", "legacy", lambda c: c.chat({}))
 call("html", "html", lambda c: c.chat({}))
@@ -179,7 +207,7 @@ print(json.dumps(out))
         // OpenVibe.AI holds a direct operation up to 60 s (runs.maxWaitMs) and then answers 202 with the run.
         assert.ok(out.timeout > 60, `the default timeout (${out.timeout} s) outlasts the service's hold`);
         assert.deepStrictEqual(stolen, [], 'the token never reached the redirect target');
-        assert.deepStrictEqual(out.empty, ['ContractError'], 'an empty success is an error');
+        assert.deepStrictEqual(out.empty, ['ContractError', true], 'an empty success is an error, and the outcome is unknown');
         assert.strictEqual(out.escaped[0], 'ok');
         assert.ok(seen.some((s) => s.url === '/api/v1/runs/..%2Fadmin%3Fx%3D1'), 'a path parameter is one escaped segment');
         assert.deepStrictEqual(out.no_id, ['ValueError']);

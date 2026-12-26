@@ -4,8 +4,9 @@
     OV_TOKEN=<app token: audience openvibe.ai, scope ai.app.run> python3 examples/python/ai_chat.py "Say hi"
 
 The token is a Network app token from client credentials (OpenVibe.Examples ai-python shows how to get one).
-Prints the run and exits 0; on a refusal prints its code and exits 2; when the answer never comes or the service
-fails (5xx), even after one repeat with the same idempotency key, exits 3. Standard library only.
+Prints the run and exits 0; on a refusal prints its code and exits 2; when the answer never comes, comes empty or
+garbled, or the service fails (5xx), even after one repeat with the same idempotency key, exits 3. Standard library
+only.
 """
 import os
 import sys
@@ -27,7 +28,7 @@ def main(words):
         try:
             answer = client.chat(body)
             break
-        except OutcomeUnknown as e:   # also a 5xx (ServerError): the run may have been made
+        except OutcomeUnknown as e:   # also a 5xx (ServerError) and a garbled success (ContractError): the run may exist
             if attempt == 2:
                 print(f"no answer: {e}", file=sys.stderr)
                 return 3
