@@ -1,0 +1,33 @@
+{
+  "object_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+  "revision": 42,
+  "from_ms": 0,
+  "to_ms": 150000,
+  "bucket_ms": 60000,
+  "tracks": [
+    {
+      "kind": "speech",
+      "available": true,
+      "values": [
+        { "from_ms": 0, "to_ms": 60000, "value": 0.5 },
+        { "from_ms": 60000, "to_ms": 120000, "value": 1 },
+        { "from_ms": 120000, "to_ms": 150000, "value": 0 }
+      ]
+    },
+    {
+      "kind": "sound",
+      "available": false,
+      "reason": "transcript_missing",
+      "values": []
+    },
+    {
+      "kind": "markers",
+      "available": true,
+      "values": [
+        { "from_ms": 0, "to_ms": 60000, "value": 2 },
+        { "from_ms": 60000, "to_ms": 120000, "value": 0 },
+        { "from_ms": 120000, "to_ms": 150000, "value": 1 }
+      ]
+    }
+  ]
+}

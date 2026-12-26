@@ -20,6 +20,7 @@
     "note": "the public API (OpenAI-compatible /v1 and the six operations); its human pages moved to OpenVibe.Exchange on 2026-11-07 and answer 301 there. A run receipt (/runs/:id) and the operator console stay for the person signed in"
   },
   "capabilities": [
+    "ai.actions.cancel",
     "ai.actions.read",
     "ai.app.run",
     "ai.batches.create",

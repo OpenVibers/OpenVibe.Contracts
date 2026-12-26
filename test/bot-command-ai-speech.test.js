@@ -27,7 +27,11 @@ const ok = (value) => planned(value);
 const speech = (extra) => ({ model: 'kokoro', input: 'The build passed.', voice: 'af_heart', ...extra });
 
 const entry = contracts.catalog.find((c) => c.id === 'bot.command');
-assert.strictEqual(entry.version, '1.2.0', 'bot.command@1 carries the additive speech version');
+// 1.2.0 (plan 310, the browser routine) and 1.3.0 (plan 129, fs send) were taken on main: speech is the next minor,
+// 1.4.0. At least, not exactly, so the next additive minor does not break this check.
+const atLeast = (v, min) => { const a = v.split('.').map(Number), b = min.split('.').map(Number); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return true; };
+assert.ok(atLeast(entry.version, '1.4.0'), 'bot.command@1 carries the additive speech version');
+assert.ok(/since bot\.command@1 1\.4\.0/.test(contracts.schema(ref).$defs.ai_speech.description), 'the speech value names the version it came in');
 
 // While it is planned, the command itself refuses every speech value: a Bot pinned to this release answers it with a
 // clean refusal instead of reading it as a chat.

@@ -4,7 +4,7 @@
   "owner": "chat",
   "status": "active",
   "visibility": "first-party",
-  "description": "Read which of the candidate people share a direct or group conversation with one person on OpenVibe.Chat. It answers with subjects only (never a message, a conversation name or another participant), for OpenVibe.Network's presence privacy rule: presence is visible to people someone follows or has a DM with, never to strangers. First-party only; never grantable to an app or an agent.",
+  "description": "Read which of the candidate people share a direct or group conversation with one person on OpenVibe.Chat. It answers with subjects only (never a message, a conversation name or another participant), A shared conversation says only that one exists, not that either person chose the other (anyone can open one with anyone), so it never grants presence: network.presence@1 is seen only by the people the seen person follows or is mutual friends with. First-party only; never grantable to an app or an agent.",
   "permissions": [
     "chat:dm-peers:read"
   ],
