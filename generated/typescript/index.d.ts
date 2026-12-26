@@ -384790,11 +384790,11 @@ export interface AgentsStep {
     /**
      * The child's own spend so far: agents.run@1's COST as it is (with STEPS, the steps it has appended, and BY, the spend by rung). Null before anything is known.
      */
-    cost?: Exclude<AgentsRun["cost"], undefined>;
+    cost?: AgentsRun["cost"];
     /**
      * The child's answer or what is left, in plain words: agents.run@1's RESULT_SUMMARY as it is. Null until there is one.
      */
-    result_summary?: Exclude<AgentsRun["result_summary"], undefined>;
+    result_summary?: AgentsRun["result_summary"];
     /**
      * When the child reached an end status. Null or absent while it runs or waits.
      */
@@ -388823,11 +388823,11 @@ export interface AgentsStepAppendedPayload {
     /**
      * The child's own spend so far: agents.run@1's COST as it is (with STEPS, the steps it has appended, and BY, the spend by rung). Null before anything is known.
      */
-    cost?: Exclude<AgentsRun["cost"], undefined>;
+    cost?: AgentsRun["cost"];
     /**
      * The child's answer or what is left, in plain words: agents.run@1's RESULT_SUMMARY as it is. Null until there is one.
      */
-    result_summary?: Exclude<AgentsRun["result_summary"], undefined>;
+    result_summary?: AgentsRun["result_summary"];
     /**
      * When the child reached an end status. Null or absent while it runs or waits.
      */

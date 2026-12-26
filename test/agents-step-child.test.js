@@ -117,7 +117,7 @@ const appendedAt = dts.indexOf('/** agents.step.appended@');
 assert.ok(appendedAt >= 0, 'generated TypeScript has agents.step.appended');
 for (const [label, typeBlock] of [['AgentsStep', block], ['AgentsStepAppendedPayload', dts.slice(appendedAt, dts.indexOf('\n}\n', appendedAt))]]) {
     const childBlock = typeBlock.slice(typeBlock.indexOf('\n  child?: {'));
-    for (const [k, type] of [['agent', 'AgentsRun["agent"]'], ['cost', 'Exclude<AgentsRun["cost"], undefined>'], ['result_summary', 'Exclude<AgentsRun["result_summary"], undefined>']]) {
+    for (const [k, type] of [['agent', 'AgentsRun["agent"]'], ['cost', 'AgentsRun["cost"]'], ['result_summary', 'AgentsRun["result_summary"]']]) {
         assert.ok(childBlock.includes(`\n    ${k}?: ${type};`), `${label}: child.${k} is agents.run@1's ${k.toUpperCase()}`);
     }
     for (const name of [...childBlock.matchAll(/\n {4}\w+\?: ([A-Z]\w*)(?: \| null)?;/g)].map(m => m[1])) {

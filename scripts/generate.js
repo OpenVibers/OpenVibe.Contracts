@@ -23,7 +23,7 @@ const CHECK = process.argv.includes('--check');
 function inlineDefs(schema, file, namedRefs) {
     const docs = new Map([[file, schema]]);
     const load = (f) => docs.get(f) || docs.set(f, JSON.parse(fs.readFileSync(f, 'utf8'))).get(f);
-    const walk = (node, base, seen) => {
+    const walk = (node, base, seen, required = false) => {
         if (Array.isArray(node)) return node.map(v => walk(v, base, seen));
         if (!node || typeof node !== 'object') return node;
         const { $ref, ...siblings } = node;
@@ -99,7 +99,7 @@ const WIRE_TYPES = new Set(['agents.step', 'agents.step.appended']);
 function wholeRef(shape, file) {
     // A file ref (agents.step.appended is agents.step; agents.step's CHILD.AGENT is agents.run@1's AGENT) becomes the
     // schema it points at, read relative to the file that holds it, so the type has the fields and no dangling name.
-    const walk = (node, base, seen) => {
+    const walk = (node, base, seen, required = false) => {
         if (Array.isArray(node)) return node.map(v => walk(v, base, seen));
         if (!node || typeof node !== 'object') return node;
         const { $ref, ...own } = node;
@@ -112,18 +112,24 @@ function wholeRef(shape, file) {
             let doc = whole;
             for (const part of pointer.split('/').slice(1)) doc = doc?.[part.replace(/~1/g, '/').replace(/~0/g, '~')];
             if (doc === undefined) throw new Error(`${file}: $ref ${$ref} points at nothing`);
-            // A field of another catalog type is that type's field, by name: AgentsRun["agent"], declared once.
+            // A field of another catalog type is that type's field, by name: AgentsRun["agent"], declared once. An
+            // optional field's indexed type admits undefined, which is right only where the field is optional here too;
+            // a required one would need a lib helper (Exclude) the generated types never name, so it stops the build.
             const field = pointer.match(/^\/properties\/([^/]+)$/);
             if (field && whole.title && !Object.keys(own).some(k => k !== 'description')) {
-                const type = `${whole.title}[${JSON.stringify(field[1])}]`;
-                return { ...own, tsType: (whole.required || []).includes(field[1]) ? type : `Exclude<${type}, undefined>` };
+                if (required && !(whole.required || []).includes(field[1])) throw new Error(`${file}: $ref ${$ref} is required here but optional in ${whole.title}`);
+                return { ...own, tsType: `${whole.title}[${JSON.stringify(field[1])}]` };
             }
             const { $id, $schema, title, ...rest } = doc;
             if (!pointer) delete rest.description;
             return walk({ ...rest, ...own }, target, new Set([...seen, key]));
         }
         const out = {};
-        for (const [k, v] of Object.entries(node)) out[k] = walk(v, base, seen);
+        for (const [k, v] of Object.entries(node)) {
+            out[k] = k === 'properties' && v && typeof v === 'object' && !Array.isArray(v)
+                ? Object.fromEntries(Object.entries(v).map(([name, prop]) => [name, walk(prop, base, seen, (node.required || []).includes(name))]))
+                : walk(v, base, seen);
+        }
         return out;
     };
     return walk(shape, file, new Set());
