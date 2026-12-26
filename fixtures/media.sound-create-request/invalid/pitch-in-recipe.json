@@ -1,0 +1,36 @@
+{
+  "title": "Tuesday",
+  "recipe": {
+    "v": 1,
+    "parts": [
+      {
+        "src": "med_01JFA6X2Q8M4T7VBN3K9R5WZCD",
+        "from_ms": 812300,
+        "to_ms": 819900,
+        "fade_in_ms": 20,
+        "fade_out_ms": 80,
+        "pitch": 2
+      },
+      {
+        "src": "med_01JFB2H7P4D9S3X6QN8M5TRVKY",
+        "from_ms": 1000,
+        "to_ms": 5400,
+        "join": {
+          "crossfade_ms": 250
+        }
+      },
+      {
+        "src": "med_01JFA6X2Q8M4T7VBN3K9R5WZCD",
+        "from_ms": 905000,
+        "to_ms": 911200,
+        "join": {
+          "gap_ms": 400
+        }
+      }
+    ],
+    "out": {
+      "loudness_lufs": -16,
+      "channels": 1
+    }
+  }
+}

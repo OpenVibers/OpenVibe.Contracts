@@ -1,6 +1,17 @@
 # Changelog
 
 
+## 0.505.0 — 2026-12-25
+
+- Contracts: plan run.workspace-binding@1, an Actor task's workspace across attempts (#590)
+- bot.command@1 1.2.0: plan read-aloud in a voice on the person's own Link machine (#589)
+
+## 0.504.0 — 2026-12-25
+
+- agents.step@1 1.4.0: a child step carries the child run's state (#575)
+- bot.command@1 1.2.0: an fs send hands one file to another of the owner's machines through Link Send (#585)
+- Contracts: the sound create and live-cut bodies (media.sound-create-request@1, media.sound-live-result@1) (#586)
+
 ## 0.503.0 — 2026-12-25
 
 - Contracts: plan help.resource.read so Services can find support tickets (#581)

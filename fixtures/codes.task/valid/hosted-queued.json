@@ -1,0 +1,11 @@
+{
+  "id": "tsk_01M4XEV0JT93CAYTXVD6V0QW1F",
+  "state": "queued",
+  "repo": "https://github.com/octocat/Hello-World",
+  "ref": null,
+  "agent": "openvibe-ai",
+  "url": "https://openvibe.codes/run/tasks/tsk_01M4XEV0JT93CAYTXVD6V0QW1F",
+  "created_at": "2026-12-22T20:00:00.000Z",
+  "updated_at": "2026-12-22T20:00:00.000Z",
+  "hosted": { "budget": { "usd": 2, "minutes": 30 }, "proven": false, "why": "not_placed", "bill": "unread", "spent_usd": null, "seconds": null }
+}

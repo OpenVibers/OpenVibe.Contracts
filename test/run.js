@@ -56,8 +56,10 @@ sub(path.join(ROOT, 'test/ai-know-card.test.js'));
 sub(path.join(ROOT, 'test/feed-group-item-text.test.js'));
 sub(path.join(ROOT, 'test/notification-upsert-revision.test.js'));
 sub(path.join(ROOT, 'test/ai-memory-org-scope.test.js'));
+sub(path.join(ROOT, 'test/codes-hosted-worker.test.js'));
 sub(path.join(ROOT, 'test/agents-step-child.test.js'));
 sub(path.join(ROOT, 'test/account-export-truncated.test.js'));
+sub(path.join(ROOT, 'test/actor-assignment-grant.test.js'));
 sub(path.join(ROOT, 'test/link-brand.test.js'));
 sub(path.join(ROOT, 'test/usernames.test.js'));
 sub(path.join(ROOT, 'test/link-compute.test.js'));
@@ -1104,6 +1106,12 @@ sub(path.join(__dirname, 'agent-ui-event.test.js'));
 sub(path.join(__dirname, 'agent-bus-contracts.test.js'));
 // The agent sheet's Access: routes under actor.agent.manage and display-only access in actor.agent-sheet@1.
 sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
+// A Run job's earliest start (plan 377): starts_at on the create body and in the job's timings.
+sub(path.join(__dirname, 'run-job-starts-at.test.js'));
+// Read-aloud in a voice on the person's own Link machine: the planned speech value of bot.command@1's ai kind.
+sub(path.join(__dirname, 'bot-command-ai-speech.test.js'));
+// The design-only workspace binding (plan 283): owned, expiring references and the idempotent reconcile rule.
+sub(path.join(__dirname, 'run-workspace-binding.test.js'));
 // A desktop's hold and charge on Run's session record (plan 281): run.session@1 1.1.0 billing.
 sub(path.join(__dirname, 'run-session-billing.test.js'));
 sub(path.join(__dirname, 'network-consent.test.js'));
@@ -1174,6 +1182,7 @@ sub(path.join(__dirname, 'network-ai-training.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));
+sub(path.join(__dirname, 'media-sound-bodies.test.js'));
 sub(path.join(__dirname, 'presence-audience.test.js'));
 {
     // A $ref with sibling keywords (SubjectRef1 & co.) or to a $defs entry (Tld, Service...) makes

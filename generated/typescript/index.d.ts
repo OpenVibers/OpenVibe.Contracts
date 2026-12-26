@@ -272121,7 +272121,7 @@ export type BotDeviceMessage =
       robot_id?: string;
     };
 
-/** bot.command@1.3.0 (owner: bot) */
+/** bot.command@1.4.0 (owner: bot) */
 /**
  * bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level. fs send (added in 1.3.0, plan 129: a deliberate transfer of selected work) hands one file at path to another of the owner's own paired machines, named by its Link id in to, through Link Send: the sending Link seals it for the receiving machine and the receiving machine's own Send settings decide whether it is accepted or saved. It acts (refused at observe, approved one by one at ask), never deletes the file it sends, and its answer names the relay item, so the transfer can be followed and undone.
  */
@@ -272829,9 +272829,9 @@ export interface SandboxProviderJobState {
   } | null;
 }
 
-/** run.job-create-request@1.0.0 (owner: run) */
+/** run.job-create-request@1.1.0 (owner: run) */
 /**
- * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c).
+ * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c). STARTS_AT (1.1.0) delays placement to a stated time, held as a durable wait rather than a poll.
  */
 export type RunJobCreateRequest = {
   [k: string]: unknown | undefined;
@@ -272886,9 +272886,13 @@ export type RunJobCreateRequest = {
     mem_bytes: number;
   };
   /**
-   * Lifetime from creation, covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
+   * Lifetime from creation (from the later of creation and starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
    */
   ttl_ms?: number;
+  /**
+   * The earliest time Run places the job: an RFC 3339 date-time with its offset in the one form openvibe-sdk createPgWaits reads (upper-case T and Z, at most nine fractional digits; a lower-case t or z, a space for the T or a longer fraction it refuses), never a leap second (:60, which no clock can wait for). Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time a job a first-party service submitted for a person (via) is first confirmed again as on create: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed (an answer read on create is never reused after the wait). It is then placed like any other job, and its ttl_ms counts from the later of creation and starts_at, so a time already past never shortens the lifetime. At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits.
+   */
+  starts_at?: string;
   /**
    * OpenVibe Link worker.egress values: none (no network), public (the internet without private, link-local or the network's own ranges), openvibe-only (the network's own endpoints only).
    */
@@ -272913,7 +272917,7 @@ export interface RunJobCreateResult {
   job: RunJobReadResult;
 }
 
-/** run.job-read-result@1.0.0 (owner: run) */
+/** run.job-read-result@1.1.0 (owner: run) */
 /**
  * run.job-read-result@1 (PLANNED; plan T14 R1, ADR-034): one job on OpenVibe.Run, as GET /api/v1/jobs/{id} answers it (capability run.job.read), POST /api/v1/jobs/{id}/cancel answers it after the cancel (run.job.cancel), and run.job-create-result@1 and run.job-list-result@1 carry it. STATES: queued (stored, waiting for a node) -> placed (sent to a node as platform.job@1, not yet started) -> running (the node sent job_started) -> one end state: succeeded (job_exit reason exited with code 0), failed (exited with another code, or reason limit, stopped or failed), cancelled (POST /api/v1/jobs/{id}/cancel, or job_exit reason cancelled), expired (ttl_ms ran out: before placement, before start, or while running, job_exit reason ttl). An end state never changes. Run mints the id (job_<ULID>) and sends it unchanged as platform.job@1 `id`, so every metering reading of the job is `run:<id>:<n>` (platform.job-frame@1 job_usage). usage.seconds is wall_ms / 1000: the sum of the job's readings (service run, operation function.invoke, unit s). Never carries the job's stdout (GET /api/v1/jobs/{id}/stream) or a credential. More fields may be added.
  */
@@ -272971,7 +272975,7 @@ export type RunJobReadResult = {
     mem_bytes: number;
   };
   /**
-   * The job's lifetime from created_at, the default filled in.
+   * The job's lifetime from created_at (from the later of created_at and timings.starts_at when set), the default filled in.
    */
   ttl_ms: number;
   /**
@@ -272996,6 +273000,10 @@ export type RunJobReadResult = {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-create-request@1 starts_at), or null when it had none; ttl_ms counts from the later of created_at and starts_at when set (1.1.0).
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     /**
      * From job_started started_ms; null until the process started.
@@ -273045,7 +273053,7 @@ export type RunJobReadResult = {
    */
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl.
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -273129,7 +273137,7 @@ export type RunJobStreamEvent = {
   state?: "queued" | "placed" | "running" | "succeeded" | "failed" | "cancelled" | "expired";
 };
 
-/** run.job.queued@1.0.0 (owner: run) */
+/** run.job.queued@1.1.0 (owner: run) */
 /**
  * run.job.queued v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). A job was stored queued (POST /api/v1/jobs created it; not published for an idempotent repeat). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority low, actor service:run.
  */
@@ -273156,6 +273164,10 @@ export interface RunJobQueuedPayload {
   placement: null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: null;
     started_at: null;
     finished_at: null;
@@ -273179,7 +273191,7 @@ export interface RunJobQueuedPayload {
   error: null;
 }
 
-/** run.job.started@1.0.0 (owner: run) */
+/** run.job.started@1.1.0 (owner: run) */
 /**
  * run.job.started v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The node sent job_started: the process runs. Usage seconds count from started_at. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority low, actor service:run.
  */
@@ -273216,6 +273228,10 @@ export interface RunJobStartedPayload {
   };
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string;
     started_at: string;
     finished_at: null;
@@ -273239,7 +273255,7 @@ export interface RunJobStartedPayload {
   error: null;
 }
 
-/** run.job.succeeded@1.0.0 (owner: run) */
+/** run.job.succeeded@1.1.0 (owner: run) */
 /**
  * run.job.succeeded v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended succeeded: job_exit reason exited with code 0. Carries no result (read it with GET /api/v1/jobs/{id}). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -273276,6 +273292,10 @@ export interface RunJobSucceededPayload {
   };
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string;
     started_at: string;
     finished_at: string;
@@ -273311,9 +273331,9 @@ export interface RunJobSucceededPayload {
   error: null;
 }
 
-/** run.job.failed@1.0.0 (owner: run) */
+/** run.job.failed@1.1.0 (owner: run) */
 /**
- * run.job.failed v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended failed: job_exit with a non-zero code or reason limit, stopped or failed, or an input digest mismatch before the process started. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority important, actor service:run.
+ * run.job.failed v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended failed: job_exit with a non-zero code or reason limit, stopped or failed, or an input digest mismatch before the process started, or, before placement, a starts_at wait that ended with the person a service submitted the job for no longer confirmed as an admin or owner of the project (run.job.requester_unconfirmed, 1.1.0). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority important, actor service:run.
  */
 export interface RunJobFailedPayload {
   job_id: string;
@@ -273348,6 +273368,10 @@ export interface RunJobFailedPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -273379,14 +273403,14 @@ export interface RunJobFailedPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl.
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
   };
 }
 
-/** run.job.cancelled@1.0.0 (owner: run) */
+/** run.job.cancelled@1.1.0 (owner: run) */
 /**
  * run.job.cancelled v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended cancelled (POST /api/v1/jobs/{id}/cancel by its project or run.job.admin, or job_exit reason cancelled). A job cancelled before placement has no placement and no exit. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -273423,6 +273447,10 @@ export interface RunJobCancelledPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -273455,7 +273483,7 @@ export interface RunJobCancelledPayload {
   error: null;
 }
 
-/** run.job.expired@1.0.0 (owner: run) */
+/** run.job.expired@1.1.0 (owner: run) */
 /**
  * run.job.expired v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended expired: its ttl_ms ran out before a node took it (run.job.unplaceable), before it started, or while it ran (job_exit reason ttl, run.job.ttl). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -273492,6 +273520,10 @@ export interface RunJobExpiredPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -273523,7 +273555,7 @@ export interface RunJobExpiredPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl.
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -277042,9 +277074,9 @@ export interface ActorTaskWebhook {
   task: Task;
 }
 
-/** actor.assignment@1.0.0 (owner: actor) */
+/** actor.assignment@1.1.0 (owner: actor) */
 /**
- * actor.assignment@1: one node of the tree of delegated work (plan §12). A node is a hand-off — a person giving Actor a task, a routine or Watch trigger starting a run, an agent handing work to another agent, or Actor starting a Codes or Space task. ID is the node; ROOT names the node whose BUDGET the whole tree spends, PARENT the node that handed this work over (null on a root) and DEPTH its distance from the root (0 on a root). ORIGIN says who started the line: a person (person), a routine or Watch trigger (routine), or work from outside Actor (outside). MODE is the hand-off's kind (work, consult, notify) and REPLY how its result comes back (resume into the parent, poll, or none). LEVEL is the node's own level and EFFECTIVE_LEVEL the level its steps run at: the higher of the agent's own level and the one inherited from a person's or routine's line. Outside work never passes a level down. BUDGET is the root's budget and what the tree has spent. A cancel cascades down the tree. GET /api/v1/assignments/:id returns { assignment, children } and POST /api/v1/assignments/:id/cancel returns { assignment, cancelled }; both are owner-only, and another person's node is the same 404 as one that does not exist. A task has no node until one is made for it: an existing task gets a root lazily.
+ * actor.assignment@1: one node of the tree of delegated work (plan §12). A node is a hand-off — a person giving Actor a task, a routine or Watch trigger starting a run, an agent handing work to another agent, or Actor starting a Codes or Space task. ID is the node; ROOT names the node whose BUDGET the whole tree spends, PARENT the node that handed this work over (null on a root) and DEPTH its distance from the root (0 on a root). ORIGIN says who started the line: a person (person), a routine or Watch trigger (routine), or work from outside Actor (outside). MODE is the hand-off's kind (work, consult, notify) and REPLY how its result comes back (resume into the parent, poll, or none). LEVEL is the node's own level and EFFECTIVE_LEVEL the level its steps run at: the higher of the agent's own level and the one inherited from a person's or routine's line. Outside work never passes a level down. BUDGET is the root's budget and what the tree has spent. GRANT (optional, 1.1.0) is what this node may use: its tools, its files and its own share of the budget. A child's grant is a subset of its parent's, checked when the node is opened and never widened afterwards; a node without GRANT, or a null part of it, holds what its parent held. A cancel cascades down the tree. GET /api/v1/assignments/:id returns { assignment, children } and POST /api/v1/assignments/:id/cancel returns { assignment, cancelled }; both are owner-only, and another person's node is the same 404 as one that does not exist. A task has no node until one is made for it: an existing task gets a root lazily.
  */
 export interface ActorAssignment {
   id: string;
@@ -277065,6 +277097,20 @@ export interface ActorAssignment {
     limit_usd: number;
     spent_usd: number;
     remaining_usd: number;
+  };
+  /**
+   * What this node may use, after narrowing under every node above it. TOOLS are the tool names it may call and FILES the relative paths or folders it may touch ('.' is the whole work; never absolute and never climbing out with '..'). BUDGET_USD is the most this node and its children may spend, never more than its parent's and never more than the root's remaining budget when the node was opened. A null part holds what the parent held (on a root: everything the task holds, and for the budget only the root's BUDGET).
+   */
+  grant?: {
+    /**
+     * @maxItems 500
+     */
+    tools: string[] | null;
+    /**
+     * @maxItems 64
+     */
+    files: string[] | null;
+    budget_usd: number | null;
   };
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   created_at: string;
@@ -284301,9 +284347,33 @@ export type CodesModelPlan = {
   };
 };
 
-/** codes.task-start-request@1.2.0 (owner: codes) */
+/** codes.hosted-budget@1.0.0 (owner: codes) */
 /**
- * codes.task-start-request@1: the body of POST /api/v1/tasks on OpenVibe.Codes (capability codes.task.start). A first-party service (OpenVibe.Actor) starts a coding task for a person, named with X-OV-Subject: Codes runs it on that person's own machine through OpenVibe.Run (openvibe.codes/run, plan T16), in the project of their latest task there, so the person has used openvibe.codes/run once before a service can start one for them (else 409 codes.no_project). REPO is an https git URL with no credentials; REF a branch or tag to start from (default: the repository's default branch). PROMPT is the task. AGENT names one of Codes' agents (GET /harnesses), absent for Codes' router to pick. PERMISSION: review (read-only: research, audits, reviews; nothing is changed), edit (default; the agents edit files) or full (they may also run commands: tests, installs). PUSH asks for the change on a new branch (GitHub, with the machine's GITHUB_TOKEN; never the branch it started from), PULL_REQUEST also opens a pull request. IDEMPOTENCY_KEY: a repeat for the same person with the same key answers the first task (200, created false).
+ * codes.hosted-budget@1: the most one coding task on OpenVibe's hosted workers may use. USD is the money its model requests may spend, above 0; OpenVibe.AI reserves each request's cost from it before the request and refuses one once it is spent. MINUTES is its wall time on the worker (absent: Codes' own limit). These are outer limits: Codes refuses a budget past its own, lower caps (422 codes.hosted_budget) before anything runs.
+ */
+export interface CodesHostedBudget {
+  usd: number;
+  minutes?: number;
+}
+
+/** codes.hosted-evidence@1.0.0 (owner: codes) */
+/**
+ * codes.hosted-evidence@1: what is known about a coding task that was asked to run on OpenVibe's hosted workers (codes.task@1 and @2 HOSTED). BUDGET is what was allowed. PROVEN is true only when OpenVibe.Run's own answer shows the job's requirements exclude user-owned machines, it was placed on a node and its process started; asking for a hosted worker is never proof. Otherwise WHY names the first thing missing: not_hosted_trust, not_placed or never_started. BILL compares the use with the budget: unread (no counter read yet, never taken as within), pending (read, inside the budget so far, not final), within (final and inside: both the money and the seconds were read) or over (past the money or the minutes, as read; with nothing read the bill is unread). SPENT_USD is OpenVibe.AI's spend counter for the job's run tokens and SECONDS Run's metered time (run.job-read-result@1 usage.seconds, wall_ms / 1000, so a fraction), the highest ever read (null before the first reading).
+ */
+export type CodesHostedEvidence = {
+  [k: string]: unknown | undefined;
+} & {
+  budget: CodesHostedBudget;
+  proven: boolean;
+  why: null | "not_hosted_trust" | "not_placed" | "never_started";
+  bill: "unread" | "pending" | "within" | "over";
+  spent_usd: number | null;
+  seconds: number | null;
+};
+
+/** codes.task-start-request@1.3.0 (owner: codes) */
+/**
+ * codes.task-start-request@1: the body of POST /api/v1/tasks on OpenVibe.Codes (capability codes.task.start). A first-party service (OpenVibe.Actor) starts a coding task for a person, named with X-OV-Subject: by default Codes runs it on that person's own machine through OpenVibe.Run (openvibe.codes/run, plan T16), in the project of their latest task there, so the person has used openvibe.codes/run once before a service can start one for them (else 409 codes.no_project). REPO is an https git URL with no credentials; REF a branch or tag to start from (default: the repository's default branch). PROMPT is the task. AGENT names one of Codes' agents (GET /harnesses), absent for Codes' router to pick. PERMISSION: review (read-only: research, audits, reviews; nothing is changed), edit (default; the agents edit files) or full (they may also run commands: tests, installs). PUSH asks for the change on a new branch (GitHub, with the machine's GITHUB_TOKEN; never the branch it started from), PULL_REQUEST also opens a pull request. IDEMPOTENCY_KEY: a repeat for the same person with the same key answers the first task (200, created false). WORKER is own (default: the person's own machine, as above) or hosted: one of OpenVibe's own workers, for a person with no paired computer. A hosted task needs BUDGET (codes.hosted-budget@1, the most it may spend and run) and an IDEMPOTENCY_KEY, so a lost answer never starts a second one; BUDGET is refused on an own-machine task. Hosted tasks are off unless Codes turns them on (409 codes.hosted_off), and Codes refuses a budget past its own caps (422 codes.hosted_budget) before anything runs. The task's HOSTED field (codes.hosted-evidence@1) says whether Run proved it ran hosted and how its bill compares with the budget.
  */
 export interface CodesTaskStartRequest {
   repo: string;
@@ -284317,6 +284387,8 @@ export interface CodesTaskStartRequest {
   push?: boolean;
   pull_request?: boolean;
   idempotency_key?: string;
+  worker?: "own" | "hosted";
+  budget?: CodesHostedBudget;
   /**
    * The OpenVibe.Actor task id when this coding task was started from Actor.
    */
@@ -284336,7 +284408,7 @@ export interface CodesTaskStartResult {
   created: boolean;
 }
 
-/** codes.task@1.1.0 (owner: codes) */
+/** codes.task@1.2.0 (owner: codes) */
 /**
  * codes.task@1: a coding task on OpenVibe.Codes, as GET /api/v1/tasks/:id answers it (capability codes.task.read) and POST /api/v1/tasks creates it. STATE follows the OpenVibe.Run job that carries it: queued (waiting for one of the person's machines), placed, running, then succeeded, failed, cancelled or expired (no machine of theirs took it in time). URL is the task's page on openvibe.codes, where its owner follows it live. RESULT is present once it has ended: OK says whether the agents finished, SUMMARY what they said, FILES and PATCH the change (the patch at most 256 KiB, PATCH_TRUNCATED when cut), PUSH where it went when asked, COST_USD the model use on the person's own keys, DURATION_MS the time on their machine. ERROR says why a task that never ran ended (Run refused it, or the job failed before a result).
  */
@@ -284515,6 +284587,10 @@ export interface CodesTask {
     error?: string;
   };
   /**
+   * Present when the task was asked to run on OpenVibe's hosted workers (codes.task-start-request@1 WORKER hosted): whether Run proved it ran there, and its bill against its budget. Absent or null for a task on the person's own machine.
+   */
+  hosted?: CodesHostedEvidence | null;
+  /**
    * The OpenVibe.Actor task and step that started this coding task, when it came from Actor.
    */
   actor_ref?: {
@@ -284523,7 +284599,7 @@ export interface CodesTask {
   } | null;
 }
 
-/** codes.task@2.2.0 (owner: codes) */
+/** codes.task@2.3.0 (owner: codes) */
 
 /** codes.task-summary@1.2.0 (owner: codes) */
 /**
@@ -286044,6 +286120,111 @@ export interface RunSessionListResult {
    */
   sessions: RunSession[];
   next_cursor: string | null;
+}
+
+/** run.workspace-binding@1.0.0 (owner: run) */
+/**
+ * run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token, a URL or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database, one writer per dataset as ADR-007 says): service:run, the writer this binding names, alone mints a revision, one at a time per workspace, each one above the last; the other services and the workers send their changes to it and never mint a revision themselves. A change carries in revision the revision it was made from, and the writer checks, in this order: a key it already took for this workspace changes nothing (a retry after a timeout gets the answer it had); a change made from any revision but the one it holds is refused as a conflict, and the sender reads the binding again and makes its change on top of it, so two changes made at once never overwrite each other; a change that removes or renumbers an attempt it holds, or makes an ended attempt current again, is refused, so a late write from an earlier attempt can neither revive it nor drop the attempt that replaced it, whatever allocation either ran on; an attempt whose allocation generation is lower than the one it holds for that allocation id is refused, so a worker that lost its allocation cannot write after the new holder took over. Only then does it mint the next revision. Every other service keeps its own copy and applies only a binding the writer sent (the caller's service token is the writer's), by (workspace_id, idempotency_key): the same key again changes nothing, a lower or equal revision than the one it holds is ignored, a binding from any other caller is refused, and an allocation generation lower than the one it holds for that allocation id is refused. Because one sequence of revisions exists, every copy ends on the same binding whatever order the writes reach it in. At most one attempt is current; a binding with no current attempt is between tries or done.
+ */
+export interface RunWorkspaceBinding {
+  /**
+   * The workspace's id, minted once for the task and never reused.
+   */
+  workspace_id: string;
+  /**
+   * The OpenVibe.Actor task this workspace belongs to; one workspace per task.
+   */
+  task_id: string;
+  owner: SubjectRef;
+  /**
+   * The one service that mints every revision of the binding (ADR-007: one writer per dataset). A copy applies a binding only when the service that sent it is this writer.
+   */
+  writer: "service:run";
+  /**
+   * Goes up by one on every change. A service keeps the highest revision it applied and ignores the rest. In a change sent to the writer it is the revision the change was made from, and the writer refuses any other as a conflict.
+   */
+  revision: number;
+  /**
+   * The key of this write. A service that already applied it for this workspace changes nothing.
+   */
+  idempotency_key: string;
+  /**
+   * Every attempt so far, oldest first, at most one current. An attempt is never removed or renumbered, and an ended attempt never becomes current again.
+   *
+   * @maxItems 32
+   */
+  attempts: {
+    /**
+     * The try's number in this workspace, from 1.
+     */
+    attempt: number;
+    state: "current" | "ended";
+    allocation: {
+      /**
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (a scheme followed by a slash, http, https, ws, wss, ftp or file in any spelling a URL parser accepts, or a leading //; signed or with a secret in its path), or the content itself.
+       */
+      id: string;
+      /**
+       * Goes up each time the allocation is handed to a new holder; the fencing number.
+       */
+      generation: number;
+      /**
+       * The capability id that granted the allocation (for example run.session.create): the name, never the grant.
+       */
+      capability: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    };
+    lease: {
+      /**
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (a scheme followed by a slash, http, https, ws, wss, ftp or file in any spelling a URL parser accepts, or a leading //; signed or with a secret in its path), or the content itself.
+       */
+      id: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    };
+    /**
+     * The harness that ran the attempt: id is its platform.harness-offer@1 id.
+     */
+    harness: {
+      /**
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (a scheme followed by a slash, http, https, ws, wss, ftp or file in any spelling a URL parser accepts, or a leading //; signed or with a secret in its path), or the content itself.
+       */
+      id: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    };
+    /**
+     * @maxItems 64
+     */
+    refs: {
+      /**
+       * conversation is the harness's own native conversation, kept where it lives and named here by its id only.
+       */
+      kind: "checkpoint" | "artifact" | "conversation";
+      /**
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (a scheme followed by a slash, http, https, ws, wss, ftp or file in any spelling a URL parser accepts, or a leading //; signed or with a secret in its path), or the content itself.
+       */
+      id: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    }[];
+    started_at: string;
+    ended_at: string | null;
+  }[];
+  updated_at: string;
 }
 
 /** run.session.started@1.0.0 (owner: run) */
@@ -415557,6 +415738,26 @@ export interface MediaFramesBatchResult {
     }[]
   ];
   budget_ms_used: number;
+}
+
+/** media.sound-create-request@1.0.0 (owner: media) */
+/**
+ * media.sound-create-request@1 (plan audio 1222 §4.2): the body of POST /api/v2/:app/sounds, which makes a sound from a recipe and answers media.sound@1 with status rendering. visibility absent means private, and Media never makes a sound more visible than its least visible source, whatever is asked. contracts.validate also applies every media.sound-recipe@1 rule to recipe. Who may read each source is checked by Media, never here.
+ */
+export interface MediaSoundCreateRequest {
+  title?: string;
+  visibility?: "public" | "unlisted" | "private";
+  recipe: MediaSoundRecipe;
+}
+
+/** media.sound-live-result@1.0.0 (owner: media) */
+/**
+ * media.sound-live-result@1 (plan audio 1222 §4.2): Media's answer to a live cut, a sound made from the last stretch of a broadcast while it is still live. sound is the new sound, usually only its id and status rendering. range is the stretch that was cut, as <med id>:<from>-<to> in the broadcast object's own ms, so it names the same moment as the sound's one part. behind_live_ms is how far range's end sits behind the live edge when the cut was made (0 at the edge), so a player can show it. contracts.validate also checks range is 250 ms to 30 min long and ends at most at 9007199254740991 ms, the same bounds as a recipe part, that the sound's moments, when present, are exactly [range] (compared as text, as a quote's moment is, so range writes each ms without leading zeros), and that the sound's recipe, when present, has exactly one part, the range.
+ */
+export interface MediaSoundLiveResult {
+  sound: MediaSound;
+  range: string;
+  behind_live_ms: number;
 }
 
 /** media.sound.rendered@1.0.0 (owner: media) */
