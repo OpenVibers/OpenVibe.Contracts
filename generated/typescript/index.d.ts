@@ -181814,6 +181814,265 @@ export interface NetworkCreatorAnalyticsResult {
   }[];
 }
 
+/** network.analytics-query-request@1.0.0 (owner: network) */
+/**
+ * network.analytics-query-request@1 (plan-analytics-1219.md, module 7): POST /v1/analytics/query, the request the cross-site analytics query API takes - metrics by dimensions over a time range, at a granularity. The answer is aggregates only: counts and rates, never a person (no visitor id, no account, no IP address), and a count under five is hidden. Funnels, retention cohorts, paths across sites, real time and saved reports are separate requests.
+ */
+export interface NetworkAnalyticsQueryRequest {
+  /**
+   * What is counted. The same measure twice is one measure, not two.
+   *
+   * @minItems 1
+   */
+  metrics: [
+    "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+    ...("events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms")[]
+  ];
+  /**
+   * What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account. The same grouping twice is one grouping.
+   *
+   * @maxItems 4
+   */
+  dimensions:
+    | []
+    | [
+        | "site"
+        | "route"
+        | "method"
+        | "status"
+        | "kind"
+        | "client"
+        | "device"
+        | "referrer"
+        | "utm"
+        | "country"
+        | "day"
+        | "hour"
+      ]
+    | [
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        )
+      ]
+    | [
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        )
+      ]
+    | [
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        )
+      ];
+  /**
+   * The rows that count.
+   */
+  filters?: (
+    | {
+        /**
+         * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+         */
+        field:
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour";
+        /**
+         * How the value is compared: with a list of values.
+         */
+        op: "in" | "not_in";
+        /**
+         * The values the field is compared with.
+         *
+         * @minItems 1
+         * @maxItems 50
+         */
+        value: [string, ...string[]];
+      }
+    | {
+        /**
+         * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+         */
+        field:
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour";
+        /**
+         * How the value is compared: with one value.
+         */
+        op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "contains" | "starts_with";
+        /**
+         * The value the field is compared with.
+         */
+        value: string;
+      }
+  )[];
+  range: {
+    /**
+     * The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The service checks that the range does not start after it ends.
+     */
+    from: string;
+    /**
+     * The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The current day and hour are drawn on pace, never as finished.
+     */
+    to: string;
+    /**
+     * The size of one bucket: an hour or a day. The week and the month are not buckets the answer carries yet - the engine refuses them - so a query that asks for one is refused here too.
+     */
+    granularity: "hour" | "day";
+  };
+  /**
+   * The period the answer is compared with.
+   */
+  compare?: "none" | "previous_period" | "previous_year";
+  /**
+   * The reader's own zone, for the buckets: a day starts where the reader's day starts. The spelling is an IANA zone name (UTC, Europe/Berlin, America/Indiana/Indianapolis, America/Port-au-Prince, and the one-name zones the platform still knows, Japan, EST); the service checks that the platform knows the zone and can answer for it.
+   */
+  timezone?: string;
+  /**
+   * How many rows the answer carries at most.
+   */
+  limit?: number;
+  /**
+   * The next page, as the last answer's cursor. An empty cursor is no page at all.
+   */
+  cursor?: string;
+}
+
 /** network.account-merge-result@1.0.0 (owner: network) */
 /**
  * network.account-merge-result@1 (OpenVibe.Network; roadmap WS-B task 5, ADR-029): the answer of a merge, POST /api/v1/account/merge (the person, signed in to the survivor, with a fresh sign-in proof of the other account) or POST /api/admin/account-merges (staff.identity.merge, with a reason). What Network moved in its one transaction, as counts; everything else follows network.subject.merged. A retried merge of the same pair answers the first merge (replayed: true) and moves nothing again.

@@ -1128,6 +1128,8 @@ sub(path.join(__dirname, 'run-workspace-binding-views.test.js'));
 // A desktop's hold and charge on Run's session record (plan 281): run.session@1 1.1.0 billing.
 sub(path.join(__dirname, 'run-session-billing.test.js'));
 sub(path.join(__dirname, 'network-consent.test.js'));
+// The cross-site analytics query: metrics by dimensions over a time range (plan-analytics-1219.md, module 7).
+sub(path.join(__dirname, 'analytics-query-contracts.test.js'));
 // The machines hub (plan L34): one catalogue of roles, declared by the products that own them.
 sub(path.join(__dirname, 'machines.test.js'));
 // Labels and choices (L1): one label list, one choice list, and the AI's suggestion stored as suggested.
@@ -1180,6 +1182,8 @@ sub(path.join(ROOT, 'scripts/generate.js'), '--check');
 sub(path.join(__dirname, 'compat-false-property.test.js'));
 // The compatibility gate reads a `false` property schema as forbidden, not removed.
 sub(path.join(__dirname, 'compat-forbidden-property.test.js'));
+// The same rule on compare() itself, ai.creation@1 against itself, and the gate against HEAD.
+sub(path.join(__dirname, 'compat-gate-compare.test.js'));
 sub(path.join(ROOT, 'scripts/compat.js'));
 sub(path.join(__dirname, 'compat-false-schema.test.js'));
 sub(path.join(__dirname, 'compat-gate.test.js'));
