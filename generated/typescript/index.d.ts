@@ -277042,9 +277042,9 @@ export interface ActorTaskWebhook {
   task: Task;
 }
 
-/** actor.assignment@1.0.0 (owner: actor) */
+/** actor.assignment@1.1.0 (owner: actor) */
 /**
- * actor.assignment@1: one node of the tree of delegated work (plan §12). A node is a hand-off — a person giving Actor a task, a routine or Watch trigger starting a run, an agent handing work to another agent, or Actor starting a Codes or Space task. ID is the node; ROOT names the node whose BUDGET the whole tree spends, PARENT the node that handed this work over (null on a root) and DEPTH its distance from the root (0 on a root). ORIGIN says who started the line: a person (person), a routine or Watch trigger (routine), or work from outside Actor (outside). MODE is the hand-off's kind (work, consult, notify) and REPLY how its result comes back (resume into the parent, poll, or none). LEVEL is the node's own level and EFFECTIVE_LEVEL the level its steps run at: the higher of the agent's own level and the one inherited from a person's or routine's line. Outside work never passes a level down. BUDGET is the root's budget and what the tree has spent. A cancel cascades down the tree. GET /api/v1/assignments/:id returns { assignment, children } and POST /api/v1/assignments/:id/cancel returns { assignment, cancelled }; both are owner-only, and another person's node is the same 404 as one that does not exist. A task has no node until one is made for it: an existing task gets a root lazily.
+ * actor.assignment@1: one node of the tree of delegated work (plan §12). A node is a hand-off — a person giving Actor a task, a routine or Watch trigger starting a run, an agent handing work to another agent, or Actor starting a Codes or Space task. ID is the node; ROOT names the node whose BUDGET the whole tree spends, PARENT the node that handed this work over (null on a root) and DEPTH its distance from the root (0 on a root). ORIGIN says who started the line: a person (person), a routine or Watch trigger (routine), or work from outside Actor (outside). MODE is the hand-off's kind (work, consult, notify) and REPLY how its result comes back (resume into the parent, poll, or none). LEVEL is the node's own level and EFFECTIVE_LEVEL the level its steps run at: the higher of the agent's own level and the one inherited from a person's or routine's line. Outside work never passes a level down. BUDGET is the root's budget and what the tree has spent. GRANT (optional, 1.1.0) is what this node may use: its tools, its files and its own share of the budget. A child's grant is a subset of its parent's, checked when the node is opened and never widened afterwards; a node without GRANT, or a null part of it, holds what its parent held. A cancel cascades down the tree. GET /api/v1/assignments/:id returns { assignment, children } and POST /api/v1/assignments/:id/cancel returns { assignment, cancelled }; both are owner-only, and another person's node is the same 404 as one that does not exist. A task has no node until one is made for it: an existing task gets a root lazily.
  */
 export interface ActorAssignment {
   id: string;
@@ -277065,6 +277065,20 @@ export interface ActorAssignment {
     limit_usd: number;
     spent_usd: number;
     remaining_usd: number;
+  };
+  /**
+   * What this node may use, after narrowing under every node above it. TOOLS are the tool names it may call and FILES the relative paths or folders it may touch ('.' is the whole work; never absolute and never climbing out with '..'). BUDGET_USD is the most this node and its children may spend, never more than its parent's and never more than the root's remaining budget when the node was opened. A null part holds what the parent held (on a root: everything the task holds, and for the budget only the root's BUDGET).
+   */
+  grant?: {
+    /**
+     * @maxItems 500
+     */
+    tools: string[] | null;
+    /**
+     * @maxItems 64
+     */
+    files: string[] | null;
+    budget_usd: number | null;
   };
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   created_at: string;
