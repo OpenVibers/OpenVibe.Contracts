@@ -1,0 +1,22 @@
+{
+  "object_id": "med_01K9WC28KB3AXPVD0C9W3E7Y6F",
+  "from_ms": 0,
+  "to_ms": 20000,
+  "frames": {
+    "status": "ready",
+    "max_distance_ms": 5000,
+    "sheets": [],
+    "recent": [
+      {
+        "at_ms": 0,
+        "url": "/v1/frames/med_01K9WC28KB3AXPVD0C9W3E7Y6F/assets/fa1b2c3d4e5f6-0123456789abcdef0123456789abcdef.webp"
+      },
+      {
+        "at_ms": 15000,
+        "url": "/v1/frames/med_01K9WC28KB3AXPVD0C9W3E7Y6F/assets/fa1b2c3d4e5f6-fedcba9876543210fedcba9876543210.webp"
+      }
+    ],
+    "frame_url_template": "/v1/frames/med_01K9WC28KB3AXPVD0C9W3E7Y6F/image?at_ms={at_ms}"
+  },
+  "skipped_ms": [5000, 10000]
+}

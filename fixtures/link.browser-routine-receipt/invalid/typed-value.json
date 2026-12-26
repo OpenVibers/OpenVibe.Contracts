@@ -1,0 +1,17 @@
+{
+  "routine": "Send a note",
+  "version": 3,
+  "state": "done",
+  "checkpoint": 1,
+  "steps": [
+    {
+      "id": "type",
+      "do": "fill",
+      "tries": 1,
+      "outcome": "sent",
+      "candidate": 0,
+      "chars": 5,
+      "text": "hello"
+    }
+  ]
+}

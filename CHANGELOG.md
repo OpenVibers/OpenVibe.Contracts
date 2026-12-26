@@ -1,6 +1,24 @@
 # Changelog
 
 
+## 0.501.0 — 2026-12-25
+
+- Contracts: common.activity-entry@1, the one activity feed entry (#597)
+- Contracts: opt-in strip dedupe and the skipped times on the frames strip (#593)
+- Presence: the seen person chooses who sees their status (descriptions) (#598)
+
+## 0.500.0 — 2026-12-25
+
+- bot.command@1 1.2.0: a browser routine, and the routine and receipt contracts (plan 310) (#618)
+
+## 0.499.0 — 2026-12-25
+
+- Coins contracts: list 409 idempotency_mismatch for a reused key (#621)
+
+## 0.498.0 — 2026-12-24
+
+- Contracts: the timeline Signals answer (media.timeline-signals@1 and its query) (#592)
+
 ## 0.497.0 — 2026-12-24
 
 - run.session@1 1.1.0: a desktop's hold and charge on the session record (#591)

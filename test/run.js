@@ -53,6 +53,7 @@ function sub(file, ...args) {
 sub(path.join(ROOT, 'test/compare-comparison.test.js'));
 sub(path.join(ROOT, 'test/ai-creation-catalogue.test.js'));
 sub(path.join(ROOT, 'test/ai-video-analysis-basic.test.js'));
+sub(path.join(ROOT, 'test/ai-know-card.test.js'));
 sub(path.join(ROOT, 'test/feed-group-item-text.test.js'));
 sub(path.join(ROOT, 'test/notification-upsert-revision.test.js'));
 sub(path.join(ROOT, 'test/account-export-truncated.test.js'));
@@ -65,6 +66,7 @@ sub(path.join(ROOT, 'test/system-map.test.js'));
 sub(path.join(ROOT, 'test/streaming-contracts.test.js'));
 sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/desk-receipt-honesty.test.js'));
+sub(path.join(ROOT, 'test/browser-routine.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
 sub(path.join(ROOT, 'test/routes.test.js'));
 sub(path.join(ROOT, 'test/codes-task-keep.test.js'));
@@ -1078,6 +1080,8 @@ sub(path.join(__dirname, 'bot-manifest.test.js'));
 sub(path.join(__dirname, 'product-catalog.test.js'));
 // The cross-site analytics query answer: aggregates only, a count under five hidden (plan-analytics-1219.md, module 7).
 sub(path.join(__dirname, 'analytics-query-result-contracts.test.js'));
+// The one activity feed entry Bot's robot activity and Chat's vibe-coding steps share (plan new 180).
+sub(path.join(__dirname, 'activity-entry.test.js'));
 // The timeline Signals answer: one bounded shape for Media and both SDK clients (plan new 324).
 sub(path.join(__dirname, 'media-timeline-signals-contracts.test.js'));
 // Named object zones: identity, retired names, list limits and per-zone usage (ADR-031 amendment 2026-10-02).
@@ -1156,11 +1160,14 @@ sub(path.join(__dirname, 'exchange-c2.test.js'));
 sub(path.join(__dirname, 'views-milestone.test.js'));
 sub(path.join(__dirname, 'media-timeline.test.js'));
 sub(path.join(__dirname, 'media-frames.test.js'));
+// Strip dedupe: the opt-in dedupe flag and the skipped_ms list on the strip query/result.
+sub(path.join(__dirname, 'media-frames-strip-dedupe.test.js'));
 sub(path.join(__dirname, 'media-object-lookup.test.js'));
 sub(path.join(__dirname, 'network-ai-training.test.js'));
 sub(path.join(__dirname, 'media-broadcast-contract.test.js'));
 sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));
+sub(path.join(__dirname, 'presence-audience.test.js'));
 {
     // A $ref with sibling keywords (SubjectRef1 & co.) or to a $defs entry (Tld, Service...) makes
     // json-schema-to-typescript emit a type name it never declares; every name used as a type must be declared.
