@@ -8,7 +8,7 @@
   "reply": "none",
   "agent_id": null,
   "task_id": "tsk_01JAB2C3D4E5F6G7H8J9K0MNPT",
-  "level": "full",
+  "level": "ask",
   "effective_level": "ask",
   "budget": {
     "limit_usd": 0,
