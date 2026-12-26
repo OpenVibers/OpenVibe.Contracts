@@ -1,0 +1,5 @@
+{
+  "repo": "https://github.com/octocat/Hello-World",
+  "prompt": "Fix the failing test.",
+  "budget": { "usd": 2 }
+}

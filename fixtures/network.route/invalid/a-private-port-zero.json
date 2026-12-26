@@ -1,0 +1,1 @@
+{"name":"chat.twitch","title":"Twitch chat","project":null,"allow":[{"host":"irc-ws.chat.twitch.tv","ports":[0]}],"kind":"tunnel","strategy":"failover","when_none":"direct","enabled":true,"locations":[],"revision":3}

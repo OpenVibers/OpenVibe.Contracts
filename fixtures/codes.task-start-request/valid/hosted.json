@@ -1,0 +1,7 @@
+{
+  "repo": "https://github.com/octocat/Hello-World",
+  "prompt": "Fix the failing test and run the suite.",
+  "worker": "hosted",
+  "budget": { "usd": 2, "minutes": 30 },
+  "idempotency_key": "act_01M4XF00000000000000000000:step-3"
+}

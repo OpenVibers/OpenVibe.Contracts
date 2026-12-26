@@ -164334,6 +164334,17 @@ export type AiRunReadResult =
       citations: AiRunCitation[];
     };
 
+/** ai.action-cancel-result@1.0.0 (owner: ai) */
+/**
+ * ai.action-cancel-result@1: the answer of POST /api/v1/actions/:id/cancel on OpenVibe.AI (capability ai.actions.cancel). outcome cancelled: the run was queued or running, was made for the person named in X-OV-Subject, and is now cancelled. outcome already_ended: it had already succeeded, failed or been cancelled, and nothing changed. item is the run as an Action Center item as it is now, so the Action Center can redraw it without a second read, and it must agree with outcome: cancelled carries the run as cancelled (state cancelled, bucket failed), already_ended carries it as ended (bucket done or failed, never queued, running or waiting), so a run still working is never reported stopped. A run that does not exist, or was not made for that person, is never answered here: it is a 404 problem (actions.not_found), the same for both.
+ */
+export type AiActionCancelResult = {
+  [k: string]: unknown | undefined;
+} & {
+  outcome: "cancelled" | "already_ended";
+  item: ActionItem;
+};
+
 /** tips.interaction.ready@1.0.0 (owner: tips) */
 /**
  * tips.interaction.ready v1 (OpenVibe.Tips server/domain/interactions.js settle, summary()). The interaction settled: it is active and its effects (overlay alert, chat line, paid message, TTS, media request) are queued. Envelope: subject { type: interaction, id: tint_… }, visibility internal, priority important, actor service:tips. Never emitted for tests or imports.
@@ -181038,7 +181049,7 @@ export interface NetworkCoinsBalanceResult {
 
 /** network.coins-change-request@1.0.0 (owner: network) */
 /**
- * network.coins-change-request@1: bodies of network.coins.credit and network.coins.debit on OpenVibe.Network (OpenCoins: loyalty, never money). POST /internal/coins/credit and POST /internal/coins/debit: { user_id, app_id?, amount, reason?, ref?, idempotency_key }. user_id is the Network user id (the integer, never a subject). Refusals are { error } bodies: 400 invalid_user_id, invalid_amount or missing_idempotency_key; 404 user_not_found; a debit larger than the balance is 409 { error: insufficient_funds, balance }. Unknown fields are ignored.
+ * network.coins-change-request@1: bodies of network.coins.credit and network.coins.debit on OpenVibe.Network (OpenCoins: loyalty, never money). POST /internal/coins/credit and POST /internal/coins/debit: { user_id, app_id?, amount, reason?, ref?, idempotency_key }. user_id is the Network user id (the integer, never a subject). Refusals are { error } bodies: 400 invalid_user_id, invalid_amount or missing_idempotency_key; 404 user_not_found; a debit larger than the balance is 409 { error: insufficient_funds, balance }; an idempotency_key this app already used for another person, amount or direction is 409 { error: idempotency_mismatch } with no balance, and nothing moves. Unknown fields are ignored.
  */
 export interface NetworkCoinsChangeRequest {
   /**
@@ -181046,7 +181057,7 @@ export interface NetworkCoinsChangeRequest {
    */
   user_id: number | string;
   /**
-   * The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any.
+   * The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any. Leave it out and the movement belongs to no app: its idempotency_key then shares one scope with every caller that also leaves app_id out.
    */
   app_id?: string;
   /**
@@ -181062,14 +181073,14 @@ export interface NetworkCoinsChangeRequest {
    */
   ref?: string | null;
   /**
-   * Unique per mutation. A replay returns the first answer and changes nothing (400 missing_idempotency_key without it).
+   * Unique per app_id and mutation: the same text under another app_id is its own movement, but every caller that leaves app_id out shares one scope, where another service's key can answer as a replay (nothing moves) or as 409 idempotency_mismatch. An exact replay returns the first answer and changes nothing; the same key for another person, amount or direction is 409 idempotency_mismatch (400 missing_idempotency_key without it).
    */
   idempotency_key: string;
 }
 
 /** network.coins-transfer-request@1.0.0 (owner: network) */
 /**
- * network.coins-transfer-request@1: the body of network.coins.transfer on OpenVibe.Network. POST /internal/coins/transfer: { from_user_id, to_user_id, app_id?, amount, reason?, ref?, idempotency_key } moves OpenCoins between two Network users atomically (the two ids are Network user ids and must differ). Refusals are { error } bodies: 400 invalid_from_user_id, invalid_to_user_id, invalid_transfer (the same person), invalid_amount or missing_idempotency_key; 404 user_not_found; 409 { error: insufficient_funds, balance } when the sender cannot cover it. Unknown fields are ignored.
+ * network.coins-transfer-request@1: the body of network.coins.transfer on OpenVibe.Network. POST /internal/coins/transfer: { from_user_id, to_user_id, app_id?, amount, reason?, ref?, idempotency_key } moves OpenCoins between two Network users atomically (the two ids are Network user ids and must differ). Refusals are { error } bodies: 400 invalid_from_user_id, invalid_to_user_id, invalid_transfer (the same person), invalid_amount or missing_idempotency_key; 404 user_not_found; 409 { error: insufficient_funds, balance } when the sender cannot cover it; 409 { error: idempotency_mismatch } with no balance when this app already used the idempotency_key (or <key>:in, the receiving half) for another sender, receiver or amount, and nothing moves. Unknown fields are ignored.
  */
 export interface NetworkCoinsTransferRequest {
   /**
@@ -181081,7 +181092,7 @@ export interface NetworkCoinsTransferRequest {
    */
   to_user_id: number | string;
   /**
-   * The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any.
+   * The app the coins move for. A service token may only name its own (svc:live → live); anything else is 403 capability.owner_denied. The shared internal key may name any. Leave it out and the movement belongs to no app: its idempotency_key then shares one scope with every caller that also leaves app_id out.
    */
   app_id?: string;
   /**
@@ -181097,7 +181108,7 @@ export interface NetworkCoinsTransferRequest {
    */
   ref?: string | null;
   /**
-   * Unique per mutation. A replay returns the first answer and changes nothing (400 missing_idempotency_key without it).
+   * Unique per app_id and mutation: the same text under another app_id is its own movement, but every caller that leaves app_id out shares one scope, where another service's key can answer as a replay (nothing moves) or as 409 idempotency_mismatch. The transfer keeps two rows, <key> for the sender and <key>:in for the receiver. An exact replay returns the first answer and changes nothing; the same key for another sender, receiver or amount is 409 idempotency_mismatch (400 missing_idempotency_key without it).
    */
   idempotency_key: string;
 }
@@ -211515,6 +211526,30 @@ export interface MediaObjectVisibilityChangedPayload {
   changed_at: string;
 }
 
+/** media.object.withdrawn@1.0.0 (owner: media) */
+/**
+ * media.object.withdrawn v1: a photo or clip that was open to anyone with its link (audience public or link) stopped being, so media.object.lookup now answers found false for its ref. A service that shows the item elsewhere (OpenVibe.Tours' trip diary, plan 227) takes it off when this arrives, without waiting for its next lookup. reason says why: deleted (the item or its object was deleted), narrowed (made private or shared with specific people only) or hidden (a review or moderation decision took it off public view). Written in the transaction of the change, at most once per change. Identity and state only, like media.object.deleted@1: never the owner, the title, the people it is shared with, storage keys or sizes. Developer-project sandbox tenants produce none. Envelope: subject { type: object, id: <object_id> }, visibility internal, priority important, actor service:media.
+ */
+export interface MediaObjectWithdrawnPayload {
+  object_id: string;
+  /**
+   * The tenant that holds the object.
+   */
+  app_id: string;
+  /**
+   * The item as a lookup names it (media.object-lookup-request@1): the photo's object id or the clip's id.
+   */
+  ref: {
+    kind: "photo" | "clip";
+    id: string;
+  };
+  reason: "deleted" | "narrowed" | "hidden";
+  /**
+   * When the change committed, ISO 8601 UTC.
+   */
+  withdrawn_at: string;
+}
+
 /** media.replica.requested@1.0.0 (owner: media) */
 /**
  * media.replica.requested v1 (OpenVibe.Media server/objects/tiering.js promote(), the recordPlacement inside the transaction that starts the copy; PR #18). Media decided to place a replica of a ready object: the canonical copy stays where it is and the bytes are copied to the target provider (R2, the popularity cache). Recorded before the copy, so a request with no following media.replica.ready means the copy never verified and no replica exists. The payload is deliberately narrow: the object id and its tenant, the placement class, the decision and the two providers. Envelope: subject { type: object, id: <object_id> }, visibility internal, priority low, actor service:media, source media. Sandbox tenants produce none. The event type is inside media.* because OpenVibe.Events gates a service's event_type to a prefix that starts with its source name.
@@ -219091,6 +219126,424 @@ export interface NetworkMachineRolesPut {
     | [string, string, string, string, string, string, string, string];
 }
 
+/** network.route@1.0.0 (owner: network) */
+/**
+ * network.route@1 (plan routes 12-22, R1; planned, nothing serves it yet): what one kind of outgoing connection is for (relay.robotstreamer, chat.twitch), the hosts and ports it may reach, and an ordered list of locations it may leave from. A route belongs to a developer project (prj_…) or, when project is null, to OpenVibe's own services. A refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route: paused is set, says why, and no location is tried to get around it until an admin resumes it. Failover is only for locations that broke. Each change raises revision and sends network.route.changed.
+ */
+export interface NetworkRoute {
+  /**
+   * The route's name, for example relay.robotstreamer.
+   */
+  name: string;
+  /**
+   * Plain words for the admin panel.
+   */
+  title: string;
+  /**
+   * The developer project whose apps may use the route; null for OpenVibe's own services.
+   */
+  project: string | null;
+  /**
+   * Only these hosts and ports. Public addresses only, resolved and checked at the location.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  allow: [
+    {
+      /**
+       * A host, or *. and a domain for every host below it. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    },
+    ...{
+      /**
+       * A host, or *. and a domain for every host below it. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    }[]
+  ];
+  /**
+   * tunnel: the site keeps the connection and the location only carries it (TCP, TLS end to end). connector: a worker at the location holds it and hands events and media to OpenVibe.
+   */
+  kind: "tunnel" | "connector";
+  /**
+   * failover: in order. rolling: move on a schedule, the new connection up before the old one closes. nearest: lowest connect time. sticky: the same location for one key. spread: by weight.
+   */
+  strategy: "failover" | "rolling" | "nearest" | "sticky" | "spread";
+  /**
+   * How often a rolling route moves on (the SDK uses 30 when absent). Only with strategy rolling.
+   */
+  roll_minutes?: number;
+  /**
+   * What happens when no location is healthy: connect from the site's own server, or wait.
+   */
+  when_none: "direct" | "wait";
+  /**
+   * The route carries signed-in traffic (tokens, stream keys), so only official locations and direct are used.
+   */
+  official_only?: boolean;
+  caps?: NetworkRouteCaps;
+  /**
+   * Off: open answers 403 route.disabled. A new route starts off.
+   */
+  enabled: boolean;
+  /**
+   * Set when the other side refused or an admin paused the route. Null or absent while the route runs.
+   */
+  paused?: {
+    code: "refused" | "banned" | "stopped" | "admin";
+    /**
+     * Why, in plain words: what the other side said or what the admin wrote, never a token or a key.
+     */
+    reason: string;
+    /**
+     * The HTTP status the other side answered, when there was one.
+     */
+    status?: number | null;
+    /**
+     * Where the refusal was seen.
+     */
+    location?: string;
+    at: string;
+  } | null;
+  /**
+   * The locations in order, each with its state on this route. A caller sees a location only as these fields: never its node, its address or the person behind it. direct is one location: its id and its kind are both direct or neither is (openvibe-sdk/routes knows it by id, Network by kind), and it is official.
+   *
+   * @maxItems 32
+   */
+  locations: {
+    id: string;
+    kind: "node" | "hosted" | "direct";
+    label: "official" | "community" | "yours";
+    region: string;
+    /**
+     * For spread.
+     */
+    weight?: number;
+    /**
+     * Finish what is open and take nothing new.
+     */
+    drain?: boolean;
+    /**
+     * From health reports: three failures in 10 minutes open the breaker for 1 minute, then 2, 4, up to 30.
+     */
+    state: "ok" | "slow" | "down" | "refused";
+    breaker_until?: string | null;
+    connect_ms?: number | null;
+  }[];
+  /**
+   * Raised on every change; network.route.changed carries it, so a cache knows it is behind.
+   */
+  revision: number;
+  updated_at?: string;
+}
+
+/** network.route-caps@1.0.0 (owner: network) */
+/**
+ * network.route-caps@1 (plan routes 12-22, R1; planned, nothing serves it yet): the limits of a route or of a location. A field that is absent has no limit. A connection over a cap is refused with 429 route.cap_reached; nothing moves to another location to get around a cap.
+ */
+export interface NetworkRouteCaps {
+  /**
+   * How many credentials may be open at once.
+   */
+  connections?: number;
+  /**
+   * Bytes carried in one calendar month (UTC).
+   */
+  bytes_per_month?: number;
+}
+
+/** network.route-location@1.0.0 (owner: network) */
+/**
+ * network.route-location@1 (plan routes 12-22, R1; planned, nothing serves it yet): a place OpenVibe's outgoing connections can leave from. A node (a paired OpenVibe Link machine, lnk_…), a hosted location, or direct (the server the site itself runs on: its id and its kind are both direct or neither is, it is official and no node carries it). The admin view (PUT /api/v1/admin/route-locations/:id, capability network.routes.manage) carries every field; a caller of network.routes.read or network.routes.use sees a location only as its id, kind, label, region and state, never its node, its address or the person behind it. A community location takes nothing until its owner switches it on in OpenVibe Link.
+ */
+export interface NetworkRouteLocation {
+  /**
+   * The location's own short name, for example ov-node-01 or direct.
+   */
+  id: string;
+  /**
+   * node: a paired machine carries the connection. hosted: a location OpenVibe rents. direct: the site's own server, no other address.
+   */
+  kind: "node" | "hosted" | "direct";
+  /**
+   * The node principal that carries a node location (admin view only). A revoked node carries nothing.
+   */
+  node_id?: string;
+  /**
+   * official: run by OpenVibe; only these carry signed-in traffic (tokens, stream keys). community: someone else's machine that its owner opened. yours: the caller's own.
+   */
+  label: "official" | "community" | "yours";
+  /**
+   * Where it is, roughly, for example eu-central.
+   */
+  region: string;
+  /**
+   * The ports this location permits (admin view). Absent: the ports of each route that uses it.
+   *
+   * @maxItems 32
+   */
+  ports?: number[];
+  caps?: NetworkRouteCaps;
+  /**
+   * Finish what is open and take nothing new.
+   */
+  drain?: boolean;
+  /**
+   * Off: the location takes nothing and every route skips it. A new location starts off; a community location stays off until its owner switches it on.
+   */
+  enabled?: boolean;
+  /**
+   * Raised on every change. In a PUT, the revision the admin read: a stale one is 412 revision.conflict and nothing changes (a drain or a switch made meanwhile is never undone by an older view); absent only to create a location. Every answer carries it (network.route-location-record@1).
+   */
+  revision?: number;
+}
+
+/** network.route-location-record@1.0.0 (owner: network) */
+/**
+ * network.route-location-record@1 (plan routes 12-22, R1; planned, nothing serves it yet): a location as Network answers it to an admin (GET /api/v1/admin/route-locations, and the answer to PUT and DELETE /api/v1/admin/route-locations/:id, capability network.routes.manage). It is network.route-location@1 with its revision always present, so the admin who reads it can send that revision back in the next PUT (a stale one is 412 revision.conflict); only a create leaves the revision out.
+ */
+export type NetworkRouteLocationRecord = NetworkRouteLocation & {revision: number};
+
+/** network.route-location-list-result@1.0.0 (owner: network) */
+/**
+ * network.route-location-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/admin/route-locations (capability network.routes.manage). Every location in the admin view (network.route-location-record@1, node included), each with the revision a PUT must name. Never answered to a caller of network.routes.read or network.routes.use.
+ */
+export interface NetworkRouteLocationListResult {
+  locations: NetworkRouteLocationRecord[];
+}
+
+/** network.route-list-result@1.0.0 (owner: network) */
+/**
+ * network.route-list-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/routes and GET /api/v1/routes/:name (capability network.routes.read). The routes the caller may use: its own project's, or OpenVibe's own for a first-party service. Locations appear as id, kind, label, region and state only.
+ */
+export interface NetworkRouteListResult {
+  routes: NetworkRoute[];
+}
+
+/** network.route-result@1.0.0 (owner: network) */
+/**
+ * network.route-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): GET /api/v1/routes/:name (capability network.routes.read), the one route openvibe-sdk/routes reads before it connects. 404 when the caller's project has no route by that name.
+ */
+export interface NetworkRouteResult {
+  route: NetworkRoute;
+}
+
+/** network.route-open-request@1.0.0 (owner: network) */
+/**
+ * network.route-open-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/open (capability network.routes.use). Ask for a short credential for one connection on a route. With location, the caller (openvibe-sdk/routes) has ordered the route's locations itself: Network answers for that location only, or a problem answer, and never picks another. Without it, Network picks a healthy location by the route's strategy (network.route-open-result@1).
+ */
+export interface NetworkRouteOpenRequest {
+  /**
+   * The location the caller chose. Not direct: direct needs no credential.
+   */
+  location?: string;
+  /**
+   * Where the connection goes. Refused with 403 route.host_not_allowed unless the route lists it.
+   */
+  host: string;
+  port: number;
+  /**
+   * For sticky: the same key gets the same location while it is healthy.
+   */
+  key?: string;
+  /**
+   * Locations the caller just saw break (a roll or a failover). Never used to get around a refusal: a refusal pauses the route.
+   *
+   * @maxItems 16
+   */
+  avoid?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+}
+
+/** network.route-open-result@1.0.0 (owner: network) */
+/**
+ * network.route-open-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to POST /api/v1/routes/:name/open. mode location: connect through the location at relay_url with session_id and credential; the location is never direct; the credential is random, shown once, stored only as a hash, valid until expires_at and rechecked each time the location opens a connection. mode direct: no location is healthy and the route says direct, so connect from the site's own server; a direct answer names only the direct location, a wait answer none, and neither a relay, session, credential or expiry. mode wait: no location is healthy and the route says wait; ask again after retry_after seconds. A paused or disabled route, a reached cap or a host the route does not list is a problem answer (403 or 429), never one of these.
+ */
+export interface NetworkRouteOpenResult {
+  route: string;
+  mode: "location" | "direct" | "wait";
+  location?: {
+    id: string;
+    kind: "node" | "hosted" | "direct";
+    label: "official" | "community" | "yours";
+    region: string;
+  };
+  session_id?: string;
+  /**
+   * 256 random bits, base64url. Shown once; Network keeps only its SHA-256.
+   */
+  credential?: string;
+  relay_url?: string;
+  expires_at?: string;
+  retry_after?: number;
+}
+
+/** network.route-health-request@1.0.0 (owner: network) */
+/**
+ * network.route-health-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): POST /api/v1/routes/:name/health (capability network.routes.use), what openvibe-sdk/routes sends when a location's state on the route changes. state refused (the other side answered 401, 403 or 429, banned or said stop) pauses the whole route at once and must say why in detail; a report whose status is 401, 403 or 429 is always refused, never down or slow, so no location is tried to get around it; down counts toward the location's breaker (three in 10 minutes open it for 1 minute, then 2, 4, up to 30).
+ */
+export interface NetworkRouteHealthRequest {
+  location: string;
+  state: "ok" | "slow" | "down" | "refused";
+  /**
+   * The last connect time; null before any connection got through.
+   */
+  connect_ms?: number | null;
+  /**
+   * What went wrong, in the other side's words where it said any; never a token or a key.
+   */
+  detail?: string | null;
+  /**
+   * The HTTP status the other side answered, when there was one.
+   */
+  status?: number;
+  /**
+   * Only with state refused: a plain refusal, a ban, or a stop from the other side.
+   */
+  code?: "refused" | "banned" | "stopped";
+}
+
+/** network.route-health-result@1.0.0 (owner: network) */
+/**
+ * network.route-health-result@1 (plan routes 12-22, R1; planned, nothing serves it yet): the answer to a health report. The location's state on the route after it, and whether the route is paused. A refused state always comes with paused true: a refusal pauses the whole route, it is never a failed location to go around.
+ */
+export interface NetworkRouteHealthResult {
+  route: string;
+  location: string;
+  state: "ok" | "slow" | "down" | "refused";
+  paused: boolean;
+  breaker_until?: string | null;
+}
+
+/** network.route-manage-request@1.0.0 (owner: network) */
+/**
+ * network.route-manage-request@1 (plan routes 12-22, R1; planned, nothing serves it yet): PUT /api/v1/admin/routes/:name (capability network.routes.manage). The whole route: what is not named takes its default. locations names locations in order (network.route-location@1, set apart); an unknown location is refused and nothing changes. pause sets paused { code: admin, reason } in the admin's words and sends network.route.changed (change paused). resume: true clears a pause after the admin has looked at the refusal: it names expected_revision, the revision the admin read, so a refusal that came after it is never cleared unseen. expected_revision: a stale one is 412 revision.conflict and nothing changes; an existing route changed without it is 428 revision.expected_required; absent only to create a route.
+ */
+export interface NetworkRouteManageRequest {
+  title: string;
+  project?: string | null;
+  /**
+   * Only these hosts and ports. Public addresses only, resolved and checked at the location.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  allow: [
+    {
+      /**
+       * A host, or *. and a domain for every host below it. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    },
+    ...{
+      /**
+       * A host, or *. and a domain for every host below it. Never an address.
+       */
+      host: string;
+      /**
+       * @minItems 1
+       * @maxItems 32
+       */
+      ports: [number, ...number[]];
+    }[]
+  ];
+  kind: "tunnel" | "connector";
+  strategy?: "failover" | "rolling" | "nearest" | "sticky" | "spread";
+  /**
+   * How often a rolling route moves on (the SDK uses 30 when absent). Only with strategy rolling.
+   */
+  roll_minutes?: number;
+  when_none?: "direct" | "wait";
+  /**
+   * Only official locations and direct carry it (signed-in traffic).
+   */
+  official_only?: boolean;
+  caps?: NetworkRouteCaps;
+  /**
+   * A new route starts off.
+   */
+  enabled?: boolean;
+  resume?: boolean;
+  /**
+   * Why, in plain words: what the other side said or what the admin wrote, never a token or a key.
+   */
+  pause?: string;
+  expected_revision?: number;
+  /**
+   * @maxItems 32
+   */
+  locations: {
+    id: string;
+    weight?: number;
+  }[];
+}
+
 /** network.machine-pairing@1.0.0 (owner: network) */
 /**
  * network.machine-pairing@1: a one-time code that pairs a machine with the person's account (POST /api/v1/machines/pairings, capability machines.manage). The code is shown once, expires, and works once: the machine redeems it and becomes the person's. The command is what the owner runs on the machine (openvibe.link/install). The code is never stored in the clear and never returned again.
@@ -219169,6 +219622,36 @@ export interface NetworkMachinePairedPayload {
    * The person the machine belongs to.
    */
   owner: string;
+  at: string;
+}
+
+/** network.route.changed@1.0.0 (owner: network) */
+/**
+ * network.route.changed v1 (plan routes 12-22, R1; planned, nothing sends it yet): a route or its locations changed, so every site reads it again within seconds, with no deploy. Carries the name and the new revision only: readers fetch GET /api/v1/routes/:name. Envelope: subject { type: route, id: <name> }, visibility internal, actor service:network.
+ */
+export interface NetworkRouteChangedPayload {
+  name: string;
+  change: "created" | "updated" | "deleted" | "paused" | "resumed" | "location";
+  /**
+   * The route's revision after the change; a cache at this revision or above is current.
+   */
+  revision: number;
+  at: string;
+}
+
+/** network.route.refused@1.0.0 (owner: network) */
+/**
+ * network.route.refused v1 (plan routes 12-22, R1; planned, nothing sends it yet): the other side refused a connection (401, 403, 429, a ban or a stop), so the whole route is paused, and reason says why, until an admin resumes it. No location is tried to get around it. Envelope: subject { type: route, id: <name> }, visibility internal, actor service:network.
+ */
+export interface NetworkRouteRefusedPayload {
+  name: string;
+  location: string;
+  code: "refused" | "banned" | "stopped";
+  /**
+   * Why, in plain words: what the other side said, never a token or a key.
+   */
+  reason: string;
+  status?: number | null;
   at: string;
 }
 
@@ -271638,9 +272121,9 @@ export type BotDeviceMessage =
       robot_id?: string;
     };
 
-/** bot.command@1.1.0 (owner: bot) */
+/** bot.command@1.4.0 (owner: bot) */
 /**
- * bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level.
+ * bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level. fs send (added in 1.3.0, plan 129: a deliberate transfer of selected work) hands one file at path to another of the owner's own paired machines, named by its Link id in to, through Link Send: the sending Link seals it for the receiving machine and the receiving machine's own Send settings decide whether it is accepted or saved. It acts (refused at observe, approved one by one at ask), never deletes the file it sends, and its answer names the relay item, so the transfer can be followed and undone.
  */
 export type BotCommand = {
   [k: string]: unknown | undefined;
@@ -271673,7 +272156,7 @@ export type BotCommand = {
   ms?: number;
 };
 
-/** bot.command-result@1.1.0 (owner: bot) */
+/** bot.command-result@1.1.2 (owner: bot) */
 /**
  * bot.command-result@1: the command_result frame OpenVibe.Bot answers a bot.command@1 with on the operator WebSocket (server/realtime.js). result: ack or nack (the device answered; reason is its fault code, latency_ms the round trip), refused (the gate refused it; code is Bot's refusal code such as bot.cooldown or bot.device_offline, and reason says why), expired (no answer before the deadline) or pending (the same id is still in flight). cached is true when a repeated id is answered from the first result. An ack of a computer command (exec, fs, screen) carries its answer in data. delivery says whether the command reached the machine (delivered, not_delivered, uncertain); retry says whether repeating it is safe. Only not_delivered is safe to repeat: a delivered command already ran, and an uncertain one may have. mixed (1.1.0): on a crowd robot a crowd member's drive is an input for the mixer, never a command of its own; steering says how many are steering.
  */
@@ -271693,7 +272176,7 @@ export interface BotCommandResult {
    */
   steering?: number;
   /**
-   * A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; screen: format, width, height, content_b64). Present only on an ack of exec, fs or screen.
+   * A computer command's answer as the machine gave it (exec: exit_code, stdout, stderr, truncated, timed_out, duration_ms; fs: entries, the stat, content_b64, written, created; fs send (bot.command@1 1.3.0): item, the Link Send relay item (snd_…), to, name and bytes; screen: format, width, height, content_b64; browser: the page, and for a routine its masked link.browser-routine-receipt@1). Present only on an ack of exec, fs, screen or browser.
    */
   data?: {};
   /**
@@ -272346,9 +272829,9 @@ export interface SandboxProviderJobState {
   } | null;
 }
 
-/** run.job-create-request@1.0.0 (owner: run) */
+/** run.job-create-request@1.1.0 (owner: run) */
 /**
- * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c).
+ * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c). STARTS_AT (1.1.0) delays placement to a stated time, held as a durable wait rather than a poll.
  */
 export type RunJobCreateRequest = {
   [k: string]: unknown | undefined;
@@ -272403,9 +272886,13 @@ export type RunJobCreateRequest = {
     mem_bytes: number;
   };
   /**
-   * Lifetime from creation, covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
+   * Lifetime from creation (from the later of creation and starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
    */
   ttl_ms?: number;
+  /**
+   * The earliest time Run places the job: an RFC 3339 date-time with its offset in the one form openvibe-sdk createPgWaits reads (upper-case T and Z, at most nine fractional digits; a lower-case t or z, a space for the T or a longer fraction it refuses), never a leap second (:60, which no clock can wait for). Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time a job a first-party service submitted for a person (via) is first confirmed again as on create: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed (an answer read on create is never reused after the wait). It is then placed like any other job, and its ttl_ms counts from the later of creation and starts_at, so a time already past never shortens the lifetime. At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits.
+   */
+  starts_at?: string;
   /**
    * OpenVibe Link worker.egress values: none (no network), public (the internet without private, link-local or the network's own ranges), openvibe-only (the network's own endpoints only).
    */
@@ -272430,7 +272917,7 @@ export interface RunJobCreateResult {
   job: RunJobReadResult;
 }
 
-/** run.job-read-result@1.0.0 (owner: run) */
+/** run.job-read-result@1.1.0 (owner: run) */
 /**
  * run.job-read-result@1 (PLANNED; plan T14 R1, ADR-034): one job on OpenVibe.Run, as GET /api/v1/jobs/{id} answers it (capability run.job.read), POST /api/v1/jobs/{id}/cancel answers it after the cancel (run.job.cancel), and run.job-create-result@1 and run.job-list-result@1 carry it. STATES: queued (stored, waiting for a node) -> placed (sent to a node as platform.job@1, not yet started) -> running (the node sent job_started) -> one end state: succeeded (job_exit reason exited with code 0), failed (exited with another code, or reason limit, stopped or failed), cancelled (POST /api/v1/jobs/{id}/cancel, or job_exit reason cancelled), expired (ttl_ms ran out: before placement, before start, or while running, job_exit reason ttl). An end state never changes. Run mints the id (job_<ULID>) and sends it unchanged as platform.job@1 `id`, so every metering reading of the job is `run:<id>:<n>` (platform.job-frame@1 job_usage). usage.seconds is wall_ms / 1000: the sum of the job's readings (service run, operation function.invoke, unit s). Never carries the job's stdout (GET /api/v1/jobs/{id}/stream) or a credential. More fields may be added.
  */
@@ -272488,7 +272975,7 @@ export type RunJobReadResult = {
     mem_bytes: number;
   };
   /**
-   * The job's lifetime from created_at, the default filled in.
+   * The job's lifetime from created_at (from the later of created_at and timings.starts_at when set), the default filled in.
    */
   ttl_ms: number;
   /**
@@ -272513,6 +273000,10 @@ export type RunJobReadResult = {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-create-request@1 starts_at), or null when it had none; ttl_ms counts from the later of created_at and starts_at when set (1.1.0).
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     /**
      * From job_started started_ms; null until the process started.
@@ -272562,7 +273053,7 @@ export type RunJobReadResult = {
    */
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl.
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -272646,7 +273137,7 @@ export type RunJobStreamEvent = {
   state?: "queued" | "placed" | "running" | "succeeded" | "failed" | "cancelled" | "expired";
 };
 
-/** run.job.queued@1.0.0 (owner: run) */
+/** run.job.queued@1.1.0 (owner: run) */
 /**
  * run.job.queued v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). A job was stored queued (POST /api/v1/jobs created it; not published for an idempotent repeat). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority low, actor service:run.
  */
@@ -272673,6 +273164,10 @@ export interface RunJobQueuedPayload {
   placement: null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: null;
     started_at: null;
     finished_at: null;
@@ -272696,7 +273191,7 @@ export interface RunJobQueuedPayload {
   error: null;
 }
 
-/** run.job.started@1.0.0 (owner: run) */
+/** run.job.started@1.1.0 (owner: run) */
 /**
  * run.job.started v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The node sent job_started: the process runs. Usage seconds count from started_at. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority low, actor service:run.
  */
@@ -272733,6 +273228,10 @@ export interface RunJobStartedPayload {
   };
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string;
     started_at: string;
     finished_at: null;
@@ -272756,7 +273255,7 @@ export interface RunJobStartedPayload {
   error: null;
 }
 
-/** run.job.succeeded@1.0.0 (owner: run) */
+/** run.job.succeeded@1.1.0 (owner: run) */
 /**
  * run.job.succeeded v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended succeeded: job_exit reason exited with code 0. Carries no result (read it with GET /api/v1/jobs/{id}). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -272793,6 +273292,10 @@ export interface RunJobSucceededPayload {
   };
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string;
     started_at: string;
     finished_at: string;
@@ -272828,9 +273331,9 @@ export interface RunJobSucceededPayload {
   error: null;
 }
 
-/** run.job.failed@1.0.0 (owner: run) */
+/** run.job.failed@1.1.0 (owner: run) */
 /**
- * run.job.failed v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended failed: job_exit with a non-zero code or reason limit, stopped or failed, or an input digest mismatch before the process started. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority important, actor service:run.
+ * run.job.failed v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended failed: job_exit with a non-zero code or reason limit, stopped or failed, or an input digest mismatch before the process started, or, before placement, a starts_at wait that ended with the person a service submitted the job for no longer confirmed as an admin or owner of the project (run.job.requester_unconfirmed, 1.1.0). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority important, actor service:run.
  */
 export interface RunJobFailedPayload {
   job_id: string;
@@ -272865,6 +273368,10 @@ export interface RunJobFailedPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -272896,14 +273403,14 @@ export interface RunJobFailedPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl.
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
   };
 }
 
-/** run.job.cancelled@1.0.0 (owner: run) */
+/** run.job.cancelled@1.1.0 (owner: run) */
 /**
  * run.job.cancelled v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended cancelled (POST /api/v1/jobs/{id}/cancel by its project or run.job.admin, or job_exit reason cancelled). A job cancelled before placement has no placement and no exit. A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -272940,6 +273447,10 @@ export interface RunJobCancelledPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -272972,7 +273483,7 @@ export interface RunJobCancelledPayload {
   error: null;
 }
 
-/** run.job.expired@1.0.0 (owner: run) */
+/** run.job.expired@1.1.0 (owner: run) */
 /**
  * run.job.expired v1 (OpenVibe.Run; PLANNED: the Run service does not exist yet, plan T14 R1). The job ended expired: its ttl_ms ran out before a node took it (run.job.unplaceable), before it started, or while it ran (job_exit reason ttl, run.job.ttl). A projection of run.job-read-result@1 without args, inputs, result or output. Envelope: subject { type: job, id: <job_id> }, visibility internal, priority normal, actor service:run.
  */
@@ -273009,6 +273520,10 @@ export interface RunJobExpiredPayload {
   } | null;
   timings: {
     created_at: string;
+    /**
+     * The earliest placement time the job was created with (run.job-read-result@1 timings.starts_at), or null when it had none; absent from a producer before 1.1.0.
+     */
+    starts_at?: string | null;
     placed_at: string | null;
     started_at: string | null;
     finished_at: string;
@@ -273040,7 +273555,7 @@ export interface RunJobExpiredPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl.
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -276559,9 +277074,9 @@ export interface ActorTaskWebhook {
   task: Task;
 }
 
-/** actor.assignment@1.0.0 (owner: actor) */
+/** actor.assignment@1.1.0 (owner: actor) */
 /**
- * actor.assignment@1: one node of the tree of delegated work (plan §12). A node is a hand-off — a person giving Actor a task, a routine or Watch trigger starting a run, an agent handing work to another agent, or Actor starting a Codes or Space task. ID is the node; ROOT names the node whose BUDGET the whole tree spends, PARENT the node that handed this work over (null on a root) and DEPTH its distance from the root (0 on a root). ORIGIN says who started the line: a person (person), a routine or Watch trigger (routine), or work from outside Actor (outside). MODE is the hand-off's kind (work, consult, notify) and REPLY how its result comes back (resume into the parent, poll, or none). LEVEL is the node's own level and EFFECTIVE_LEVEL the level its steps run at: the higher of the agent's own level and the one inherited from a person's or routine's line. Outside work never passes a level down. BUDGET is the root's budget and what the tree has spent. A cancel cascades down the tree. GET /api/v1/assignments/:id returns { assignment, children } and POST /api/v1/assignments/:id/cancel returns { assignment, cancelled }; both are owner-only, and another person's node is the same 404 as one that does not exist. A task has no node until one is made for it: an existing task gets a root lazily.
+ * actor.assignment@1: one node of the tree of delegated work (plan §12). A node is a hand-off — a person giving Actor a task, a routine or Watch trigger starting a run, an agent handing work to another agent, or Actor starting a Codes or Space task. ID is the node; ROOT names the node whose BUDGET the whole tree spends, PARENT the node that handed this work over (null on a root) and DEPTH its distance from the root (0 on a root). ORIGIN says who started the line: a person (person), a routine or Watch trigger (routine), or work from outside Actor (outside). MODE is the hand-off's kind (work, consult, notify) and REPLY how its result comes back (resume into the parent, poll, or none). LEVEL is the node's own level and EFFECTIVE_LEVEL the level its steps run at: the higher of the agent's own level and the one inherited from a person's or routine's line. Outside work never passes a level down. BUDGET is the root's budget and what the tree has spent. GRANT (optional, 1.1.0) is what this node may use: its tools, its files and its own share of the budget. A child's grant is a subset of its parent's, checked when the node is opened and never widened afterwards; a node without GRANT, or a null part of it, holds what its parent held. A cancel cascades down the tree. GET /api/v1/assignments/:id returns { assignment, children } and POST /api/v1/assignments/:id/cancel returns { assignment, cancelled }; both are owner-only, and another person's node is the same 404 as one that does not exist. A task has no node until one is made for it: an existing task gets a root lazily.
  */
 export interface ActorAssignment {
   id: string;
@@ -276582,6 +277097,20 @@ export interface ActorAssignment {
     limit_usd: number;
     spent_usd: number;
     remaining_usd: number;
+  };
+  /**
+   * What this node may use, after narrowing under every node above it. TOOLS are the tool names it may call and FILES the relative paths or folders it may touch ('.' is the whole work; never absolute and never climbing out with '..'). BUDGET_USD is the most this node and its children may spend, never more than its parent's and never more than the root's remaining budget when the node was opened. A null part holds what the parent held (on a root: everything the task holds, and for the budget only the root's BUDGET).
+   */
+  grant?: {
+    /**
+     * @maxItems 500
+     */
+    tools: string[] | null;
+    /**
+     * @maxItems 64
+     */
+    files: string[] | null;
+    budget_usd: number | null;
   };
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   created_at: string;
@@ -283818,9 +284347,33 @@ export type CodesModelPlan = {
   };
 };
 
-/** codes.task-start-request@1.2.0 (owner: codes) */
+/** codes.hosted-budget@1.0.0 (owner: codes) */
 /**
- * codes.task-start-request@1: the body of POST /api/v1/tasks on OpenVibe.Codes (capability codes.task.start). A first-party service (OpenVibe.Actor) starts a coding task for a person, named with X-OV-Subject: Codes runs it on that person's own machine through OpenVibe.Run (openvibe.codes/run, plan T16), in the project of their latest task there, so the person has used openvibe.codes/run once before a service can start one for them (else 409 codes.no_project). REPO is an https git URL with no credentials; REF a branch or tag to start from (default: the repository's default branch). PROMPT is the task. AGENT names one of Codes' agents (GET /harnesses), absent for Codes' router to pick. PERMISSION: review (read-only: research, audits, reviews; nothing is changed), edit (default; the agents edit files) or full (they may also run commands: tests, installs). PUSH asks for the change on a new branch (GitHub, with the machine's GITHUB_TOKEN; never the branch it started from), PULL_REQUEST also opens a pull request. IDEMPOTENCY_KEY: a repeat for the same person with the same key answers the first task (200, created false).
+ * codes.hosted-budget@1: the most one coding task on OpenVibe's hosted workers may use. USD is the money its model requests may spend, above 0; OpenVibe.AI reserves each request's cost from it before the request and refuses one once it is spent. MINUTES is its wall time on the worker (absent: Codes' own limit). These are outer limits: Codes refuses a budget past its own, lower caps (422 codes.hosted_budget) before anything runs.
+ */
+export interface CodesHostedBudget {
+  usd: number;
+  minutes?: number;
+}
+
+/** codes.hosted-evidence@1.0.0 (owner: codes) */
+/**
+ * codes.hosted-evidence@1: what is known about a coding task that was asked to run on OpenVibe's hosted workers (codes.task@1 and @2 HOSTED). BUDGET is what was allowed. PROVEN is true only when OpenVibe.Run's own answer shows the job's requirements exclude user-owned machines, it was placed on a node and its process started; asking for a hosted worker is never proof. Otherwise WHY names the first thing missing: not_hosted_trust, not_placed or never_started. BILL compares the use with the budget: unread (no counter read yet, never taken as within), pending (read, inside the budget so far, not final), within (final and inside: both the money and the seconds were read) or over (past the money or the minutes, as read; with nothing read the bill is unread). SPENT_USD is OpenVibe.AI's spend counter for the job's run tokens and SECONDS Run's metered time (run.job-read-result@1 usage.seconds, wall_ms / 1000, so a fraction), the highest ever read (null before the first reading).
+ */
+export type CodesHostedEvidence = {
+  [k: string]: unknown | undefined;
+} & {
+  budget: CodesHostedBudget;
+  proven: boolean;
+  why: null | "not_hosted_trust" | "not_placed" | "never_started";
+  bill: "unread" | "pending" | "within" | "over";
+  spent_usd: number | null;
+  seconds: number | null;
+};
+
+/** codes.task-start-request@1.3.0 (owner: codes) */
+/**
+ * codes.task-start-request@1: the body of POST /api/v1/tasks on OpenVibe.Codes (capability codes.task.start). A first-party service (OpenVibe.Actor) starts a coding task for a person, named with X-OV-Subject: by default Codes runs it on that person's own machine through OpenVibe.Run (openvibe.codes/run, plan T16), in the project of their latest task there, so the person has used openvibe.codes/run once before a service can start one for them (else 409 codes.no_project). REPO is an https git URL with no credentials; REF a branch or tag to start from (default: the repository's default branch). PROMPT is the task. AGENT names one of Codes' agents (GET /harnesses), absent for Codes' router to pick. PERMISSION: review (read-only: research, audits, reviews; nothing is changed), edit (default; the agents edit files) or full (they may also run commands: tests, installs). PUSH asks for the change on a new branch (GitHub, with the machine's GITHUB_TOKEN; never the branch it started from), PULL_REQUEST also opens a pull request. IDEMPOTENCY_KEY: a repeat for the same person with the same key answers the first task (200, created false). WORKER is own (default: the person's own machine, as above) or hosted: one of OpenVibe's own workers, for a person with no paired computer. A hosted task needs BUDGET (codes.hosted-budget@1, the most it may spend and run) and an IDEMPOTENCY_KEY, so a lost answer never starts a second one; BUDGET is refused on an own-machine task. Hosted tasks are off unless Codes turns them on (409 codes.hosted_off), and Codes refuses a budget past its own caps (422 codes.hosted_budget) before anything runs. The task's HOSTED field (codes.hosted-evidence@1) says whether Run proved it ran hosted and how its bill compares with the budget.
  */
 export interface CodesTaskStartRequest {
   repo: string;
@@ -283834,6 +284387,8 @@ export interface CodesTaskStartRequest {
   push?: boolean;
   pull_request?: boolean;
   idempotency_key?: string;
+  worker?: "own" | "hosted";
+  budget?: CodesHostedBudget;
   /**
    * The OpenVibe.Actor task id when this coding task was started from Actor.
    */
@@ -283853,7 +284408,7 @@ export interface CodesTaskStartResult {
   created: boolean;
 }
 
-/** codes.task@1.1.0 (owner: codes) */
+/** codes.task@1.2.0 (owner: codes) */
 /**
  * codes.task@1: a coding task on OpenVibe.Codes, as GET /api/v1/tasks/:id answers it (capability codes.task.read) and POST /api/v1/tasks creates it. STATE follows the OpenVibe.Run job that carries it: queued (waiting for one of the person's machines), placed, running, then succeeded, failed, cancelled or expired (no machine of theirs took it in time). URL is the task's page on openvibe.codes, where its owner follows it live. RESULT is present once it has ended: OK says whether the agents finished, SUMMARY what they said, FILES and PATCH the change (the patch at most 256 KiB, PATCH_TRUNCATED when cut), PUSH where it went when asked, COST_USD the model use on the person's own keys, DURATION_MS the time on their machine. ERROR says why a task that never ran ended (Run refused it, or the job failed before a result).
  */
@@ -284032,6 +284587,10 @@ export interface CodesTask {
     error?: string;
   };
   /**
+   * Present when the task was asked to run on OpenVibe's hosted workers (codes.task-start-request@1 WORKER hosted): whether Run proved it ran there, and its bill against its budget. Absent or null for a task on the person's own machine.
+   */
+  hosted?: CodesHostedEvidence | null;
+  /**
    * The OpenVibe.Actor task and step that started this coding task, when it came from Actor.
    */
   actor_ref?: {
@@ -284040,11 +284599,11 @@ export interface CodesTask {
   } | null;
 }
 
-/** codes.task@2.1.0 (owner: codes) */
+/** codes.task@2.3.0 (owner: codes) */
 
-/** codes.task-summary@1.1.0 (owner: codes) */
+/** codes.task-summary@1.2.0 (owner: codes) */
 /**
- * codes.task-summary@1: a coding task on OpenVibe.Codes as the Dock's Code tab lists it (GET /api/v1/me/tasks, newest and running first). STATUS is the task in the Dock's words: queued (waiting for one of the person's machines), running, needs-you (it waits on the person: an approval in its inbox), done, failed or stopped. MODE is where the request started: create (built on openvibe.space, no Codes task), openvibe (one of OpenVibe's own projects) or repo (the person's own repository). STEPS counts the attempts the task has run. URL is the task's page on openvibe.codes; PREVIEW_URL is its live preview when one exists (a Space build), else null; PR_URL is the pull request it opened, else null. MADE_REPO (1.1.0) is the repository Codes made for the task on OpenVibe Git when the person asked with no repository (a scratch repository in their name), else absent or null: its owner/name and its page.
+ * codes.task-summary@1: a coding task on OpenVibe.Codes as the Dock's Code tab lists it (GET /api/v1/me/tasks, newest and running first). STATUS is the task in the Dock's words: queued (waiting for one of the person's machines), running, needs-you (it waits on the person: an approval in its inbox), done, failed or stopped. MODE is where the request started: create (built on openvibe.space, no Codes task), openvibe (one of OpenVibe's own projects) or repo (the person's own repository). STEPS counts the attempts the task has run. URL is the task's page on openvibe.codes; PREVIEW_URL is its live preview when one exists (a Space build), else null; PR_URL is the pull request it opened, else null. MADE_REPO (1.1.0) is the repository Codes made for the task on OpenVibe Git when the person asked with no repository (a scratch repository in their name), else absent or null: its owner/name and its page. PINNED_AT and ARCHIVED_AT (1.2.0) are the person's own choice to keep the task at the top of the list or put it away: the time they did it, else null; absent from an older Codes means neither. A task is never both (archiving takes the pin off, pinning takes it out of the archive). GET /api/v1/me/tasks leaves archived tasks out; ?archived=1 lists only them.
  */
 export interface CodesTaskSummary {
   /**
@@ -284092,6 +284651,14 @@ export interface CodesTaskSummary {
     full_name: string;
     url: string;
   } | null;
+  /**
+   * When the person pinned the task to the top of their list, else null. Absent on an answer from before this field: read it as not pinned.
+   */
+  pinned_at?: string | null;
+  /**
+   * When the person put the task away in their archive, else null. Absent on an answer from before this field: read it as not archived. Nothing is deleted.
+   */
+  archived_at?: string | null;
 }
 
 /** play.title-definition@1.0.0 (owner: play) */
@@ -285333,9 +285900,9 @@ export interface ChatInboxConversationsResult {
   replies?: {}[];
 }
 
-/** run.session@1.0.0 (owner: run) */
+/** run.session@1.1.0 (owner: run) */
 /**
- * run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>).
+ * run.session@1 (the Desks plan's D6): one session on OpenVibe.Run, a browser desk held for one person, as GET /api/v1/sessions/{id} answers it (capability run.session.read) and run.session-list-result@1, POST /api/v1/sessions (run.session.create) and POST /api/v1/sessions/{id}/end (run.session.control) carry it. A session is a desk (bot.command@1 kind desk, kind browser) that Run places on a machine and OpenVibe.Bot leases to it (bot.desk-lease@1): on one of the person's own machines where they let agents use it (trust user-owned, never another person's), or on a desk host that serves other people (trust first-party or community: the host's OpenVibe Link runs every desk in its own sandbox, desk_isolation sandbox, and offers nothing else of the machine). STATES: placing (stored, looking for a machine) -> starting (the desk is leased and starting) -> running (the desk answered) -> ended. An ended session never changes; end.reason says why: ended (POST /api/v1/sessions/{id}/end), ttl (ttl_s ran out), idle (no command for idle_s), host_lost (its machine went away or stopped the desk), unplaceable (no machine had room before ttl_s, or none at all) or failed (the desk would not start). USAGE: desk_seconds counts from started_at to ended_at (or now while running), metered to OpenVibe.Billing as one platform.usage-sample@1 per minute (service run, operation browser.desk, unit s, idempotency_key run:<session id>:<minute>). Run mints the id (ses_<ULID>). BILLING (1.1.0, plan 281): a desktop on OpenVibe's own machines (placement trust first-party) is held at OpenVibe.Billing at the person's own approved price before its desk is leased and settled for the desk seconds it ran when it ends; billing says where that stands, so a page can show the hold while it runs and the charge once it ends. Absent or null when Run asked nothing of Billing (a browser, the person's own machine, a community host, or desktop billing off).
  */
 export type RunSession = {
   [k: string]: unknown | undefined;
@@ -285431,6 +285998,32 @@ export type RunSession = {
    * Curtain now (the privacy screen): while it is up the session's still answers the curtain picture, never the screen. The person raises and lifts it with POST /api/v1/sessions/{id}/curtain.
    */
   curtain?: boolean;
+  /**
+   * Where this session's money stands at OpenVibe.Billing, as Run keeps it with the session. Absent or null: nothing was held, and nothing is charged for this session here.
+   */
+  billing?: {
+    state: "quoted" | "held" | "settled" | "released" | "refused" | "free" | "unresolved";
+    /**
+     * The price of an hour this session is held and charged at, fixed when it was quoted (Billing's computer.hour for the person, never above what they approved): a later price change never reprices it.
+     */
+    hour_nano_usd: string;
+    /**
+     * The most this session can cost: ceil(ttl_s x hour_nano_usd / 3600).
+     */
+    hold_nano_usd: string;
+    /**
+     * What Billing says it charged, from its own receipt: ceil(desk ms x hour_nano_usd / 3 600 000), never more than hold_nano_usd. Null while it is not known (quoted, held, unresolved); "0" when nothing was charged (released, refused, free).
+     */
+    charged_nano_usd: string | null;
+    /**
+     * Usage beyond the hold and the free balance: owed, not collected (Billing's receipt). Null unless settled.
+     */
+    shortfall_nano_usd: string | null;
+    /**
+     * When the money was final (settled, released, refused, free or unresolved); null while quoted or held.
+     */
+    settled_at: string | null;
+  } | null;
 };
 
 /** run.session-create-request@1.0.0 (owner: run) */
@@ -285527,6 +286120,111 @@ export interface RunSessionListResult {
    */
   sessions: RunSession[];
   next_cursor: string | null;
+}
+
+/** run.workspace-binding@1.0.0 (owner: run) */
+/**
+ * run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token, a URL or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database, one writer per dataset as ADR-007 says): service:run, the writer this binding names, alone mints a revision, one at a time per workspace, each one above the last; the other services and the workers send their changes to it and never mint a revision themselves. A change carries in revision the revision it was made from, and the writer checks, in this order: a key it already took for this workspace changes nothing (a retry after a timeout gets the answer it had); a change made from any revision but the one it holds is refused as a conflict, and the sender reads the binding again and makes its change on top of it, so two changes made at once never overwrite each other; a change that removes or renumbers an attempt it holds, or makes an ended attempt current again, is refused, so a late write from an earlier attempt can neither revive it nor drop the attempt that replaced it, whatever allocation either ran on; an attempt whose allocation generation is lower than the one it holds for that allocation id is refused, so a worker that lost its allocation cannot write after the new holder took over. Only then does it mint the next revision. Every other service keeps its own copy and applies only a binding the writer sent (the caller's service token is the writer's), by (workspace_id, idempotency_key): the same key again changes nothing, a lower or equal revision than the one it holds is ignored, a binding from any other caller is refused, and an allocation generation lower than the one it holds for that allocation id is refused. Because one sequence of revisions exists, every copy ends on the same binding whatever order the writes reach it in. At most one attempt is current; a binding with no current attempt is between tries or done.
+ */
+export interface RunWorkspaceBinding {
+  /**
+   * The workspace's id, minted once for the task and never reused.
+   */
+  workspace_id: string;
+  /**
+   * The OpenVibe.Actor task this workspace belongs to; one workspace per task.
+   */
+  task_id: string;
+  owner: SubjectRef;
+  /**
+   * The one service that mints every revision of the binding (ADR-007: one writer per dataset). A copy applies a binding only when the service that sent it is this writer.
+   */
+  writer: "service:run";
+  /**
+   * Goes up by one on every change. A service keeps the highest revision it applied and ignores the rest. In a change sent to the writer it is the revision the change was made from, and the writer refuses any other as a conflict.
+   */
+  revision: number;
+  /**
+   * The key of this write. A service that already applied it for this workspace changes nothing.
+   */
+  idempotency_key: string;
+  /**
+   * Every attempt so far, oldest first, at most one current. An attempt is never removed or renumbered, and an ended attempt never becomes current again.
+   *
+   * @maxItems 32
+   */
+  attempts: {
+    /**
+     * The try's number in this workspace, from 1.
+     */
+    attempt: number;
+    state: "current" | "ended";
+    allocation: {
+      /**
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (a scheme followed by a slash, http, https, ws, wss, ftp or file in any spelling a URL parser accepts, or a leading //; signed or with a secret in its path), or the content itself.
+       */
+      id: string;
+      /**
+       * Goes up each time the allocation is handed to a new holder; the fencing number.
+       */
+      generation: number;
+      /**
+       * The capability id that granted the allocation (for example run.session.create): the name, never the grant.
+       */
+      capability: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    };
+    lease: {
+      /**
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (a scheme followed by a slash, http, https, ws, wss, ftp or file in any spelling a URL parser accepts, or a leading //; signed or with a secret in its path), or the content itself.
+       */
+      id: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    };
+    /**
+     * The harness that ran the attempt: id is its platform.harness-offer@1 id.
+     */
+    harness: {
+      /**
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (a scheme followed by a slash, http, https, ws, wss, ftp or file in any spelling a URL parser accepts, or a leading //; signed or with a secret in its path), or the content itself.
+       */
+      id: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    };
+    /**
+     * @maxItems 64
+     */
+    refs: {
+      /**
+       * conversation is the harness's own native conversation, kept where it lives and named here by its id only.
+       */
+      kind: "checkpoint" | "artifact" | "conversation";
+      /**
+       * An id the owner resolves. Never a token (a JWT is refused), a URL (a scheme followed by a slash, http, https, ws, wss, ftp or file in any spelling a URL parser accepts, or a leading //; signed or with a secret in its path), or the content itself.
+       */
+      id: string;
+      /**
+       * The one service that owns the thing and answers for it (service:run, service:bot, service:actor).
+       */
+      owner: string;
+      expires_at: string;
+    }[];
+    started_at: string;
+    ended_at: string | null;
+  }[];
+  updated_at: string;
 }
 
 /** run.session.started@1.0.0 (owner: run) */
@@ -297999,6 +298697,58 @@ export interface NetworkConsentCheckResult {
   checked_at: string;
 }
 
+/** network.ai-training-check-request@1.0.0 (owner: network) */
+/**
+ * network.ai-training-check-request@1: what is the "Use my public posts for AI training" switch of these people now? POST /internal/ai-training/check on OpenVibe.Network with a service token holding network.ai_training.read. Up to 500 people a call (a page's authors, a dataset build's batch).
+ */
+export interface NetworkAiTrainingCheckRequest {
+  /**
+   * The people whose switch is asked.
+   *
+   * @minItems 1
+   * @maxItems 500
+   */
+  subjects: [string, ...string[]];
+}
+
+/** network.ai-training-check-result@1.0.0 (owner: network) */
+/**
+ * network.ai-training-check-result@1: the answer to network.ai-training-check-request@1. Every person asked is in subjects with the switch as it is now and its revision, the same counter as network.ai_training.changed@1, so a consumer keeps whichever of an answer and an event is newer. Revision 0 is an account that never changed the switch: use_for_training true. An unknown subject answers the same, so the answer never says whether an account exists. A deleted account (network.account.deleted@1, which every first-party service already gets) answers use_for_training false at a revision above its last change, whatever the switch was, so nothing of a person who left is used for training while sites are still erasing it. A merged-away subject (network.subject.merged@1) answers with its survivor's switch and revision: at the merge the survivor is off if either account was off, and its revision goes above both accounts' last revisions, so an answer under either id is newer than anything a site knew about either. A person asked but missing from subjects is unanswered, and a caller that gets no valid answer (a timeout, an error, a malformed body) keeps what it knew and, knowing nothing, treats the person as off.
+ */
+export interface NetworkAiTrainingCheckResult {
+  /**
+   * Each person asked, and their switch now.
+   */
+  subjects: {
+    [k: string]:
+      | {
+          use_for_training: boolean;
+          revision: number;
+        }
+      | undefined;
+  };
+  checked_at: string;
+}
+
+/** network.ai_training.changed@1.0.0 (owner: network) */
+/**
+ * network.ai_training.changed v1 (internal, from OpenVibe.Network's transactional outbox): a person turned the account switch "Use my public posts for AI training" on or off. The switch is on until the person turns it off, so an account that never touched it (one made before the switch existed, too) is use_for_training true at revision 0. Off means: on every site that shows that person's public pages, chat lines, pastes, videos and posts, those pages carry the no-training signals (X-Robots-Tag and robots meta noai, noimageai; ai-train=no in the Content-Signal and TDM answers), and the person is left out of every dataset and open feed OpenVibe hands out for training, from its next build on; a build or feed already running when the switch goes off checks again right before it hands anything out. It never claims to undo a copy somebody already made. It only narrows: it never turns on network.consent@1 ai.train or data.public, which stay separate and off until chosen; a person who is off here is left out even where those are on. The envelope subject is { type: user, id: payload.subject_id, revision: payload.revision }. A consumer keeps, per person, the answer with the highest revision and ignores one whose revision is not newer (an event can come late or twice, and a network.ai-training-check-result@1 answer uses the same revision). A site that has not heard of a change keeps the last answer it knew; one that knows nothing about a person asks network.ai_training.read, and until it has an answer it treats that person as off. A failed read is never an answer. Network also queues it for the changes a person does not make by hand, each at a revision above every revision the ids involved had: an account deletion (network.account.deleted@1) is use_for_training false for that account, whatever the switch was; an account merge (network.subject.merged@1) gives the survivor false if either account was off, and from then on the merged-away id answers with the survivor's switch and revision.
+ */
+export interface NetworkAiTrainingChangedPayload {
+  /**
+   * The person (a Network account; guests have no switch).
+   */
+  subject_id: string;
+  /**
+   * Grows by one with every change of this person's switch; only a higher revision replaces what a consumer knows.
+   */
+  revision: number;
+  /**
+   * The switch after the change: true lets the person's public posts be used for AI training, false asks every site to send the no-training signals and leave the person out of training datasets and feeds.
+   */
+  use_for_training: boolean;
+}
+
 /** network.label-prefs@1.0.0 (owner: network) */
 /**
  * network.label-prefs@1 (L1, labels and choices, 2026-10-31): what one person sees for each content label, on every OpenVibe site. One setting per label, stored in Network's site prefs, so the choice follows the account across Stream, Video, Pics and every other site. GET and PUT /api/v1/me/label-prefs; the response and the request are this shape. The web default is show for every label; the native apps hide nudity and 18+ until the person turns them on here (pinned by the app stores' user-content rules). The home page shows nothing labelled 18+ whatever the prefs say: it is the owner's one clean page.
@@ -305982,6 +306732,123 @@ export interface AiMemoryExportV1 {
     seen_at?: string;
     created_at?: string;
   }[];
+}
+
+/** ai.know-card@1.0.0 (owner: ai) */
+/**
+ * ai.know-card@1 (OpenVibe.AI; plan 240): one portable, owner-controlled memory card that any tool may read and write. A card says what is remembered, where it came from (provenance), how far it may travel (boundary: person, project or organization) and what AI may do with it (consent). It carries no account id, email or owner field: whoever holds the file owns it, so a card moves between tools and accounts without carrying anyone's identity. Rules a reader and a writer keep: a card outside the boundary of the current work is never read; AI reads a card only when the owner reviewed it and allowed `ai_read`; AI writes a card only when `ai_write` allows it, and a card AI wrote last is unreviewed until the owner accepts it; a write names the revision it changed, and an older revision is a conflict to show the owner, never an overwrite.
+ */
+export interface AiKnowCard {
+  format: "openvibe.know-card@1";
+  version: 1;
+  /**
+   * The card's own id, chosen by the tool that first wrote it and kept by every tool after. Never an account, user or email id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_), in any case.
+   */
+  id: string;
+  /**
+   * At most 2^53 - 1, the largest integer every JSON reader holds exactly, so raising it by one always gives a higher revision. Raised by one on every write. A write-back based on an older revision is a conflict: the reader shows both texts and the owner picks. Two copies with the same id and revision but different content are a conflict too; `knowCard.compare(held, incoming)` in this package decides it, so every reader keeps the same rule.
+   */
+  revision: number;
+  /**
+   * What is remembered, after the writer's redaction. A secret is never kept in a card.
+   */
+  text: string;
+  /**
+   * The same kinds as ai.memory-item@1.
+   */
+  kind: "preference" | "fact" | "project_rule" | "procedure" | "decision" | "lesson";
+  /**
+   * How far the card may travel; a reader outside it never sees the card. person: only the owner's own work. project: only work in that project (of that organization, when one is named). organization: work anywhere in that organization.
+   */
+  boundary:
+    | {
+        level: "person";
+        project?: never;
+        organization?: never;
+      }
+    | {
+        level: "project";
+        /**
+         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_).
+         */
+        project: string;
+        /**
+         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_).
+         */
+        organization?: string;
+      }
+    | {
+        level: "organization";
+        /**
+         * A project or organization slug, as in ai.memory-item@1's `project:<slug>` scope. Never a path or an account id: no part of it starts with a subject id prefix (usr_, gst_, agt_, app_, mod_).
+         */
+        organization: string;
+        project?: never;
+      };
+  /**
+   * What the owner allowed. reviewed: the owner looked at this revision and chose. unreviewed: nobody has yet, so AI may not read it. A review covers only what was written before it: reviewed_at is never earlier than provenance.last_write.at (validate refuses it), so any write after the review, by anyone, leaves the card unreviewed until the owner looks again.
+   */
+  consent:
+    | {
+        reviewed: true;
+        reviewed_at: string;
+        /**
+         * AI may read the card inside its boundary.
+         */
+        ai_read: boolean;
+        /**
+         * AI may propose a new revision; it lands unreviewed. `knowCard.compare` reports an AI revision of a card that does not allow it, or one that moves the boundary, as a conflict for the owner, never a replacement.
+         */
+        ai_write: boolean;
+      }
+    | {
+        reviewed: false;
+        /**
+         * An unreviewed card is never read by AI.
+         */
+        ai_read: false;
+        ai_write: boolean;
+        reviewed_at?: never;
+      };
+  /**
+   * Where the memory came from and who changed it last.
+   */
+  provenance: {
+    /**
+     * imported: from a provider export (a ChatGPT, Claude, Gemini or Grok file); tool: read from a coding tool's own memory file; person: typed by the owner; ai: suggested by an assistant.
+     */
+    origin: "imported" | "tool" | "person" | "ai";
+    /**
+     * Never an email or an account id (no @, no part starting with usr_, gst_, agt_, app_ or mod_, in any case). The adapter, tool or service it came from (chatgpt, claude-code, cursor, know, …), as in ai.memory-export@1.
+     */
+    source: string;
+    /**
+     * Where in the source, when it came from a file.
+     */
+    source_ref?: {
+      /**
+       * The file path relative to the root the owner chose to scan. Never absolute (nor a file:// or other URL, nor file:, http:, https:, ftp:, ws: or wss: without slashes, which a URL parser still reads as absolute: file:etc/passwd is /etc/passwd), never a home folder (nor $HOME, %USERPROFILE% or any other variable a reader would expand), never above the root.
+       */
+      path?: string;
+      heading?: string;
+    };
+    /**
+     * When the memory was first taken from its source.
+     */
+    captured_at: string;
+    last_write: {
+      /**
+       * Who wrote this revision: the owner, an assistant, or a tool copying it without change.
+       */
+      by: "person" | "ai" | "tool";
+      /**
+       * The tool that wrote it (openvibe.ai, cursor, …). Never an email or an account id, as for source.
+       */
+      tool: string;
+      at: string;
+    };
+  };
+  updated_at: string;
 }
 
 /** ai.me-credential@1.0.0 (owner: ai) */
@@ -332252,9 +333119,9 @@ export interface FrameMenuCard {
 export type FrameMenuCards =
   [] | [FrameMenuCard] | [FrameMenuCard, FrameMenuCard] | [FrameMenuCard, FrameMenuCard, FrameMenuCard];
 
-/** network.presence@1.0.0 (owner: network) */
+/** network.presence@1.0.1 (owner: network) */
 /**
- * network.presence@1 (plan 2026-10-22 track X item 9): one person's online status as another person may see it. OpenVibe.Network owns presence: POST /api/v1/me/presence/heartbeat keeps it fresh, PUT /api/v1/me/presence sets the chosen state, status line and emoji, and GET /api/v1/presence?subjects=… answers for the people the asker follows or has a DM with. The state is derived: online while the newest heartbeat is under 2 minutes old, away after 10 minutes without input (the client's heartbeat says idle), offline after 3 minutes without a heartbeat. Invisible and show_status off are seen as offline, and an invisible person is left out of the answer entirely; last seen is never returned. live is true while the person is streaming on OpenVibe.Live, and only for someone who would otherwise be visible. (The event is network.presence.changed@1.)
+ * network.presence@1 (plan 2026-10-22 track X item 9): one person's online status as another person may see it. OpenVibe.Network owns presence: POST /api/v1/me/presence/heartbeat keeps it fresh, PUT /api/v1/me/presence sets the chosen state, status line and emoji, and GET /api/v1/presence?subjects=… answers only for the people who chose the asker: each person seen must follow the asker or be their mutual friend (a friendship active both ways), and someone who blocked the asker is never answered. Following a person, or sharing a DM with them, never shows their status. The state is derived: online while the newest heartbeat is under 2 minutes old, away after 10 minutes without input (the client's heartbeat says idle), offline after 3 minutes without a heartbeat. Invisible and show_status off are seen as offline, and an invisible person is left out of the answer entirely; last seen is never returned. live is true while the person is streaming on OpenVibe.Live, and only for someone who would otherwise be visible. (The event is network.presence.changed@1.)
  */
 export interface NetworkPresence {
   /**
@@ -332325,9 +333192,9 @@ export interface NetworkPresenceChangedPayload {
   updated_at: string;
 }
 
-/** network.presence-list-result@1.0.0 (owner: network) */
+/** network.presence-list-result@1.0.1 (owner: network) */
 /**
- * network.presence-list-result@1: the public presence of the people one person may see, from GET /api/v1/presence?subjects=… (the person's own token) or GET /internal/presence?for=…&subjects=… (a first-party service with network.presence.read). Only people the asker follows or has a DM with, and themselves, are answered; a stranger and an invisible person are left out (the caller reads them as offline), never as an error. At most 100 subjects per call.
+ * network.presence-list-result@1: the public presence of the people one person may see, from GET /api/v1/presence?subjects=… (the person's own token) or GET /internal/presence?for=…&subjects=… (a first-party service with network.presence.read). Only the asker themselves and the people who follow the asker or are their mutual friends are answered (the seen person chooses: following someone, or sharing a DM with them, never shows their status, and someone who blocked the asker is never answered); a stranger and an invisible person are left out (the caller reads them as offline), never as an error. At most 100 subjects per call.
  */
 export interface NetworkPresenceListResult {
   /**
@@ -332338,9 +333205,9 @@ export interface NetworkPresenceListResult {
   presence: NetworkPresence[];
 }
 
-/** chat.dm-peers-result@1.0.0 (owner: chat) */
+/** chat.dm-peers-result@1.0.1 (owner: chat) */
 /**
- * chat.dm-peers-result@1: which of the candidate people share a conversation with one person on OpenVibe.Chat (POST /internal/chat/dm/peers, chat.dm.peers.read). It answers with subjects only; a candidate with no shared conversation is simply absent. Used by OpenVibe.Network's presence privacy rule.
+ * chat.dm-peers-result@1: which of the candidate people share a conversation with one person on OpenVibe.Chat (POST /internal/chat/dm/peers, chat.dm.peers.read). It answers with subjects only; a candidate with no shared conversation is simply absent. It is not a presence audience: anyone can open a conversation with anyone, so a shared one never shows a person's status (network.presence@1).
  */
 export interface ChatDmPeersResult {
   /**
@@ -332562,6 +333429,45 @@ export interface SyncClock {
    * The timeline version: starts at 1 and increments on every accepted change. A client ignores a state with a seq it has already seen.
    */
   seq: number;
+}
+
+/** common.activity-entry@1.0.0 (owner: contracts) */
+/**
+ * common.activity-entry@1: one row of a live activity feed, the entry Shared's OVFeed draws (openvibe-shared/ov-feed.js, plan 5.1). Bot's robot activity beside the player and Chat's vibe-coding steps are the same feed, so both publish this shape and an SDK or API caller can send to either. It is a read-only record of what happened: it carries no command, no control and no permission, and showing it never moves a robot or lets an agent act. Text only, never HTML. A repeat of the newest row (the same who and what) is not a new row: the publisher raises that row's count, keeps its id and moves its at.
+ */
+export interface ActivityEntry {
+  /**
+   * Stable for the row's life: the feed keeps a row by its id, so a merged repeat keeps the first entry's id.
+   */
+  id: string;
+  /**
+   * When it happened (ISO 8601); for a merged repeat, when the last one happened.
+   */
+  at: string;
+  /**
+   * Who or what did it, as shown: a display name, a robot's name, a tool's name or the kind of step. A label for the reader, never an identity or a grant.
+   */
+  who: string;
+  /**
+   * What happened, in plain words. May be empty when who says it all. Up to 2000 characters: Chat keeps a step's summary at that length and its owner may show up to 1320 of it.
+   */
+  what: string;
+  /**
+   * How many times in a row it happened; the feed shows ×N above 1 and counts up when it grows.
+   */
+  count?: number;
+  /**
+   * An extra word beside what, such as a tool call's argument preview; empty when there is none. Chat's vibe-coding rows always carry it (feed-view.js entryOf) and draw it as code.
+   */
+  arg?: string;
+  /**
+   * A data-ov-icon name drawn before what.
+   */
+  icon?: string;
+  /**
+   * How the row reads: good (it worked), bad (it failed) or muted (background).
+   */
+  tone?: "good" | "bad" | "muted";
 }
 
 /** mail.agent_inbox.received@1.0.0 (owner: mail) */
@@ -343123,7 +344029,7 @@ export interface DeskTarget {
   terminal?: string;
 }
 
-/** link.desk-state@1.0.0 (owner: link) */
+/** link.desk-state@1.1.0 (owner: link) */
 /**
  * link.desk-state@1 (desk.v1, plan 5.2 Observe): one immutable observation of a root (a window, sheet, menu, browser page or terminal from roots()). Elements carry tokens that later actions target; changes(since) returns a state of kind diff holding only changed, added and removed elements. Reads (search, expand, inspect) are cached and never mutate.
  */
@@ -343177,9 +344083,13 @@ export type DeskState = {
     role: string;
     name?: string;
     /**
-     * Current value; a secret field (password) reports its length only, never the text.
+     * Current value; a secret field (password, PIN, one-time code) has no value, only secret_length.
      */
     value?: string;
+    /**
+     * A secret field's length in characters, the only thing it reports about its text.
+     */
+    secret_length?: number;
     /**
      * @maxItems 20
      */
@@ -348403,7 +349313,7 @@ export type DeskAction =
       session?: string;
     };
 
-/** link.desk-receipt@1.0.0 (owner: link) */
+/** link.desk-receipt@1.0.1 (owner: link) */
 /**
  * link.desk-receipt@1 (desk.v1, plan 5.2 Receipt): what one mutation did, for every action and every batch step. outcome says how sure the desk is; a refusal carries its code and a recovery hint, and nothing happened; escalation recommends the least intrusive way that would work; the side-effect flags say whether the person's cursor, foreground or clipboard were touched. A Link dispatch-only input ACK maps to unverifiable until verified. Confirmed requires an expect postcondition or the desk's own observation to prove the requested change.
  */
@@ -348411,11 +349321,11 @@ export type DeskReceipt = {
   [k: string]: unknown | undefined;
 } & {
   /**
-   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal).
+   * confirmed: done and every expect held; unverifiable: done, nothing could check it; suspected_noop: sent, nothing changed; partial: a batch stopped part-way (see steps); refused: nothing was done (see refusal). A batch is confirmed only when every step receipt is confirmed. A receipt that carries a refusal is never confirmed, and a batch with a refused step is partial or refused.
    */
   outcome: "confirmed" | "unverifiable" | "suspected_noop" | "partial" | "refused";
   /**
-   * Whether the expect postconditions (or the desk's own check) held.
+   * Whether the expect postconditions (or the desk's own check) held. true only with outcome confirmed: a refused, partial, unverifiable or suspected_noop receipt never reads as verified.
    */
   verified?: boolean;
   /**
@@ -348516,6 +349426,248 @@ export type DeskReceipt = {
       [k: string]: unknown | undefined;
     })[]
   ];
+};
+
+/** link.browser-routine@1.0.0 (owner: link) */
+/**
+ * link.browser-routine@1 (plan item 310): one version of an approved browser routine, the steps a person's Link replays on the page in front without a model (bot.command@1 kind browser, action routine). Actor keeps every version; a change is a new version, and the same name and version with other steps is refused. Its revision is the sha256 of its canonical JSON (keys sorted, no spaces). Each step names its element by match: up to four candidates, each up to four CSS selectors that must all fit the same single element; the first candidate that fits exactly one is used and nothing is healed. Every click and press needs expect; so does the last step. The Link also checks what a schema cannot: step ids are unique, a fill types one of the declared inputs, an expect url is on the routine's origin, and the origin is one the task allows. No input value is part of a routine: values come with each run.
+ */
+export interface BrowserRoutine {
+  /**
+   * the routine's name, as the person gave it
+   */
+  name: string;
+  version: number;
+  /**
+   * the one exact https origin the routine runs on (no path); the page must already be there
+   */
+  origin: string;
+  /**
+   * the names of the values a run types (fill steps); the values themselves are never part of the routine
+   *
+   * @maxItems 20
+   */
+  inputs?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  steps: [
+    {
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    },
+    ...({
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    } & {
+      [k: string]: unknown | undefined;
+    })[]
+  ];
+}
+
+/** link.browser-routine-receipt@1.0.0 (owner: link) */
+/**
+ * link.browser-routine-receipt@1 (plan item 310): the masked receipt a Link answers a browser routine with (bot.command-result@1 data of kind browser, action routine). state done, or held with why (hold), the step it held at and the checkpoint (the steps before it were verified or sent; a failed step is never one). steps lists each done step's id, action, tries, outcome, the candidate used and, for a fill, only how many characters were typed. counts are how many elements each candidate fitted at a not_found or ambiguous hold (-1: a selector the page could not read). uncertain names a step that may have happened: a resume only looks at it again, never sends it again. It comes with the hold uncertain, and stays on a hold that stopped a resume before it could look again (context, left_origin, stopped, level, expired, lost), so the step is still never sent twice. resume is a one-time token of that Link for that revision, inputs and desk. No input value and no page text is ever part of a receipt, so it can be kept and shown.
+ */
+export type BrowserRoutineReceipt = {
+  [k: string]: unknown | undefined;
+} & {
+  routine: string;
+  version: number;
+  state: "done" | "held";
+  hold?:
+    | "confirm"
+    | "uncertain"
+    | "not_found"
+    | "ambiguous"
+    | "disabled"
+    | "covered"
+    | "outside_origin"
+    | "left_origin"
+    | "context"
+    | "stopped"
+    | "level"
+    | "expired"
+    | "lost";
+  /**
+   * the id of the step it held at
+   */
+  at?: string;
+  checkpoint: number;
+  tries?: number;
+  /**
+   * how many elements each candidate fitted, in order; -1: a selector the page could not read
+   *
+   * @minItems 1
+   * @maxItems 4
+   */
+  counts?: [number] | [number, number] | [number, number, number] | [number, number, number, number];
+  /**
+   * the step that acted but whose expect did not show: it may have happened. A hold other than uncertain carries it when a resume was stopped before it looked at that step again
+   */
+  uncertain?: {
+    id: string;
+    do: "click" | "fill" | "press";
+    /**
+     * 0: a step looked at again on a resume, never sent again
+     */
+    tries: number;
+    outcome?: "verified" | "sent";
+    candidate?: number;
+    chars?: number;
+  } & {};
+  resume?: string;
+  /**
+   * @maxItems 50
+   */
+  steps: ({
+    id: string;
+    do: "click" | "fill" | "press";
+    /**
+     * 0: a step looked at again on a resume, never sent again
+     */
+    tries: number;
+    outcome?: "verified" | "sent";
+    candidate?: number;
+    chars?: number;
+  } & {})[];
 };
 
 /** link.desk-session@1.0.0 (owner: link) */
@@ -380122,9 +381274,9 @@ export interface AgentsRun {
   } | null;
 }
 
-/** agents.step@1.3.0 (owner: actor) */
+/** agents.step@1.4.0 (owner: actor) */
 /**
- * agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to.
+ * agents.step@1 (one agent system, 2026-11-12): one entry of a run's append-only step log, as GET /api/v1/runs/{id}/steps returns it and as agents.step.appended@1 publishes it. SEQ is the run's own order (1, 2, …), never renumbered; a reader pages with ?after=SEQ. KIND says what the entry is: think (a plan, a check, a note to self), tool (a tool call or its result), message (words for the person), approval (the run asked), child (a sub-agent or a hand-off) or file (a file the run made). TEXT is what a person reads; TOOL_CALL is the tool's name and input on a tool entry; RESULT is what came back. The product's own event may split a call and its result into two steps: both carry KIND tool and the call's seq is the earlier one. A step carries no credential, no key and no token; a secret a tool saw is redacted before it is stored. Since 1.1.0 (agent-engine.md) a step also says who spoke (FROM: the person's own words are steps too), whether it is still under way (STATUS), a short TITLE and GLYPH for a tool or a thought, the files that go with it (ATTACHMENTS), numbered SOURCES, a rich card (UI) and, where a computer was used, the DESK picture and action for replay. Every added field is optional. Since 1.2.0 a step says the TURN it belongs to. Since 1.4.0 (plan 126, Q9) a KIND child step carries the child run itself (CHILD): its status, what it does or waits for, its approval, its spend and its answer, so a parent's card nests the child's state from the contract and never from TEXT. A step with CHILD is KIND child, names the same run in CHILD_RUN, and its own COST stays empty so a child's spend is counted once.
  */
 export interface AgentsStep {
   /**
@@ -380211,7 +381363,7 @@ export interface AgentsStep {
    */
   ended_at?: string | null;
   /**
-   * The child run this step started, on KIND child. Null elsewhere.
+   * The child run this step started, on KIND child. Null elsewhere. Since 1.4.0 CHILD.RUN_ID says the same, with the child's state.
    */
   child_run?: string | null;
   /**
@@ -383897,6 +385049,66 @@ export interface AgentsStep {
    * The turn the step belongs to. A person's message opens a turn (turn 0 is what the run started with); every step until their next message is in it. A fork, a hand-off or a regenerated answer starts at a turn boundary (agents.run@1's LINEAGE.AT_TURN).
    */
   turn?: number;
+  /**
+   * Since 1.4.0 (plan 126, Q9): the child run this step started (a sub-agent, a worker of a fan-out, a reviewer), as its parent's card shows it without reading the child. The words are agents.run@1's: RUN_ID is the child's id (the same as CHILD_RUN, which a step with CHILD always carries), REF its address, TITLE what a person calls it, AGENT who runs it (agents.run@1's AGENT as it is), ROLE its part in the play, STATUS where it is now. DOING is what it does while it runs; WAITING says why it waits, and names the agents.approval@1 id when it asked, so the parent's card can answer it in place. COST is the child's own spend so far (agents.run@1's COST, with STEPS, the steps it has appended). RESULT_SUMMARY is its answer, or what is left, in plain words; ENDED_AT is set exactly when STATUS is an end status (done, failed, stopped), and an ended child has no DOING. The product sends the same SEQ again when the child moves, as it does for a step that is still running.
+   */
+  child?: {
+    /**
+     * The child run's id (agents.run@1's ID).
+     */
+    run_id: string;
+    /**
+     * The child run's address on the Frame (agents.run@1's REF).
+     */
+    ref?: string;
+    /**
+     * What a person calls the child run.
+     */
+    title?: string;
+    /**
+     * Who runs the child: agents.run@1's AGENT as it is (its id, the name a person reads, the product, its face and harness).
+     */
+    agent?: AgentsRun["agent"];
+    /**
+     * A child run's role in its parent's play (one of the play's role ids: planner, executor, advisor, grader, reviewer, searcher, worker…).
+     */
+    role?: string;
+    /**
+     * The child run's status, agents.run@1's STATUS word for word.
+     */
+    status: "planning" | "running" | "waiting" | "done" | "failed" | "stopped";
+    /**
+     * What the child does now, in a few words. Null or absent when it is not working.
+     */
+    doing?: {
+      text: string;
+      glyph?: string;
+    } | null;
+    /**
+     * Why the child waits, as agents.run@1's WAITING. On FOR approval, APPROVAL is required. Present exactly when STATUS is waiting.
+     */
+    waiting?: {
+      for: "message" | "approval" | "takeover" | "payment";
+      what?: string;
+      /**
+       * The agents.approval@1 id the child waits on.
+       */
+      approval?: string;
+      since?: string;
+    } | null;
+    /**
+     * The child's own spend so far: agents.run@1's COST as it is (with STEPS, the steps it has appended, and BY, the spend by rung). Null before anything is known.
+     */
+    cost?: AgentsRun["cost"];
+    /**
+     * The child's answer or what is left, in plain words: agents.run@1's RESULT_SUMMARY as it is. Null until there is one.
+     */
+    result_summary?: AgentsRun["result_summary"];
+    /**
+     * When the child reached an end status. Null or absent while it runs or waits.
+     */
+    ended_at?: string | null;
+  };
 }
 
 /** agents.approval@1.0.0 (owner: actor) */
@@ -384184,7 +385396,7 @@ export interface AgentsStepAppendedPayload {
    */
   ended_at?: string | null;
   /**
-   * The child run this step started, on KIND child. Null elsewhere.
+   * The child run this step started, on KIND child. Null elsewhere. Since 1.4.0 CHILD.RUN_ID says the same, with the child's state.
    */
   child_run?: string | null;
   /**
@@ -387870,6 +389082,66 @@ export interface AgentsStepAppendedPayload {
    * The turn the step belongs to. A person's message opens a turn (turn 0 is what the run started with); every step until their next message is in it. A fork, a hand-off or a regenerated answer starts at a turn boundary (agents.run@1's LINEAGE.AT_TURN).
    */
   turn?: number;
+  /**
+   * Since 1.4.0 (plan 126, Q9): the child run this step started (a sub-agent, a worker of a fan-out, a reviewer), as its parent's card shows it without reading the child. The words are agents.run@1's: RUN_ID is the child's id (the same as CHILD_RUN, which a step with CHILD always carries), REF its address, TITLE what a person calls it, AGENT who runs it (agents.run@1's AGENT as it is), ROLE its part in the play, STATUS where it is now. DOING is what it does while it runs; WAITING says why it waits, and names the agents.approval@1 id when it asked, so the parent's card can answer it in place. COST is the child's own spend so far (agents.run@1's COST, with STEPS, the steps it has appended). RESULT_SUMMARY is its answer, or what is left, in plain words; ENDED_AT is set exactly when STATUS is an end status (done, failed, stopped), and an ended child has no DOING. The product sends the same SEQ again when the child moves, as it does for a step that is still running.
+   */
+  child?: {
+    /**
+     * The child run's id (agents.run@1's ID).
+     */
+    run_id: string;
+    /**
+     * The child run's address on the Frame (agents.run@1's REF).
+     */
+    ref?: string;
+    /**
+     * What a person calls the child run.
+     */
+    title?: string;
+    /**
+     * Who runs the child: agents.run@1's AGENT as it is (its id, the name a person reads, the product, its face and harness).
+     */
+    agent?: AgentsRun["agent"];
+    /**
+     * A child run's role in its parent's play (one of the play's role ids: planner, executor, advisor, grader, reviewer, searcher, worker…).
+     */
+    role?: string;
+    /**
+     * The child run's status, agents.run@1's STATUS word for word.
+     */
+    status: "planning" | "running" | "waiting" | "done" | "failed" | "stopped";
+    /**
+     * What the child does now, in a few words. Null or absent when it is not working.
+     */
+    doing?: {
+      text: string;
+      glyph?: string;
+    } | null;
+    /**
+     * Why the child waits, as agents.run@1's WAITING. On FOR approval, APPROVAL is required. Present exactly when STATUS is waiting.
+     */
+    waiting?: {
+      for: "message" | "approval" | "takeover" | "payment";
+      what?: string;
+      /**
+       * The agents.approval@1 id the child waits on.
+       */
+      approval?: string;
+      since?: string;
+    } | null;
+    /**
+     * The child's own spend so far: agents.run@1's COST as it is (with STEPS, the steps it has appended, and BY, the spend by rung). Null before anything is known.
+     */
+    cost?: AgentsRun["cost"];
+    /**
+     * The child's answer or what is left, in plain words: agents.run@1's RESULT_SUMMARY as it is. Null until there is one.
+     */
+    result_summary?: AgentsRun["result_summary"];
+    /**
+     * When the child reached an end status. Null or absent while it runs or waits.
+     */
+    ended_at?: string | null;
+  };
 }
 
 /** agents.run-start@1.2.0 (owner: network) */
@@ -412642,7 +413914,54 @@ export interface MediaFramesAtResult {
   frame: MediaFrame;
 }
 
-/** media.frames-strip-query@1.0.0 (owner: media) */
+/** media.object-lookup-request@1.0.0 (owner: media) */
+/**
+ * POST /internal/objects/lookup (capability media.object.lookup): a first-party service names up to 100 Media items by the link a person gave it, a photo (/o/<id>) or a clip (/c/<id>), and asks Media who owns each and whether it is open to anyone with its link. The first caller is OpenVibe.Tours' trip diary (plan 227), which keeps only the items a traveler owns. An id that is not a real id of that kind is not refused: it is answered found false, like a missing item.
+ */
+export interface MediaObjectLookupRequest {
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  refs: [
+    {
+      /**
+       * photo: the id in a /o/<id> link (a med_… object). clip: the id in a /c/<id> link.
+       */
+      kind: "photo" | "clip";
+      id: string;
+    },
+    ...{
+      /**
+       * photo: the id in a /o/<id> link (a med_… object). clip: the id in a /c/<id> link.
+       */
+      kind: "photo" | "clip";
+      id: string;
+    }[]
+  ];
+}
+
+/** media.object-lookup-result@1.0.0 (owner: media) */
+/**
+ * The answer to POST /internal/objects/lookup (media.object-lookup-request@1): one item for every ref asked, in the same order. found is true only for a ready item Media shows to anyone with its link (audience public or link) whose owner is a Network person (owner_subject usr_…); type is then always the kind asked. Everything else answers found false and nothing more, whatever the reason: missing, deleted, private, shared with specific people, hidden by a review, in a developer sandbox, a photo ref that is not a picture, or an owner Media cannot name. That is Media's private-equals-missing rule, so the lookup never says that a closed item exists or who owns it. A caller treats found false as Media's no and takes the item off; it must not guess from a public URL instead.
+ */
+export interface MediaObjectLookupResult {
+  /**
+   * @maxItems 100
+   */
+  items: (
+    | {
+        kind: "photo" | "clip";
+        id: string;
+        found: false;
+      }
+    | {
+        [k: string]: unknown | undefined;
+      }
+  )[];
+}
+
+/** media.frames-strip-query@1.1.0 (owner: media) */
 /**
  * A bounded window of actual frames in the half-open elapsed interval [from_ms,to_ms).
  */
@@ -412650,9 +413969,13 @@ export interface MediaFramesStripQuery {
   from_ms: number;
   to_ms: number;
   limit?: number;
+  /**
+   * Opt in to leaving out near-identical frames: each sampled frame is compared with the last frame kept from the same source, and a frame that looks the same is left out of recent and its elapsed time listed in skipped_ms. Default false, which keeps every sampled frame.
+   */
+  dedupe?: boolean;
 }
 
-/** media.frames-strip-result@1.0.0 (owner: media) */
+/** media.frames-strip-result@1.1.0 (owner: media) */
 /**
  * Object-time subwindow with the same ready/pending/unavailable frame metadata as the primary timeline snapshot.
  */
@@ -412661,6 +413984,12 @@ export interface MediaFramesStripResult {
   from_ms: number;
   to_ms: number;
   frames: MediaFramesPreview;
+  /**
+   * Only with dedupe, and only on a ready strip: the sampled elapsed times, in ascending order, left out because their frame looked the same as the last frame kept before them from the same source. The kept frame covers them; frame_url_template still answers each one. A pending or unavailable strip kept no frame, so it skips none.
+   *
+   * @maxItems 60
+   */
+  skipped_ms?: number[];
 }
 
 /** media.frames-search-request@1.0.0 (owner: media) */
@@ -413084,6 +414413,67 @@ export interface MediaTimelineEventList {
 export interface MediaTimelineEventQuery {
   cursor?: string;
   limit?: number;
+}
+
+/** media.timeline-signals@1.0.0 (owner: media) */
+/**
+ * The answer of GET /v1/timelines/{objectId}/signals: chart-sized buckets of an authorized object's cheap signals over the half-open elapsed window [from_ms,to_ms), read from the same timeline snapshot (revision) and transcript as the other timeline reads. At most one track per requested kind. Buckets come in order, never overlap, start on the bucket_ms grid from from_ms and are bucket_ms wide, except the last, which ends at to_ms. A speech value is the covered fraction of its bucket (0..1); a sound value counts the sound events that start in it; a markers value counts the authorized timeline markers in it. No words, sound labels, marker text, URLs or identities are returned. A speech or sound track whose transcript is disabled, missing or unavailable is available false with a reason and no buckets, never invented zeroes; a markers track always comes from the snapshot.
+ */
+export interface MediaTimelineSignals {
+  object_id: string;
+  revision: number;
+  from_ms: number;
+  to_ms: number;
+  bucket_ms: number;
+  /**
+   * @maxItems 3
+   */
+  tracks: (
+    | {
+        kind: "speech";
+        available: true;
+        /**
+         * @maxItems 600
+         */
+        values: {
+          from_ms: number;
+          to_ms: number;
+          value: number;
+        }[];
+      }
+    | {
+        kind: "sound" | "markers";
+        available: true;
+        /**
+         * @maxItems 600
+         */
+        values: {
+          from_ms: number;
+          to_ms: number;
+          value: number;
+        }[];
+      }
+    | {
+        kind: "speech" | "sound";
+        available: false;
+        reason: "transcript_disabled" | "transcript_missing" | "transcript_unavailable";
+        /**
+         * @maxItems 0
+         */
+        values: unknown[];
+      }
+  )[];
+}
+
+/** media.timeline-signals-query@1.0.0 (owner: media) */
+/**
+ * The query of GET /v1/timelines/{objectId}/signals: which signal kinds (a comma-separated subset of speech, sound and markers, each at most once; all three when absent), the half-open elapsed window [from_ms,to_ms) in integer milliseconds (from 0 to the known end of the timeline when absent) and the bucket width. A window is at most 30 days and at most 600 buckets; to_ms is greater than from_ms. Media refuses anything else with 400 timeline.invalid_query.
+ */
+export interface MediaTimelineSignalsQuery {
+  kinds?: string;
+  from_ms?: number;
+  to_ms?: number;
+  bucket_ms?: number;
 }
 
 /** media.timeline-chapters@1.0.0 (owner: media) */
@@ -413878,6 +415268,70 @@ export interface ChatArchiveSearchRequest {
   relayChannel?: string;
 }
 
+/** chat.archive-removal-request@1.0.0 (owner: chat) */
+/**
+ * chat.archive-removal-request@1 (plan-public-chat-1218.md, the removal section): the request a person sends to have one message, or every message under a name, taken down from the public chat archive. A guest or a relayed user says what it is about and why, and how staff can reach them; a signed-in person needs nothing else. Every request is read by staff before anything comes down, and a request never brings back a message that moderation removed. The request is never public: it carries no account id and nothing about a person beyond what that person wrote. The reasons are the four Chat accepts (mine, about_me, private, illegal), and a message is named by its archive ref (c, r or l and the id).
+ */
+export type ChatArchiveRemovalRequest = {
+  /**
+   * The message the request is about: the archive ref (c, r or l and the id), with the spaces around it as Chat trims them. The archive shows it in lower case, and the id is a message that can exist: never zero, and never beyond the largest integer a number holds exactly (9007199254740991).
+   */
+  ref?: string;
+  /**
+   * The name whose messages are all asked to come down: a person, a relayed user or a guest label, as the archive shows it. A name has to say something.
+   */
+  person?: string;
+  /**
+   * Why it should come down: it is mine, it is about me, it is private information, or it is illegal.
+   */
+  reason: "mine" | "about_me" | "private" | "illegal";
+  /**
+   * The words, if there are any. Chat takes the null bytes out, trims the edges and keeps at most five hundred characters, counted the way JavaScript counts them: a character beyond U+FFFF, such as an emoji, is two, so 250 thumbs-up emoji fit and 251 do not. The pattern weighs each such character as two and a null byte as none, pairing the characters left to right; it checks the parity of the plain characters with lookaheads that never backtrack, so it stays linear. The raw field is capped at 4096 characters including padding so an oversized padded note cannot exhaust a validator.
+   */
+  note?: string;
+  /**
+   * The platform a relayed name comes from (twitch, kick, youtube, robotstreamer), when the name is a relayed one.
+   */
+  platform?: string;
+  /**
+   * How staff reach the person: one of the three ways, and the one they give.
+   */
+  contact?:
+    | {
+        /**
+         * Where staff answer: an address, and not an empty one.
+         */
+        email: string;
+        profile_url?: never;
+        proof?: never;
+      }
+    | {
+        email?: never;
+        /**
+         * The person's page on the platform the message came from: an http or https url with a host, and not an empty one.
+         */
+        profile_url: string;
+        proof?: never;
+      }
+    | {
+        email?: never;
+        profile_url?: never;
+        /**
+         * How they prove they control that page: a code in their bio, a post, a screenshot of the account's settings. It says something, so it is not empty.
+         */
+        proof: string;
+      };
+} & (
+  | {
+      ref: string;
+      person?: never;
+    }
+  | {
+      ref?: never;
+      person: string;
+    }
+);
+
 /** ai.activity@1.0.0 (owner: ai) */
 /**
  * Planned first-party ai.activity v1. A producer emits only verified public work; private channels/posts, DMs, unlisted media and unknown eligibility produce no event, even for counting. Never publish or replay the raw event publicly. Actor is null unless the producer currently verifies the person's explicit naming consent; lender naming requires both switches. A future highlight consumer must recheck consent before showing names. No prompts, outputs, messages, files, addresses, machine names or free-form metadata.
@@ -414344,6 +415798,26 @@ export interface MediaFramesBatchResult {
     }[]
   ];
   budget_ms_used: number;
+}
+
+/** media.sound-create-request@1.0.0 (owner: media) */
+/**
+ * media.sound-create-request@1 (plan audio 1222 §4.2): the body of POST /api/v2/:app/sounds, which makes a sound from a recipe and answers media.sound@1 with status rendering. visibility absent means private, and Media never makes a sound more visible than its least visible source, whatever is asked. contracts.validate also applies every media.sound-recipe@1 rule to recipe. Who may read each source is checked by Media, never here.
+ */
+export interface MediaSoundCreateRequest {
+  title?: string;
+  visibility?: "public" | "unlisted" | "private";
+  recipe: MediaSoundRecipe;
+}
+
+/** media.sound-live-result@1.0.0 (owner: media) */
+/**
+ * media.sound-live-result@1 (plan audio 1222 §4.2): Media's answer to a live cut, a sound made from the last stretch of a broadcast while it is still live. sound is the new sound, usually only its id and status rendering. range is the stretch that was cut, as <med id>:<from>-<to> in the broadcast object's own ms, so it names the same moment as the sound's one part. behind_live_ms is how far range's end sits behind the live edge when the cut was made (0 at the edge), so a player can show it. contracts.validate also checks range is 250 ms to 30 min long and ends at most at 9007199254740991 ms, the same bounds as a recipe part, that the sound's moments, when present, are exactly [range] (compared as text, as a quote's moment is, so range writes each ms without leading zeros), and that the sound's recipe, when present, has exactly one part, the range.
+ */
+export interface MediaSoundLiveResult {
+  sound: MediaSound;
+  range: string;
+  behind_live_ms: number;
 }
 
 /** media.sound.rendered@1.0.0 (owner: media) */

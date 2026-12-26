@@ -9,6 +9,7 @@ This document is the integration contract, not evidence of a deployed API. Runti
 | GET `/v1/timelines/{objectId}` | 200 JSON, `media.timeline@1` |
 | GET `/v1/timelines/{objectId}/hls.m3u8` | 200 `application/vnd.apple.mpegurl` |
 | GET `/v1/timelines/{objectId}/thumbs.vtt` | 200 `text/vtt` when available; sprite URLs are discovered from the cues |
+| GET `/v1/timelines/{objectId}/signals` | 200 JSON, `media.timeline-signals@1`; query `media.timeline-signals-query@1` |
 | POST `/v1/clips` | 202 JSON, `media.timeline-clip-result@1`; body `media.timeline-clip-request@1`; `Location: /v1/clips/{clipObjectId}` |
 | GET `/v1/clips/{clipObjectId}` | 200 JSON, `media.timeline-clip-result@1`, for an authorized timeline-created clip |
 
@@ -25,6 +26,26 @@ Every request loads the real object and checks its current visibility, safety/re
 - Growing video targets 1-second CMAF parts and 4-second segments with one encoded source; advertise LL-HLS reload/preload/skip only when actually implemented. Use a 4-hour default RAM horizon under a shared 40 GB cap, durable disk and verified archive fallback. Retention/admission must never block ingest. Publish thumbnails from the same verified frames, not a second extraction just for hover.
 - `thumbnails.vtt_url` is an export for outside players. Cue times are elapsed object time, with no invented images in confirmed gaps, and each cue points to one WebP sprite URL plus `#xywh=x,y,w,h`. A verified legacy miss may queue a bounded idempotent derivation and return 202 with `Retry-After` and `Cache-Control: no-store`. API JSON preview details are part of the D15 frames follow-up. No durable unbounded work on GET, no VTT dependency for the first-party player.
 - Do not publicly cache access-filtered metadata, protected bytes or mutable manifests. Only explicitly public immutable output may be shared at the edge, with effective revocation/takedown. Never expose storage keys, physical paths, node names, credentials or upstream bearer tokens.
+
+## Signal tracks
+
+`GET /v1/timelines/{objectId}/signals` answers chart-sized buckets of an object's cheap signals, so a player can draw
+where people talk, where sounds start and where the markers are without loading the transcript. It reads the same
+authorized snapshot and transcript as the other timeline reads and never decides access again; a private object
+looks like a missing one (404), and every answer is `private, no-store`.
+
+- Query (`media.timeline-signals-query@1`): `kinds` is a comma-separated subset of `speech`, `sound`, `markers`, each
+  at most once (all three when absent). `from_ms`/`to_ms` is the half-open elapsed window (0 to the known end of the
+  timeline when absent), with `to_ms` greater than `from_ms`. `bucket_ms` is at least 1000. A window is at most
+  30 days and at most 600 buckets. Anything else is 400 `timeline.invalid_query`.
+- Answer (`media.timeline-signals@1`): `{ object_id, revision, from_ms, to_ms, bucket_ms, tracks }`, at most one
+  track per kind. Buckets `{ from_ms, to_ms, value }` come in order, never overlap and start on the `bucket_ms` grid
+  from `from_ms`; each is `bucket_ms` wide except the last, which ends at `to_ms`. Speech is the covered fraction of
+  the bucket (0..1), sound counts the sound events that start in it, markers count the authorized markers in it.
+- No words, sound labels, marker text, URLs or identities. When the transcript is disabled, missing or unavailable,
+  the speech and sound tracks are `available: false` with `reason` (`transcript_disabled`, `transcript_missing`,
+  `transcript_unavailable`) and no buckets, never invented zeroes. The markers track always comes from the snapshot.
+- The Node and the browser SDK clients validate this same shape; neither accepts a track the contract refuses.
 
 ## Clip acceptance
 

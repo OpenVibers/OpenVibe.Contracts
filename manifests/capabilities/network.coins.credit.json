@@ -4,7 +4,7 @@
   "owner": "network",
   "status": "active",
   "visibility": "internal",
-  "description": "Credit OpenCoins (loyalty, never money) to a Network user. Idempotent by idempotency_key. A token may only act for its own app_id.",
+  "description": "Credit OpenCoins (loyalty, never money) to a Network user. Idempotent by app_id and idempotency_key (callers that leave app_id out share one scope); a key reused for another movement is 409 idempotency_mismatch. A token may only act for its own app_id.",
   "permissions": [
     "coins:write"
   ],

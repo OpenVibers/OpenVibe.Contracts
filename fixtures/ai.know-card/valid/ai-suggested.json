@@ -1,0 +1,18 @@
+{
+  "format": "openvibe.know-card@1",
+  "version": 1,
+  "id": "cursor:pref-short-answers",
+  "revision": 1,
+  "text": "Prefers short answers with the command first.",
+  "kind": "preference",
+  "boundary": { "level": "person" },
+  "consent": { "reviewed": false, "ai_read": false, "ai_write": true },
+  "provenance": {
+    "origin": "ai",
+    "source": "cursor",
+    "source_ref": { "path": ".cursor/rules/style.md", "heading": "Answers" },
+    "captured_at": "2026-12-21T12:00:00.000Z",
+    "last_write": { "by": "ai", "tool": "cursor", "at": "2026-12-21T12:00:00.000Z" }
+  },
+  "updated_at": "2026-12-21T12:00:00.000Z"
+}
