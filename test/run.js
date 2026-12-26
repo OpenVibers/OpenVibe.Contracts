@@ -1115,6 +1115,8 @@ sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
 sub(path.join(__dirname, 'run-job-starts-at.test.js'));
 // Read-aloud in a voice on the person's own Link machine: the planned speech value of bot.command@1's ai kind.
 sub(path.join(__dirname, 'bot-command-ai-speech.test.js'));
+// Input aimed at a desk's picture: bot.command@1's input seq and where it is allowed.
+sub(path.join(__dirname, 'bot-command-input-seq.test.js'));
 // The design-only workspace binding (plan 283): owned, expiring references and the idempotent reconcile rule.
 sub(path.join(__dirname, 'run-workspace-binding.test.js'));
 // A desktop's hold and charge on Run's session record (plan 281): run.session@1 1.1.0 billing.
