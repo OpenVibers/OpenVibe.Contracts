@@ -148629,14 +148629,14 @@
       }
     },
     "ai.video-analysis": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/ai/video-analysis.v1.json",
         "title": "AiVideoAnalysis",
-        "description": "A video analysis: what OpenVibe.AI (workflow video.analyze) found in one video. The document holds the video it read, what ffprobe measured, the keyframes it took (each with what the vision route saw in it and the text on screen), the transcript with its word times, the chapters, the summary, the people, objects and places that were named (only what was shown or said, each with the time it was seen or heard), the tags, the answer to the question that was asked, the explicit-content verdict and the receipt of every step and model call. Nothing is made up: a step that failed says so in the receipt.",
+        "description": "A video analysis: what OpenVibe.AI (workflow video.analyze) found in one video. The document holds the video it read, what ffprobe measured, the keyframes it took (each with what the vision route saw in it and the text on screen), the transcript with its word times, the chapters, the summary, the people, objects and places that were named (only what was shown or said, each with the time it was seen or heard), the tags, the answer to the question that was asked, the explicit-content verdict and the receipt of every step and model call. Nothing is made up: a step that failed says so in the receipt. Since 1.1.0 a report may also say its depth, its scope (whether the picture was read, whether speech was heard, whether the sound was measured) and the sound it measured (its level and its silent and sounding spans, from ffmpeg). The basic depth reads the sound only: its report has no keyframe, no frame call and no entity seen in a frame, and a page must label it as heard, not seen. A report without these fields was written before 1.1.0 and says nothing about its scope.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -148662,6 +148662,102 @@
           },
           "duration_s": {
             "type": "number"
+          },
+          "depth": {
+            "description": "The depth the run used. basic reads the sound only (the transcript and the measured sound, never the picture); quick, standard and deep read the picture too, with more frames at each.",
+            "enum": [
+              "basic",
+              "quick",
+              "standard",
+              "deep"
+            ]
+          },
+          "scope": {
+            "description": "What the run read. picture: read when the vision route read at least one keyframe. speech: heard when a transcript was made, not_heard when it was not, no_sound when the file has no audio stream. sound: measured when the level and the silent spans were measured.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "picture",
+              "speech",
+              "sound"
+            ],
+            "properties": {
+              "picture": {
+                "enum": [
+                  "read",
+                  "not_read"
+                ]
+              },
+              "speech": {
+                "enum": [
+                  "heard",
+                  "not_heard",
+                  "no_sound"
+                ]
+              },
+              "sound": {
+                "enum": [
+                  "measured",
+                  "not_measured",
+                  "no_sound"
+                ]
+              }
+            }
+          },
+          "sound": {
+            "description": "The sound as ffmpeg measured it: the mean and the peak level in dBFS (null when not measured) and the spans that were silent or sounding, in seconds from the start. A measurement, never a guess at what the sound is.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mean_db",
+              "max_db",
+              "events"
+            ],
+            "properties": {
+              "mean_db": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "maximum": 0
+              },
+              "max_db": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "maximum": 0
+              },
+              "events": {
+                "type": "array",
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start",
+                    "end",
+                    "kind"
+                  ],
+                  "properties": {
+                    "start": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "end": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "kind": {
+                      "enum": [
+                        "silence",
+                        "sound"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           },
           "probe": {
             "type": "object",
@@ -149044,18 +149140,360 @@
               }
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "description": "A basic run reads the sound only: it names its scope, the picture was not read, there is no keyframe, no frame call, and its receipt's keyframes and describe steps were skipped.",
+            "if": {
+              "required": [
+                "depth"
+              ],
+              "properties": {
+                "depth": {
+                  "const": "basic"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "object",
+                  "properties": {
+                    "picture": {
+                      "const": "not_read"
+                    }
+                  }
+                },
+                "keyframes": {
+                  "type": "array",
+                  "maxItems": 0
+                },
+                "receipt": {
+                  "type": "object",
+                  "properties": {
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "step": {
+                            "not": {
+                              "const": "describe"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "allOf": [
+                          {
+                            "if": {
+                              "required": [
+                                "key"
+                              ],
+                              "properties": {
+                                "key": {
+                                  "enum": [
+                                    "keyframes",
+                                    "describe"
+                                  ]
+                                }
+                              }
+                            },
+                            "then": {
+                              "properties": {
+                                "status": {
+                                  "const": "skipped"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "description": "When the picture was not read, nothing is named from a frame, no keyframe carries a caption or text on screen, and there is no frame call.",
+            "if": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "object",
+                  "required": [
+                    "picture"
+                  ],
+                  "properties": {
+                    "picture": {
+                      "const": "not_read"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "entities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "const": "speech"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "keyframes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "caption": {
+                        "type": "string",
+                        "maxLength": 0
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 0
+                      }
+                    }
+                  }
+                },
+                "receipt": {
+                  "type": "object",
+                  "properties": {
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "step": {
+                            "not": {
+                              "const": "describe"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "description": "A scope that says the sound was measured carries the measurement.",
+            "if": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "object",
+                  "required": [
+                    "sound"
+                  ],
+                  "properties": {
+                    "sound": {
+                      "const": "measured"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "sound"
+              ]
+            }
+          },
+          {
+            "description": "A scope that says the sound was not measured, or that there is none, carries no measurement.",
+            "if": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "object",
+                  "required": [
+                    "sound"
+                  ],
+                  "properties": {
+                    "sound": {
+                      "enum": [
+                        "not_measured",
+                        "no_sound"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "sound"
+                ]
+              }
+            }
+          },
+          {
+            "description": "A scope that says speech was not heard carries no transcript.",
+            "if": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "object",
+                  "required": [
+                    "speech"
+                  ],
+                  "properties": {
+                    "speech": {
+                      "enum": [
+                        "not_heard",
+                        "no_sound"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "transcript": {
+                  "type": "object",
+                  "properties": {
+                    "words": {
+                      "type": "array",
+                      "maxItems": 0
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "description": "no_sound means the file has no audio stream: a scope that says so has a probe without audio. A failed transcript or measurement is not_heard or not_measured.",
+            "if": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "required": [
+                        "speech"
+                      ],
+                      "properties": {
+                        "speech": {
+                          "const": "no_sound"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "sound"
+                      ],
+                      "properties": {
+                        "sound": {
+                          "const": "no_sound"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "probe": {
+                  "type": "object",
+                  "properties": {
+                    "audio": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "description": "A probe without an audio stream has nothing to hear or measure: its scope says no_sound for both.",
+            "if": {
+              "required": [
+                "scope",
+                "probe"
+              ],
+              "properties": {
+                "probe": {
+                  "type": "object",
+                  "required": [
+                    "audio"
+                  ],
+                  "properties": {
+                    "audio": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "scope": {
+                  "type": "object",
+                  "properties": {
+                    "speech": {
+                      "const": "no_sound"
+                    },
+                    "sound": {
+                      "const": "no_sound"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "ai.video_analysis.updated": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/events/payloads/ai.video_analysis.updated.v1.json",
         "title": "AiVideoAnalysisUpdatedPayload",
-        "description": "ai.video_analysis.updated v1 (OpenVibe.AI server/video-analysis/): a video analysis' step changed or it ended. One event per step transition and one at the end, so a page (OpenVibe.Video's, or OpenVibe.Exchange's) can follow a run without polling. The payload carries the run and analysis ids, the step, the progress and the status; never the transcript, a frame or a prompt. Envelope: subject { type: run, id: <run_id> }, visibility internal, priority low (important on failed), actor service:ai.",
+        "description": "ai.video_analysis.updated v1 (OpenVibe.AI server/video-analysis/): a video analysis' step changed or it ended. One event per step transition and one at the end, so a page (OpenVibe.Video's, or OpenVibe.Exchange's) can follow a run without polling. The payload carries the run and analysis ids, the step, the progress and the status; never the transcript, a frame or a prompt. Envelope: subject { type: run, id: <run_id> }, visibility internal, priority low (important on failed), actor service:ai. Since 1.1.0 depth may be basic (the sound only, never the picture): a basic run is never at the keyframes or describe step, and those steps are skipped in its list.",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -149143,6 +149581,7 @@
           },
           "depth": {
             "enum": [
+              "basic",
               "quick",
               "standard",
               "deep"
@@ -149195,7 +149634,64 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "allOf": [
+          {
+            "description": "A basic run reads the sound only: it is never at a picture step, and its keyframes and describe steps are skipped, never pending, running, done or failed.",
+            "if": {
+              "required": [
+                "depth"
+              ],
+              "properties": {
+                "depth": {
+                  "const": "basic"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "step": {
+                  "not": {
+                    "enum": [
+                      "keyframes",
+                      "describe"
+                    ]
+                  }
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "allOf": [
+                      {
+                        "if": {
+                          "required": [
+                            "key"
+                          ],
+                          "properties": {
+                            "key": {
+                              "enum": [
+                                "keyframes",
+                                "describe"
+                              ]
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "status": {
+                              "const": "skipped"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "frame.choices": {

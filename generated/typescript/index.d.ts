@@ -373292,13 +373292,40 @@ export interface AiDeepDiveUpdatedPayload {
   occurred_at: string;
 }
 
-/** ai.video-analysis@1.0.0 (owner: ai) */
+/** ai.video-analysis@1.1.0 (owner: ai) */
 /**
- * A video analysis: what OpenVibe.AI (workflow video.analyze) found in one video. The document holds the video it read, what ffprobe measured, the keyframes it took (each with what the vision route saw in it and the text on screen), the transcript with its word times, the chapters, the summary, the people, objects and places that were named (only what was shown or said, each with the time it was seen or heard), the tags, the answer to the question that was asked, the explicit-content verdict and the receipt of every step and model call. Nothing is made up: a step that failed says so in the receipt.
+ * A video analysis: what OpenVibe.AI (workflow video.analyze) found in one video. The document holds the video it read, what ffprobe measured, the keyframes it took (each with what the vision route saw in it and the text on screen), the transcript with its word times, the chapters, the summary, the people, objects and places that were named (only what was shown or said, each with the time it was seen or heard), the tags, the answer to the question that was asked, the explicit-content verdict and the receipt of every step and model call. Nothing is made up: a step that failed says so in the receipt. Since 1.1.0 a report may also say its depth, its scope (whether the picture was read, whether speech was heard, whether the sound was measured) and the sound it measured (its level and its silent and sounding spans, from ffmpeg). The basic depth reads the sound only: its report has no keyframe, no frame call and no entity seen in a frame, and a page must label it as heard, not seen. A report without these fields was written before 1.1.0 and says nothing about its scope.
  */
 export interface AiVideoAnalysis {
   media_id: string | null;
   duration_s: number;
+  /**
+   * The depth the run used. basic reads the sound only (the transcript and the measured sound, never the picture); quick, standard and deep read the picture too, with more frames at each.
+   */
+  depth?: "basic" | "quick" | "standard" | "deep";
+  /**
+   * What the run read. picture: read when the vision route read at least one keyframe. speech: heard when a transcript was made, not_heard when it was not, no_sound when the file has no audio stream. sound: measured when the level and the silent spans were measured.
+   */
+  scope?: {
+    picture: "read" | "not_read";
+    speech: "heard" | "not_heard" | "no_sound";
+    sound: "measured" | "not_measured" | "no_sound";
+  };
+  /**
+   * The sound as ffmpeg measured it: the mean and the peak level in dBFS (null when not measured) and the spans that were silent or sounding, in seconds from the start. A measurement, never a guess at what the sound is.
+   */
+  sound?: {
+    mean_db: number | null;
+    max_db: number | null;
+    /**
+     * @maxItems 500
+     */
+    events: {
+      start: number;
+      end: number;
+      kind: "silence" | "sound";
+    }[];
+  };
   probe: {
     duration_s: number;
     size_bytes: number;
@@ -375251,9 +375278,9 @@ export interface AiVideoAnalysis {
   };
 }
 
-/** ai.video_analysis.updated@1.0.0 (owner: ai) */
+/** ai.video_analysis.updated@1.1.0 (owner: ai) */
 /**
- * ai.video_analysis.updated v1 (OpenVibe.AI server/video-analysis/): a video analysis' step changed or it ended. One event per step transition and one at the end, so a page (OpenVibe.Video's, or OpenVibe.Exchange's) can follow a run without polling. The payload carries the run and analysis ids, the step, the progress and the status; never the transcript, a frame or a prompt. Envelope: subject { type: run, id: <run_id> }, visibility internal, priority low (important on failed), actor service:ai.
+ * ai.video_analysis.updated v1 (OpenVibe.AI server/video-analysis/): a video analysis' step changed or it ended. One event per step transition and one at the end, so a page (OpenVibe.Video's, or OpenVibe.Exchange's) can follow a run without polling. The payload carries the run and analysis ids, the step, the progress and the status; never the transcript, a frame or a prompt. Envelope: subject { type: run, id: <run_id> }, visibility internal, priority low (important on failed), actor service:ai. Since 1.1.0 depth may be basic (the sound only, never the picture): a basic run is never at the keyframes or describe step, and those steps are skipped in its list.
  */
 export interface AiVideoAnalysisUpdatedPayload {
   video_analysis_id: string;
@@ -375265,7 +375292,7 @@ export interface AiVideoAnalysisUpdatedPayload {
     key: "probe" | "keyframes" | "transcript" | "describe" | "analyse" | "explicit" | "report";
     status: "pending" | "running" | "done" | "skipped" | "failed";
   }[];
-  depth: "quick" | "standard" | "deep";
+  depth: "basic" | "quick" | "standard" | "deep";
   requester: SubjectRef;
   on_behalf_of: SubjectRef | null;
   url: string;

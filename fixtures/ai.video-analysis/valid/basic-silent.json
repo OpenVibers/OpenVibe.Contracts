@@ -1,0 +1,38 @@
+{
+  "media_id": null,
+  "duration_s": 20,
+  "depth": "basic",
+  "scope": { "picture": "not_read", "speech": "not_heard", "sound": "measured" },
+  "sound": {
+    "mean_db": -91,
+    "max_db": -80.5,
+    "events": [
+      { "start": 0, "end": 20, "kind": "silence" }
+    ]
+  },
+  "probe": {
+    "duration_s": 20,
+    "size_bytes": 2097152,
+    "video": { "codec": "vp9", "width": 640, "height": 360, "fps": 25, "rotation": 0 },
+    "audio": { "codec": "opus", "sample_rate": 48000, "channels": 2 }
+  },
+  "keyframes": [],
+  "transcript": { "lang": "und", "words": [], "text": "" },
+  "chapters": [],
+  "summary": "",
+  "entities": [],
+  "tags": [],
+  "explicit": { "category": "fine", "reason": "no frame was read and nothing was said" },
+  "receipt": {
+    "steps": [
+      { "key": "probe", "status": "done", "detail": "20 s, 640x360 vp9, opus audio", "cost_usd": 0, "ms": 210 },
+      { "key": "keyframes", "status": "skipped", "detail": "basic: the picture is not read", "cost_usd": 0, "ms": 0 },
+      { "key": "transcript", "status": "failed", "detail": "0 words; sound measured, silent throughout", "cost_usd": 0, "ms": 900 },
+      { "key": "describe", "status": "skipped", "detail": "basic: the picture is not read", "cost_usd": 0, "ms": 0 },
+      { "key": "analyse", "status": "skipped", "detail": "nothing was heard", "cost_usd": 0, "ms": 0 },
+      { "key": "explicit", "status": "done", "detail": "fine", "cost_usd": 0, "ms": 1 }
+    ],
+    "models": [],
+    "cost_usd": 0
+  }
+}
