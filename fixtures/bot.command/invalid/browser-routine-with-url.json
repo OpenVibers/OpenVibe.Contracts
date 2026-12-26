@@ -1,0 +1,62 @@
+{
+  "v": 1,
+  "seq": 72,
+  "ts": 1759600000000,
+  "type": "command",
+  "id": "op-72",
+  "kind": "browser",
+  "value": {
+    "action": "routine",
+    "routine": {
+      "name": "Send a note",
+      "version": 3,
+      "origin": "https://example.org",
+      "inputs": [
+        "note"
+      ],
+      "steps": [
+        {
+          "id": "type",
+          "do": "fill",
+          "match": [
+            [
+              "#note"
+            ],
+            [
+              "textarea[name=note]",
+              "[aria-label=Note]"
+            ]
+          ],
+          "input": "note"
+        },
+        {
+          "id": "send",
+          "do": "click",
+          "match": [
+            [
+              "button[type=submit]",
+              "[data-action=send]"
+            ]
+          ],
+          "expect": {
+            "text": "Sent"
+          },
+          "confirm": true,
+          "retries": 1
+        },
+        {
+          "id": "done",
+          "do": "press",
+          "key": "Escape",
+          "expect": {
+            "url": "https://example.org/notes"
+          }
+        }
+      ]
+    },
+    "inputs": {
+      "note": "hello"
+    },
+    "url": "https://example.org/"
+  }
+}

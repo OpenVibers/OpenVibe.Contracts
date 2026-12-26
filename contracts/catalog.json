@@ -1917,6 +1917,15 @@
       "status": "active"
     },
     {
+      "id": "ai.action-cancel-result",
+      "version": "1.0.0",
+      "owner": "ai",
+      "schema": "ai/action-cancel-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "tips.interaction.ready",
       "version": "1.0.0",
       "owner": "tips",
@@ -7605,7 +7614,7 @@
     },
     {
       "id": "bot.command",
-      "version": "1.1.0",
+      "version": "1.3.0",
       "owner": "bot",
       "schema": "bot/command.v1.json",
       "visibility": "first-party",
@@ -7615,7 +7624,7 @@
     },
     {
       "id": "bot.command-result",
-      "version": "1.1.0",
+      "version": "1.1.2",
       "owner": "bot",
       "schema": "bot/command-result.v1.json",
       "visibility": "first-party",
@@ -10201,6 +10210,15 @@
       "status": "active"
     },
     {
+      "id": "ai.know-card",
+      "version": "1.0.0",
+      "owner": "ai",
+      "schema": "ai/know-card.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "ai.me-credential",
       "version": "1.0.0",
       "owner": "ai",
@@ -11153,7 +11171,7 @@
     },
     {
       "id": "network.presence",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "schema": "network/presence.v1.json",
       "visibility": "first-party",
@@ -11180,7 +11198,7 @@
     },
     {
       "id": "network.presence-list-result",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "schema": "network/presence-list-result.v1.json",
       "visibility": "first-party",
@@ -11189,7 +11207,7 @@
     },
     {
       "id": "chat.dm-peers-result",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "chat",
       "schema": "chat/dm-peers-result.v1.json",
       "visibility": "first-party",
@@ -11255,6 +11273,15 @@
       "version": "1.0.0",
       "owner": "contracts",
       "schema": "common/sync-clock.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "common.activity-entry",
+      "version": "1.0.0",
+      "owner": "contracts",
+      "schema": "common/activity-entry.v1.json",
       "visibility": "public",
       "compatibility": "backward",
       "status": "active"
@@ -12124,6 +12151,24 @@
       "status": "active"
     },
     {
+      "id": "link.browser-routine",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/browser-routine.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "link.browser-routine-receipt",
+      "version": "1.0.0",
+      "owner": "link",
+      "schema": "link/browser-routine-receipt.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "link.desk-session",
       "version": "1.0.0",
       "owner": "link",
@@ -12408,7 +12453,7 @@
     },
     {
       "id": "agents.step",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "owner": "actor",
       "schema": "agents/step.v1.json",
       "visibility": "public",
@@ -12710,7 +12755,7 @@
     },
     {
       "id": "media.frames-strip-query",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "media",
       "schema": "media/frames-strip-query.v1.json",
       "visibility": "first-party",
@@ -12719,7 +12764,7 @@
     },
     {
       "id": "media.frames-strip-result",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "media",
       "schema": "media/frames-strip-result.v1.json",
       "visibility": "first-party",
@@ -13118,6 +13163,24 @@
       "version": "1.0.0",
       "owner": "media",
       "schema": "media/frames-batch-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-create-request",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-create-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "planned"
+    },
+    {
+      "id": "media.sound-live-result",
+      "version": "1.0.0",
+      "owner": "media",
+      "schema": "media/sound-live-result.v1.json",
       "visibility": "public",
       "compatibility": "backward",
       "status": "planned"

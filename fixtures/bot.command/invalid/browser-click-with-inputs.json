@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "seq": 74,
+  "ts": 1759600000000,
+  "type": "command",
+  "id": "op-74",
+  "kind": "browser",
+  "value": {
+    "action": "click",
+    "selector": "#send",
+    "inputs": {
+      "note": "hello"
+    }
+  }
+}
