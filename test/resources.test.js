@@ -65,6 +65,21 @@ const { project_id: _project, ...appless } = batch;
 const ownBatch = { ...appless, owner: { type: 'user', id: 'usr_01K6R2Z8C4V7M9Q3T5W1X2Y3Z4' }, state: 'cancelled' };
 assert.ok(c.validate('common.resource-summary@1', ownBatch).valid, 'a person\'s own batch summary is valid');
 
+// Support's tickets (plan item 212): they live in OpenVibe.Help (help_tickets), not Chat, so help.resource.read is
+// planned and first-party, owned by Help and listed in its manifest; Services leaves Help out until it is active.
+const helpRead = c.capabilities.get('help.resource.read');
+assert.ok(helpRead && helpRead.owner === 'help' && helpRead.status === 'planned' && helpRead.visibility === 'first-party', 'help.resource.read is a planned first-party capability of Help');
+assert.deepStrictEqual([helpRead.inputSchema, helpRead.outputSchema], ['common.no-body@1', 'common.resource-list-result@1']);
+assert.deepStrictEqual(helpRead.implementedBy, ['GET /api/v1/resources', 'GET /api/v1/resources/:ovrn']);
+assert.ok(c.services.manifests.find((m) => m.id === 'help').capabilities.includes('help.resource.read'), 'the Help manifest lists it');
+assert.match(helpRead.description, /never the subject, a message, the page address/, 'the summary promises metadata only');
+// A ticket is a person's: no project, so listed and never named; one not about a site has no name.
+const ticket = { id: 'tkt_01K6R3A1B2C3D4E5F6G7H8J9KA', kind: 'help.ticket', service: 'help', owner: { type: 'user', id: 'usr_01K6R2Z8C4V7M9Q3T5W1X2Y3Z4' }, name: 'openvibe.live', state: 'waiting', created_at: '2026-12-22T12:00:00Z', updated_at: '2026-12-22T13:00:00Z' };
+assert.ok(c.validate('common.resource-summary@1', ticket).valid, 'a ticket summary is valid');
+assert.strictEqual(c.resources.nameOf(ticket), null, 'and has no OVRN');
+const { name: _site, ...general } = ticket;
+assert.ok(c.validate('common.resource-summary@1', { ...general, state: 'solved' }).valid, 'a ticket about no one site is valid without a name');
+
 // Control requests: the schema passes these, the cross-field rules refuse them.
 for (const f of ['other-project.json', 'create-with-resource.json']) {
     const q = fx('common.resource-control-request', 'invalid', f);
