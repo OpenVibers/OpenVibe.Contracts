@@ -10193,7 +10193,7 @@
     },
     {
       "id": "ai.memory-item",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "schema": "ai/memory-item.v1.json",
       "visibility": "first-party",
@@ -10202,7 +10202,7 @@
     },
     {
       "id": "ai.memory-result",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "schema": "ai/memory-result.v1.json",
       "visibility": "first-party",
@@ -10211,7 +10211,7 @@
     },
     {
       "id": "ai.memory-write-request",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "schema": "ai/memory-write-request.v1.json",
       "visibility": "first-party",
@@ -10220,7 +10220,7 @@
     },
     {
       "id": "ai.memory-export",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "schema": "ai/memory-export.v1.json",
       "visibility": "first-party",

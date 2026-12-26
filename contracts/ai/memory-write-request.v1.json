@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/ai/memory-write-request.v1.json",
   "title": "AiMemoryWriteRequest",
-  "description": "ai.memory-write-request@1 (OpenVibe.AI; Memory M2): the body of POST /api/v1/memory/items:batch (up to 200 items), PATCH /api/v1/memory/items/{id} (text, kind, scope or status) and DELETE /api/v1/memory/items?source= (the source to delete). Secret shapes are redacted again on the server, and an item that is only a secret is refused. AI-produced items are suggestions until the person accepts them.",
+  "description": "ai.memory-write-request@1 (OpenVibe.AI; Memory M2): the body of POST /api/v1/memory/items:batch (up to 200 items), PATCH /api/v1/memory/items/{id} (text, kind, scope or status) and DELETE /api/v1/memory/items?source= (the source to delete) or, from 1.1.0, DELETE /api/v1/memory/items?scope= (every item of exactly that scope, `user`, `project:<slug>` or `org:<slug>`, and nothing else). Secret shapes are redacted again on the server, and an item that is only a secret is refused. AI-produced items are suggestions until the person accepts them.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -38,7 +38,7 @@
           },
           "scope": {
             "type": "string",
-            "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$"
+            "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$"
           },
           "source": {
             "type": "string",
@@ -109,7 +109,7 @@
     },
     "scope": {
       "type": "string",
-      "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$"
+      "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$"
     },
     "status": {
       "enum": [

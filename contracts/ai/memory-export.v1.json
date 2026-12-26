@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/ai/memory-export.v1.json",
   "title": "AiMemoryExportV1",
-  "description": "ai.memory-export@1 (OpenVibe.AI; Memory M5): the one portable memory file. GET /api/v1/memory/export answers it, decrypted for the person's own export; POST /api/v1/memory/import accepts the same document (only `format`, `version` and `items` are read on import). Every item carries the text after redaction, its kind and scope, its source and the confidence the store had; ids, owners and merge/conflict links are deliberately absent, so a file can be moved to another account and imported without carrying anyone's identity. A profile is derived from the items and is rebuilt, never imported.",
+  "description": "ai.memory-export@1 (OpenVibe.AI; Memory M5): the one portable memory file. GET /api/v1/memory/export answers it, decrypted for the person's own export; POST /api/v1/memory/import accepts the same document (only `format`, `version` and `items` are read on import). Every item carries the text after redaction, its kind and scope, its source and the confidence the store had; ids, owners and merge/conflict links are deliberately absent, so a file can be moved to another account and imported without carrying anyone's identity. A profile is derived from the items and is rebuilt, never imported. SCOPE (1.1.0): `GET /api/v1/memory/export?scope=user|project:<slug>|org:<slug>` writes only that scope's items and names it in the optional top-level `scope`; without `?scope=` the file holds every scope and has no `scope`. Import does not read `scope`: each item keeps its own.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -22,6 +22,11 @@
       "type": "string",
       "format": "date-time",
       "description": "When the file was written. Informational only; import never trusts it as an item time."
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$",
+      "description": "1.1.0: the one scope this file was limited to with `?scope=`. Absent for a whole export. Every item of a limited file has this scope."
     },
     "items": {
       "type": "array",
@@ -54,8 +59,8 @@
           },
           "scope": {
             "type": "string",
-            "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$",
-            "description": "`user` for the person, or `project:<slug>` for a project. Never an absolute path."
+            "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$",
+            "description": "`user` for the person, `project:<slug>` for a project, or (1.1.0) `org:<slug>` for an organization. Never an absolute path."
           },
           "source": {
             "type": "string",

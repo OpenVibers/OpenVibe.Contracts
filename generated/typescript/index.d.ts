@@ -306567,7 +306567,7 @@ export interface BenchRunV2 {
   created_at: string;
 }
 
-/** ai.memory-item@1.0.0 (owner: ai) */
+/** ai.memory-item@1.1.0 (owner: ai) */
 /**
  * ai.memory-item@1 (OpenVibe.AI; Memory M2): one memory item as the person's own API reads it. Tenant is the owner (`user:usr_…`); the text is decrypted only inside AI's process and never logged, never in an error, a span or an event. `source_ref` is the file path relative to the scanned root and the heading, when the item came from a file.
  */
@@ -306575,7 +306575,7 @@ export interface AiMemoryItem {
   id: string;
   owner: string;
   /**
-   * `user` for the person's own notes, or `project:<slug>` for a repo or folder they chose. Never an absolute path.
+   * `user` for the person's own notes, `project:<slug>` for a repo or folder they chose, or (1.1.0) `org:<slug>` for an organization they belong to. Never an absolute path. ORG SCOPE (1.1.0): `org:<slug>` holds what is true for an organization the person belongs to. An agent reads it only when its memory grant names that exact scope: a project, a namespace or another organization never grants it.
    */
   scope: string;
   kind: "preference" | "fact" | "project_rule" | "procedure" | "decision" | "lesson";
@@ -306609,9 +306609,9 @@ export interface AiMemoryItem {
   no_looks?: boolean;
 }
 
-/** ai.memory-result@1.0.0 (owner: ai) */
+/** ai.memory-result@1.1.0 (owner: ai) */
 /**
- * ai.memory-result@1 (OpenVibe.AI; Memory M2): what the memory API answers: a list of items (GET /items, the batch import), one item (GET or PATCH /items/{id}), the cached profile (GET /profile), a count of deleted rows (DELETE) or the agent search's items (GET /search, at most 8, active only). The text is the person's own and is never logged.
+ * ai.memory-result@1 (OpenVibe.AI; Memory M2): what the memory API answers: a list of items (GET /items, the batch import), one item (GET or PATCH /items/{id}), the cached profile (GET /profile), a count of deleted rows (DELETE, by id, source or, from 1.1.0, scope) or the agent search's items (GET /search, at most 8, active only). The text is the person's own and is never logged.
  */
 export interface AiMemoryResult {
   /**
@@ -306635,9 +306635,9 @@ export interface AiMemoryResult {
   count?: number;
 }
 
-/** ai.memory-write-request@1.0.0 (owner: ai) */
+/** ai.memory-write-request@1.1.0 (owner: ai) */
 /**
- * ai.memory-write-request@1 (OpenVibe.AI; Memory M2): the body of POST /api/v1/memory/items:batch (up to 200 items), PATCH /api/v1/memory/items/{id} (text, kind, scope or status) and DELETE /api/v1/memory/items?source= (the source to delete). Secret shapes are redacted again on the server, and an item that is only a secret is refused. AI-produced items are suggestions until the person accepts them.
+ * ai.memory-write-request@1 (OpenVibe.AI; Memory M2): the body of POST /api/v1/memory/items:batch (up to 200 items), PATCH /api/v1/memory/items/{id} (text, kind, scope or status) and DELETE /api/v1/memory/items?source= (the source to delete) or, from 1.1.0, DELETE /api/v1/memory/items?scope= (every item of exactly that scope, `user`, `project:<slug>` or `org:<slug>`, and nothing else). Secret shapes are redacted again on the server, and an item that is only a secret is refused. AI-produced items are suggestions until the person accepts them.
  */
 export interface AiMemoryWriteRequest {
   /**
@@ -306685,9 +306685,9 @@ export interface AiMemoryWriteRequest {
   source?: string;
 }
 
-/** ai.memory-export@1.0.0 (owner: ai) */
+/** ai.memory-export@1.1.0 (owner: ai) */
 /**
- * ai.memory-export@1 (OpenVibe.AI; Memory M5): the one portable memory file. GET /api/v1/memory/export answers it, decrypted for the person's own export; POST /api/v1/memory/import accepts the same document (only `format`, `version` and `items` are read on import). Every item carries the text after redaction, its kind and scope, its source and the confidence the store had; ids, owners and merge/conflict links are deliberately absent, so a file can be moved to another account and imported without carrying anyone's identity. A profile is derived from the items and is rebuilt, never imported.
+ * ai.memory-export@1 (OpenVibe.AI; Memory M5): the one portable memory file. GET /api/v1/memory/export answers it, decrypted for the person's own export; POST /api/v1/memory/import accepts the same document (only `format`, `version` and `items` are read on import). Every item carries the text after redaction, its kind and scope, its source and the confidence the store had; ids, owners and merge/conflict links are deliberately absent, so a file can be moved to another account and imported without carrying anyone's identity. A profile is derived from the items and is rebuilt, never imported. SCOPE (1.1.0): `GET /api/v1/memory/export?scope=user|project:<slug>|org:<slug>` writes only that scope's items and names it in the optional top-level `scope`; without `?scope=` the file holds every scope and has no `scope`. Import does not read `scope`: each item keeps its own.
  */
 export interface AiMemoryExportV1 {
   format: "openvibe.memory-export@1";
@@ -306696,6 +306696,10 @@ export interface AiMemoryExportV1 {
    * When the file was written. Informational only; import never trusts it as an item time.
    */
   exported_at: string;
+  /**
+   * 1.1.0: the one scope this file was limited to with `?scope=`. Absent for a whole export. Every item of a limited file has this scope.
+   */
+  scope?: string;
   /**
    * @maxItems 10000
    */
@@ -306706,7 +306710,7 @@ export interface AiMemoryExportV1 {
     text: string;
     kind: "preference" | "fact" | "project_rule" | "procedure" | "decision" | "lesson";
     /**
-     * `user` for the person, or `project:<slug>` for a project. Never an absolute path.
+     * `user` for the person, `project:<slug>` for a project, or (1.1.0) `org:<slug>` for an organization. Never an absolute path.
      */
     scope: string;
     /**

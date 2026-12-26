@@ -1,0 +1,14 @@
+{
+  "id": "mem_01JZ0000000000000000000002",
+  "owner": "user:usr_01JZ0000000000000000000AAA",
+  "scope": "org:acme",
+  "kind": "decision",
+  "text": "The team writes plans before code.",
+  "source": "know",
+  "status": "active",
+  "confidence": 1,
+  "seen_at": "2026-10-30T09:00:00.000Z",
+  "created_at": "2026-10-30T09:00:00.000Z",
+  "updated_at": "2026-10-30T09:00:00.000Z",
+  "no_looks": false
+}
