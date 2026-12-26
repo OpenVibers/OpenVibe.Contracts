@@ -1,0 +1,8 @@
+{
+  "id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "kind": "channel",
+  "owner": { "service": "chat", "type": "channel", "id": "general" },
+  "links": [
+    { "service": "community", "type": "forum_thread", "id": "42", "url": "https://openvibe.community/forum general trailing text" }
+  ]
+}

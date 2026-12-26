@@ -1,0 +1,12 @@
+{
+  "id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "kind": "channel",
+  "owner": { "service": "chat", "type": "channel", "id": "general" },
+  "url": "https://openvibe.chat/rooms/general",
+  "title": "General",
+  "links": [
+    { "service": "community", "type": "forum_thread", "id": "42", "url": "https://openvibe.community/forum/general", "label": "General" }
+  ],
+  "views": ["channel", "forum", "feed"],
+  "preferred_view": "channel"
+}

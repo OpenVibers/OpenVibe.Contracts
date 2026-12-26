@@ -1018,6 +1018,1484 @@ export interface EntityRef {
   label?: string;
 }
 
+/** common.thread-reference@1.0.0 (owner: contracts) */
+/**
+ * common.thread-reference@1: one shared thread across services (plan-connected-content-1219): a text channel, a forum thread, a paste, a post's comments and a stream room are the same conversation shown in different views. The thread is created once by its owner service and linked both ways to the other services' own entities for it; messages stay in their owning store and are read by reference, never copied. A service that carries a thread names it with this reference instead of a foreign key.
+ */
+export interface ThreadReference {
+  /**
+   * The shared thread id, minted once by the owner at creation. Never a service-local integer.
+   */
+  id: string;
+  /**
+   * What the owner's entity is. Known: channel (a Chat text channel), room (a Chat room), forum-thread, paste, post-comments, stream-room. Open-ended, like entity types.
+   */
+  kind: string;
+  owner: EntityRef;
+  /**
+   * Canonical URL of the owner's own view of this thread.
+   */
+  url?: string;
+  title?: string;
+  /**
+   * The same conversation as the other services hold it, linked both ways: a channel's forum thread, a paste's channel post, a stream room's chat thread.
+   *
+   * @maxItems 16
+   */
+  links?:
+    | []
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ]
+    | [
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        },
+        {
+          service: string;
+          type: string;
+          id: string;
+          url?: string;
+          /**
+           * Cached display label. Never authoritative.
+           */
+          label?: string;
+        }
+      ];
+  /**
+   * The skins this thread can be shown in: channel (Discord-like, live with threads), forum (topics and replies), media-grid (media-first, Imgur-like), feed (cards).
+   *
+   * @maxItems 8
+   */
+  views?:
+    | []
+    | ["channel" | "forum" | "media-grid" | "feed"]
+    | ["channel" | "forum" | "media-grid" | "feed", "channel" | "forum" | "media-grid" | "feed"]
+    | [
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed"
+      ]
+    | [
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed"
+      ]
+    | [
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed"
+      ]
+    | [
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed"
+      ]
+    | [
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed"
+      ]
+    | [
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed",
+        "channel" | "forum" | "media-grid" | "feed"
+      ];
+  /**
+   * The view this place opens in when the reader has not chosen. When views is supplied, it must be one of them.
+   */
+  preferred_view?: "channel" | "forum" | "media-grid" | "feed";
+}
+
 /** errors.problem@1.0.0 (owner: contracts) */
 /**
  * RFC 9457 problem details (application/problem+json) with a stable OpenVibe error code and trace identifiers. The legacy 'error' string is allowed during migration so existing clients keep working.
