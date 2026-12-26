@@ -15,7 +15,13 @@ const ok = (value) => contracts.validate(ref, { v: 1, type: 'command', id: 'op-1
 const click = (extra) => ({ action: 'click', x: 320, y: 200, desk: 'desk-research', seq: 4, ...extra });
 
 const entry = contracts.catalog.find((c) => c.id === 'bot.command');
-assert.strictEqual(entry.version, '1.2.0', 'bot.command@1 carries the additive seq version');
+// 1.2.0 (browser routine) and 1.3.0 (fs send) came first on main; seq is the next minor, 1.4.0, or any later one.
+const atLeast = (v, min) => { const a = v.split('.').map(Number), b = min.split('.').map(Number); return a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] >= b[2])); };
+assert.ok(atLeast(entry.version, '1.4.0'), 'bot.command@1 carries the additive seq version');
+assert.ok(/^1\.4\.0, on a desk/.test(contracts.schema(ref).allOf.find((c) => c.if.properties.kind.const === 'input').then.properties.value.properties.seq.description), 'seq names the version it came in');
+// What main added before seq stays: the browser routine and fs send.
+assert.strictEqual(contracts.validate(ref, read('fixtures/bot.command/valid/browser-routine.json')).valid, true, 'a browser routine stays valid');
+assert.strictEqual(contracts.validate(ref, read('fixtures/bot.command/valid/fs-send.json')).valid, true, 'an fs send stays valid');
 
 assert.strictEqual(contracts.validate(ref, read('fixtures/bot.command/valid/input-click-aimed-at-picture.json')).valid, true, 'a click aimed at a picture validates');
 for (const f of ['input-seq-on-type.json', 'input-seq-own-screen.json', 'input-seq-zero.json']) {

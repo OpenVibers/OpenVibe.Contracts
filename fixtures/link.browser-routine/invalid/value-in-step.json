@@ -1,0 +1,46 @@
+{
+  "name": "Send a note",
+  "version": 3,
+  "origin": "https://example.org",
+  "inputs": [],
+  "steps": [
+    {
+      "id": "type",
+      "do": "fill",
+      "match": [
+        [
+          "#note"
+        ],
+        [
+          "textarea[name=note]",
+          "[aria-label=Note]"
+        ]
+      ],
+      "input": "note",
+      "value": "hello"
+    },
+    {
+      "id": "send",
+      "do": "click",
+      "match": [
+        [
+          "button[type=submit]",
+          "[data-action=send]"
+        ]
+      ],
+      "expect": {
+        "text": "Sent"
+      },
+      "confirm": true,
+      "retries": 1
+    },
+    {
+      "id": "done",
+      "do": "press",
+      "key": "Escape",
+      "expect": {
+        "url": "https://example.org/notes"
+      }
+    }
+  ]
+}

@@ -15,7 +15,9 @@
     "state": "live",
     "publicSite": "service"
   },
-  "capabilities": [],
+  "capabilities": [
+    "help.resource.read"
+  ],
   "eventsProduced": [
     "help.index_document.upserted",
     "help.index_document.deleted"
@@ -70,7 +72,7 @@
       "none": "no claims: one process serves the site"
     }
   },
-  "notes": "Port 5020, unit openvibe-help.service. The network's help centre: a catalog of every OpenVibe product site built from openvibe-contracts (each site's state, one line, pillars and FAQ), articles generated from it, search across them, and support tickets a signed-in person opens and staff answer (staff judged by the Network role claim). Consumes OpenVibe.Network (SSO with PKCE S256 as OAuth client help, JWKS). Owns help_tickets and help_messages. No capabilities yet: tickets are a person's own, not an app's.",
+  "notes": "Port 5020, unit openvibe-help.service. The network's help centre: a catalog of every OpenVibe product site built from openvibe-contracts (each site's state, one line, pillars and FAQ), articles generated from it, search across them, and support tickets a signed-in person opens and staff answer (staff judged by the Network role claim). Consumes OpenVibe.Network (SSO with PKCE S256 as OAuth client help, JWKS). Owns help_tickets and help_messages. Tickets are a person's own, not an app's: the one capability, help.resource.read (planned), lists them for OpenVibe.Services as metadata only.",
   "health": "/api/health",
   "ready": "/api/ready",
   "internalOrigin": "http://127.0.0.1:5020",
