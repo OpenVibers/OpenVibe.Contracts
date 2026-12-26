@@ -13,8 +13,8 @@ const ref = 'bot.command@1';
 const to = 'lnk_01JAB2C3D4E5F6G7H8J9K0MNPQ';
 const cmd = (value) => ({ v: 1, seq: 1, ts: 1, type: 'command', id: 'op-1', kind: 'fs', value });
 
-// At least 1.3.0: a later additive minor (1.4.0, the desk input seq) keeps send as it is.
-const atLeast = (v, min) => { const a = v.split('.').map(Number), b = min.split('.').map(Number); return a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] >= b[2])); };
+// At least 1.3.0: a later additive minor (1.4.0, the planned speech value; 1.5.0, the desk input seq) keeps send, so the check pins its floor.
+const atLeast = (v, min) => { const a = v.split('.').map(Number), b = min.split('.').map(Number); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return true; };
 assert.ok(atLeast(c.catalog.find((e) => e.id === 'bot.command').version, '1.3.0'), 'bot.command@1 carries the additive send version');
 assert.ok(c.schema(ref).description.includes('fs send'), 'the description says what a send does');
 

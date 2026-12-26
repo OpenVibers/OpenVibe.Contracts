@@ -7614,7 +7614,7 @@
     },
     {
       "id": "bot.command",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "owner": "bot",
       "schema": "bot/command.v1.json",
       "visibility": "first-party",
