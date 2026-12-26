@@ -1917,6 +1917,15 @@
       "status": "active"
     },
     {
+      "id": "ai.action-cancel-result",
+      "version": "1.0.0",
+      "owner": "ai",
+      "schema": "ai/action-cancel-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "tips.interaction.ready",
       "version": "1.0.0",
       "owner": "tips",

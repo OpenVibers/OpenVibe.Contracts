@@ -62,6 +62,62 @@
     }
    }
   },
+  "/api/v1/actions/{id}/cancel": {
+   "post": {
+    "operationId": "post_api_v1_actions_id_cancel",
+    "summary": "Cancel one AI run from a person's Action Center: POST /api/v1/actions/:id/cancel on OpenVibe.AI with a service token naming the person in X-OV-Subject (a usr_… id).",
+    "description": "**ai.actions.cancel** (first-party): Cancel one AI run from a person's Action Center: POST /api/v1/actions/:id/cancel on OpenVibe.AI with a service token naming the person in X-OV-Subject (a usr_… id). AI cancels the run only when it is queued or running and its on_behalf_of is that person; a run made for anyone else, or for no one, answers 404 exactly like a missing one. A run that already ended changes nothing and is answered as it is (ai.action-cancel-result@1, outcome already_ended). For OpenVibe.Network's Action Center only. Neither ai.actions.read (the list) nor ai.run.create (retry, and cancelling a caller's own runs) carries it, and it grants no other stop.",
+    "tags": [
+     "ai.actions"
+    ],
+    "x-openvibe-capabilities": [
+     "ai.actions.cancel"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "standard",
+    "security": [
+     {
+      "openvibeToken": [
+       "ai.actions.cancel"
+      ]
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ai.action-cancel-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/attribution-quotas/{attribution}": {
    "delete": {
     "operationId": "delete_api_v1_attribution_quotas_attribution",
@@ -5085,6 +5141,96 @@
  },
  "components": {
   "schemas": {
+   "ai.action-cancel-result.v1": {
+    "title": "AiActionCancelResult",
+    "description": "ai.action-cancel-result@1: the answer of POST /api/v1/actions/:id/cancel on OpenVibe.AI (capability ai.actions.cancel). outcome cancelled: the run was queued or running, was made for the person named in X-OV-Subject, and is now cancelled. outcome already_ended: it had already succeeded, failed or been cancelled, and nothing changed. item is the run as an Action Center item as it is now, so the Action Center can redraw it without a second read, and it must agree with outcome: cancelled carries the run as cancelled (state cancelled, bucket failed), already_ended carries it as ended (bucket done or failed, never queued, running or waiting), so a run still working is never reported stopped. A run that does not exist, or was not made for that person, is never answered here: it is a 404 problem (actions.not_found), the same for both.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "outcome",
+     "item"
+    ],
+    "properties": {
+     "outcome": {
+      "enum": [
+       "cancelled",
+       "already_ended"
+      ]
+     },
+     "item": {
+      "$ref": "#/components/schemas/common.action-item.v1"
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "type": "object",
+       "properties": {
+        "outcome": {
+         "const": "cancelled"
+        }
+       },
+       "required": [
+        "outcome"
+       ]
+      },
+      "then": {
+       "type": "object",
+       "properties": {
+        "item": {
+         "type": "object",
+         "properties": {
+          "state": {
+           "const": "cancelled"
+          },
+          "bucket": {
+           "const": "failed"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "type": "object",
+       "properties": {
+        "outcome": {
+         "const": "already_ended"
+        }
+       },
+       "required": [
+        "outcome"
+       ]
+      },
+      "then": {
+       "type": "object",
+       "properties": {
+        "item": {
+         "type": "object",
+         "properties": {
+          "state": {
+           "not": {
+            "enum": [
+             "queued",
+             "running",
+             "waiting"
+            ]
+           }
+          },
+          "bucket": {
+           "enum": [
+            "done",
+            "failed"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
    "ai.advice.v1": {
     "title": "AiAdvice",
     "description": "One advisor use on a run (ai.advisor@1): the advice run it made, the model consulted, its effort, the tokens and the cost. The advice text itself is answered to the caller and not kept on the receipt.",

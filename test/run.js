@@ -1064,6 +1064,7 @@ await assert.rejects(failing.getToken(), /401: invalid_client/);
 
 // ── Capability schemas (WS-C task 4): a ratchet over compatibility/capability-schema-gaps.json ──
 sub(path.join(__dirname, 'ai-activity-capability.test.js'));
+sub(path.join(__dirname, 'ai-actions-cancel-capability.test.js'));
 sub(path.join(__dirname, 'capability-schemas.test.js'));
 sub(path.join(__dirname, 'bench-model-optout.test.js'));
 
