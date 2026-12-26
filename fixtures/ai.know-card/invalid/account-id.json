@@ -1,0 +1,29 @@
+{
+  "format": "openvibe.know-card@1",
+  "version": 1,
+  "id": "usr_01jf8z3q6w2x4y5z6a7b8c9d0e",
+  "revision": 3,
+  "text": "Releases are tagged only after the version commit is merged.",
+  "kind": "decision",
+  "boundary": {
+    "level": "organization",
+    "organization": "openvibe"
+  },
+  "consent": {
+    "reviewed": true,
+    "reviewed_at": "2026-12-18T09:00:00.000Z",
+    "ai_read": false,
+    "ai_write": false
+  },
+  "provenance": {
+    "origin": "person",
+    "source": "know",
+    "captured_at": "2026-12-01T09:00:00.000Z",
+    "last_write": {
+      "by": "tool",
+      "tool": "claude-code",
+      "at": "2026-12-18T09:00:00.000Z"
+    }
+  },
+  "updated_at": "2026-12-18T09:00:00.000Z"
+}

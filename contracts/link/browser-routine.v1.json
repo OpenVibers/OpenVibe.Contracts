@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/link/browser-routine.v1.json",
+  "title": "BrowserRoutine",
+  "description": "link.browser-routine@1 (plan item 310): one version of an approved browser routine, the steps a person's Link replays on the page in front without a model (bot.command@1 kind browser, action routine). Actor keeps every version; a change is a new version, and the same name and version with other steps is refused. Its revision is the sha256 of its canonical JSON (keys sorted, no spaces). Each step names its element by match: up to four candidates, each up to four CSS selectors that must all fit the same single element; the first candidate that fits exactly one is used and nothing is healed. Every click and press needs expect; so does the last step. The Link also checks what a schema cannot: step ids are unique, a fill types one of the declared inputs, an expect url is on the routine's origin, and the origin is one the task allows. No input value is part of a routine: values come with each run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "version",
+    "origin",
+    "steps"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S",
+      "description": "the routine's name, as the person gave it"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "origin": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://[a-z0-9.-]+(:[0-9]{1,5})?$",
+      "description": "the one exact https origin the routine runs on (no path); the page must already be there"
+    },
+    "inputs": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/name"
+      },
+      "description": "the names of the values a run types (fill steps); the values themselves are never part of the routine"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+    },
+    "selector": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\x00]*[^\\x00\\s][^\\x00]*$"
+    },
+    "match": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "items": {
+          "$ref": "#/$defs/selector"
+        },
+        "description": "one candidate: CSS selectors that must all fit the same single element (an AND)"
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "do"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "do": {
+          "enum": [
+            "click",
+            "fill",
+            "press"
+          ]
+        },
+        "match": {
+          "$ref": "#/$defs/match"
+        },
+        "input": {
+          "$ref": "#/$defs/name",
+          "description": "fill: which declared input it types"
+        },
+        "key": {
+          "enum": [
+            "Enter",
+            "Tab",
+            "Escape",
+            "Backspace",
+            "Delete",
+            "ArrowUp",
+            "ArrowDown",
+            "ArrowLeft",
+            "ArrowRight",
+            "PageUp",
+            "PageDown",
+            "Home",
+            "End",
+            "Space"
+          ],
+          "description": "press: the key"
+        },
+        "expect": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "url"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "pattern": "^https://"
+                }
+              }
+            }
+          ],
+          "description": "what shows after the step: text on the page, or a url on the routine's origin the address starts with"
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "how many more times to look for the element; an effect is never sent twice"
+        },
+        "confirm": {
+          "type": "boolean",
+          "description": "true: the run holds here until the person at the machine confirms this step"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "click"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "match",
+              "expect"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "input"
+                  ]
+                },
+                {
+                  "required": [
+                    "key"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "fill"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "match",
+              "input"
+            ],
+            "not": {
+              "required": [
+                "key"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "press"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "key",
+              "expect"
+            ],
+            "not": {
+              "required": [
+                "input"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

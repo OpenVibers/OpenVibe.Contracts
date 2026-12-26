@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/media/sound-create-request.v1.json",
+  "title": "MediaSoundCreateRequest",
+  "description": "media.sound-create-request@1 (plan audio 1222 §4.2): the body of POST /api/v2/:app/sounds, which makes a sound from a recipe and answers media.sound@1 with status rendering. visibility absent means private, and Media never makes a sound more visible than its least visible source, whatever is asked. contracts.validate also applies every media.sound-recipe@1 rule to recipe. Who may read each source is checked by Media, never here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recipe"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "visibility": { "enum": ["public", "unlisted", "private"] },
+    "recipe": { "$ref": "sound-recipe.v1.json" }
+  }
+}

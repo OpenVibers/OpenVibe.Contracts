@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "seq": 100,
+  "ts": 1759600000000,
+  "type": "command",
+  "id": "op-100",
+  "kind": "ai",
+  "value": {
+    "model": "kokoro",
+    "input": "The build passed.",
+    "voice": "af_heart",
+    "speed": 4
+  }
+}
