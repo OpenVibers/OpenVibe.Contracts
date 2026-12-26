@@ -1,11 +1,11 @@
 {
   "id": "codes.task.start",
-  "version": "1.0",
+  "version": "1.1",
   "owner": "codes",
   "status": "active",
   "visibility": "first-party",
   "sensitive": true,
-  "description": "Start a coding task for a person on their own machine: POST /api/v1/tasks on OpenVibe.Codes, as a first-party service naming the person in X-OV-Subject (OpenVibe.Actor routes coding work here, plan T17). Codes submits it to OpenVibe.Run as that person, in the project of their latest openvibe.codes/run task, and Run places it only on a machine of theirs (platform.resource-offer@1 owner). The person pays nothing to OpenVibe for it: the model use is on their own machine's keys.",
+  "description": "Start a coding task for a person: POST /api/v1/tasks on OpenVibe.Codes, as a first-party service naming the person in X-OV-Subject (OpenVibe.Actor routes coding work here, plan T17). Codes submits it to OpenVibe.Run as that person, in the project of their latest openvibe.codes/run task, and by default Run places it only on a machine of theirs (platform.resource-offer@1 owner). On their own machine (the default) the person pays nothing to OpenVibe for it: the model use is on that machine's keys. With worker hosted (codes.task-start-request@1, for a person with no paired computer) Codes runs it on OpenVibe's own workers only, never a user-owned one, within the request's budget (codes.hosted-budget@1), and only while Codes has hosted tasks turned on (off by default; else 409 codes.hosted_off). The task's hosted field (codes.hosted-evidence@1) says whether Run proved it ran there and how the bill compares with the budget.",
   "inputSchema": "codes.task-start-request@1",
   "outputSchema": "codes.task-start-result@1",
   "permissions": [

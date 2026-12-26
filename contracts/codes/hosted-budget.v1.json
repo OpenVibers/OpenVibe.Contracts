@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/codes/hosted-budget.v1.json",
+  "title": "CodesHostedBudget",
+  "description": "codes.hosted-budget@1: the most one coding task on OpenVibe's hosted workers may use. USD is the money its model requests may spend, above 0; OpenVibe.AI reserves each request's cost from it before the request and refuses one once it is spent. MINUTES is its wall time on the worker (absent: Codes' own limit). These are outer limits: Codes refuses a budget past its own, lower caps (422 codes.hosted_budget) before anything runs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "usd"
+  ],
+  "properties": {
+    "usd": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 240
+    }
+  }
+}

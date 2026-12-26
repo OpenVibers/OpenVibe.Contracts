@@ -12,7 +12,8 @@ const at = '2026-12-23T10:00:00.000Z';
 const later = '2026-12-23T11:00:00.000Z';
 
 const cases = [
-    ['codes.task@2', fx('codes.task', 'valid', 'queued.json'), '2.2.0'],
+    // pinned_at and archived_at came in at 2.2.0; 2.3.0 (plan 271) adds hosted and keeps them.
+    ['codes.task@2', fx('codes.task', 'valid', 'queued.json'), '2.3.0'],
     ['codes.task-summary@1', fx('codes.task-summary', 'valid', 'running.json'), '1.2.0'],
 ];
 

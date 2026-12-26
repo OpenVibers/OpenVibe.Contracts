@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/octocat/Hello-World",
+  "prompt": "Fix the failing test.",
+  "worker": "hosted",
+  "budget": { "usd": 2 }
+}
