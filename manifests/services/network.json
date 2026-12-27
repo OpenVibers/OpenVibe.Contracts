@@ -207,7 +207,9 @@
     "trade.alert.triggered",
     "trade.moderation.action",
     "wiki.moderation.action",
-    "views.milestone"
+    "views.milestone",
+    "quest.completed",
+    "community.comment.created"
   ],
   "namespacesOwned": [
     "identity.*",

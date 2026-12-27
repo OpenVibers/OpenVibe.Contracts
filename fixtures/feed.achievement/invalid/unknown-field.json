@@ -1,0 +1,12 @@
+{
+  "id": "go-live-once",
+  "kind": "quest",
+  "title": "Go live once",
+  "url": "https://openvibe.quest/quests/go-live-once",
+  "image": "https://openvibe.quest/quests/go-live-once/badge.svg",
+  "rewards": [
+    "First Broadcast badge",
+    "10 OpenCoins available"
+  ],
+  "unexpected": "no"
+}
