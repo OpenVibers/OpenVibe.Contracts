@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/profile-picture-list.v1.json",
+  "title": "NetworkProfilePictureList",
+  "description": "Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "pictures": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "$ref": "profile-picture.v1.json"
+      }
+    }
+  },
+  "required": [
+    "pictures"
+  ]
+}
