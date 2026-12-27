@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.513.0 — 2026-12-27
+
+- Define rich achievement cards and discussion refresh events (#637)
+
 ## Unreleased
 
 - Declare rich achievement cards, public Quest completion events and content-free Community discussion refresh events. Register the existing service publishers and consumers; release before the matching service changes.
