@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 0.512.0 — 2026-12-26
+
+- Define public profile-picture references for Network and Pics (#635)
+
 ## 0.511.0 — 2026-12-26
 
 - Plan run.workspace.write and run.workspace.read: the route Run stores and serves the workspace binding on (#617)
