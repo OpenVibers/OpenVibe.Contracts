@@ -5,6 +5,10 @@
 - Declare rich achievement cards, public Quest completion events and content-free Community discussion refresh events. Register the existing service publishers and consumers; release before the matching service changes.
 
 
+## 0.512.0 — 2026-12-26
+
+- Define public profile-picture references for Network and Pics (#635)
+
 ## 0.511.0 — 2026-12-26
 
 - Plan run.workspace.write and run.workspace.read: the route Run stores and serves the workspace binding on (#617)

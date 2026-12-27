@@ -416520,6 +416520,43 @@ export interface MediaSoundWithdrawnPayload {
   at: string;
 }
 
+/** network.profile-picture@1.0.0 (owner: network) */
+/**
+ * Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.
+ */
+export interface NetworkProfilePicture {
+  object_id: string;
+  url: string;
+  page: string;
+  name: string;
+  subject: string;
+  at: string;
+  ref: {
+    service: "network";
+    type: "avatar";
+    id: string;
+  };
+}
+
+/** network.profile-picture-list@1.0.0 (owner: network) */
+/**
+ * Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.
+ */
+export interface NetworkProfilePictureList {
+  /**
+   * @maxItems 40
+   */
+  pictures: NetworkProfilePicture[];
+}
+
+/** network.profile-picture-sharing@1.0.0 (owner: network) */
+/**
+ * Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.
+ */
+export interface NetworkProfilePictureSharing {
+  share: boolean;
+}
+
 /** feed.achievement@1.0.0 (owner: network) */
 /**
  * Public achievement details. Rewards describe the quest offer; they do not assert a wallet credit or an item delivery.

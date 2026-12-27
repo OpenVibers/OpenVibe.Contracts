@@ -163632,6 +163632,122 @@
         }
       }
     },
+    "network.profile-picture": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/profile-picture.v1.json",
+        "title": "NetworkProfilePicture",
+        "description": "Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "type": "string",
+            "pattern": "^med_[0-9A-Za-z]{26}$"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://openvibe[.]media/o/med_[0-9A-Za-z]{26}$"
+          },
+          "page": {
+            "type": "string",
+            "pattern": "^https://openvibe[.]pics/faces/med_[0-9A-Za-z]{26}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "subject": {
+            "type": "string",
+            "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ref": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "service": {
+                "const": "network"
+              },
+              "type": {
+                "const": "avatar"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^(?:med_[0-9A-Za-z]{26}|[0-9]{1,15})$"
+              }
+            },
+            "required": [
+              "service",
+              "type",
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "object_id",
+          "url",
+          "page",
+          "name",
+          "subject",
+          "at",
+          "ref"
+        ]
+      }
+    },
+    "network.profile-picture-list": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/profile-picture-list.v1.json",
+        "title": "NetworkProfilePictureList",
+        "description": "Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pictures": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "$ref": "profile-picture.v1.json"
+            }
+          }
+        },
+        "required": [
+          "pictures"
+        ]
+      }
+    },
+    "network.profile-picture-sharing": {
+      "version": "1.0.0",
+      "owner": "network",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/network/profile-picture-sharing.v1.json",
+        "title": "NetworkProfilePictureSharing",
+        "description": "Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "share": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "share"
+        ]
+      }
+    },
     "feed.achievement": {
       "version": "1.0.0",
       "owner": "network",
