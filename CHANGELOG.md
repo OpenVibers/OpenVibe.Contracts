@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.513.0 — 2026-12-27
+
+- Define rich achievement cards and discussion refresh events (#637)
+- Give agent failures shared words, repeat counts and work identity (#638)
+
 ## Unreleased
 
 - Agents failures have shared words and counts. See [behavior and release order](docs/agents-failures.md).
