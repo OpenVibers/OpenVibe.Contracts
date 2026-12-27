@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Agents failures have shared words and counts. See [behavior and release order](docs/agents-failures.md).
+
 
 ## 0.511.0 — 2026-12-26
 

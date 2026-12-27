@@ -286621,7 +286621,7 @@ export interface BotWatchLinkResult {
   share_id?: string;
 }
 
-/** common.action-item@1.1.0 (owner: contracts) */
+/** common.action-item@1.2.0 (owner: contracts) */
 /**
  * One piece of a person's agent work in the Action Center (plan 2026-10-28 §3.10): an agent task, a coding task, an AI run, or an approval waiting on them. Each authority answers its own items in this shape (common.action-list-result@1); OpenVibe.Network merges them into buckets (network.me-actions-result@1). Text is plain (no markup); a cost is what the person was charged in USD, null when unknown or free; href is a page on the authority's own public site.
  */
@@ -286723,15 +286723,36 @@ export interface ActionItem {
    * The latest live step in plain words.
    */
   step?: string | null;
+  /**
+   * Opaque identity of the same work; a later success resolves its older failures.
+   */
+  work_key?: string | null;
+  /**
+   * Who owns the work, independent of whose allowance paid.
+   */
+  origin?: "person" | "service";
+  /**
+   * Whether this person can resolve the failure.
+   */
+  actionable?: boolean;
+  failure_count?: number;
+  /**
+   * @maxItems 50
+   */
+  failures?: {
+    id: string;
+    at: string;
+    href: string;
+  }[];
 }
 
-/** common.action-list-result@1.1.0 (owner: contracts) */
+/** common.action-list-result@1.2.0 (owner: contracts) */
 /**
- * One authority's Action Center items for a person (capabilities actor.actions.read, codes.actions.read, ai.actions.read, domains.actions.read): GET /api/v1/actions?subject=usr_… with the caller's service token. Everything running, waiting or scheduled, then done and failed items from the last 30 days, newest first, at most 50.
+ * Recent actions for one person. Aggregators resolve and group failures before applying their display limit.
  */
 export interface ActionListResult {
   /**
-   * @maxItems 50
+   * @maxItems 1000
    */
   items: ActionItem[];
 }

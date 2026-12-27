@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/common/action-item.v1.json",
   "title": "ActionItem",
-  "description": "One piece of a person's agent work in the Action Center (plan 2026-10-28 §3.10): an agent task, a coding task, an AI run, or an approval waiting on them. Each authority answers its own items in this shape (common.action-list-result@1); OpenVibe.Network merges them into buckets (network.me-actions-result@1). Text is plain (no markup); a cost is what the person was charged in USD, null when unknown or free; href is a page on the authority's own public site.",
+  "description": "One piece of a person's agent work in the Action Center (plan 2026-10-28 \u00a73.10): an agent task, a coding task, an AI run, or an approval waiting on them. Each authority answers its own items in this shape (common.action-list-result@1); OpenVibe.Network merges them into buckets (network.me-actions-result@1). Text is plain (no markup); a cost is what the person was charged in USD, null when unknown or free; href is a page on the authority's own public site.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -33,7 +33,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 80,
-      "description": "The authority's own id (tsk_…, a Codes task id, run_…, a confirmation id, dpr_…)."
+      "description": "The authority's own id (tsk_\u2026, a Codes task id, run_\u2026, a confirmation id, dpr_\u2026)."
     },
     "kind": {
       "enum": [
@@ -73,7 +73,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 32,
-      "description": "The authority's own state word (queued, running, needs_you, succeeded, failed, cancelled, pending…)."
+      "description": "The authority's own state word (queued, running, needs_you, succeeded, failed, cancelled, pending\u2026)."
     },
     "agent": {
       "type": [
@@ -222,6 +222,59 @@
       ],
       "maxLength": 240,
       "description": "The latest live step in plain words."
+    },
+    "work_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128,
+      "description": "Opaque identity of the same work; a later success resolves its older failures."
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "person",
+        "service"
+      ],
+      "description": "Who owns the work, independent of whose allowance paid."
+    },
+    "actionable": {
+      "type": "boolean",
+      "description": "Whether this person can resolve the failure."
+    },
+    "failure_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "failures": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "at",
+          "href"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048
+          }
+        }
+      }
     }
   }
 }
