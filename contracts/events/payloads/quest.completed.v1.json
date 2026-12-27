@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/quest.completed.v1.json",
+  "title": "QuestCompletedPayload",
+  "description": "A first-party catalog quest completed. Public, source quest, actor the person. The discussion is quest/achievement/<person>~<UTC epoch hour>, unchanged as the hour grows. Only already-public badge achievements are announced; no progress, wallet balance or private app quest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "person",
+    "completion_id",
+    "completed_at",
+    "group_id",
+    "achievement"
+  ],
+  "properties": {
+    "person": {
+      "type": "string",
+      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "completion_id": {
+      "type": "string",
+      "pattern": "^qcp_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "group_id": {
+      "type": "string",
+      "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}~[0-9]{1,10}$"
+    },
+    "achievement": {
+      "$ref": "../../feed/achievement.v1.json"
+    }
+  }
+}

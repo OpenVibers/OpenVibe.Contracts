@@ -413245,6 +413245,13 @@ export interface FeedItem {
    * Present only for an item returned to a follower or its author; never public.
    */
   visibility?: "followers";
+  /**
+   * One stable discussion for this achievement card, addressed by its f:<service>:<type>:<id>. First three visible; expand the remainder.
+   *
+   * @minItems 1
+   * @maxItems 100
+   */
+  achievements?: [FeedAchievement, ...FeedAchievement[]];
 }
 
 /** network.friend-circle@1.0.0 (owner: network) */
@@ -416511,4 +416518,64 @@ export interface MediaSoundWithdrawnPayload {
   sound_id: string;
   by: "source_owner" | "maker" | "moderation";
   at: string;
+}
+
+/** feed.achievement@1.0.0 (owner: network) */
+/**
+ * Public achievement details. Rewards describe the quest offer; they do not assert a wallet credit or an item delivery.
+ */
+export interface FeedAchievement {
+  id: string;
+  kind: "quest" | "level" | "badge" | "item";
+  title: string;
+  url: string;
+  image: string | null;
+  /**
+   * @maxItems 8
+   */
+  rewards:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string];
+}
+
+/** quest.completed@1.0.0 (owner: quest) */
+/**
+ * A first-party catalog quest completed. Public, source quest, actor the person. The discussion is quest/achievement/<person>~<UTC epoch hour>, unchanged as the hour grows. Only already-public badge achievements are announced; no progress, wallet balance or private app quest.
+ */
+export interface QuestCompletedPayload {
+  person: string;
+  completion_id: string;
+  completed_at: string;
+  group_id: string;
+  achievement: FeedAchievement;
+}
+
+/** community.achievement.changed@1.0.0 (owner: community) */
+/**
+ * Invalidates a public achievement discussion after a comment or item reaction changes. Contains no comment, author, or access token.
+ */
+export interface AchievementDiscussionChangedPayload {
+  ref:
+    | {
+        service: "quest";
+        type: "achievement";
+        id: string;
+      }
+    | {
+        service: "games";
+        type: "level" | "achievement";
+        id: string;
+      }
+    | {
+        service: "inventory";
+        type: "item";
+        id: string;
+      };
 }

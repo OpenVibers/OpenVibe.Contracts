@@ -25,7 +25,8 @@
   ],
   "eventsProduced": [
     "quest.index_document.upserted",
-    "quest.index_document.deleted"
+    "quest.index_document.deleted",
+    "quest.completed"
   ],
   "eventsConsumed": [
     "chat.room.message.created",

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/feed/achievement.v1.json",
+  "title": "FeedAchievement",
+  "description": "Public achievement details. Rewards describe the quest offer; they do not assert a wallet credit or an item delivery.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "title",
+    "url",
+    "image",
+    "rewards"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "kind": {
+      "enum": [
+        "quest",
+        "level",
+        "badge",
+        "item"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://",
+      "maxLength": 2000
+    },
+    "image": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https://",
+      "maxLength": 2000
+    },
+    "rewards": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      }
+    }
+  }
+}

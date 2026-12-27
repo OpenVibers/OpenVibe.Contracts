@@ -13238,6 +13238,33 @@
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "planned"
+    },
+    {
+      "id": "feed.achievement",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "feed/achievement.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "quest.completed",
+      "version": "1.0.0",
+      "owner": "quest",
+      "schema": "events/payloads/quest.completed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "community.achievement.changed",
+      "version": "1.0.0",
+      "owner": "community",
+      "schema": "events/payloads/community.achievement.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
     }
   ]
 }

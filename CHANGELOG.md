@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Declare rich achievement cards, public Quest completion events and content-free Community discussion refresh events. Register the existing service publishers and consumers; release before the matching service changes.
+
 
 ## 0.511.0 — 2026-12-26
 
