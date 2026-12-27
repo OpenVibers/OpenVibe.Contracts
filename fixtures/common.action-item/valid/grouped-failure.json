@@ -1,0 +1,38 @@
+{
+  "service": "ai",
+  "id": "tsk_01JAB2C3D4E5F6G7H8J9K0MNPQ",
+  "kind": "ai_run",
+  "title": "Draft a blog post",
+  "summary": "Read 4 pages; comparing prices",
+  "bucket": "failed",
+  "state": "failed",
+  "agent": "deepseek-flash",
+  "cost_usd": 0.004,
+  "steps": 6,
+  "error": null,
+  "created_at": "2026-10-28T14:00:00Z",
+  "updated_at": "2026-10-28T14:02:10Z",
+  "next_run_at": null,
+  "href": "https://openvibe.actor/tasks/tsk_01JAB2C3D4E5F6G7H8J9K0MNPQ",
+  "actions": [
+    "open",
+    "cancel"
+  ],
+  "work_key": "opaque-work",
+  "origin": "person",
+  "actionable": true,
+  "failure_count": 19,
+  "failures": [
+    {
+      "id": "run_attempt",
+      "at": "2026-12-24T10:00:00Z",
+      "href": "https://ai.openvibe.services/runs/run_attempt"
+    }
+  ],
+  "run_error": {
+    "code": "ai.resting",
+    "words": "AI was resting.",
+    "next": "Try again later.",
+    "action": "retry_later"
+  }
+}

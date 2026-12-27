@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Agents failures have shared words and counts. See [behavior and release order](docs/agents-failures.md).
+
 - Declare rich achievement cards, public Quest completion events and content-free Community discussion refresh events. Register the existing service publishers and consumers; release before the matching service changes.
 
 

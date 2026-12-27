@@ -60,6 +60,7 @@ sub(path.join(ROOT, 'test/profile-picture-public-contracts.test.js'));
 sub(path.join(ROOT, 'test/notification-upsert-revision.test.js'));
 sub(path.join(ROOT, 'test/codes-hosted-worker.test.js'));
 sub(path.join(ROOT, 'test/agents-step-child.test.js'));
+sub(path.join(ROOT, 'test/action-failures-have-words-and-counts.test.js'));
 sub(path.join(ROOT, 'test/account-export-truncated.test.js'));
 sub(path.join(ROOT, 'test/actor-assignment-grant.test.js'));
 sub(path.join(ROOT, 'test/link-brand.test.js'));

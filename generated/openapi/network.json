@@ -5620,6 +5620,59 @@
       ],
       "maxLength": 240,
       "description": "The latest live step in plain words."
+     },
+     "work_key": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 128,
+      "description": "Opaque identity of the same work; a later success resolves its older failures."
+     },
+     "origin": {
+      "type": "string",
+      "enum": [
+       "person",
+       "service"
+      ],
+      "description": "Who owns the work, independent of whose allowance paid."
+     },
+     "actionable": {
+      "type": "boolean",
+      "description": "Whether this person can resolve the failure."
+     },
+     "failure_count": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "failures": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "at",
+        "href"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "maxLength": 128
+        },
+        "at": {
+         "type": "string",
+         "format": "date-time"
+        },
+        "href": {
+         "type": "string",
+         "format": "uri",
+         "pattern": "^https://",
+         "maxLength": 2048
+        }
+       }
+      }
      }
     }
    },

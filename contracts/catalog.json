@@ -9374,7 +9374,7 @@
     },
     {
       "id": "common.action-item",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "contracts",
       "schema": "common/action-item.v1.json",
       "visibility": "public",
@@ -9383,7 +9383,7 @@
     },
     {
       "id": "common.action-list-result",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "contracts",
       "schema": "common/action-list-result.v1.json",
       "visibility": "public",
