@@ -1,0 +1,18 @@
+{
+  "person": "usr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "completion_id": "qcp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "completed_at": "2026-12-26T01:00:00Z",
+  "group_id": "usr_01ARZ3NDEKTSV4RRFFQ69G5FAV~499513",
+  "achievement": {
+    "id": "go-live-once",
+    "kind": "quest",
+    "title": "Go live once",
+    "url": "https://openvibe.quest/quests/go-live-once",
+    "image": "https://openvibe.quest/quests/go-live-once/badge.svg",
+    "rewards": [
+      "First Broadcast badge",
+      "10 OpenCoins available"
+    ]
+  },
+  "unexpected": "no"
+}

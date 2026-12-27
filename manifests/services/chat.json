@@ -71,7 +71,8 @@
     "network.account.deleted",
     "network.account.export_requested",
     "network.block.changed",
-    "network.user.token_valid_after"
+    "network.user.token_valid_after",
+    "quest.completed"
   ],
   "namespacesOwned": [
     "chat.preferences",

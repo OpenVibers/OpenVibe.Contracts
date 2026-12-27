@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/events/payloads/community.achievement.changed.v1.json",
+  "title": "AchievementDiscussionChangedPayload",
+  "description": "Invalidates a public achievement discussion after a comment or item reaction changes. Contains no comment, author, or access token.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ref"
+  ],
+  "properties": {
+    "ref": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "service",
+            "type",
+            "id"
+          ],
+          "properties": {
+            "service": {
+              "const": "quest"
+            },
+            "type": {
+              "const": "achievement"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}~[0-9]{1,10}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "service",
+            "type",
+            "id"
+          ],
+          "properties": {
+            "service": {
+              "const": "games"
+            },
+            "type": {
+              "enum": [
+                "level",
+                "achievement"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "service",
+            "type",
+            "id"
+          ],
+          "properties": {
+            "service": {
+              "const": "inventory"
+            },
+            "type": {
+              "const": "item"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        }
+      ]
+    }
+  }
+}
