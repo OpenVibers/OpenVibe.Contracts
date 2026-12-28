@@ -58983,6 +58983,36 @@
               "type": "object"
             }
           },
+          "instruments": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
           "withheld": {
             "type": "array",
             "items": {

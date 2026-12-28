@@ -204045,6 +204045,11 @@ export type TradePublicReadResult = EmptyReason & {
   [k: string]: unknown | undefined;
 } & {
   data?: {}[];
+  instruments?: {}[];
+  points?: {}[];
+  observations?: {}[];
+  documents?: {}[];
+  sources?: {}[];
   withheld?: string[];
 };
 

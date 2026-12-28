@@ -66,6 +66,16 @@ for (const [route, [rest, rows]] of Object.entries(LISTS)) {
     assert.equal(ok(R, { ...rest, [rows]: [{ key: 'x' }] }), true, `${route}: ${rows} with rows need no reason`);
     assert.equal(ok(R, { ...rest, [rows]: [{ key: 'x' }], empty_reason: 'none_found', empty_note: note }), false, `${route}: no reason next to ${rows}`);
 }
+// Each list is an array of rows: a string, a number, an object or an array of strings in its place is refused,
+// with or without a reason next to it, and in the two records that carry such arrays as parts.
+for (const rows of ['data', 'instruments', 'points', 'observations', 'documents', 'sources']) {
+    for (const wrong of ['', 'AAPL', 0, {}, ['AAPL'], null]) {
+        assert.equal(ok(R, { [rows]: wrong }), false, `${rows}: ${JSON.stringify(wrong)} is not a list of rows`);
+        assert.equal(ok(R, { [rows]: wrong, empty_reason: 'withheld', empty_note: note }), false, `${rows}: ${JSON.stringify(wrong)} with a reason is not a list of rows`);
+    }
+}
+for (const rows of ['observations', 'documents', 'sources']) assert.equal(ok(R, { instrument: { symbol: 'AAPL' }, observations: [], documents: [], documents_total: 0, sources: [], [rows]: 'AAPL' }), false, `an instrument page's ${rows} is a list`);
+assert.equal(ok(R, { game: 'example', name: 'An item', range: '7d', points: 'AAPL', market: {} }), false, "a game item's points are a list");
 // Two records carry such arrays as parts of themselves: an empty part is not an empty list.
 assert.equal(ok(R, { instrument: { symbol: 'AAPL' }, aliases: [], observations: [], documents: [], documents_total: 0, sources: [], disclaimer: 'Information only.' }), true, 'an instrument page with nothing observed yet is one record');
 assert.equal(ok(R, { game: 'example', name: 'An item', range: '7d', points: [], market: {} }), true, 'a game item with no price points yet is one record');
