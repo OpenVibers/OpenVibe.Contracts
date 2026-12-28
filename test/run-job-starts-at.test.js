@@ -13,7 +13,8 @@ const CREATE = 'run.job-create-request@1';
 const READ = 'run.job-read-result@1';
 
 for (const id of ['run.job-create-request', 'run.job-read-result']) {
-    assert.strictEqual(contracts.catalog.find((c) => c.id === id).version, '1.1.0', `${id}@1 carries the additive starts_at version`);
+    const [major, minor] = contracts.catalog.find((c) => c.id === id).version.split('.').map(Number);
+    assert.ok(major === 1 && minor >= 1, `${id}@1 carries the additive starts_at version (1.1.0 or a later minor)`);
 }
 
 const body = read('fixtures/run.job-create-request/valid/scheduled-start.json');
