@@ -250,8 +250,8 @@
       "service": "sources",
       "name": "OpenVibe.Sources",
       "origin": "https://sources.openvibe.network",
-      "operations": 19,
-      "capabilities": 4
+      "operations": 20,
+      "capabilities": 5
     },
     {
       "service": "space",

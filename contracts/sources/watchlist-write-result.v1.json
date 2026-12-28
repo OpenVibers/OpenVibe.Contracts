@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/sources/watchlist-write-result.v1.json",
+  "title": "SourcesWatchlistWriteResult",
+  "description": "sources.watchlist-write-result@1: the answer of sources.watchlist.write on OpenVibe.Sources. PUT /api/v1/sources/:key/watchlist → { watchlist }: the list now in force, origin service, set_by the sending service's subject (null when the token named none), set_at when it was stored, and ciks as 10 digits each, once, in the order sent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "watchlist"
+  ],
+  "properties": {
+    "watchlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "set_by",
+        "set_at",
+        "ciks"
+      ],
+      "properties": {
+        "origin": {
+          "const": "service"
+        },
+        "set_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "set_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ciks": {
+          "type": "array",
+          "maxItems": 500,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?!0{10})\\d{10}$"
+          }
+        }
+      }
+    }
+  }
+}

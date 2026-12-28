@@ -909,6 +909,24 @@
       "status": "active"
     },
     {
+      "id": "sources.watchlist-write-request",
+      "version": "1.0.0",
+      "owner": "sources",
+      "schema": "sources/watchlist-write-request.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "sources.watchlist-write-result",
+      "version": "1.0.0",
+      "owner": "sources",
+      "schema": "sources/watchlist-write-result.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "sources.source-read-result",
       "version": "1.0.0",
       "owner": "sources",
