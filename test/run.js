@@ -1121,6 +1121,8 @@ sub(path.join(__dirname, 'agent-bus-contracts.test.js'));
 sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
 // A Run job's earliest start (plan 377): starts_at on the create body and in the job's timings.
 sub(path.join(__dirname, 'run-job-starts-at.test.js'));
+// A Run job that waits for an approved event (plan 377): waits_for on the create body and in the read.
+sub(path.join(__dirname, 'run-job-waits-for.test.js'));
 // Read-aloud in a voice on the person's own Link machine: the planned speech value of bot.command@1's ai kind.
 sub(path.join(__dirname, 'bot-command-ai-speech.test.js'));
 // Input aimed at a desk's picture: bot.command@1's input seq and where it is allowed.

@@ -273088,9 +273088,9 @@ export interface SandboxProviderJobState {
   } | null;
 }
 
-/** run.job-create-request@1.1.0 (owner: run) */
+/** run.job-create-request@1.2.0 (owner: run) */
 /**
- * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c). STARTS_AT (1.1.0) delays placement to a stated time, held as a durable wait rather than a poll.
+ * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c). STARTS_AT (1.1.0) delays placement to a stated time, held as a durable wait rather than a poll. WAITS_FOR (1.2.0) delays placement until an event of a topic the Run operator approved arrives, held the same way; a job takes one of the two, never both.
  */
 export type RunJobCreateRequest = {
   [k: string]: unknown | undefined;
@@ -273145,11 +273145,11 @@ export type RunJobCreateRequest = {
     mem_bytes: number;
   };
   /**
-   * Lifetime from creation (from the later of creation and starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
+   * Lifetime from creation (from the later of creation and starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000. A job with waits_for counts it from creation, and its wait for the event ends with it; such a job has a ttl_ms of at least 60000 (1.2.0).
    */
   ttl_ms?: number;
   /**
-   * The earliest time Run places the job: an RFC 3339 date-time with its offset in the one form openvibe-sdk createPgWaits reads (upper-case T and Z, at most nine fractional digits; a lower-case t or z, a space for the T or a longer fraction it refuses), never a leap second (:60, which no clock can wait for). Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time a job a first-party service submitted for a person (via) is first confirmed again as on create: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed (an answer read on create is never reused after the wait). It is then placed like any other job, and its ttl_ms counts from the later of creation and starts_at, so a time already past never shortens the lifetime. At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits.
+   * The earliest time Run places the job: an RFC 3339 date-time with its offset in the one form openvibe-sdk createPgWaits reads (upper-case T and Z, at most nine fractional digits; a lower-case t or z, a space for the T or a longer fraction it refuses), never a leap second (:60, which no clock can wait for). Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time a job a first-party service submitted for a person (via) is first confirmed again as on create: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed (an answer read on create is never reused after the wait). It is then placed like any other job, and its ttl_ms counts from the later of creation and starts_at, so a time already past never shortens the lifetime. Not with waits_for (a job has one wait). At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits.
    */
   starts_at?: string;
   /**
@@ -273162,6 +273162,118 @@ export type RunJobCreateRequest = {
    * The machine to run on, pinned: the device id (dev_…) of the job's own machine in Run's placement, as platform.resource-offer@1 node_id and OpenVibe.Bot's GET /api/v1/machines name it (Codes C9c). Run places the job only on that machine and refuses it 409 run.job.node_offline when it is not connected, never moving it to another one. Absent: Run places it on any machine that fits.
    */
   node?: string;
+  /**
+   * The event the job waits for before Run places it (plan 377, 1.2.0). Until a delivery of exactly that topic whose envelope matches every filter clause reaches Run, signed by Events and verified, the job stays queued as a durable event wait in Run's own database (openvibe-sdk createPgWaits): nothing polls, and no node is chosen or held. Only a topic the Run operator approved is taken: with none approved Run refuses waits_for 422 run.job.waits_for_off, and any other topic 422 run.job.wait_topic_not_approved; the account topics (network.account.*) are never one, so no job starts on someone's export or deletion. The wait ends with the job's ttl_ms, counted from creation: with no matching event by then the job ends expired with run.job.ttl, and its detail names the topic it waited for. The event releases the job once and never widens it: it is matched, never stored or passed to the job, and a redelivery releases nothing more; the job is then placed in what is left of its ttl_ms. A job a first-party service submitted for a person (via) is first confirmed again as for starts_at: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed. A topic the operator takes off the approved list releases no job that was waiting for it; those jobs end with their ttl_ms. Cancelling a job that has not started ends its wait. Absent: no event is waited for.
+   */
+  waits_for?: {
+    /**
+     * One exact Events event type, such as media.object.ready; no wildcard.
+     */
+    topic: string;
+    /**
+     * What the event's envelope must say, as openvibe-sdk createPgWaits reads a filter: at most eight path: value clauses, each path payload.<field> (up to six levels), subject.id, subject.type, actor.id, actor.type, source or trace_id, each value a short scalar or up to twelve of them (any one matches). Every clause must hold; a path the event does not carry, or that holds an object, does not match. Default {}: any event of the topic.
+     */
+    filter?: {
+      [k: string]:
+        | (
+            | (string | number | boolean)
+            | [string | number | boolean]
+            | [string | number | boolean, string | number | boolean]
+            | [string | number | boolean, string | number | boolean, string | number | boolean]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+          )
+        | undefined;
+    };
+  };
 };
 
 /** run.job-create-result@1.0.0 (owner: run) */
@@ -273176,7 +273288,7 @@ export interface RunJobCreateResult {
   job: RunJobReadResult;
 }
 
-/** run.job-read-result@1.1.0 (owner: run) */
+/** run.job-read-result@1.2.0 (owner: run) */
 /**
  * run.job-read-result@1 (PLANNED; plan T14 R1, ADR-034): one job on OpenVibe.Run, as GET /api/v1/jobs/{id} answers it (capability run.job.read), POST /api/v1/jobs/{id}/cancel answers it after the cancel (run.job.cancel), and run.job-create-result@1 and run.job-list-result@1 carry it. STATES: queued (stored, waiting for a node) -> placed (sent to a node as platform.job@1, not yet started) -> running (the node sent job_started) -> one end state: succeeded (job_exit reason exited with code 0), failed (exited with another code, or reason limit, stopped or failed), cancelled (POST /api/v1/jobs/{id}/cancel, or job_exit reason cancelled), expired (ttl_ms ran out: before placement, before start, or while running, job_exit reason ttl). An end state never changes. Run mints the id (job_<ULID>) and sends it unchanged as platform.job@1 `id`, so every metering reading of the job is `run:<id>:<n>` (platform.job-frame@1 job_usage). usage.seconds is wall_ms / 1000: the sum of the job's readings (service run, operation function.invoke, unit s). Never carries the job's stdout (GET /api/v1/jobs/{id}/stream) or a credential. More fields may be added.
  */
@@ -273243,6 +273355,118 @@ export type RunJobReadResult = {
   egress: "none" | "public" | "openvibe-only";
   requirements: WorkloadRequirements;
   idempotency_key: string | null;
+  /**
+   * The event the job was created to wait for (run.job-create-request@1 waits_for), or null when it had none; absent from a producer before 1.2.0.
+   */
+  waits_for?: {
+    /**
+     * One exact Events event type, such as media.object.ready; no wildcard.
+     */
+    topic: string;
+    /**
+     * What the event's envelope must say, as openvibe-sdk createPgWaits reads a filter: at most eight path: value clauses, each path payload.<field> (up to six levels), subject.id, subject.type, actor.id, actor.type, source or trace_id, each value a short scalar or up to twelve of them (any one matches). Every clause must hold; a path the event does not carry, or that holds an object, does not match. Default {}: any event of the topic.
+     */
+    filter?: {
+      [k: string]:
+        | (
+            | (string | number | boolean)
+            | [string | number | boolean]
+            | [string | number | boolean, string | number | boolean]
+            | [string | number | boolean, string | number | boolean, string | number | boolean]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+          )
+        | undefined;
+    };
+  } | null;
   /**
    * Where the job was sent; null while queued, and for a job cancelled or expired before placement.
    */
@@ -273312,7 +273536,7 @@ export type RunJobReadResult = {
    */
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl (expired: the lifetime ran out, also for a job whose waits_for event did not come in it, 1.2.0), run.job.requester_unconfirmed (failed before placement: when a starts_at or waits_for wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -273662,7 +273886,7 @@ export interface RunJobFailedPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl (expired: the lifetime ran out, also for a job whose waits_for event did not come in it, 1.2.0), run.job.requester_unconfirmed (failed before placement: when a starts_at or waits_for wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -273814,7 +274038,7 @@ export interface RunJobExpiredPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl (expired: the lifetime ran out, also for a job whose waits_for event did not come in it, 1.2.0), run.job.requester_unconfirmed (failed before placement: when a starts_at or waits_for wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
