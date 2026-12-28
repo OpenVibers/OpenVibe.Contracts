@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.515.0 — 2026-12-27
+
+- Contracts: a Run job may wait for an approved event (waits_for) (#642)
+
 ## 0.514.0 — 2026-12-27
 
 - Contracts: the analytics query request is a published contract (#548)
