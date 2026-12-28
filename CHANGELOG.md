@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.518.0 — 2026-12-28
+
+- Contracts: sources.watchlist.write, a capability for only the SEC watchlist PUT (#647)
+
 ## Unreleased
 
 - `sources.watchlist.write` (owner Sources, internal: services only) covers only PUT /api/v1/sources/:key/watchlist, the list of companies Sources watches on SEC (at most 500 CIKs; 422 sources.bad_watchlist), with `sources.watchlist-write-request@1` and `sources.watchlist-write-result@1`. OpenVibe.Trade can send its list without holding `sources.source.manage`. Release before Sources accepts it on that address and Network grants it to the trade client.
