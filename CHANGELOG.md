@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.514.0 — 2026-12-27
+
+- Contracts: the analytics query request is a published contract (#548)
+
 ## 0.513.0 — 2026-12-27
 
 - Define rich achievement cards and discussion refresh events (#637)
