@@ -10758,6 +10758,93 @@
         ]
       }
     },
+    "sources.watchlist-write-request": {
+      "version": "1.0.0",
+      "owner": "sources",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/sources/watchlist-write-request.v1.json",
+        "title": "SourcesWatchlistWriteRequest",
+        "description": "sources.watchlist-write-request@1: the body of sources.watchlist.write on OpenVibe.Sources. PUT /api/v1/sources/:key/watchlist (today only the sec-submissions source has a list) { ciks } replaces the list of companies the source reads on SEC, round after round. ciks: at most 500, each a CIK as a positive whole number or a string of 1 to 10 digits, optionally led by CIK (any case); Sources trims spaces, keeps 10 digits and drops repeats. An empty list is allowed and watches no company. Anything else is 422 sources.bad_watchlist with a detail; a source without a list is 404.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ciks"
+        ],
+        "properties": {
+          "ciks": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999999999
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\s*(?:[Cc][Ii][Kk])?(?=\\d{1,10}\\s*$)0*[1-9]\\d*\\s*$"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "sources.watchlist-write-result": {
+      "version": "1.0.0",
+      "owner": "sources",
+      "status": "active",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://openvibe.network/contracts/sources/watchlist-write-result.v1.json",
+        "title": "SourcesWatchlistWriteResult",
+        "description": "sources.watchlist-write-result@1: the answer of sources.watchlist.write on OpenVibe.Sources. PUT /api/v1/sources/:key/watchlist → { watchlist }: the list now in force, origin service, set_by the sending service's subject (null when the token named none), set_at when it was stored, and ciks as 10 digits each, once, in the order sent.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "watchlist"
+        ],
+        "properties": {
+          "watchlist": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "origin",
+              "set_by",
+              "set_at",
+              "ciks"
+            ],
+            "properties": {
+              "origin": {
+                "const": "service"
+              },
+              "set_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "set_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "ciks": {
+                "type": "array",
+                "maxItems": 500,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?!0{10})\\d{10}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "sources.source-read-result": {
       "version": "1.0.0",
       "owner": "sources",

@@ -155138,6 +155138,33 @@ export type SourcesItemReadResult =
       } | null;
     };
 
+/** sources.watchlist-write-request@1.0.0 (owner: sources) */
+/**
+ * sources.watchlist-write-request@1: the body of sources.watchlist.write on OpenVibe.Sources. PUT /api/v1/sources/:key/watchlist (today only the sec-submissions source has a list) { ciks } replaces the list of companies the source reads on SEC, round after round. ciks: at most 500, each a CIK as a positive whole number or a string of 1 to 10 digits, optionally led by CIK (any case); Sources trims spaces, keeps 10 digits and drops repeats. An empty list is allowed and watches no company. Anything else is 422 sources.bad_watchlist with a detail; a source without a list is 404.
+ */
+export interface SourcesWatchlistWriteRequest {
+  /**
+   * @maxItems 500
+   */
+  ciks: (number | string)[];
+}
+
+/** sources.watchlist-write-result@1.0.0 (owner: sources) */
+/**
+ * sources.watchlist-write-result@1: the answer of sources.watchlist.write on OpenVibe.Sources. PUT /api/v1/sources/:key/watchlist → { watchlist }: the list now in force, origin service, set_by the sending service's subject (null when the token named none), set_at when it was stored, and ciks as 10 digits each, once, in the order sent.
+ */
+export interface SourcesWatchlistWriteResult {
+  watchlist: {
+    origin: "service";
+    set_by: string | null;
+    set_at: string;
+    /**
+     * @maxItems 500
+     */
+    ciks: string[];
+  };
+}
+
 /** sources.source-read-result@1.0.0 (owner: sources) */
 /**
  * sources.source-read-result@1: answers of sources.source.read on OpenVibe.Sources. GET /api/v1/sources → { sources }; GET /api/v1/sources/:key → { source } (sources.source@1 with health); GET /api/v1/sources/:key/runs?before=&limit= → { runs, next_before } (newest first); GET /api/v1/runs?after=&source=&state=&limit= → { runs, next_after } (every source's fetch runs in order; state failed means any failure); GET /api/v1/health → { counts, attention } (sources by health status, and the failing, stale or never fetched ones).
