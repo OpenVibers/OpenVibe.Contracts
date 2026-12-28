@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.516.0 — 2026-12-28
+
+- Contracts: Know card permissions that keep the person, project and organization limits (#606)
+
 ## 0.515.0 — 2026-12-27
 
 - Contracts: a Run job may wait for an approved event (waits_for) (#642)
