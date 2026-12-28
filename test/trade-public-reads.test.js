@@ -52,6 +52,24 @@ assert.equal(ok(R, { data: [{ symbol: 'AAPL' }] }), true, 'rows need no reason')
 assert.equal(ok(R, { data: [{ symbol: 'AAPL' }], empty_reason: 'none_found', empty_note: 'Nothing found.' }), false, 'no reason next to rows');
 assert.equal(ok(R, { cik: '0000320193', name: 'A person' }), true, 'one record');
 
+// Not only data: each list answer Trade gives, in the shape its route answers today, says why it is empty.
+const LISTS = {
+    'GET /api/v1/history/{symbol}': [{ symbol: 'AAPL', range: '7d' }, 'points'],
+    'GET /api/v1/instruments': [{ total: 0, disclaimer: 'Information only.' }, 'instruments'],
+    'GET /api/v1/instruments/{symbol}/observations': [{ instrument: { symbol: 'AAPL' }, disclaimer: 'Information only.' }, 'observations'],
+    'GET /api/v1/instruments/{symbol}/documents': [{ instrument: { symbol: 'AAPL' }, total: 0 }, 'documents'],
+    'GET /api/v1/sources': [{ sync: {} }, 'sources'],
+};
+for (const [route, [rest, rows]] of Object.entries(LISTS)) {
+    assert.equal(ok(R, { ...rest, [rows]: [] }), false, `${route}: an empty ${rows} list says why`);
+    assert.equal(ok(R, { ...rest, [rows]: [], empty_reason: 'withheld', empty_note: note }), true, `${route}: an empty ${rows} list with its reason`);
+    assert.equal(ok(R, { ...rest, [rows]: [{ key: 'x' }] }), true, `${route}: ${rows} with rows need no reason`);
+    assert.equal(ok(R, { ...rest, [rows]: [{ key: 'x' }], empty_reason: 'none_found', empty_note: note }), false, `${route}: no reason next to ${rows}`);
+}
+// Two records carry such arrays as parts of themselves: an empty part is not an empty list.
+assert.equal(ok(R, { instrument: { symbol: 'AAPL' }, aliases: [], observations: [], documents: [], documents_total: 0, sources: [], disclaimer: 'Information only.' }), true, 'an instrument page with nothing observed yet is one record');
+assert.equal(ok(R, { game: 'example', name: 'An item', range: '7d', points: [], market: {} }), true, 'a game item with no price points yet is one record');
+
 const responses = doc.paths['/api/v1/insiders'].get.responses;
 assert.ok(JSON.stringify(responses).includes('trade.public-read-result.v1'), 'the document names the answer, with its empty_reason');
 assert.ok(doc.components.schemas['common.empty-reason.v1'], 'and carries the shared empty-answer fields');

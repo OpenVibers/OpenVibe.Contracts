@@ -204039,7 +204039,7 @@ export interface TradeWatchlist {
 
 /** trade.public-read-result@1.0.0 (owner: trade) */
 /**
- * trade.public-read-result@1: the answer of a public read on OpenVibe.Trade, which needs no sign-in (trade.instrument.read, trade.people.read, trade.congress.read, trade.fund.read, trade.market.read, trade.portfolio.read). One JSON object: one record, or a list whose rows are in one array (data; instruments, observations, documents and sources on the instrument routes; points on a price history). An empty list says why with common.empty-reason@1 (empty_reason and empty_note); a list with rows carries neither. Quotes and price history whose source's terms keep them from programs answer an empty list with empty_reason withheld.
+ * trade.public-read-result@1: the answer of a public read on OpenVibe.Trade, which needs no sign-in (trade.instrument.read, trade.people.read, trade.congress.read, trade.fund.read, trade.market.read, trade.portfolio.read). One JSON object: one record, or a list whose rows are in one array (data; instruments, observations, documents and sources on the instrument routes; points on a price history). An empty list says why with common.empty-reason@1 (empty_reason and empty_note); a list with rows carries neither. Two records carry such arrays as parts of themselves and need no reason for an empty part: an instrument's page (it has documents_total next to its observations, documents and sources) and a game item (it has market next to its price points). Quotes and price history whose source's terms keep them from programs answer an empty list with empty_reason withheld.
  */
 export type TradePublicReadResult = EmptyReason & {
   [k: string]: unknown | undefined;
