@@ -57,6 +57,7 @@ sub(path.join(ROOT, 'test/ai-know-card.test.js'));
 sub(path.join(ROOT, 'test/feed-group-item-text.test.js'));
 sub(path.join(ROOT, 'test/achievement-cards-contract.test.js'));
 sub(path.join(ROOT, 'test/profile-picture-public-contracts.test.js'));
+sub(path.join(ROOT, 'test/trade-public-reads.test.js'));
 sub(path.join(ROOT, 'test/notification-upsert-revision.test.js'));
 sub(path.join(ROOT, 'test/codes-hosted-worker.test.js'));
 sub(path.join(ROOT, 'test/agents-step-child.test.js'));

@@ -285,8 +285,8 @@
       "service": "trade",
       "name": "OpenVibe.Trade",
       "origin": "https://openvibe.trade",
-      "operations": 19,
-      "capabilities": 12
+      "operations": 46,
+      "capabilities": 18
     },
     {
       "service": "vip",

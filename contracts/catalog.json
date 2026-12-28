@@ -5164,6 +5164,15 @@
       "status": "active"
     },
     {
+      "id": "trade.public-read-result",
+      "version": "1.0.0",
+      "owner": "trade",
+      "schema": "trade/public-read-result.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "watch.watch",
       "version": "1.0.0",
       "owner": "watch",
@@ -11309,6 +11318,15 @@
       "version": "1.0.0",
       "owner": "contracts",
       "schema": "common/activity-entry.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "common.empty-reason",
+      "version": "1.0.0",
+      "owner": "contracts",
+      "schema": "common/empty-reason.v1.json",
       "visibility": "public",
       "compatibility": "backward",
       "status": "active"

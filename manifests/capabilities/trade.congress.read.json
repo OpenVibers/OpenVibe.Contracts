@@ -1,0 +1,25 @@
+{
+  "id": "trade.congress.read",
+  "version": "1.0",
+  "owner": "trade",
+  "status": "active",
+  "visibility": "public",
+  "description": "Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the most traded companies. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+  "permissions": [
+    "none"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "trade-read",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/congress/trades",
+    "GET /api/v1/congress/members",
+    "GET /api/v1/congress/members/:id",
+    "GET /api/v1/congress/late",
+    "GET /api/v1/congress/popular"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "trade.public-read-result@1"
+}

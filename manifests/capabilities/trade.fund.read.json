@@ -1,0 +1,23 @@
+{
+  "id": "trade.fund.read",
+  "version": "1.0",
+  "owner": "trade",
+  "status": "active",
+  "visibility": "public",
+  "description": "Read the funds OpenVibe.Trade follows from SEC Form 13F: the list, one fund's newest holdings and what changed from the quarter before, and which funds hold a company. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+  "permissions": [
+    "none"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "trade-read",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/funds",
+    "GET /api/v1/funds/:cik",
+    "GET /api/v1/holders/:symbol"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "trade.public-read-result@1"
+}

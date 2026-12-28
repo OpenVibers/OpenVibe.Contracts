@@ -1,0 +1,26 @@
+{
+  "id": "trade.market.read",
+  "version": "1.0",
+  "owner": "trade",
+  "status": "active",
+  "visibility": "public",
+  "description": "Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs. Only what a price source's terms let OpenVibe pass on to programs is given, and today no quote source Trade uses allows it: quotes and their history answer an empty list with empty_reason withheld, and one quote answers 404 with the reason. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+  "permissions": [
+    "none"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "trade-read",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/quotes",
+    "GET /api/v1/quotes/:symbol",
+    "GET /api/v1/history/:symbol",
+    "GET /api/v1/games",
+    "GET /api/v1/games/:game",
+    "GET /api/v1/games/:game/:id"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "trade.public-read-result@1"
+}

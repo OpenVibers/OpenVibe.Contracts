@@ -1,0 +1,25 @@
+{
+  "id": "trade.instrument.read",
+  "version": "1.0",
+  "owner": "trade",
+  "status": "active",
+  "visibility": "public",
+  "description": "Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, and how fresh each source is. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+  "permissions": [
+    "none"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "trade-read",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/instruments",
+    "GET /api/v1/instruments/:symbol",
+    "GET /api/v1/instruments/:symbol/observations",
+    "GET /api/v1/instruments/:symbol/documents",
+    "GET /api/v1/sources"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "trade.public-read-result@1"
+}
