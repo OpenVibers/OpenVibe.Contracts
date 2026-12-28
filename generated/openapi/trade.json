@@ -218,7 +218,731 @@
     }
    }
   },
+  "/api/v1/congress/late": {
+   "get": {
+    "operationId": "get_api_v1_congress_late",
+    "summary": "Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the ",
+    "description": "**trade.congress.read** (public): Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the most traded companies. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.congress"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.congress.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.congress.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/congress/members": {
+   "get": {
+    "operationId": "get_api_v1_congress_members",
+    "summary": "Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the ",
+    "description": "**trade.congress.read** (public): Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the most traded companies. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.congress"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.congress.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.congress.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/congress/members/{id}": {
+   "get": {
+    "operationId": "get_api_v1_congress_members_id",
+    "summary": "Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the ",
+    "description": "**trade.congress.read** (public): Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the most traded companies. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.congress"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.congress.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.congress.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/congress/popular": {
+   "get": {
+    "operationId": "get_api_v1_congress_popular",
+    "summary": "Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the ",
+    "description": "**trade.congress.read** (public): Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the most traded companies. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.congress"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.congress.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.congress.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/congress/trades": {
+   "get": {
+    "operationId": "get_api_v1_congress_trades",
+    "summary": "Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the ",
+    "description": "**trade.congress.read** (public): Read the stock trades members of the House and senators reported under the STOCK Act, on OpenVibe.Trade: the trades (newest first), the most active members, one member, the reports filed late and the most traded companies. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.congress"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.congress.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.congress.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/funds": {
+   "get": {
+    "operationId": "get_api_v1_funds",
+    "summary": "Read the funds OpenVibe.Trade follows from SEC Form 13F: the list, one fund's newest holdings and what changed from the quarter before, and which funds hold a company.",
+    "description": "**trade.fund.read** (public): Read the funds OpenVibe.Trade follows from SEC Form 13F: the list, one fund's newest holdings and what changed from the quarter before, and which funds hold a company. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.fund"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.fund.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.fund.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/funds/{cik}": {
+   "get": {
+    "operationId": "get_api_v1_funds_cik",
+    "summary": "Read the funds OpenVibe.Trade follows from SEC Form 13F: the list, one fund's newest holdings and what changed from the quarter before, and which funds hold a company.",
+    "description": "**trade.fund.read** (public): Read the funds OpenVibe.Trade follows from SEC Form 13F: the list, one fund's newest holdings and what changed from the quarter before, and which funds hold a company. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.fund"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.fund.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.fund.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "cik",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/games": {
+   "get": {
+    "operationId": "get_api_v1_games",
+    "summary": "Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs.",
+    "description": "**trade.market.read** (public): Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs. Only what a price source's terms let OpenVibe pass on to programs is given, and today no quote source Trade uses allows it: quotes and their history answer an empty list with empty_reason withheld, and one quote answers 404 with the reason. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.market"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.market.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.market.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/games/{game}": {
+   "get": {
+    "operationId": "get_api_v1_games_game",
+    "summary": "Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs.",
+    "description": "**trade.market.read** (public): Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs. Only what a price source's terms let OpenVibe pass on to programs is given, and today no quote source Trade uses allows it: quotes and their history answer an empty list with empty_reason withheld, and one quote answers 404 with the reason. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.market"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.market.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.market.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "game",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/games/{game}/{id}": {
+   "get": {
+    "operationId": "get_api_v1_games_game_id",
+    "summary": "Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs.",
+    "description": "**trade.market.read** (public): Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs. Only what a price source's terms let OpenVibe pass on to programs is given, and today no quote source Trade uses allows it: quotes and their history answer an empty list with empty_reason withheld, and one quote answers 404 with the reason. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.market"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.market.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.market.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "game",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/history/{symbol}": {
+   "get": {
+    "operationId": "get_api_v1_history_symbol",
+    "summary": "Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs.",
+    "description": "**trade.market.read** (public): Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs. Only what a price source's terms let OpenVibe pass on to programs is given, and today no quote source Trade uses allows it: quotes and their history answer an empty list with empty_reason withheld, and one quote answers 404 with the reason. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.market"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.market.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.market.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "symbol",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/holders/{symbol}": {
+   "get": {
+    "operationId": "get_api_v1_holders_symbol",
+    "summary": "Read the funds OpenVibe.Trade follows from SEC Form 13F: the list, one fund's newest holdings and what changed from the quarter before, and which funds hold a company.",
+    "description": "**trade.fund.read** (public): Read the funds OpenVibe.Trade follows from SEC Form 13F: the list, one fund's newest holdings and what changed from the quarter before, and which funds hold a company. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.fund"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.fund.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.fund.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "symbol",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/insiders": {
+   "get": {
+    "operationId": "get_api_v1_insiders",
+    "summary": "Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them",
+    "description": "**trade.people.read** (public): Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them, and news about the people and companies with fresh signals. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.people"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.people.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.people.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/instruments": {
+   "get": {
+    "operationId": "get_api_v1_instruments",
+    "summary": "Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, a",
+    "description": "**trade.instrument.read** (public): Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, and how fresh each source is. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.instrument"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.instrument.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.instrument.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   },
    "post": {
     "operationId": "post_api_v1_instruments",
     "summary": "Create and edit instruments (symbol, name, kind, exchange, CIK, currency, status) and add ticker, CIK or name aliases.",
@@ -275,6 +999,61 @@
    }
   },
   "/api/v1/instruments/{symbol}": {
+   "get": {
+    "operationId": "get_api_v1_instruments_symbol",
+    "summary": "Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, a",
+    "description": "**trade.instrument.read** (public): Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, and how fresh each source is. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.instrument"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.instrument.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.instrument.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "symbol",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   },
    "patch": {
     "operationId": "patch_api_v1_instruments_symbol",
     "summary": "Create and edit instruments (symbol, name, kind, exchange, CIK, currency, status) and add ticker, CIK or name aliases.",
@@ -582,6 +1361,120 @@
     }
    }
   },
+  "/api/v1/instruments/{symbol}/documents": {
+   "get": {
+    "operationId": "get_api_v1_instruments_symbol_documents",
+    "summary": "Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, a",
+    "description": "**trade.instrument.read** (public): Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, and how fresh each source is. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.instrument"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.instrument.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.instrument.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "symbol",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/instruments/{symbol}/observations": {
+   "get": {
+    "operationId": "get_api_v1_instruments_symbol_observations",
+    "summary": "Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, a",
+    "description": "**trade.instrument.read** (public): Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, and how fresh each source is. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.instrument"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.instrument.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.instrument.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "symbol",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/instruments/resolve": {
    "get": {
     "operationId": "get_api_v1_instruments_resolve",
@@ -611,6 +1504,53 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/trade.resolve-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/news": {
+   "get": {
+    "operationId": "get_api_v1_news",
+    "summary": "Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them",
+    "description": "**trade.people.read** (public): Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them, and news about the people and companies with fresh signals. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.people"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.people.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.people.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
         }
        }
       }
@@ -667,6 +1607,459 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/trade.observation-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/people": {
+   "get": {
+    "operationId": "get_api_v1_people",
+    "summary": "Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them",
+    "description": "**trade.people.read** (public): Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them, and news about the people and companies with fresh signals. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.people"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.people.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.people.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/people/{cik}": {
+   "get": {
+    "operationId": "get_api_v1_people_cik",
+    "summary": "Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them",
+    "description": "**trade.people.read** (public): Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them, and news about the people and companies with fresh signals. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.people"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.people.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.people.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "cik",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/people/movers": {
+   "get": {
+    "operationId": "get_api_v1_people_movers",
+    "summary": "Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them",
+    "description": "**trade.people.read** (public): Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them, and news about the people and companies with fresh signals. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.people"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.people.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.people.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/portfolios/{id}": {
+   "get": {
+    "operationId": "get_api_v1_portfolios_id",
+    "summary": "Read OpenVibe.Trade's paper portfolios (paper money: nothing is bought or held): the leaderboard of the ones their owners chose to show, and one shown portfolio.",
+    "description": "**trade.portfolio.read** (public): Read OpenVibe.Trade's paper portfolios (paper money: nothing is bought or held): the leaderboard of the ones their owners chose to show, and one shown portfolio. A private portfolio answers 404 to everyone but its owner. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.portfolio"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.portfolio.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.portfolio.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/portfolios/leaderboard": {
+   "get": {
+    "operationId": "get_api_v1_portfolios_leaderboard",
+    "summary": "Read OpenVibe.Trade's paper portfolios (paper money: nothing is bought or held): the leaderboard of the ones their owners chose to show, and one shown portfolio.",
+    "description": "**trade.portfolio.read** (public): Read OpenVibe.Trade's paper portfolios (paper money: nothing is bought or held): the leaderboard of the ones their owners chose to show, and one shown portfolio. A private portfolio answers 404 to everyone but its owner. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.portfolio"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.portfolio.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.portfolio.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/quotes": {
+   "get": {
+    "operationId": "get_api_v1_quotes",
+    "summary": "Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs.",
+    "description": "**trade.market.read** (public): Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs. Only what a price source's terms let OpenVibe pass on to programs is given, and today no quote source Trade uses allows it: quotes and their history answer an empty list with empty_reason withheld, and one quote answers 404 with the reason. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.market"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.market.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.market.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/quotes/{symbol}": {
+   "get": {
+    "operationId": "get_api_v1_quotes_symbol",
+    "summary": "Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs.",
+    "description": "**trade.market.read** (public): Read prices on OpenVibe.Trade: the latest quotes of a kind, one quote, a price history, and the markets of games that publish theirs. Only what a price source's terms let OpenVibe pass on to programs is given, and today no quote source Trade uses allows it: quotes and their history answer an empty list with empty_reason withheld, and one quote answers 404 with the reason. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.market"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.market.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.market.read"
+      ]
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "symbol",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/signals": {
+   "get": {
+    "operationId": "get_api_v1_signals",
+    "summary": "Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them",
+    "description": "**trade.people.read** (public): Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them, and news about the people and companies with fresh signals. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.people"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.people.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.people.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sources": {
+   "get": {
+    "operationId": "get_api_v1_sources",
+    "summary": "Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, a",
+    "description": "**trade.instrument.read** (public): Read OpenVibe.Trade's instruments: the list, one instrument's page as data, its observations (reported numbers, each with when it was observed, when it was retrieved and its source) and its filings, and how fresh each source is. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+    "tags": [
+     "trade.instrument"
+    ],
+    "x-openvibe-capabilities": [
+     "trade.instrument.read"
+    ],
+    "x-openvibe-visibility": [
+     "public"
+    ],
+    "x-openvibe-quota-class": "trade-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "trade.instrument.read"
+      ]
+     },
+     {}
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/trade.public-read-result.v1"
         }
        }
       }
@@ -1100,6 +2493,34 @@
  },
  "components": {
   "schemas": {
+   "common.empty-reason.v1": {
+    "title": "EmptyReason",
+    "description": "common.empty-reason@1: why a public list answered empty, in the same two fields on every OpenVibe site. Both are set only when the list is empty, never next to rows. empty_reason is none_found (the site looked and nothing matches), withheld (the site has it, but the source's terms keep it from programs), not_collected (the site does not gather this, or not yet) or stale (what the site gathered is too old to give out). empty_note is one plain sentence a person can read.",
+    "type": "object",
+    "properties": {
+     "empty_reason": {
+      "enum": [
+       "none_found",
+       "withheld",
+       "not_collected",
+       "stale"
+      ]
+     },
+     "empty_note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     }
+    },
+    "dependentRequired": {
+     "empty_reason": [
+      "empty_note"
+     ],
+     "empty_note": [
+      "empty_reason"
+     ]
+    }
+   },
    "errors.problem.v1": {
     "title": "Problem",
     "description": "RFC 9457 problem details (application/problem+json) with a stable OpenVibe error code and trace identifiers. The legacy 'error' string is allowed during migration so existing clients keep working.",
@@ -2362,6 +3783,328 @@
        },
        "source_status": {},
        "source_last_success_at": {}
+      }
+     }
+    }
+   },
+   "trade.public-read-result.v1": {
+    "title": "TradePublicReadResult",
+    "description": "trade.public-read-result@1: the answer of a public read on OpenVibe.Trade, which needs no sign-in (trade.instrument.read, trade.people.read, trade.congress.read, trade.fund.read, trade.market.read, trade.portfolio.read). One JSON object: one record, or a list whose rows are in one array (data; instruments, observations, documents and sources on the instrument routes; points on a price history). An empty list says why with common.empty-reason@1 (empty_reason and empty_note); a list with rows carries neither. Two records carry such arrays as parts of themselves and need no reason for an empty part: an instrument's page (it has documents_total next to its observations, documents and sources) and a game item (it has market next to its price points). Quotes and price history whose source's terms keep them from programs answer an empty list with empty_reason withheld.",
+    "type": "object",
+    "allOf": [
+     {
+      "$ref": "#/components/schemas/common.empty-reason.v1"
+     },
+     {
+      "if": {
+       "required": [
+        "data"
+       ],
+       "properties": {
+        "data": {
+         "type": "array",
+         "maxItems": 0
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "empty_reason",
+        "empty_note"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "data"
+       ],
+       "properties": {
+        "data": {
+         "type": "array",
+         "minItems": 1
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "empty_reason": false,
+        "empty_note": false
+       }
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "instruments"
+       ],
+       "properties": {
+        "instruments": {
+         "type": "array",
+         "maxItems": 0
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "empty_reason",
+        "empty_note"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "instruments"
+       ],
+       "properties": {
+        "instruments": {
+         "type": "array",
+         "minItems": 1
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "empty_reason": false,
+        "empty_note": false
+       }
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "points"
+       ],
+       "properties": {
+        "points": {
+         "type": "array",
+         "maxItems": 0
+        }
+       },
+       "not": {
+        "required": [
+         "market"
+        ]
+       }
+      },
+      "then": {
+       "required": [
+        "empty_reason",
+        "empty_note"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "points"
+       ],
+       "properties": {
+        "points": {
+         "type": "array",
+         "minItems": 1
+        }
+       },
+       "not": {
+        "required": [
+         "market"
+        ]
+       }
+      },
+      "then": {
+       "properties": {
+        "empty_reason": false,
+        "empty_note": false
+       }
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "observations"
+       ],
+       "properties": {
+        "observations": {
+         "type": "array",
+         "maxItems": 0
+        }
+       },
+       "not": {
+        "required": [
+         "documents_total"
+        ]
+       }
+      },
+      "then": {
+       "required": [
+        "empty_reason",
+        "empty_note"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "observations"
+       ],
+       "properties": {
+        "observations": {
+         "type": "array",
+         "minItems": 1
+        }
+       },
+       "not": {
+        "required": [
+         "documents_total"
+        ]
+       }
+      },
+      "then": {
+       "properties": {
+        "empty_reason": false,
+        "empty_note": false
+       }
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "documents"
+       ],
+       "properties": {
+        "documents": {
+         "type": "array",
+         "maxItems": 0
+        }
+       },
+       "not": {
+        "required": [
+         "documents_total"
+        ]
+       }
+      },
+      "then": {
+       "required": [
+        "empty_reason",
+        "empty_note"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "documents"
+       ],
+       "properties": {
+        "documents": {
+         "type": "array",
+         "minItems": 1
+        }
+       },
+       "not": {
+        "required": [
+         "documents_total"
+        ]
+       }
+      },
+      "then": {
+       "properties": {
+        "empty_reason": false,
+        "empty_note": false
+       }
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "sources"
+       ],
+       "properties": {
+        "sources": {
+         "type": "array",
+         "maxItems": 0
+        }
+       },
+       "not": {
+        "required": [
+         "documents_total"
+        ]
+       }
+      },
+      "then": {
+       "required": [
+        "empty_reason",
+        "empty_note"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "sources"
+       ],
+       "properties": {
+        "sources": {
+         "type": "array",
+         "minItems": 1
+        }
+       },
+       "not": {
+        "required": [
+         "documents_total"
+        ]
+       }
+      },
+      "then": {
+       "properties": {
+        "empty_reason": false,
+        "empty_note": false
+       }
+      }
+     }
+    ],
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "instruments": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "points": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "observations": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "documents": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     },
+     "withheld": {
+      "type": "array",
+      "items": {
+       "type": "string"
       }
      }
     }

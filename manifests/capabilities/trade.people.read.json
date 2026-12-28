@@ -1,0 +1,26 @@
+{
+  "id": "trade.people.read",
+  "version": "1.0",
+  "owner": "trade",
+  "status": "active",
+  "visibility": "public",
+  "description": "Read the people in SEC Form 4 filings on OpenVibe.Trade: find an insider by name, one insider by CIK, who sold or bought most, the insider trades as filed (newest first) and the signals read from them, and news about the people and companies with fresh signals. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+  "permissions": [
+    "none"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "trade-read",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/people",
+    "GET /api/v1/people/movers",
+    "GET /api/v1/people/:cik",
+    "GET /api/v1/insiders",
+    "GET /api/v1/signals",
+    "GET /api/v1/news"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "trade.public-read-result@1"
+}

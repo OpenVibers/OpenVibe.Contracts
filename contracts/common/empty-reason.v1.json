@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/common/empty-reason.v1.json",
+  "title": "EmptyReason",
+  "description": "common.empty-reason@1: why a public list answered empty, in the same two fields on every OpenVibe site. Both are set only when the list is empty, never next to rows. empty_reason is none_found (the site looked and nothing matches), withheld (the site has it, but the source's terms keep it from programs), not_collected (the site does not gather this, or not yet) or stale (what the site gathered is too old to give out). empty_note is one plain sentence a person can read.",
+  "type": "object",
+  "properties": {
+    "empty_reason": {
+      "enum": [
+        "none_found",
+        "withheld",
+        "not_collected",
+        "stale"
+      ]
+    },
+    "empty_note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    }
+  },
+  "dependentRequired": {
+    "empty_reason": [
+      "empty_note"
+    ],
+    "empty_note": [
+      "empty_reason"
+    ]
+  }
+}

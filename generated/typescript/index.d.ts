@@ -204037,6 +204037,22 @@ export interface TradeWatchlist {
   }[];
 }
 
+/** trade.public-read-result@1.0.0 (owner: trade) */
+/**
+ * trade.public-read-result@1: the answer of a public read on OpenVibe.Trade, which needs no sign-in (trade.instrument.read, trade.people.read, trade.congress.read, trade.fund.read, trade.market.read, trade.portfolio.read). One JSON object: one record, or a list whose rows are in one array (data; instruments, observations, documents and sources on the instrument routes; points on a price history). An empty list says why with common.empty-reason@1 (empty_reason and empty_note); a list with rows carries neither. Two records carry such arrays as parts of themselves and need no reason for an empty part: an instrument's page (it has documents_total next to its observations, documents and sources) and a game item (it has market next to its price points). Quotes and price history whose source's terms keep them from programs answer an empty list with empty_reason withheld.
+ */
+export type TradePublicReadResult = EmptyReason & {
+  [k: string]: unknown | undefined;
+} & {
+  data?: {}[];
+  instruments?: {}[];
+  points?: {}[];
+  observations?: {}[];
+  documents?: {}[];
+  sources?: {}[];
+  withheld?: string[];
+};
+
 /** watch.watch@1.0.0 (owner: watch) */
 /**
  * watch.watch@1: a user-defined persistent observation (plan T18). It names a source (a push event, a webhook, a conditional HTTP URL, a feed or API, a local Link probe, or an expensive Run check), how a value is extracted, how it is compared with the last observation, the condition that fires, the actions it wakes, its budget and its retention. Carrier preference is binding: an event or webhook source is used when one exists, then ETag/Last-Modified, then a feed, then an API, and browser polling through Run only when none works. A price or stock is 'as of' the observation, null when it stated none.
@@ -334558,6 +334574,15 @@ export interface ActivityEntry {
    * How the row reads: good (it worked), bad (it failed) or muted (background).
    */
   tone?: "good" | "bad" | "muted";
+}
+
+/** common.empty-reason@1.0.0 (owner: contracts) */
+/**
+ * common.empty-reason@1: why a public list answered empty, in the same two fields on every OpenVibe site. Both are set only when the list is empty, never next to rows. empty_reason is none_found (the site looked and nothing matches), withheld (the site has it, but the source's terms keep it from programs), not_collected (the site does not gather this, or not yet) or stale (what the site gathered is too old to give out). empty_note is one plain sentence a person can read.
+ */
+export interface EmptyReason {
+  empty_reason?: "none_found" | "withheld" | "not_collected" | "stale";
+  empty_note?: string;
 }
 
 /** mail.agent_inbox.received@1.0.0 (owner: mail) */

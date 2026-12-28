@@ -1,0 +1,22 @@
+{
+  "id": "trade.portfolio.read",
+  "version": "1.0",
+  "owner": "trade",
+  "status": "active",
+  "visibility": "public",
+  "description": "Read OpenVibe.Trade's paper portfolios (paper money: nothing is bought or held): the leaderboard of the ones their owners chose to show, and one shown portfolio. A private portfolio answers 404 to everyone but its owner. Anonymous and read only: no sign-in and no token. An empty list says why in empty_reason and empty_note (common.empty-reason@1).",
+  "permissions": [
+    "none"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "trade-read",
+  "events": [],
+  "implementedBy": [
+    "GET /api/v1/portfolios/leaderboard",
+    "GET /api/v1/portfolios/:id"
+  ],
+  "inputSchema": "common.no-body@1",
+  "outputSchema": "trade.public-read-result@1"
+}
