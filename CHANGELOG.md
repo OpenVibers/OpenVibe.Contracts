@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.517.0 — 2026-12-28
+
+- Trade's public addresses in its OpenAPI document, and one empty_reason field for every site (#645)
+
 ## 0.516.0 — 2026-12-28
 
 - Contracts: Know card permissions that keep the person, project and organization limits (#606)
