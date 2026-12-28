@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/network/analytics-query-request.v1.json",
+  "title": "NetworkAnalyticsQueryRequest",
+  "description": "network.analytics-query-request@1 (plan-analytics-1219.md, module 7): POST /v1/analytics/query, the request the cross-site analytics query API takes - metrics by dimensions over a time range, at a granularity. The answer is aggregates only: counts and rates, never a person (no visitor id, no account, no IP address), and a count under five is hidden. Funnels, retention cohorts, paths across sites, real time and saved reports are separate requests.",
+  "type": "object",
+  "required": ["metrics", "dimensions", "range"],
+  "additionalProperties": false,
+  "properties": {
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/metric" },
+      "description": "What is counted. The same measure twice is one measure, not two."
+    },
+    "dimensions": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/dimension" },
+      "description": "What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account. The same grouping twice is one grouping."
+    },
+    "filters": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/filter" },
+      "description": "The rows that count."
+    },
+    "range": { "$ref": "#/$defs/range" },
+    "compare": {
+      "enum": ["none", "previous_period", "previous_year"],
+      "description": "The period the answer is compared with."
+    },
+    "timezone": {
+      "type": "string",
+      "pattern": "^(UTC|[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*)$",
+      "description": "The reader's own zone, for the buckets: a day starts where the reader's day starts. The spelling is an IANA zone name (UTC, Europe/Berlin, America/Indiana/Indianapolis, America/Port-au-Prince, and the one-name zones the platform still knows, Japan, EST); the service checks that the platform knows the zone and can answer for it."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "How many rows the answer carries at most."
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The next page, as the last answer's cursor. An empty cursor is no page at all."
+    }
+  },
+  "$defs": {
+    "metric": {
+      "enum": ["events", "views", "visitors", "sessions", "errors", "bytes", "duration_ms"],
+      "description": "The counted measure. A duration is the sum of the request durations, in milliseconds."
+    },
+    "dimension": {
+      "enum": ["site", "route", "method", "status", "kind", "client", "device", "referrer", "utm", "country", "day", "hour"],
+      "description": "The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon)."
+    },
+    "range": {
+      "type": "object",
+      "required": ["from", "to", "granularity"],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "oneOf": [
+            { "type": "string", "format": "date" },
+            { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?Z$" }
+          ],
+          "description": "The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The service checks that the range does not start after it ends."
+        },
+        "to": {
+          "oneOf": [
+            { "type": "string", "format": "date" },
+            { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?Z$" }
+          ],
+          "description": "The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The current day and hour are drawn on pace, never as finished."
+        },
+        "granularity": {
+          "enum": ["hour", "day"],
+          "description": "The size of one bucket: an hour or a day. The week and the month are not buckets the answer carries yet - the engine refuses them - so a query that asks for one is refused here too."
+        }
+      }
+    },
+    "filter": {
+      "oneOf": [
+        { "$ref": "#/$defs/listFilter" },
+        { "$ref": "#/$defs/scalarFilter" }
+      ],
+      "description": "The rows that count: one field compared with one value, or with a list for in and not_in."
+    },
+    "listFilter": {
+      "type": "object",
+      "required": ["field", "op", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "field": { "$ref": "#/$defs/dimension" },
+        "op": { "enum": ["in", "not_in"], "description": "How the value is compared: with a list of values." },
+        "value": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "type": "string", "maxLength": 300 }, "description": "The values the field is compared with." }
+      }
+    },
+    "scalarFilter": {
+      "type": "object",
+      "required": ["field", "op", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "field": { "$ref": "#/$defs/dimension" },
+        "op": { "enum": ["eq", "neq", "gt", "gte", "lt", "lte", "contains", "starts_with"], "description": "How the value is compared: with one value." },
+        "value": { "type": "string", "maxLength": 300, "description": "The value the field is compared with." }
+      }
+    }
+  }
+}

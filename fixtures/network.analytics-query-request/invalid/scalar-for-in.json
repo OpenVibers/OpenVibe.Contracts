@@ -1,0 +1,8 @@
+{
+  "metrics": ["views"],
+  "dimensions": ["site"],
+  "filters": [
+    { "field": "client", "op": "in", "value": "browser" }
+  ],
+  "range": { "from": "2026-12-01", "to": "2026-12-19", "granularity": "day" }
+}

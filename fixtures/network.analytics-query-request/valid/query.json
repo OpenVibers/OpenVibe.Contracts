@@ -1,0 +1,11 @@
+{
+  "metrics": ["views", "visitors"],
+  "dimensions": ["site", "day"],
+  "filters": [
+    { "field": "client", "op": "in", "value": ["browser", "android"] }
+  ],
+  "range": { "from": "2026-12-01", "to": "2026-12-19", "granularity": "day" },
+  "compare": "previous_period",
+  "timezone": "Europe/Berlin",
+  "limit": 100
+}
