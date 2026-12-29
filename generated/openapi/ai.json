@@ -1878,7 +1878,7 @@
          },
          "scope": {
           "type": "string",
-          "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$"
+          "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$"
          },
          "source": {
           "type": "string",
@@ -1964,7 +1964,7 @@
       "required": false,
       "schema": {
        "type": "string",
-       "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$"
+       "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$"
       }
      },
      {
@@ -2017,7 +2017,7 @@
    "get": {
     "operationId": "get_api_v1_memory_items",
     "summary": "Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search.",
-    "description": "**ai.memory.read** (first-party): Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search. The person's own token reads their own items; a service with ai.memory.read acting on_behalf_of a person searches only the scopes its grant names (user always; project:* only for Codes runs in that project), gets active items only, at most 8, and is audited in memory_reads with item ids and never text. Suggested, archived and conflict items never reach an agent.",
+    "description": "**ai.memory.read** (first-party): Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search. The person's own token reads their own items; a service with ai.memory.read acting on_behalf_of a person searches only the scopes its grant names (user always; project:* only for Codes runs in that project; org:<slug> only when the grant names that exact scope, never from a project, a namespace or a wildcard), gets active items only, at most 8, and is audited in memory_reads with item ids and never text. Suggested, archived and conflict items never reach an agent.",
     "tags": [
      "ai.memory"
     ],
@@ -2195,7 +2195,7 @@
          },
          "scope": {
           "type": "string",
-          "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$"
+          "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$"
          },
          "source": {
           "type": "string",
@@ -2281,7 +2281,7 @@
       "required": false,
       "schema": {
        "type": "string",
-       "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$"
+       "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$"
       }
      },
      {
@@ -2334,7 +2334,7 @@
    "get": {
     "operationId": "get_api_v1_memory_items_id",
     "summary": "Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search.",
-    "description": "**ai.memory.read** (first-party): Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search. The person's own token reads their own items; a service with ai.memory.read acting on_behalf_of a person searches only the scopes its grant names (user always; project:* only for Codes runs in that project), gets active items only, at most 8, and is audited in memory_reads with item ids and never text. Suggested, archived and conflict items never reach an agent.",
+    "description": "**ai.memory.read** (first-party): Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search. The person's own token reads their own items; a service with ai.memory.read acting on_behalf_of a person searches only the scopes its grant names (user always; project:* only for Codes runs in that project; org:<slug> only when the grant names that exact scope, never from a project, a namespace or a wildcard), gets active items only, at most 8, and is audited in memory_reads with item ids and never text. Suggested, archived and conflict items never reach an agent.",
     "tags": [
      "ai.memory"
     ],
@@ -2454,7 +2454,7 @@
    "get": {
     "operationId": "get_api_v1_memory_profile",
     "summary": "Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search.",
-    "description": "**ai.memory.read** (first-party): Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search. The person's own token reads their own items; a service with ai.memory.read acting on_behalf_of a person searches only the scopes its grant names (user always; project:* only for Codes runs in that project), gets active items only, at most 8, and is audited in memory_reads with item ids and never text. Suggested, archived and conflict items never reach an agent.",
+    "description": "**ai.memory.read** (first-party): Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search. The person's own token reads their own items; a service with ai.memory.read acting on_behalf_of a person searches only the scopes its grant names (user always; project:* only for Codes runs in that project; org:<slug> only when the grant names that exact scope, never from a project, a namespace or a wildcard), gets active items only, at most 8, and is audited in memory_reads with item ids and never text. Suggested, archived and conflict items never reach an agent.",
     "tags": [
      "ai.memory"
     ],
@@ -2500,7 +2500,7 @@
    "get": {
     "operationId": "get_api_v1_memory_search",
     "summary": "Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search.",
-    "description": "**ai.memory.read** (first-party): Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search. The person's own token reads their own items; a service with ai.memory.read acting on_behalf_of a person searches only the scopes its grant names (user always; project:* only for Codes runs in that project), gets active items only, at most 8, and is audited in memory_reads with item ids and never text. Suggested, archived and conflict items never reach an agent.",
+    "description": "**ai.memory.read** (first-party): Read a person's memory from OpenVibe.AI (Memory M2): GET /api/v1/memory/items, /items/{id}, /profile and /search. The person's own token reads their own items; a service with ai.memory.read acting on_behalf_of a person searches only the scopes its grant names (user always; project:* only for Codes runs in that project; org:<slug> only when the grant names that exact scope, never from a project, a namespace or a wildcard), gets active items only, at most 8, and is audited in memory_reads with item ids and never text. Suggested, archived and conflict items never reach an agent.",
     "tags": [
      "ai.memory"
     ],
@@ -6975,8 +6975,8 @@
      },
      "scope": {
       "type": "string",
-      "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$",
-      "description": "`user` for the person's own notes, or `project:<slug>` for a repo or folder they chose. Never an absolute path."
+      "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$",
+      "description": "`user` for the person's own notes, `project:<slug>` for a repo or folder they chose, or (1.1.0) `org:<slug>` for an organization they belong to. Never an absolute path. ORG SCOPE (1.1.0): `org:<slug>` holds what is true for an organization the person belongs to. An agent reads it only when its memory grant names that exact scope: a project, a namespace or another organization never grants it."
      },
      "kind": {
       "enum": [
@@ -7059,7 +7059,7 @@
    },
    "ai.memory-result.v1": {
     "title": "AiMemoryResult",
-    "description": "ai.memory-result@1 (OpenVibe.AI; Memory M2): what the memory API answers: a list of items (GET /items, the batch import), one item (GET or PATCH /items/{id}), the cached profile (GET /profile), a count of deleted rows (DELETE) or the agent search's items (GET /search, at most 8, active only). The text is the person's own and is never logged.",
+    "description": "ai.memory-result@1 (OpenVibe.AI; Memory M2): what the memory API answers: a list of items (GET /items, the batch import), one item (GET or PATCH /items/{id}), the cached profile (GET /profile), a count of deleted rows (DELETE, by id, source or, from 1.1.0, scope) or the agent search's items (GET /search, at most 8, active only). The text is the person's own and is never logged.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -7085,7 +7085,7 @@
       "properties": {
        "scope": {
         "type": "string",
-        "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$"
+        "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$"
        },
        "text": {
         "type": "string",
@@ -7115,7 +7115,7 @@
    },
    "ai.memory-write-request.v1": {
     "title": "AiMemoryWriteRequest",
-    "description": "ai.memory-write-request@1 (OpenVibe.AI; Memory M2): the body of POST /api/v1/memory/items:batch (up to 200 items), PATCH /api/v1/memory/items/{id} (text, kind, scope or status) and DELETE /api/v1/memory/items?source= (the source to delete). Secret shapes are redacted again on the server, and an item that is only a secret is refused. AI-produced items are suggestions until the person accepts them.",
+    "description": "ai.memory-write-request@1 (OpenVibe.AI; Memory M2): the body of POST /api/v1/memory/items:batch (up to 200 items), PATCH /api/v1/memory/items/{id} (text, kind, scope or status) and DELETE /api/v1/memory/items?source= (the source to delete) or, from 1.1.0, DELETE /api/v1/memory/items?scope= (every item of exactly that scope, `user`, `project:<slug>` or `org:<slug>`, and nothing else). Secret shapes are redacted again on the server, and an item that is only a secret is refused. AI-produced items are suggestions until the person accepts them.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -7151,7 +7151,7 @@
         },
         "scope": {
          "type": "string",
-         "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$"
+         "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$"
         },
         "source": {
          "type": "string",
@@ -7222,7 +7222,7 @@
      },
      "scope": {
       "type": "string",
-      "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63})$"
+      "pattern": "^(user|project:[a-z0-9][a-z0-9._-]{0,63}|org:[a-z0-9][a-z0-9._-]{0,63})$"
      },
      "status": {
       "enum": [

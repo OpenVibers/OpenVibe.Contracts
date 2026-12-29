@@ -1,0 +1,13 @@
+{
+  "format": "openvibe.memory-export@1",
+  "version": 1,
+  "exported_at": "2026-12-23T09:30:00.000Z",
+  "items": [
+    {
+      "text": "A note whose organization scope is a path.",
+      "kind": "fact",
+      "scope": "org:/srv/acme",
+      "source": "know"
+    }
+  ]
+}

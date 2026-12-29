@@ -1,0 +1,15 @@
+{
+  "format": "openvibe.memory-export@1",
+  "version": 1,
+  "exported_at": "2026-12-23T09:30:00.000Z",
+  "scope": "org:acme",
+  "items": [
+    {
+      "text": "Releases go out on Tuesdays after the review call.",
+      "kind": "procedure",
+      "scope": "org:acme",
+      "source": "know",
+      "confidence": 0.9
+    }
+  ]
+}
