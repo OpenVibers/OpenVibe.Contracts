@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/events/payloads/inventory.item.granted.v1.json",
   "title": "InventoryItemGrantedPayload",
-  "description": "inventory.item.granted v1 (OpenVibe.Inventory, ADR-054). An instance was granted or earned (ADR-054 §4). Envelope: subject { type: user, id: owner }, visibility subject, actor the issuer.",
+  "description": "inventory.item.granted v1 (OpenVibe.Inventory, ADR-054). An instance was granted or earned (ADR-054 §4), or taken free (origin free: the person wore a definition marked free for everybody; the issuer is the definition's, the actor the person). Envelope: subject { type: user, id: owner }, visibility subject, actor the issuer.",
   "type": "object",
   "required": [
     "instance_id",
@@ -34,7 +34,8 @@
       "enum": [
         "granted",
         "earned",
-        "migrated"
+        "migrated",
+        "free"
       ]
     },
     "issuer": {

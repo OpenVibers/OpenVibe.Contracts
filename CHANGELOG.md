@@ -6,6 +6,7 @@
 
 ## Unreleased
 
+- Items free for everybody (Inventory: the chat's own espeak voices, wearable by anyone): `inventory.definition@1` gains `free: true`; `inventory.instance@1` and the `inventory.item.granted` payload gain the origin `free` (one instance a person takes by wearing it, never sold, listed or traded, never earned); `inventory.equip-request@1` may name `definition_id` instead of `instance_id` (exactly one of them). Additive: every earlier body still validates. Release before Inventory marks a definition free.
 - `sources.watchlist.write` (owner Sources, internal: services only) covers only PUT /api/v1/sources/:key/watchlist, the list of companies Sources watches on SEC (at most 500 CIKs; 422 sources.bad_watchlist), with `sources.watchlist-write-request@1` and `sources.watchlist-write-result@1`. OpenVibe.Trade can send its list without holding `sources.source.manage`. Release before Sources accepts it on that address and Network grants it to the trade client.
 
 ## 0.517.0 — 2026-12-28

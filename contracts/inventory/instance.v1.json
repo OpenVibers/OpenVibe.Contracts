@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/inventory/instance.v1.json",
   "title": "InventoryInstance",
-  "description": "One item a person owns (ADR-054 §2): a definition, its origin and state. bought and traded are reserved for the later money ADR (ADR-054 §5) and are refused until it is accepted.",
+  "description": "One item a person owns (ADR-054 §2): a definition, its origin and state. free: the person took a definition marked free for everybody (at most one each, never tradable). bought and traded are reserved for the later money ADR (ADR-054 §5) and are refused until it is accepted.",
   "type": "object",
   "required": [
     "id",
@@ -31,6 +31,7 @@
         "granted",
         "earned",
         "migrated",
+        "free",
         "bought",
         "traded"
       ]

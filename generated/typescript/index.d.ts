@@ -279589,17 +279589,21 @@ export interface InventoryDefinition {
     | [string, string, string, string, string, string]
     | [string, string, string, string, string, string, string]
     | [string, string, string, string, string, string, string, string];
+  /**
+   * Free for everybody: any person may wear it without being given it. Wearing it makes it theirs (one instance each, origin free) in the same step. A free item is never sold, listed in a store or traded, and never counts as earned. Absent: not free.
+   */
+  free?: true;
 }
 
 /** inventory.instance@1.0.0 (owner: inventory) */
 /**
- * One item a person owns (ADR-054 §2): a definition, its origin and state. bought and traded are reserved for the later money ADR (ADR-054 §5) and are refused until it is accepted.
+ * One item a person owns (ADR-054 §2): a definition, its origin and state. free: the person took a definition marked free for everybody (at most one each, never tradable). bought and traded are reserved for the later money ADR (ADR-054 §5) and are refused until it is accepted.
  */
 export interface InventoryInstance {
   id: string;
   definition_id: string;
   owner: string;
-  origin: "granted" | "earned" | "migrated" | "bought" | "traded";
+  origin: "granted" | "earned" | "migrated" | "free" | "bought" | "traded";
   state: "owned" | "consumed" | "revoked";
   /**
    * Per-instance values (a serial number, a wear value), valid against the kind.
@@ -279698,13 +279702,16 @@ export interface InventoryReviewRequest {
 
 /** inventory.equip-request@1.0.0 (owner: inventory) */
 /**
- * Equip an instance the person owns in one slot of its kind, or clear the slot (instance_id null). One item per slot; equipping replaces what was there.
+ * Equip an instance the person owns in one slot of its kind, or clear the slot (instance_id null). One item per slot; equipping replaces what was there. Instead of instance_id, definition_id names the item: the person's own instance of it is worn, or, for a definition free for everybody they do not have yet, one becomes theirs (origin free) and is worn in the same step. Exactly one of instance_id and definition_id.
  */
-export interface InventoryEquipRequest {
+export type InventoryEquipRequest = {
   kind: string;
   slot: string;
-  instance_id: string | null;
-}
+  instance_id?: string | null;
+  definition_id?: string;
+} & {
+  [k: string]: unknown | undefined;
+};
 
 /** inventory.definition-request@1.0.0 (owner: inventory) */
 /**
@@ -279764,14 +279771,14 @@ export interface InventoryDefinitionRequest {
 
 /** inventory.item.granted@1.0.0 (owner: inventory) */
 /**
- * inventory.item.granted v1 (OpenVibe.Inventory, ADR-054). An instance was granted or earned (ADR-054 §4). Envelope: subject { type: user, id: owner }, visibility subject, actor the issuer.
+ * inventory.item.granted v1 (OpenVibe.Inventory, ADR-054). An instance was granted or earned (ADR-054 §4), or taken free (origin free: the person wore a definition marked free for everybody; the issuer is the definition's, the actor the person). Envelope: subject { type: user, id: owner }, visibility subject, actor the issuer.
  */
 export interface InventoryItemGrantedPayload {
   instance_id: string;
   definition_id: string;
   kind: string;
   owner: string;
-  origin: "granted" | "earned" | "migrated";
+  origin: "granted" | "earned" | "migrated" | "free";
   issuer: string;
 }
 

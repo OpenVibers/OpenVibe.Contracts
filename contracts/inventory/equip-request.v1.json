@@ -2,12 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/inventory/equip-request.v1.json",
   "title": "InventoryEquipRequest",
-  "description": "Equip an instance the person owns in one slot of its kind, or clear the slot (instance_id null). One item per slot; equipping replaces what was there.",
+  "description": "Equip an instance the person owns in one slot of its kind, or clear the slot (instance_id null). One item per slot; equipping replaces what was there. Instead of instance_id, definition_id names the item: the person's own instance of it is worn, or, for a definition free for everybody they do not have yet, one becomes theirs (origin free) and is worn in the same step. Exactly one of instance_id and definition_id.",
   "type": "object",
   "required": [
     "kind",
-    "slot",
-    "instance_id"
+    "slot"
   ],
   "additionalProperties": false,
   "properties": {
@@ -26,6 +25,22 @@
         "null"
       ],
       "pattern": "^inv_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "definition_id": {
+      "type": "string",
+      "pattern": "^itd_[0-9A-HJKMNP-TV-Z]{26}$"
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "instance_id"
+      ]
+    },
+    {
+      "required": [
+        "definition_id"
+      ]
+    }
+  ]
 }
