@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.520.0 — 2026-12-29
+
+- Contracts: the org:<slug> memory scope for export and delete by scope (ai.memory-* 1.1.0) (#610)
+
 ## 0.519.0 — 2026-12-28
 
 - Contracts: items free for everybody (origin free, equip by definition) (#649)
