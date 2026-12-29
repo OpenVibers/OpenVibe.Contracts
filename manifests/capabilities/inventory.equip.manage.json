@@ -4,7 +4,7 @@
   "owner": "inventory",
   "status": "active",
   "visibility": "public",
-  "description": "Equip or clear a slot with an instance the person owns (PUT /api/v1/me/equipped with inventory.equip-request@1 → inventory.equipped@1). One item per slot. Refuses an instance not owned or not in state owned (409 inventory.not_owned).",
+  "description": "Equip or clear a slot with an instance the person owns (PUT /api/v1/me/equipped with inventory.equip-request@1 → inventory.equipped@1). One item per slot. A definition_id instead wears the person's own instance of it, or takes one of a definition free for everybody (origin free, at most one each, in the same transaction). Refuses an instance not owned or not in state owned, or a definition neither owned nor free (409 inventory.not_owned).",
   "inputSchema": "inventory.equip-request@1",
   "outputSchema": "inventory.equipped@1",
   "permissions": [

@@ -98023,6 +98023,11 @@
               "pattern": "^(service:[a-z][a-z0-9-]*|app:app_[0-9A-HJKMNP-TV-Z]{26})$"
             },
             "description": "Other services or apps the issuer lets grant this one item (ADR-054 §3): Quest giving Live's hats as quest rewards. They grant only (origin earned or granted, idempotent per key); defining, editing, consuming and revoking stay the issuer's."
+          },
+          "free": {
+            "type": "boolean",
+            "const": true,
+            "description": "Free for everybody: any person may wear it without being given it. Wearing it makes it theirs (one instance each, origin free) in the same step. A free item is never sold, listed in a store or traded, and never counts as earned. Absent: not free."
           }
         }
       }
@@ -98035,7 +98040,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/inventory/instance.v1.json",
         "title": "InventoryInstance",
-        "description": "One item a person owns (ADR-054 §2): a definition, its origin and state. bought and traded are reserved for the later money ADR (ADR-054 §5) and are refused until it is accepted.",
+        "description": "One item a person owns (ADR-054 §2): a definition, its origin and state. free: the person took a definition marked free for everybody (at most one each, never tradable). bought and traded are reserved for the later money ADR (ADR-054 §5) and are refused until it is accepted.",
         "type": "object",
         "required": [
           "id",
@@ -98064,6 +98069,7 @@
               "granted",
               "earned",
               "migrated",
+              "free",
               "bought",
               "traded"
             ]
@@ -98336,12 +98342,11 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/inventory/equip-request.v1.json",
         "title": "InventoryEquipRequest",
-        "description": "Equip an instance the person owns in one slot of its kind, or clear the slot (instance_id null). One item per slot; equipping replaces what was there.",
+        "description": "Equip an instance the person owns in one slot of its kind, or clear the slot (instance_id null). One item per slot; equipping replaces what was there. Instead of instance_id, definition_id names the item: the person's own instance of it is worn, or, for a definition free for everybody they do not have yet, one becomes theirs (origin free) and is worn in the same step. Exactly one of instance_id and definition_id.",
         "type": "object",
         "required": [
           "kind",
-          "slot",
-          "instance_id"
+          "slot"
         ],
         "additionalProperties": false,
         "properties": {
@@ -98360,8 +98365,24 @@
               "null"
             ],
             "pattern": "^inv_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "definition_id": {
+            "type": "string",
+            "pattern": "^itd_[0-9A-HJKMNP-TV-Z]{26}$"
           }
-        }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "instance_id"
+            ]
+          },
+          {
+            "required": [
+              "definition_id"
+            ]
+          }
+        ]
       }
     },
     "inventory.definition-request": {
@@ -98471,7 +98492,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/events/payloads/inventory.item.granted.v1.json",
         "title": "InventoryItemGrantedPayload",
-        "description": "inventory.item.granted v1 (OpenVibe.Inventory, ADR-054). An instance was granted or earned (ADR-054 §4). Envelope: subject { type: user, id: owner }, visibility subject, actor the issuer.",
+        "description": "inventory.item.granted v1 (OpenVibe.Inventory, ADR-054). An instance was granted or earned (ADR-054 §4), or taken free (origin free: the person wore a definition marked free for everybody; the issuer is the definition's, the actor the person). Envelope: subject { type: user, id: owner }, visibility subject, actor the issuer.",
         "type": "object",
         "required": [
           "instance_id",
@@ -98503,7 +98524,8 @@
             "enum": [
               "granted",
               "earned",
-              "migrated"
+              "migrated",
+              "free"
             ]
           },
           "issuer": {
