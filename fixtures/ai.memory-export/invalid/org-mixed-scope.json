@@ -1,0 +1,20 @@
+{
+  "format": "openvibe.memory-export@1",
+  "version": 1,
+  "exported_at": "2026-12-23T09:30:00.000Z",
+  "scope": "org:acme",
+  "items": [
+    {
+      "text": "Releases go out on Tuesdays after the review call.",
+      "kind": "procedure",
+      "scope": "org:acme",
+      "source": "know"
+    },
+    {
+      "text": "A personal note that must not ride along in a team's file.",
+      "kind": "preference",
+      "scope": "user",
+      "source": "person"
+    }
+  ]
+}

@@ -65,6 +65,26 @@ check('ai.memory-item@1', fixture('ai.memory-item', 'valid', 'org-scope'), true,
 check('ai.memory-export@1', fixture('ai.memory-export', 'invalid', 'org-path-scope'), false, 'an org scope that is a path');
 check('ai.memory-export@1', fixture('ai.memory-export', 'invalid', 'org-without-slug'), false, 'an org scope with no slug');
 
+// A file limited to one scope holds only that scope's items: every other valid scope, in any position and on repeat,
+// is refused, so a file labelled `org:acme` cannot carry a personal note or another organization's note to that team.
+const mixed = fixture('ai.memory-export', 'invalid', 'org-mixed-scope');
+const mixedResult = contracts.validate('ai.memory-export@1', mixed);
+assert.equal(mixedResult.valid, false, 'the mixed-scope fixture is refused');
+assert.deepEqual(mixedResult.errors, [{ path: '/items/1/scope', message: 'must equal the file scope' }], 'it names the stray item');
+n++;
+const limited = (fileScope, itemScopes) => ({ ...baseExport, scope: fileScope, items: itemScopes.map(exportItem) });
+for (const other of good.filter(s => s !== 'org:acme')) {
+    check('ai.memory-export@1', limited('org:acme', [other]), false, `an org:acme file refuses a ${other} item`);
+    check('ai.memory-export@1', limited('org:acme', [other, other]), false, `an org:acme file refuses ${other} twice`);
+    check('ai.memory-export@1', limited('org:acme', ['org:acme', other]), false, `an org:acme file refuses ${other} after its own`);
+    check('ai.memory-export@1', limited(other, ['org:acme']), false, `a ${other} file refuses an org:acme item`);
+}
+check('ai.memory-export@1', limited('org:acme', ['org:acme', 'org:acme']), true, 'an org:acme file of org:acme items');
+check('ai.memory-export@1', limited('user', ['user']), true, 'a user file of user items');
+check('ai.memory-export@1', limited('org:acme', []), true, 'an empty org:acme file');
+// A whole export names no scope and still holds every scope.
+check('ai.memory-export@1', { ...baseExport, items: ['user', 'project:openvibe-ai', 'org:acme'].map(exportItem) }, true, 'a whole export of mixed scopes');
+
 // Born before 1.1.0: a whole export with no top-level scope, and the earlier fixtures, still pass unchanged.
 const exportSchema = contracts.schema('ai.memory-export@1');
 assert.deepEqual(exportSchema.required, ['format', 'version', 'exported_at', 'items'], 'the file scope stays optional');
