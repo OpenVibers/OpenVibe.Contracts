@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.521.0 — 2026-12-29
+
+- Contracts: common.thread-reference@1, the shared thread reference (#545)
+
 ## 0.520.0 — 2026-12-29
 
 - Contracts: the org:<slug> memory scope for export and delete by scope (ai.memory-* 1.1.0) (#610)
