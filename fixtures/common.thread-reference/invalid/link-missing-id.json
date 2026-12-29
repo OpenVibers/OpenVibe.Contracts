@@ -1,0 +1,6 @@
+{
+  "id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "kind": "channel",
+  "owner": { "service": "chat", "type": "channel", "id": "general" },
+  "links": [{ "service": "community", "type": "forum_thread" }]
+}

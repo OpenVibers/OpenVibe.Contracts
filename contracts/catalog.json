@@ -187,6 +187,15 @@
       "status": "active"
     },
     {
+      "id": "common.thread-reference",
+      "version": "1.0.0",
+      "owner": "contracts",
+      "schema": "common/thread-reference.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "errors.problem",
       "version": "1.0.0",
       "owner": "contracts",
