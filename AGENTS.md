@@ -22,7 +22,8 @@ compatibility aliases. A **library**, not a service: no runtime, no database, no
 - The capability contract (id, owner, input/output schema, permissions, resource constraints, quota
   class, events), namespace and topic manifests, and compatibility aliases/deprecations.
 - Service manifests (what each service runs, its routes and events) and the staff capability map.
-- Generated JSON Schema, TypeScript and OpenAPI artifacts, and the estate map.
+- Generated JSON Schema, TypeScript and OpenAPI artifacts, the Python client ([lib/python.js](lib/python.js)), and
+  the estate map.
 
 Not owned: any runtime behaviour, a database, identity issuance (Network), or the implementation of a
 capability (the owning service).
@@ -45,11 +46,12 @@ expiry, and grants a capability only by exact id or a `family.*` grant. Producti
 ## Repository map
 
 - **Public API:** [index.js](index.js) — `catalog`, `resolve`, `validate`, `assertValid`, `schema`,
-  `ids`, `http`, `capabilities`, `services`, `products`, `serviceAuth`, `modules`, `tools`, `zones`,
+  `ids`, `http`, `capabilities`, `knowAccess`, `services`, `products`, `serviceAuth`, `modules`, `tools`, `zones`,
   `usage`, `resources`, `staff`, `openapi`, `knowCard`.
 - **Implementation:** [lib/](lib/) — `registry.js` (catalog loading/resolution), `ids.js`, `http.js`,
   `capabilities.js`, `services.js`, `products.js`, `service-auth.js`, `modules.js`, `tools.js`,
-  `zones.js`, `usage.js`, `resources.js`, `staff.js`, `openapi.js`, `money-reasons.js`, `know-card.js`.
+  `zones.js`, `usage.js`, `resources.js`, `staff.js`, `openapi.js`, `money-reasons.js`, `know-card.js`,
+  `know-access.js` (who may read and write a Know card: its person, project and organization limits).
 - **Schemas:** [contracts/](contracts/) grouped by area (`actor/`, `agent/`, `ai/`, `bench/`, `billing/`,
   `blog/`, …), indexed by [contracts/catalog.json](contracts/catalog.json).
 - **Fixtures:** [fixtures/](fixtures/) — each contract has `valid/` and `invalid/` examples.
@@ -57,7 +59,8 @@ expiry, and grants a capability only by exact id or a `family.*` grant. Producti
   (`manifests/policy/staff-roles.json` is the one source for staff gates).
 - **Compatibility:** [compatibility/](compatibility/) — `aliases.json`, `deprecations.json`,
   `corrections.json`, `capability-schema-gaps.json`, `compat.js`.
-- **Generated:** [generated/](generated/) — `json-schema/`, `typescript/`, `openapi/`; never hand-edit.
+- **Generated:** [generated/](generated/) — `json-schema/`, `typescript/`, `openapi/`, `python/`; never hand-edit.
+- **Examples:** [examples/python/](examples/python/) — the runnable Python example of the generated client.
 - **Scripts:** [scripts/generate.js](scripts/generate.js), [scripts/compat.js](scripts/compat.js),
   [scripts/estate.js](scripts/estate.js), [scripts/docs-currency.js](scripts/docs-currency.js).
 - **Service check:** [bin/check-service.js](bin/check-service.js) → `openvibe-contracts-check`.
@@ -68,7 +71,7 @@ expiry, and grants a capability only by exact id or a `family.*` grant. Producti
 ```bash
 npm ci
 npm test                       # every check in test/ (schemas, fixtures, manifests, compatibility, docs)
-npm run generate               # regenerate generated/json-schema, generated/typescript, generated/openapi
+npm run generate               # regenerate generated/json-schema, typescript, openapi and python
 npm run estate                 # regenerate docs/ESTATE.md and manifests/repositories/
 node scripts/estate.js --check # fail on drift against the estate checkouts
 node scripts/docs-currency.js <root>  # check every checkout's README/STATUS against its code

@@ -155138,6 +155138,33 @@ export type SourcesItemReadResult =
       } | null;
     };
 
+/** sources.watchlist-write-request@1.0.0 (owner: sources) */
+/**
+ * sources.watchlist-write-request@1: the body of sources.watchlist.write on OpenVibe.Sources. PUT /api/v1/sources/:key/watchlist (today only the sec-submissions source has a list) { ciks } replaces the list of companies the source reads on SEC, round after round. ciks: at most 500, each a CIK as a positive whole number or a string of 1 to 10 digits, optionally led by CIK (any case); Sources trims spaces, keeps 10 digits and drops repeats. An empty list is allowed and watches no company. Anything else is 422 sources.bad_watchlist with a detail; a source without a list is 404.
+ */
+export interface SourcesWatchlistWriteRequest {
+  /**
+   * @maxItems 500
+   */
+  ciks: (number | string)[];
+}
+
+/** sources.watchlist-write-result@1.0.0 (owner: sources) */
+/**
+ * sources.watchlist-write-result@1: the answer of sources.watchlist.write on OpenVibe.Sources. PUT /api/v1/sources/:key/watchlist → { watchlist }: the list now in force, origin service, set_by the sending service's subject (null when the token named none), set_at when it was stored, and ciks as 10 digits each, once, in the order sent.
+ */
+export interface SourcesWatchlistWriteResult {
+  watchlist: {
+    origin: "service";
+    set_by: string | null;
+    set_at: string;
+    /**
+     * @maxItems 500
+     */
+    ciks: string[];
+  };
+}
+
 /** sources.source-read-result@1.0.0 (owner: sources) */
 /**
  * sources.source-read-result@1: answers of sources.source.read on OpenVibe.Sources. GET /api/v1/sources → { sources }; GET /api/v1/sources/:key → { source } (sources.source@1 with health); GET /api/v1/sources/:key/runs?before=&limit= → { runs, next_before } (newest first); GET /api/v1/runs?after=&source=&state=&limit= → { runs, next_after } (every source's fetch runs in order; state failed means any failure); GET /api/v1/health → { counts, attention } (sources by health status, and the failing, stale or never fetched ones).
@@ -181814,6 +181841,265 @@ export interface NetworkCreatorAnalyticsResult {
   }[];
 }
 
+/** network.analytics-query-request@1.0.0 (owner: network) */
+/**
+ * network.analytics-query-request@1 (plan-analytics-1219.md, module 7): POST /v1/analytics/query, the request the cross-site analytics query API takes - metrics by dimensions over a time range, at a granularity. The answer is aggregates only: counts and rates, never a person (no visitor id, no account, no IP address), and a count under five is hidden. Funnels, retention cohorts, paths across sites, real time and saved reports are separate requests.
+ */
+export interface NetworkAnalyticsQueryRequest {
+  /**
+   * What is counted. The same measure twice is one measure, not two.
+   *
+   * @minItems 1
+   */
+  metrics: [
+    "events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms",
+    ...("events" | "views" | "visitors" | "sessions" | "errors" | "bytes" | "duration_ms")[]
+  ];
+  /**
+   * What the counts are grouped by. Never a person: a query cannot group by a visitor, a session or an account. The same grouping twice is one grouping.
+   *
+   * @maxItems 4
+   */
+  dimensions:
+    | []
+    | [
+        | "site"
+        | "route"
+        | "method"
+        | "status"
+        | "kind"
+        | "client"
+        | "device"
+        | "referrer"
+        | "utm"
+        | "country"
+        | "day"
+        | "hour"
+      ]
+    | [
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        )
+      ]
+    | [
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        )
+      ]
+    | [
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        ),
+        (
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour"
+        )
+      ];
+  /**
+   * The rows that count.
+   */
+  filters?: (
+    | {
+        /**
+         * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+         */
+        field:
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour";
+        /**
+         * How the value is compared: with a list of values.
+         */
+        op: "in" | "not_in";
+        /**
+         * The values the field is compared with.
+         *
+         * @minItems 1
+         * @maxItems 50
+         */
+        value: [string, ...string[]];
+      }
+    | {
+        /**
+         * The grouping. client is the class of the caller (browser, the Link app, Android, CLI, API key, agent, bot), device its class, kind what the request was (page, api, asset, websocket, feed, beacon).
+         */
+        field:
+          | "site"
+          | "route"
+          | "method"
+          | "status"
+          | "kind"
+          | "client"
+          | "device"
+          | "referrer"
+          | "utm"
+          | "country"
+          | "day"
+          | "hour";
+        /**
+         * How the value is compared: with one value.
+         */
+        op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "contains" | "starts_with";
+        /**
+         * The value the field is compared with.
+         */
+        value: string;
+      }
+  )[];
+  range: {
+    /**
+     * The start of the range: a day that exists (2026-12-01) or a UTC moment (2026-12-01T00:00:00Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The service checks that the range does not start after it ends.
+     */
+    from: string;
+    /**
+     * The end of the range: a day that exists (2026-12-19) or a UTC moment (2026-12-19T23:59:59Z) whose second is 00 to 59, a fraction allowed - a leap second (23:59:60) is not a moment: the SDK refuses it. The current day and hour are drawn on pace, never as finished.
+     */
+    to: string;
+    /**
+     * The size of one bucket: an hour or a day. The week and the month are not buckets the answer carries yet - the engine refuses them - so a query that asks for one is refused here too.
+     */
+    granularity: "hour" | "day";
+  };
+  /**
+   * The period the answer is compared with.
+   */
+  compare?: "none" | "previous_period" | "previous_year";
+  /**
+   * The reader's own zone, for the buckets: a day starts where the reader's day starts. The spelling is an IANA zone name (UTC, Europe/Berlin, America/Indiana/Indianapolis, America/Port-au-Prince, and the one-name zones the platform still knows, Japan, EST); the service checks that the platform knows the zone and can answer for it.
+   */
+  timezone?: string;
+  /**
+   * How many rows the answer carries at most.
+   */
+  limit?: number;
+  /**
+   * The next page, as the last answer's cursor. An empty cursor is no page at all.
+   */
+  cursor?: string;
+}
+
 /** network.account-merge-result@1.0.0 (owner: network) */
 /**
  * network.account-merge-result@1 (OpenVibe.Network; roadmap WS-B task 5, ADR-029): the answer of a merge, POST /api/v1/account/merge (the person, signed in to the survivor, with a fresh sign-in proof of the other account) or POST /api/admin/account-merges (staff.identity.merge, with a reason). What Network moved in its one transaction, as counts; everything else follows network.subject.merged. A retried merge of the same pair answers the first merge (replayed: true) and moves nothing again.
@@ -203778,6 +204064,22 @@ export interface TradeWatchlist {
   }[];
 }
 
+/** trade.public-read-result@1.0.0 (owner: trade) */
+/**
+ * trade.public-read-result@1: the answer of a public read on OpenVibe.Trade, which needs no sign-in (trade.instrument.read, trade.people.read, trade.congress.read, trade.fund.read, trade.market.read, trade.portfolio.read). One JSON object: one record, or a list whose rows are in one array (data; instruments, observations, documents and sources on the instrument routes; points on a price history). An empty list says why with common.empty-reason@1 (empty_reason and empty_note); a list with rows carries neither. Two records carry such arrays as parts of themselves and need no reason for an empty part: an instrument's page (it has documents_total next to its observations, documents and sources) and a game item (it has market next to its price points). Quotes and price history whose source's terms keep them from programs answer an empty list with empty_reason withheld.
+ */
+export type TradePublicReadResult = EmptyReason & {
+  [k: string]: unknown | undefined;
+} & {
+  data?: {}[];
+  instruments?: {}[];
+  points?: {}[];
+  observations?: {}[];
+  documents?: {}[];
+  sources?: {}[];
+  withheld?: string[];
+};
+
 /** watch.watch@1.0.0 (owner: watch) */
 /**
  * watch.watch@1: a user-defined persistent observation (plan T18). It names a source (a push event, a webhook, a conditional HTTP URL, a feed or API, a local Link probe, or an expensive Run check), how a value is extracted, how it is compared with the last observation, the condition that fires, the actions it wakes, its budget and its retention. Carrier preference is binding: an event or webhook source is used when one exists, then ETag/Last-Modified, then a feed, then an API, and browser polling through Run only when none works. A price or stock is 'as of' the observation, null when it stated none.
@@ -212531,7 +212833,7 @@ export type ChatSendResult =
 
 /** chat.event-request@1.0.0 (owner: chat) */
 /**
- * chat.event-request@1: what a first-party service hands OpenVibe.Chat's POST /internal/chat/events (chat.event.publish) to push a transient frame to chat sockets: cards, alerts, sounds, media queue state, call invites. Nothing is stored; Chat broadcasts the frame to the target. Applied once per (caller, key): a retry with the same key and body answers the first result, the same key with another body gets 409. Chat also refuses a frame whose JSON is longer than 16384 characters or that has a __proto__, constructor or prototype key; a news card's timestamp must parse as a date.
+ * chat.event-request@1: what a first-party service hands OpenVibe.Chat's POST /internal/chat/events (chat.event.publish) to push a transient frame to chat sockets: cards, alerts, sounds, media queue state. Nothing is stored; Chat broadcasts the frame to the target. Applied once per (caller, key): a retry with the same key and body answers the first result, the same key with another body gets 409. Chat also refuses a frame whose JSON is longer than 16384 characters or that has a __proto__, constructor or prototype key; a news card's timestamp must parse as a date.
  */
 export type ChatEventRequest = {
   [k: string]: unknown | undefined;
@@ -272121,7 +272423,7 @@ export type BotDeviceMessage =
       robot_id?: string;
     };
 
-/** bot.command@1.4.0 (owner: bot) */
+/** bot.command@1.5.0 (owner: bot) */
 /**
  * bot.command@1: an operator's command frame on OpenVibe.Bot's operator WebSocket (wss://openvibe.bot/control, after join; server/realtime.js onOperatorCommand). id is the operator's idempotency key (at most 64 characters; Bot mints one when it is missing): a repeated id answers with the first result. Bot's gate stamps the robot, the operator and the role, builds the value from the robot profile's commands (clamped by the owner's limits) and sets the deadline; ms asks for a duration within max_command_ms. Answered by one command_result frame (bot.command-result@1). The kinds button (a profile button by name, with an optional state for a hold button) and point (a normalised x, y video click) were added in 0.109.0 (plan T15 R9). The computer kinds (exec, fs, screen, input, browser; OpenVibe Link's computer plugin, Link docs/computer.md) are taken only for a person's own machine, from its owner or an agent the owner let use it (bot.computer.control); the machine's owner sets on the machine what they may do, and the answer comes back in bot.command-result@1's data. probe (a read-only check of something on the machine's own network) is the one computer kind OpenVibe.Watch may send, for owners who let their watches use the computer. input (added in 0.171.0) moves the mouse, clicks, scrolls, types or presses keys on the machine's screen, at coordinates in the space of the screen picture the caller last saw (its width and height; the Link scales them to the real screen): refused at level observe, approved one by one at ask. browser (added in 0.174.0) drives a Chromium-family browser the agent uses on the machine, in a profile of its own: open an http(s) URL, click a CSS selector or the button or link showing a text, fill a field, press a named key, go back, read the page, take a screenshot, or close it. read, screenshot and close run at every level; the rest act (refused at observe, approved one by one at ask), and below level full open refuses an address on the machine's own network. desk (added in 0.214.0; plan track K, Vibe's desk) starts, stops or reports a private desk on the machine: a display of its own (Xvfb, a window manager, its own session and browser profile) where an agent works without touching the person's screen, which the person can watch and take over; screen, input and browser take desk: private to act there instead of on the person's screen (main, the default). Starting and stopping a desk act (refused at observe, approved one by one at ask); status runs at every level. fs send (added in 1.3.0, plan 129: a deliberate transfer of selected work) hands one file at path to another of the owner's own paired machines, named by its Link id in to, through Link Send: the sending Link seals it for the receiving machine and the receiving machine's own Send settings decide whether it is accepted or saved. It acts (refused at observe, approved one by one at ask), never deletes the file it sends, and its answer names the relay item, so the transfer can be followed and undone.
  */
@@ -272829,9 +273131,9 @@ export interface SandboxProviderJobState {
   } | null;
 }
 
-/** run.job-create-request@1.1.0 (owner: run) */
+/** run.job-create-request@1.2.0 (owner: run) */
 /**
- * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c). STARTS_AT (1.1.0) delays placement to a stated time, held as a durable wait rather than a poll.
+ * run.job-create-request@1 (PLANNED; plan T14 R1, ADR-034): the body of POST /api/v1/jobs on OpenVibe.Run (capability run.job.submit). The job belongs to the project the caller's token names, or, for a first-party service acting for a person (X-OV-Subject), the project it names with X-OV-Project once Network confirms the person is an admin or owner of it (ADR-003 amendment 2026-10-12); the person is then the requester and the service is recorded as via. CLASS is a platform.runtime-class@1 name; Run accepts any of them but places a job only on a node that advertises worker:<class> (platform.resource-offer@1), so a class no node runs today (browser, linux, desktop, gpu) ends expired with run.job.unplaceable. ARTIFACT is the pre-registered artifact to run (name and one exact version), required for function and code, as platform.job@1 carries it. ARGS is the artifact's declared input as JSON (at most 512 KiB serialized, else 413). INPUTS are files placed in the job directory before the process starts, each an OpenVibe.Media object pinned by its sha256: a size or digest mismatch fails the job (run.job.input_digest_mismatch) before the process ever runs; Run never fetches a caller-chosen URL. LIMITS are hard caps merged stricter with the node's own (platform.job@1 limits); a request over the project's tier cap is refused 422 run.limits.exceeded, never silently lowered. EGRESS is the network the job may reach, the values of OpenVibe Link's worker.egress, carried per job as the same-named platform.job@1 net: none (default; no network), public or openvibe-only. A job asking for public or openvibe-only is placed only on a node whose worker.egress allows it; a worker whose host policy is stricter runs the stricter one. REQUIREMENTS (platform.workload-requirements@1) narrow placement; absent means { kind: run.<class>, mobility: job, latency_class: background, objective: balanced }. IDEMPOTENCY_KEY: a repeat from the same project within 24 h with an identical body answers the first job (200, created false); with a different body 409 run.idempotency.conflict. NODE pins the machine: the device id (dev_…) of the job's own machine in Run's placement (platform.resource-offer@1 node_id, as GET /api/v1/machines on OpenVibe.Bot names it), answered by 409 run.job.node_offline when that machine is not connected, never moved to another one (Codes C9c). STARTS_AT (1.1.0) delays placement to a stated time, held as a durable wait rather than a poll. WAITS_FOR (1.2.0) delays placement until an event of a topic the Run operator approved arrives, held the same way; a job takes one of the two, never both.
  */
 export type RunJobCreateRequest = {
   [k: string]: unknown | undefined;
@@ -272886,11 +273188,11 @@ export type RunJobCreateRequest = {
     mem_bytes: number;
   };
   /**
-   * Lifetime from creation (from the later of creation and starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000.
+   * Lifetime from creation (from the later of creation and starts_at when the job names one), covering the wait for a node and the run (platform.job@1 ttl_ms); when it runs out the job ends expired. Default: limits.wall_ms plus 600000. A job with waits_for counts it from creation, and its wait for the event ends with it; such a job has a ttl_ms of at least 60000 (1.2.0).
    */
   ttl_ms?: number;
   /**
-   * The earliest time Run places the job: an RFC 3339 date-time with its offset in the one form openvibe-sdk createPgWaits reads (upper-case T and Z, at most nine fractional digits; a lower-case t or z, a space for the T or a longer fraction it refuses), never a leap second (:60, which no clock can wait for). Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time a job a first-party service submitted for a person (via) is first confirmed again as on create: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed (an answer read on create is never reused after the wait). It is then placed like any other job, and its ttl_ms counts from the later of creation and starts_at, so a time already past never shortens the lifetime. At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits.
+   * The earliest time Run places the job: an RFC 3339 date-time with its offset in the one form openvibe-sdk createPgWaits reads (upper-case T and Z, at most nine fractional digits; a lower-case t or z, a space for the T or a longer fraction it refuses), never a leap second (:60, which no clock can wait for). Until then the job stays queued as a durable time wait in Run's own database (openvibe-sdk createPgWaits), nothing polls, and no node is chosen or held; at that time a job a first-party service submitted for a person (via) is first confirmed again as on create: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed (an answer read on create is never reused after the wait). It is then placed like any other job, and its ttl_ms counts from the later of creation and starts_at, so a time already past never shortens the lifetime. Not with waits_for (a job has one wait). At most 7 days after the request (else 422 run.job.starts_too_late); a time already past places the job at once. Cancelling a job that has not started ends its wait. Absent: Run places the job as soon as a node fits.
    */
   starts_at?: string;
   /**
@@ -272903,6 +273205,118 @@ export type RunJobCreateRequest = {
    * The machine to run on, pinned: the device id (dev_…) of the job's own machine in Run's placement, as platform.resource-offer@1 node_id and OpenVibe.Bot's GET /api/v1/machines name it (Codes C9c). Run places the job only on that machine and refuses it 409 run.job.node_offline when it is not connected, never moving it to another one. Absent: Run places it on any machine that fits.
    */
   node?: string;
+  /**
+   * The event the job waits for before Run places it (plan 377, 1.2.0). Until a delivery of exactly that topic whose envelope matches every filter clause reaches Run, signed by Events and verified, the job stays queued as a durable event wait in Run's own database (openvibe-sdk createPgWaits): nothing polls, and no node is chosen or held. Only a topic the Run operator approved is taken: with none approved Run refuses waits_for 422 run.job.waits_for_off, and any other topic 422 run.job.wait_topic_not_approved; the account topics (network.account.*) are never one, so no job starts on someone's export or deletion. The wait ends with the job's ttl_ms, counted from creation: with no matching event by then the job ends expired with run.job.ttl, and its detail names the topic it waited for. The event releases the job once and never widens it: it is matched, never stored or passed to the job, and a redelivery releases nothing more; the job is then placed in what is left of its ttl_ms. A job a first-party service submitted for a person (via) is first confirmed again as for starts_at: Network must still say that person is an admin or owner of the project, not archived; if it says otherwise, or cannot answer, the job never runs and ends failed with run.job.requester_unconfirmed. A topic the operator takes off the approved list releases no job that was waiting for it; those jobs end with their ttl_ms. Cancelling a job that has not started ends its wait. Absent: no event is waited for.
+   */
+  waits_for?: {
+    /**
+     * One exact Events event type, such as media.object.ready; no wildcard.
+     */
+    topic: string;
+    /**
+     * What the event's envelope must say, as openvibe-sdk createPgWaits reads a filter: at most eight path: value clauses, each path payload.<field> (up to six levels), subject.id, subject.type, actor.id, actor.type, source or trace_id, each value a short scalar or up to twelve of them (any one matches). Every clause must hold; a path the event does not carry, or that holds an object, does not match. Default {}: any event of the topic.
+     */
+    filter?: {
+      [k: string]:
+        | (
+            | (string | number | boolean)
+            | [string | number | boolean]
+            | [string | number | boolean, string | number | boolean]
+            | [string | number | boolean, string | number | boolean, string | number | boolean]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+          )
+        | undefined;
+    };
+  };
 };
 
 /** run.job-create-result@1.0.0 (owner: run) */
@@ -272917,7 +273331,7 @@ export interface RunJobCreateResult {
   job: RunJobReadResult;
 }
 
-/** run.job-read-result@1.1.0 (owner: run) */
+/** run.job-read-result@1.2.0 (owner: run) */
 /**
  * run.job-read-result@1 (PLANNED; plan T14 R1, ADR-034): one job on OpenVibe.Run, as GET /api/v1/jobs/{id} answers it (capability run.job.read), POST /api/v1/jobs/{id}/cancel answers it after the cancel (run.job.cancel), and run.job-create-result@1 and run.job-list-result@1 carry it. STATES: queued (stored, waiting for a node) -> placed (sent to a node as platform.job@1, not yet started) -> running (the node sent job_started) -> one end state: succeeded (job_exit reason exited with code 0), failed (exited with another code, or reason limit, stopped or failed), cancelled (POST /api/v1/jobs/{id}/cancel, or job_exit reason cancelled), expired (ttl_ms ran out: before placement, before start, or while running, job_exit reason ttl). An end state never changes. Run mints the id (job_<ULID>) and sends it unchanged as platform.job@1 `id`, so every metering reading of the job is `run:<id>:<n>` (platform.job-frame@1 job_usage). usage.seconds is wall_ms / 1000: the sum of the job's readings (service run, operation function.invoke, unit s). Never carries the job's stdout (GET /api/v1/jobs/{id}/stream) or a credential. More fields may be added.
  */
@@ -272984,6 +273398,118 @@ export type RunJobReadResult = {
   egress: "none" | "public" | "openvibe-only";
   requirements: WorkloadRequirements;
   idempotency_key: string | null;
+  /**
+   * The event the job was created to wait for (run.job-create-request@1 waits_for), or null when it had none; absent from a producer before 1.2.0.
+   */
+  waits_for?: {
+    /**
+     * One exact Events event type, such as media.object.ready; no wildcard.
+     */
+    topic: string;
+    /**
+     * What the event's envelope must say, as openvibe-sdk createPgWaits reads a filter: at most eight path: value clauses, each path payload.<field> (up to six levels), subject.id, subject.type, actor.id, actor.type, source or trace_id, each value a short scalar or up to twelve of them (any one matches). Every clause must hold; a path the event does not carry, or that holds an object, does not match. Default {}: any event of the topic.
+     */
+    filter?: {
+      [k: string]:
+        | (
+            | (string | number | boolean)
+            | [string | number | boolean]
+            | [string | number | boolean, string | number | boolean]
+            | [string | number | boolean, string | number | boolean, string | number | boolean]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+            | [
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean,
+                string | number | boolean
+              ]
+          )
+        | undefined;
+    };
+  } | null;
   /**
    * Where the job was sent; null while queued, and for a job cancelled or expired before placement.
    */
@@ -273053,7 +273579,7 @@ export type RunJobReadResult = {
    */
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl (expired: the lifetime ran out, also for a job whose waits_for event did not come in it, 1.2.0), run.job.requester_unconfirmed (failed before placement: when a starts_at or waits_for wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -273403,7 +273929,7 @@ export interface RunJobFailedPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl (expired: the lifetime ran out, also for a job whose waits_for event did not come in it, 1.2.0), run.job.requester_unconfirmed (failed before placement: when a starts_at or waits_for wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -273555,7 +274081,7 @@ export interface RunJobExpiredPayload {
   };
   error: {
     /**
-     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl, run.job.requester_unconfirmed (failed before placement: when a starts_at wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
+     * run.job.exit_nonzero, run.job.limit, run.job.stopped, run.job.worker_failed, run.job.input_digest_mismatch, run.job.unplaceable (expired: no node offered the class, egress and requirements), run.job.ttl (expired: the lifetime ran out, also for a job whose waits_for event did not come in it, 1.2.0), run.job.requester_unconfirmed (failed before placement: when a starts_at or waits_for wait ended, Network no longer confirmed, or could not confirm, the person a service submitted the job for as an admin or owner of the project; 1.1.0).
      */
     code: string;
     detail: string | null;
@@ -277076,7 +277602,7 @@ export interface ActorTaskWebhook {
 
 /** actor.assignment@1.1.0 (owner: actor) */
 /**
- * actor.assignment@1: one node of the tree of delegated work (plan §12). A node is a hand-off — a person giving Actor a task, a routine or Watch trigger starting a run, an agent handing work to another agent, or Actor starting a Codes or Space task. ID is the node; ROOT names the node whose BUDGET the whole tree spends, PARENT the node that handed this work over (null on a root) and DEPTH its distance from the root (0 on a root). ORIGIN says who started the line: a person (person), a routine or Watch trigger (routine), or work from outside Actor (outside). MODE is the hand-off's kind (work, consult, notify) and REPLY how its result comes back (resume into the parent, poll, or none). LEVEL is the node's own level and EFFECTIVE_LEVEL the level its steps run at: the higher of the agent's own level and the one inherited from a person's or routine's line. Outside work never passes a level down. BUDGET is the root's budget and what the tree has spent. GRANT (optional, 1.1.0) is what this node may use: its tools, its files and its own share of the budget. A child's grant is a subset of its parent's, checked when the node is opened and never widened afterwards; a node without GRANT, or a null part of it, holds what its parent held. A cancel cascades down the tree. GET /api/v1/assignments/:id returns { assignment, children } and POST /api/v1/assignments/:id/cancel returns { assignment, cancelled }; both are owner-only, and another person's node is the same 404 as one that does not exist. A task has no node until one is made for it: an existing task gets a root lazily.
+ * actor.assignment@1: one node of the tree of delegated work (plan §12). A node is a hand-off — a person giving Actor a task, a routine or Watch trigger starting a run, an agent handing work to another agent, or Actor starting a Codes or Space task. ID is the node; ROOT names the node whose BUDGET the whole tree spends, PARENT the node that handed this work over (null on a root) and DEPTH its distance from the root (0 on a root). ORIGIN says who started the line: a person (person), a routine or Watch trigger (routine), or work from outside Actor (outside). MODE is the hand-off's kind (work, consult, notify) and REPLY how its result comes back (resume into the parent, poll, or none). LEVEL is the node's own level and EFFECTIVE_LEVEL the level its steps run at. On a root it is the higher of the node's own level and its agent's, except that a routine's root is capped at the level of the person who made the routine, so it can run below its own level. On a child it is the higher of its own, its agent's and the one a person's or routine's line passes down, capped at the parent's level: an agent's own standing level never lifts a hand-off above what its line was granted. Outside work never passes a level down. BUDGET is the root's budget and what the tree has spent. GRANT (optional, 1.1.0) is what this node may use: its tools, its files and its own share of the budget. A child's grant is a subset of its parent's, checked when the node is opened and never widened afterwards; a node without GRANT, or a null part of it, holds what its parent held. A cancel cascades down the tree. GET /api/v1/assignments/:id returns { assignment, children } and POST /api/v1/assignments/:id/cancel returns { assignment, cancelled }; both are owner-only, and another person's node is the same 404 as one that does not exist. A task has no node until one is made for it: an existing task gets a root lazily.
  */
 export interface ActorAssignment {
   id: string;
@@ -277089,6 +277615,9 @@ export interface ActorAssignment {
   agent_id: string | null;
   task_id: string | null;
   level: "ask" | "auto-edits" | "approve-for-me" | "full";
+  /**
+   * The level this node's steps run at. On a child it is capped at the parent's level.
+   */
   effective_level: "ask" | "auto-edits" | "approve-for-me" | "full";
   /**
    * The budget of the root of this tree, and what the tree has spent of it. Every node carries the same root budget.
@@ -279060,17 +279589,21 @@ export interface InventoryDefinition {
     | [string, string, string, string, string, string]
     | [string, string, string, string, string, string, string]
     | [string, string, string, string, string, string, string, string];
+  /**
+   * Free for everybody: any person may wear it without being given it. Wearing it makes it theirs (one instance each, origin free) in the same step. A free item is never sold, listed in a store or traded, and never counts as earned. Absent: not free.
+   */
+  free?: true;
 }
 
 /** inventory.instance@1.0.0 (owner: inventory) */
 /**
- * One item a person owns (ADR-054 §2): a definition, its origin and state. bought and traded are reserved for the later money ADR (ADR-054 §5) and are refused until it is accepted.
+ * One item a person owns (ADR-054 §2): a definition, its origin and state. free: the person took a definition marked free for everybody (at most one each, never tradable). bought and traded are reserved for the later money ADR (ADR-054 §5) and are refused until it is accepted.
  */
 export interface InventoryInstance {
   id: string;
   definition_id: string;
   owner: string;
-  origin: "granted" | "earned" | "migrated" | "bought" | "traded";
+  origin: "granted" | "earned" | "migrated" | "free" | "bought" | "traded";
   state: "owned" | "consumed" | "revoked";
   /**
    * Per-instance values (a serial number, a wear value), valid against the kind.
@@ -279169,13 +279702,16 @@ export interface InventoryReviewRequest {
 
 /** inventory.equip-request@1.0.0 (owner: inventory) */
 /**
- * Equip an instance the person owns in one slot of its kind, or clear the slot (instance_id null). One item per slot; equipping replaces what was there.
+ * Equip an instance the person owns in one slot of its kind, or clear the slot (instance_id null). One item per slot; equipping replaces what was there. Instead of instance_id, definition_id names the item: the person's own instance of it is worn, or, for a definition free for everybody they do not have yet, one becomes theirs (origin free) and is worn in the same step. Exactly one of instance_id and definition_id.
  */
-export interface InventoryEquipRequest {
+export type InventoryEquipRequest = {
   kind: string;
   slot: string;
-  instance_id: string | null;
-}
+  instance_id?: string | null;
+  definition_id?: string;
+} & {
+  [k: string]: unknown | undefined;
+};
 
 /** inventory.definition-request@1.0.0 (owner: inventory) */
 /**
@@ -279235,14 +279771,14 @@ export interface InventoryDefinitionRequest {
 
 /** inventory.item.granted@1.0.0 (owner: inventory) */
 /**
- * inventory.item.granted v1 (OpenVibe.Inventory, ADR-054). An instance was granted or earned (ADR-054 §4). Envelope: subject { type: user, id: owner }, visibility subject, actor the issuer.
+ * inventory.item.granted v1 (OpenVibe.Inventory, ADR-054). An instance was granted or earned (ADR-054 §4), or taken free (origin free: the person wore a definition marked free for everybody; the issuer is the definition's, the actor the person). Envelope: subject { type: user, id: owner }, visibility subject, actor the issuer.
  */
 export interface InventoryItemGrantedPayload {
   instance_id: string;
   definition_id: string;
   kind: string;
   owner: string;
-  origin: "granted" | "earned" | "migrated";
+  origin: "granted" | "earned" | "migrated" | "free";
   issuer: string;
 }
 
@@ -286122,9 +286658,9 @@ export interface RunSessionListResult {
   next_cursor: string | null;
 }
 
-/** run.workspace-binding@1.0.0 (owner: run) */
+/** run.workspace-binding@1.1.0 (owner: run) */
 /**
- * run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token, a URL or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database, one writer per dataset as ADR-007 says): service:run, the writer this binding names, alone mints a revision, one at a time per workspace, each one above the last; the other services and the workers send their changes to it and never mint a revision themselves. A change carries in revision the revision it was made from, and the writer checks, in this order: a key it already took for this workspace changes nothing (a retry after a timeout gets the answer it had); a change made from any revision but the one it holds is refused as a conflict, and the sender reads the binding again and makes its change on top of it, so two changes made at once never overwrite each other; a change that removes or renumbers an attempt it holds, or makes an ended attempt current again, is refused, so a late write from an earlier attempt can neither revive it nor drop the attempt that replaced it, whatever allocation either ran on; an attempt whose allocation generation is lower than the one it holds for that allocation id is refused, so a worker that lost its allocation cannot write after the new holder took over. Only then does it mint the next revision. Every other service keeps its own copy and applies only a binding the writer sent (the caller's service token is the writer's), by (workspace_id, idempotency_key): the same key again changes nothing, a lower or equal revision than the one it holds is ignored, a binding from any other caller is refused, and an allocation generation lower than the one it holds for that allocation id is refused. Because one sequence of revisions exists, every copy ends on the same binding whatever order the writes reach it in. At most one attempt is current; a binding with no current attempt is between tries or done.
+ * run.workspace-binding@1 (plan 283, design only: planned, no route, capability or service uses it yet): the durable workspace of one OpenVibe.Actor task, and the links from it to each worker attempt that ran the task. A workspace outlives its attempts and its views: an attempt is one try on one allocation, and a window that shows the task is only attached to it. Each attempt names the allocation it ran on with that allocation's generation and the capability that granted it, the lease it held, the harness that ran it (a platform.harness-offer@1 id) and the checkpoints, artifacts and native conversations it left. Every link is a reference only (an id the owning service resolves, never the content, a token, a URL or a secret), names the one service that owns it and keeps it, and carries a finite expires_at: an expired link is gone and a reader never follows it. RECONCILE (no shared database, one writer per dataset as ADR-007 says): service:run, the writer this binding names, alone mints a revision, one at a time per workspace, each one above the last; the other services and the workers send their changes to it and never mint a revision themselves. A change carries in revision the revision it was made from, and the writer checks, in this order: a key it already took for this workspace changes nothing (a retry after a timeout gets the answer it had); a change made from any revision but the one it holds is refused as a conflict, and the sender reads the binding again and makes its change on top of it, so two changes made at once never overwrite each other; a change that removes or renumbers an attempt it holds, or makes an ended attempt current again, is refused, so a late write from an earlier attempt can neither revive it nor drop the attempt that replaced it, whatever allocation either ran on; an attempt whose allocation generation is lower than the one it holds for that allocation id is refused, so a worker that lost its allocation cannot write after the new holder took over. Only then does it mint the next revision. Every other service keeps its own copy and applies only a binding the writer sent (the caller's service token is the writer's), by (workspace_id, idempotency_key): the same key again changes nothing, a lower or equal revision than the one it holds is ignored, a binding from any other caller is refused, and an allocation generation lower than the one it holds for that allocation id is refused. Because one sequence of revisions exists, every copy ends on the same binding whatever order the writes reach it in. At most one attempt is current; a binding with no current attempt is between tries or done. VIEWS (1.1.0): views lists the windows attached to the workspace, each with the attempt it shows, the one service that keeps the window and a finite expires_at. A window is only a view: attaching, closing or expiring it never starts, ends or changes an attempt, and the workspace outlives every view. A view carries no person: it is a window of the binding's owner only, so no one else's window is ever attached. The writer takes a view that a change adds or changes only from the service the view names as its owner (the caller's service token is that service's), which attaches only a window it keeps for the binding's owner, and a reader looks a window up for the binding's owner only, so a window of anyone else counts as detached. The writer refuses a change whose views name an attempt that is not in attempts, name one window twice (attaching a window again replaces its entry) or add or change a view whose expires_at has already passed. It drops a view once its expires_at has passed: a view a change carries unchanged from the revision it was made from that has expired since is dropped as the writer mints the next revision, never a reason to refuse the change, so a window that expires while a change waits never blocks a write to an attempt. A reader never shows a workspace through an expired view, and a window it cannot look up counts as detached, never as attached. views absent (a binding made before 1.1.0) means no window is attached, exactly as an empty list does; a copy replaces its views with the binding's whenever it applies one.
  */
 export interface RunWorkspaceBinding {
   /**
@@ -286223,6 +286759,29 @@ export interface RunWorkspaceBinding {
     }[];
     started_at: string;
     ended_at: string | null;
+  }[];
+  /**
+   * Since 1.1.0: the windows attached to the workspace now. Absent or empty: none is attached.
+   *
+   * @maxItems 32
+   */
+  views?: {
+    /**
+     * The window's id, which its owner resolves: never a URL or a token.
+     */
+    window_id: string;
+    /**
+     * The number of the attempt the window shows; the writer refuses one that is not in attempts.
+     */
+    attempt: number;
+    /**
+     * The one service that keeps the window (service:computer, service:actor).
+     */
+    owner: string;
+    /**
+     * When the window is detached unless it is attached again; never null.
+     */
+    expires_at: string;
   }[];
   updated_at: string;
 }
@@ -286595,7 +287154,7 @@ export interface BotWatchLinkResult {
   share_id?: string;
 }
 
-/** common.action-item@1.1.0 (owner: contracts) */
+/** common.action-item@1.2.0 (owner: contracts) */
 /**
  * One piece of a person's agent work in the Action Center (plan 2026-10-28 §3.10): an agent task, a coding task, an AI run, or an approval waiting on them. Each authority answers its own items in this shape (common.action-list-result@1); OpenVibe.Network merges them into buckets (network.me-actions-result@1). Text is plain (no markup); a cost is what the person was charged in USD, null when unknown or free; href is a page on the authority's own public site.
  */
@@ -286697,15 +287256,36 @@ export interface ActionItem {
    * The latest live step in plain words.
    */
   step?: string | null;
+  /**
+   * Opaque identity of the same work; a later success resolves its older failures.
+   */
+  work_key?: string | null;
+  /**
+   * Who owns the work, independent of whose allowance paid.
+   */
+  origin?: "person" | "service";
+  /**
+   * Whether this person can resolve the failure.
+   */
+  actionable?: boolean;
+  failure_count?: number;
+  /**
+   * @maxItems 50
+   */
+  failures?: {
+    id: string;
+    at: string;
+    href: string;
+  }[];
 }
 
-/** common.action-list-result@1.1.0 (owner: contracts) */
+/** common.action-list-result@1.2.0 (owner: contracts) */
 /**
- * One authority's Action Center items for a person (capabilities actor.actions.read, codes.actions.read, ai.actions.read, domains.actions.read): GET /api/v1/actions?subject=usr_… with the caller's service token. Everything running, waiting or scheduled, then done and failed items from the last 30 days, newest first, at most 50.
+ * Recent actions for one person. Aggregators resolve and group failures before applying their display limit.
  */
 export interface ActionListResult {
   /**
-   * @maxItems 50
+   * @maxItems 1000
    */
   items: ActionItem[];
 }
@@ -300929,9 +301509,9 @@ export type BenchEntrant = {
   } | null;
 };
 
-/** bench.match@1.0.0 (owner: bench) */
+/** bench.match@1.1.0 (owner: bench) */
 /**
- * bench.match@1 (compare-arena-ecosystem.md, 2026-11-13): one task given to two or more entrants under the same budget and machine class, the receipts of each side, and every judgement that came in. Every comparison on the network is one: an Arena vote, a Chat draft picked, a Codes race whose patch was merged, a check job's tests, a rubric model, a game, a Live chat's poll. SOURCE says where it came from; SLOTS are the sides (a, b, …) with the entrant, the run that answered and its receipts; SHOWN is the order the sides were shown in (position bias is modelled, never ignored); BLIND says whether the names were hidden until the first judgement. OpenVibe.Bench keeps matches and rates entrants from them (bench.rating@1).
+ * bench.match@1 (compare-arena-ecosystem.md, 2026-11-13): one task given to two or more entrants under the same budget and machine class, the receipts of each side, and every judgement that came in. Every comparison on the network is one: an Arena vote, a Chat draft picked, a Codes race whose patch was merged, a check job's tests, a rubric model, a game, a Live chat's poll. SOURCE says where it came from; SLOTS are the sides (a, b, …) with the entrant, the run that answered and its receipts, and (1.1.0) the model each side was asked for next to the model that answered and its AI receipt, so a comparison claims two opinions only where two models are proved; SHOWN is the order the sides were shown in (position bias is modelled, never ignored); BLIND says whether the names were hidden until the first judgement. OpenVibe.Bench keeps matches and rates entrants from them (bench.rating@1).
  */
 export interface BenchMatch {
   id: string;
@@ -300974,6 +301554,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301003,6 +301599,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301034,6 +301646,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301063,6 +301691,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301092,6 +301736,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301123,6 +301783,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301152,6 +301828,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301181,6 +301873,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301210,6 +301918,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301241,6 +301965,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301270,6 +302010,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301299,6 +302055,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301328,6 +302100,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301357,6 +302145,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301388,6 +302192,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301417,6 +302237,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301446,6 +302282,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301475,6 +302327,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301504,6 +302372,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301533,6 +302417,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301564,6 +302464,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301593,6 +302509,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301622,6 +302554,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301651,6 +302599,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301680,6 +302644,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301709,6 +302689,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301738,6 +302734,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301769,6 +302781,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301798,6 +302826,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301827,6 +302871,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301856,6 +302916,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301885,6 +302961,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301914,6 +303006,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301943,6 +303051,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -301972,6 +303096,22 @@ export interface BenchMatch {
            * The agents.run@1 (or AI run) that answered, so its steps and receipts can be read.
            */
           run_id?: string | null;
+          /**
+           * Optional (1.1.0): the model this side was asked to run, as the caller named it (a listed id, an exact OpenVibe.AI id, or a routed name such as auto). Null or absent when the request named none.
+           */
+          requested_model?: string | null;
+          /**
+           * Optional (1.1.0): the model the side's final answer named, after any hand-off: OpenVibe.AI's resolved_model, or the model the harness reported. Never the model the harness was only asked to run, which most adapters copy onto their result: that is not proof. Null or absent when the answer named no model.
+           */
+          received_model?: string | null;
+          /**
+           * Optional (1.1.0): true when received_model is the requested model (a provider prefix, a dated snapshot or an AI revision of the asked name counts as the same model), false when another model answered, null when it cannot be told (a routed request such as auto, or no received_model). A true or false needs both models named.
+           */
+          model_matched?: boolean | null;
+          /**
+           * Optional (1.1.0): the OpenVibe.AI receipt of the side's final answer (rcpt_…). AI serves it only to the run's requester or owner, so it is a pointer for them, never the prompt, the answer or who paid.
+           */
+          receipt_id?: string | null;
           receipts?: {
             outcome?: "succeeded" | "failed" | "timed_out" | "refused" | "cancelled";
             cost_usd?: number | null;
@@ -333472,6 +334612,15 @@ export interface ActivityEntry {
    * How the row reads: good (it worked), bad (it failed) or muted (background).
    */
   tone?: "good" | "bad" | "muted";
+}
+
+/** common.empty-reason@1.0.0 (owner: contracts) */
+/**
+ * common.empty-reason@1: why a public list answered empty, in the same two fields on every OpenVibe site. Both are set only when the list is empty, never next to rows. empty_reason is none_found (the site looked and nothing matches), withheld (the site has it, but the source's terms keep it from programs), not_collected (the site does not gather this, or not yet) or stale (what the site gathered is too old to give out). empty_note is one plain sentence a person can read.
+ */
+export interface EmptyReason {
+  empty_reason?: "none_found" | "withheld" | "not_collected" | "stale";
+  empty_note?: string;
 }
 
 /** mail.agent_inbox.received@1.0.0 (owner: mail) */
@@ -373296,13 +374445,40 @@ export interface AiDeepDiveUpdatedPayload {
   occurred_at: string;
 }
 
-/** ai.video-analysis@1.0.0 (owner: ai) */
+/** ai.video-analysis@1.1.0 (owner: ai) */
 /**
- * A video analysis: what OpenVibe.AI (workflow video.analyze) found in one video. The document holds the video it read, what ffprobe measured, the keyframes it took (each with what the vision route saw in it and the text on screen), the transcript with its word times, the chapters, the summary, the people, objects and places that were named (only what was shown or said, each with the time it was seen or heard), the tags, the answer to the question that was asked, the explicit-content verdict and the receipt of every step and model call. Nothing is made up: a step that failed says so in the receipt.
+ * A video analysis: what OpenVibe.AI (workflow video.analyze) found in one video. The document holds the video it read, what ffprobe measured, the keyframes it took (each with what the vision route saw in it and the text on screen), the transcript with its word times, the chapters, the summary, the people, objects and places that were named (only what was shown or said, each with the time it was seen or heard), the tags, the answer to the question that was asked, the explicit-content verdict and the receipt of every step and model call. Nothing is made up: a step that failed says so in the receipt. Since 1.1.0 a report may also say its depth, its scope (whether the picture was read, whether speech was heard, whether the sound was measured) and the sound it measured (its level and its silent and sounding spans, from ffmpeg). The basic depth reads the sound only: its report has no keyframe, no frame call and no entity seen in a frame, and a page must label it as heard, not seen. A report without these fields was written before 1.1.0 and says nothing about its scope.
  */
 export interface AiVideoAnalysis {
   media_id: string | null;
   duration_s: number;
+  /**
+   * The depth the run used. basic reads the sound only (the transcript and the measured sound, never the picture); quick, standard and deep read the picture too, with more frames at each.
+   */
+  depth?: "basic" | "quick" | "standard" | "deep";
+  /**
+   * What the run read. picture: read when the vision route read at least one keyframe. speech: heard when a transcript was made, not_heard when it was not, no_sound when the file has no audio stream. sound: measured when the level and the silent spans were measured.
+   */
+  scope?: {
+    picture: "read" | "not_read";
+    speech: "heard" | "not_heard" | "no_sound";
+    sound: "measured" | "not_measured" | "no_sound";
+  };
+  /**
+   * The sound as ffmpeg measured it: the mean and the peak level in dBFS (null when not measured) and the spans that were silent or sounding, in seconds from the start. A measurement, never a guess at what the sound is.
+   */
+  sound?: {
+    mean_db: number | null;
+    max_db: number | null;
+    /**
+     * @maxItems 500
+     */
+    events: {
+      start: number;
+      end: number;
+      kind: "silence" | "sound";
+    }[];
+  };
   probe: {
     duration_s: number;
     size_bytes: number;
@@ -375255,9 +376431,9 @@ export interface AiVideoAnalysis {
   };
 }
 
-/** ai.video_analysis.updated@1.0.0 (owner: ai) */
+/** ai.video_analysis.updated@1.1.0 (owner: ai) */
 /**
- * ai.video_analysis.updated v1 (OpenVibe.AI server/video-analysis/): a video analysis' step changed or it ended. One event per step transition and one at the end, so a page (OpenVibe.Video's, or OpenVibe.Exchange's) can follow a run without polling. The payload carries the run and analysis ids, the step, the progress and the status; never the transcript, a frame or a prompt. Envelope: subject { type: run, id: <run_id> }, visibility internal, priority low (important on failed), actor service:ai.
+ * ai.video_analysis.updated v1 (OpenVibe.AI server/video-analysis/): a video analysis' step changed or it ended. One event per step transition and one at the end, so a page (OpenVibe.Video's, or OpenVibe.Exchange's) can follow a run without polling. The payload carries the run and analysis ids, the step, the progress and the status; never the transcript, a frame or a prompt. Envelope: subject { type: run, id: <run_id> }, visibility internal, priority low (important on failed), actor service:ai. Since 1.1.0 depth may be basic (the sound only, never the picture): a basic run is never at the keyframes or describe step, and those steps are skipped in its list.
  */
 export interface AiVideoAnalysisUpdatedPayload {
   video_analysis_id: string;
@@ -375269,7 +376445,7 @@ export interface AiVideoAnalysisUpdatedPayload {
     key: "probe" | "keyframes" | "transcript" | "describe" | "analyse" | "explicit" | "report";
     status: "pending" | "running" | "done" | "skipped" | "failed";
   }[];
-  depth: "quick" | "standard" | "deep";
+  depth: "basic" | "quick" | "standard" | "deep";
   requester: SubjectRef;
   on_behalf_of: SubjectRef | null;
   url: string;
@@ -412636,6 +413812,13 @@ export interface FeedItem {
    * Present only for an item returned to a follower or its author; never public.
    */
   visibility?: "followers";
+  /**
+   * One stable discussion for this achievement card, addressed by its f:<service>:<type>:<id>. First three visible; expand the remainder.
+   *
+   * @minItems 1
+   * @maxItems 100
+   */
+  achievements?: [FeedAchievement, ...FeedAchievement[]];
 }
 
 /** network.friend-circle@1.0.0 (owner: network) */
@@ -415272,6 +416455,70 @@ export interface ChatArchiveSearchRequest {
   relayChannel?: string;
 }
 
+/** chat.archive-removal-request@1.0.0 (owner: chat) */
+/**
+ * chat.archive-removal-request@1 (plan-public-chat-1218.md, the removal section): the request a person sends to have one message, or every message under a name, taken down from the public chat archive. A guest or a relayed user says what it is about and why, and how staff can reach them; a signed-in person needs nothing else. Every request is read by staff before anything comes down, and a request never brings back a message that moderation removed. The request is never public: it carries no account id and nothing about a person beyond what that person wrote. The reasons are the four Chat accepts (mine, about_me, private, illegal), and a message is named by its archive ref (c, r or l and the id).
+ */
+export type ChatArchiveRemovalRequest = {
+  /**
+   * The message the request is about: the archive ref (c, r or l and the id), with the spaces around it as Chat trims them. The archive shows it in lower case, and the id is a message that can exist: never zero, and never beyond the largest integer a number holds exactly (9007199254740991).
+   */
+  ref?: string;
+  /**
+   * The name whose messages are all asked to come down: a person, a relayed user or a guest label, as the archive shows it. A name has to say something.
+   */
+  person?: string;
+  /**
+   * Why it should come down: it is mine, it is about me, it is private information, or it is illegal.
+   */
+  reason: "mine" | "about_me" | "private" | "illegal";
+  /**
+   * The words, if there are any. Chat takes the null bytes out, trims the edges and keeps at most five hundred characters, counted the way JavaScript counts them: a character beyond U+FFFF, such as an emoji, is two, so 250 thumbs-up emoji fit and 251 do not. The pattern weighs each such character as two and a null byte as none, pairing the characters left to right; it checks the parity of the plain characters with lookaheads that never backtrack, so it stays linear. The raw field is capped at 4096 characters including padding so an oversized padded note cannot exhaust a validator.
+   */
+  note?: string;
+  /**
+   * The platform a relayed name comes from (twitch, kick, youtube, robotstreamer), when the name is a relayed one.
+   */
+  platform?: string;
+  /**
+   * How staff reach the person: one of the three ways, and the one they give.
+   */
+  contact?:
+    | {
+        /**
+         * Where staff answer: an address, and not an empty one.
+         */
+        email: string;
+        profile_url?: never;
+        proof?: never;
+      }
+    | {
+        email?: never;
+        /**
+         * The person's page on the platform the message came from: an http or https url with a host, and not an empty one.
+         */
+        profile_url: string;
+        proof?: never;
+      }
+    | {
+        email?: never;
+        profile_url?: never;
+        /**
+         * How they prove they control that page: a code in their bio, a post, a screenshot of the account's settings. It says something, so it is not empty.
+         */
+        proof: string;
+      };
+} & (
+  | {
+      ref: string;
+      person?: never;
+    }
+  | {
+      ref?: never;
+      person: string;
+    }
+);
+
 /** ai.activity@1.0.0 (owner: ai) */
 /**
  * Planned first-party ai.activity v1. A producer emits only verified public work; private channels/posts, DMs, unlisted media and unknown eligibility produce no event, even for counting. Never publish or replay the raw event publicly. Actor is null unless the producer currently verifies the person's explicit naming consent; lender naming requires both switches. A future highlight consumer must recheck consent before showing names. No prompts, outputs, messages, files, addresses, machine names or free-form metadata.
@@ -415838,4 +417085,101 @@ export interface MediaSoundWithdrawnPayload {
   sound_id: string;
   by: "source_owner" | "maker" | "moderation";
   at: string;
+}
+
+/** network.profile-picture@1.0.0 (owner: network) */
+/**
+ * Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.
+ */
+export interface NetworkProfilePicture {
+  object_id: string;
+  url: string;
+  page: string;
+  name: string;
+  subject: string;
+  at: string;
+  ref: {
+    service: "network";
+    type: "avatar";
+    id: string;
+  };
+}
+
+/** network.profile-picture-list@1.0.0 (owner: network) */
+/**
+ * Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.
+ */
+export interface NetworkProfilePictureList {
+  /**
+   * @maxItems 40
+   */
+  pictures: NetworkProfilePicture[];
+}
+
+/** network.profile-picture-sharing@1.0.0 (owner: network) */
+/**
+ * Current public profile-picture reference or the owner sharing preference. Network remains publication authority; Community and Media retain the original network/avatar interaction key. No extra profile fields.
+ */
+export interface NetworkProfilePictureSharing {
+  share: boolean;
+}
+
+/** feed.achievement@1.0.0 (owner: network) */
+/**
+ * Public achievement details. Rewards describe the quest offer; they do not assert a wallet credit or an item delivery.
+ */
+export interface FeedAchievement {
+  id: string;
+  kind: "quest" | "level" | "badge" | "item";
+  title: string;
+  url: string;
+  image: string | null;
+  /**
+   * @maxItems 8
+   */
+  rewards:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string];
+}
+
+/** quest.completed@1.0.0 (owner: quest) */
+/**
+ * A first-party catalog quest completed. Public, source quest, actor the person. The discussion is quest/achievement/<person>~<UTC epoch hour>, unchanged as the hour grows. Only already-public badge achievements are announced; no progress, wallet balance or private app quest.
+ */
+export interface QuestCompletedPayload {
+  person: string;
+  completion_id: string;
+  completed_at: string;
+  group_id: string;
+  achievement: FeedAchievement;
+}
+
+/** community.achievement.changed@1.0.0 (owner: community) */
+/**
+ * Invalidates a public achievement discussion after a comment or item reaction changes. Contains no comment, author, or access token.
+ */
+export interface AchievementDiscussionChangedPayload {
+  ref:
+    | {
+        service: "quest";
+        type: "achievement";
+        id: string;
+      }
+    | {
+        service: "games";
+        type: "level" | "achievement";
+        id: string;
+      }
+    | {
+        service: "inventory";
+        type: "item";
+        id: string;
+      };
 }

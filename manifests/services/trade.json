@@ -83,6 +83,7 @@
   },
   "capabilities": [
     "trade.instrument.resolve",
+    "trade.instrument.read",
     "trade.instrument.manage",
     "trade.observation.write",
     "trade.context.read",
@@ -93,7 +94,12 @@
     "trade.watchlist.delete",
     "trade.alert.read",
     "trade.alert.create",
-    "trade.alert.delete"
+    "trade.alert.delete",
+    "trade.people.read",
+    "trade.congress.read",
+    "trade.fund.read",
+    "trade.market.read",
+    "trade.portfolio.read"
   ],
   "eventsProduced": [
     "trade.observation.created",

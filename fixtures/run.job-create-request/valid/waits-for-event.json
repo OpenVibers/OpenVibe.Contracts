@@ -1,0 +1,25 @@
+{
+  "class": "function",
+  "artifact": {
+    "name": "thumbnail",
+    "version": "1.2.0"
+  },
+  "args": {
+    "width": 320
+  },
+  "limits": {
+    "wall_ms": 30000,
+    "cpu_ms": 30000,
+    "mem_bytes": 268435456
+  },
+  "ttl_ms": 3600000,
+  "egress": "none",
+  "waits_for": {
+    "topic": "media.object.ready",
+    "filter": {
+      "subject.id": "med_01JAB2C3D4E5F6G7H8J9K0MNPS",
+      "payload.kind": ["image", "video"]
+    }
+  },
+  "idempotency_key": "thumb:on-upload-8"
+}

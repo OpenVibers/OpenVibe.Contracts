@@ -52,12 +52,19 @@ function sub(file, ...args) {
 
 sub(path.join(ROOT, 'test/compare-comparison.test.js'));
 sub(path.join(ROOT, 'test/ai-creation-catalogue.test.js'));
+sub(path.join(ROOT, 'test/ai-video-analysis-basic.test.js'));
 sub(path.join(ROOT, 'test/ai-know-card.test.js'));
 sub(path.join(ROOT, 'test/feed-group-item-text.test.js'));
+sub(path.join(ROOT, 'test/achievement-cards-contract.test.js'));
+sub(path.join(ROOT, 'test/profile-picture-public-contracts.test.js'));
+sub(path.join(ROOT, 'test/trade-public-reads.test.js'));
+sub(path.join(ROOT, 'test/sources-watchlist-write.test.js'));
 sub(path.join(ROOT, 'test/notification-upsert-revision.test.js'));
 sub(path.join(ROOT, 'test/ai-memory-org-scope.test.js'));
+sub(path.join(ROOT, 'test/inventory-free-items.test.js'));
 sub(path.join(ROOT, 'test/codes-hosted-worker.test.js'));
 sub(path.join(ROOT, 'test/agents-step-child.test.js'));
+sub(path.join(ROOT, 'test/action-failures-have-words-and-counts.test.js'));
 sub(path.join(ROOT, 'test/account-export-truncated.test.js'));
 sub(path.join(ROOT, 'test/actor-assignment-grant.test.js'));
 sub(path.join(ROOT, 'test/link-brand.test.js'));
@@ -71,7 +78,9 @@ sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/desk-receipt-honesty.test.js'));
 sub(path.join(ROOT, 'test/browser-routine.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
+sub(path.join(ROOT, 'test/chat-event-retired-frames.test.js'));
 sub(path.join(ROOT, 'test/routes.test.js'));
+sub(path.join(ROOT, 'test/run-workspace-capabilities.test.js'));
 sub(path.join(ROOT, 'test/codes-task-keep.test.js'));
 
 // ── Catalog integrity ────────────────────────────────────────────────────
@@ -1071,13 +1080,19 @@ sub(path.join(__dirname, 'ai-activity-capability.test.js'));
 sub(path.join(__dirname, 'ai-actions-cancel-capability.test.js'));
 sub(path.join(__dirname, 'capability-schemas.test.js'));
 sub(path.join(__dirname, 'bench-model-optout.test.js'));
+// The model asked for, the model that answered and the AI receipt on each side of a match (plan 275): bench.match@1 1.1.0.
+sub(path.join(__dirname, 'bench-match-model-proof.test.js'));
 
 // ── OpenAPI per service (WS-C task 6): generated/openapi valid, complete and up to date ──
 sub(path.join(__dirname, 'openapi.test.js'));
+// The Python client generated from the same documents (ADR-034 §4): an allowed call and a typed refusal, run.
+sub(path.join(__dirname, 'python-client.test.js'));
 // Loyalty is never money (ADR-012, WS-K task 9).
 sub(path.join(__dirname, 'loyalty-policy.test.js'));
 // Presence is ephemeral, in Chat's delivery plane; no Events topic (ADR-005 amendment 1).
 sub(path.join(__dirname, 'presence-policy.test.js'));
+// The public chat archive removal request: what a person sends to have a message, or a name, taken down.
+sub(path.join(__dirname, 'chat-archive-removal-contracts.test.js'));
 // OpenVibe.Bot's manifest matches the capabilities and events Bot declares (ADR-043).
 sub(path.join(__dirname, 'bot-manifest.test.js'));
 // Plan 129: an fs command sends one file to another of the owner's machines through Link Send.
@@ -1100,6 +1115,8 @@ sub(path.join(__dirname, 'resources.test.js'));
 // The wait record (plan A2): a wait is a record, not a running loop.
 sub(path.join(__dirname, 'actor-wait.test.js'));
 sub(path.join(__dirname, 'actor-ask.test.js'));
+// actor.assignment@1's effective level (plan 246): a child is capped at its parent's level.
+sub(path.join(__dirname, 'actor-assignment-level.test.js'));
 sub(path.join(__dirname, 'batching-latency.test.js'));
 sub(path.join(__dirname, 'agent-ui-event.test.js'));
 // The agents' bus message: the envelope and what each type carries.
@@ -1108,13 +1125,20 @@ sub(path.join(__dirname, 'agent-bus-contracts.test.js'));
 sub(path.join(__dirname, 'actor-agent-sheet-access.test.js'));
 // A Run job's earliest start (plan 377): starts_at on the create body and in the job's timings.
 sub(path.join(__dirname, 'run-job-starts-at.test.js'));
+// A Run job that waits for an approved event (plan 377): waits_for on the create body and in the read.
+sub(path.join(__dirname, 'run-job-waits-for.test.js'));
 // Read-aloud in a voice on the person's own Link machine: the planned speech value of bot.command@1's ai kind.
 sub(path.join(__dirname, 'bot-command-ai-speech.test.js'));
+// Input aimed at a desk's picture: bot.command@1's input seq and where it is allowed.
+sub(path.join(__dirname, 'bot-command-input-seq.test.js'));
 // The design-only workspace binding (plan 283): owned, expiring references and the idempotent reconcile rule.
 sub(path.join(__dirname, 'run-workspace-binding.test.js'));
+sub(path.join(__dirname, 'run-workspace-binding-views.test.js'));
 // A desktop's hold and charge on Run's session record (plan 281): run.session@1 1.1.0 billing.
 sub(path.join(__dirname, 'run-session-billing.test.js'));
 sub(path.join(__dirname, 'network-consent.test.js'));
+// The cross-site analytics query: metrics by dimensions over a time range (plan-analytics-1219.md, module 7).
+sub(path.join(__dirname, 'analytics-query-contracts.test.js'));
 // The machines hub (plan L34): one catalogue of roles, declared by the products that own them.
 sub(path.join(__dirname, 'machines.test.js'));
 // Labels and choices (L1): one label list, one choice list, and the AI's suggestion stored as suggested.
@@ -1167,6 +1191,8 @@ sub(path.join(ROOT, 'scripts/generate.js'), '--check');
 sub(path.join(__dirname, 'compat-false-property.test.js'));
 // The compatibility gate reads a `false` property schema as forbidden, not removed.
 sub(path.join(__dirname, 'compat-forbidden-property.test.js'));
+// The same rule on compare() itself, ai.creation@1 against itself, and the gate against HEAD.
+sub(path.join(__dirname, 'compat-gate-compare.test.js'));
 sub(path.join(ROOT, 'scripts/compat.js'));
 sub(path.join(__dirname, 'compat-false-schema.test.js'));
 sub(path.join(__dirname, 'compat-gate.test.js'));
@@ -1184,6 +1210,7 @@ sub(path.join(__dirname, 'media-moment-transcript-contract.test.js'));
 sub(path.join(__dirname, 'media-sound-contracts.test.js'));
 sub(path.join(__dirname, 'media-sound-bodies.test.js'));
 sub(path.join(__dirname, 'presence-audience.test.js'));
+sub(path.join(__dirname, 'know-access.test.js'));
 {
     // A $ref with sibling keywords (SubjectRef1 & co.) or to a $defs entry (Tld, Service...) makes
     // json-schema-to-typescript emit a type name it never declares; every name used as a type must be declared.

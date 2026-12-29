@@ -1,5 +1,79 @@
 # Changelog
 
+## 0.519.0 — 2026-12-28
+
+- Contracts: items free for everybody (origin free, equip by definition) (#649)
+
+## 0.518.0 — 2026-12-28
+
+- Contracts: sources.watchlist.write, a capability for only the SEC watchlist PUT (#647)
+
+## Unreleased
+
+- Items free for everybody (Inventory: the chat's own espeak voices, wearable by anyone): `inventory.definition@1` gains `free: true`; `inventory.instance@1` and the `inventory.item.granted` payload gain the origin `free` (one instance a person takes by wearing it, never sold, listed or traded, never earned); `inventory.equip-request@1` may name `definition_id` instead of `instance_id` (exactly one of them). Additive: every earlier body still validates. Release before Inventory marks a definition free.
+- `sources.watchlist.write` (owner Sources, internal: services only) covers only PUT /api/v1/sources/:key/watchlist, the list of companies Sources watches on SEC (at most 500 CIKs; 422 sources.bad_watchlist), with `sources.watchlist-write-request@1` and `sources.watchlist-write-result@1`. OpenVibe.Trade can send its list without holding `sources.source.manage`. Release before Sources accepts it on that address and Network grants it to the trade client.
+
+## 0.517.0 — 2026-12-28
+
+- Trade's public addresses in its OpenAPI document, and one empty_reason field for every site (#645)
+
+## 0.516.0 — 2026-12-28
+
+- Contracts: Know card permissions that keep the person, project and organization limits (#606)
+
+## 0.515.0 — 2026-12-27
+
+- Contracts: a Run job may wait for an approved event (waits_for) (#642)
+
+## 0.514.0 — 2026-12-27
+
+- Contracts: the analytics query request is a published contract (#548)
+
+## 0.513.0 — 2026-12-27
+
+- Define rich achievement cards and discussion refresh events (#637)
+- Give agent failures shared words, repeat counts and work identity (#638)
+
+## Unreleased
+
+- Agents failures have shared words and counts. See [behavior and release order](docs/agents-failures.md).
+
+- Declare rich achievement cards, public Quest completion events and content-free Community discussion refresh events. Register the existing service publishers and consumers; release before the matching service changes.
+
+
+## 0.512.0 — 2026-12-26
+
+- Define public profile-picture references for Network and Pics (#635)
+
+## 0.511.0 — 2026-12-26
+
+- Plan run.workspace.write and run.workspace.read: the route Run stores and serves the workspace binding on (#617)
+- bench.match@1 1.1.0: each side may name the model asked for and the model that answered (plan 275) (#619)
+
+## 0.510.0 — 2026-12-26
+
+- run.workspace-binding@1 1.1.0: the windows attached to a workspace (#611)
+
+## 0.509.0 — 2026-12-26
+
+- actor.assignment@1: a child's effective level is capped at the parent's level (#605)
+
+## 0.508.0 — 2026-12-26
+
+- Contracts: a basic video analysis that reads the sound only (ai.video-analysis@1 1.1.0) (#599)
+- Contracts: chat.event-request no longer offers the call frames, vibe-coding or a user target (#601)
+- bot.command@1 1.2.0: desk input can name the picture it was aimed at (seq) (#602)
+
+## 0.507.0 — 2026-12-26
+
+- Generate a Python client from the contracts, starting with the AI app journey (#600)
+
+## 0.506.0 — 2026-12-25
+
+- actor.assignment@1 1.1.0: an optional grant (tools, files, budget) on each node (#583)
+- Codes task start: a hosted worker choice with a budget, and the task says whether it really ran hosted (plan 271) (#588)
+- Contracts: a Run job may name its earliest start (starts_at) (#596)
+- Contracts: the chat archive removal request (#549)
 
 ## 0.505.0 — 2026-12-25
 

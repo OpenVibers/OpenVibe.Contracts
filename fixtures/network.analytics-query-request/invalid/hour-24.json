@@ -1,0 +1,5 @@
+{
+  "metrics": ["views"],
+  "dimensions": ["site"],
+  "range": { "from": "2026-12-01T24:00:00Z", "to": "2026-12-19", "granularity": "day" }
+}

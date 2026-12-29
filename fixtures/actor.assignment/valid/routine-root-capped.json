@@ -1,0 +1,23 @@
+{
+  "id": "asg_01JAB2C3D4E5F6G7H8J9K0MNPR",
+  "root": "asg_01JAB2C3D4E5F6G7H8J9K0MNPR",
+  "parent": null,
+  "depth": 0,
+  "origin": "routine",
+  "mode": "work",
+  "reply": "resume",
+  "agent_id": "agt_01JAB2C3D4E5F6G7H8J9K0MNPS",
+  "task_id": "tsk_01JAB2C3D4E5F6G7H8J9K0MNPR",
+  "level": "full",
+  "effective_level": "ask",
+  "budget": {
+    "limit_usd": 0.05,
+    "spent_usd": 0,
+    "remaining_usd": 0.05
+  },
+  "state": "queued",
+  "created_at": "2026-11-07T10:00:00.000Z",
+  "updated_at": "2026-11-07T10:00:00.000Z",
+  "started_at": null,
+  "ended_at": null
+}

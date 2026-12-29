@@ -1,0 +1,18 @@
+{
+  "id": "ai.know_card.write",
+  "version": "1.0",
+  "owner": "ai",
+  "status": "planned",
+  "visibility": "first-party",
+  "description": "PLANNED (plan 240): write, import or delete a person's Know cards (ai.know-card) on their behalf. No route serves it yet and no token carries it. The holder decides each write with knowAccess.write(claims, held, incoming, work) in this package, built from its own records right before the write: only work for the owner writes; the held copy and the new revision must both be inside the work's person, project or organization limit; the new revision names who wrote it, and that is who is writing; AI changes a held card only when it allows ai_write; only the person reviews a card, changes its ai_read or ai_write, or deletes it, so a card from AI or a tool arrives unreviewed with nothing allowed. Whether a revision replaces the held copy is the card's own revision rule, not this grant.",
+  "permissions": [
+    "ai:know_card:write"
+  ],
+  "resourceConstraints": [
+    "owner",
+    "project"
+  ],
+  "quotaClass": "ai-memory",
+  "events": [],
+  "sensitive": true
+}

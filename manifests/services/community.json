@@ -38,7 +38,8 @@
     "community.paste.deleted",
     "community.paste.updated",
     "community.post.created",
-    "community.thread.created"
+    "community.thread.created",
+    "community.achievement.changed"
   ],
   "eventsConsumed": [
     "network.account.deleted",

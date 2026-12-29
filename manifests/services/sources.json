@@ -23,7 +23,8 @@
     "sources.config.manage",
     "sources.source.read",
     "sources.item.read",
-    "sources.source.manage"
+    "sources.source.manage",
+    "sources.watchlist.write"
   ],
   "eventsProduced": [
     "sources.item.created",

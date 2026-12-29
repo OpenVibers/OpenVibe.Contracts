@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/trade/public-read-result.v1.json",
+  "title": "TradePublicReadResult",
+  "description": "trade.public-read-result@1: the answer of a public read on OpenVibe.Trade, which needs no sign-in (trade.instrument.read, trade.people.read, trade.congress.read, trade.fund.read, trade.market.read, trade.portfolio.read). One JSON object: one record, or a list whose rows are in one array (data; instruments, observations, documents and sources on the instrument routes; points on a price history). An empty list says why with common.empty-reason@1 (empty_reason and empty_note); a list with rows carries neither. Two records carry such arrays as parts of themselves and need no reason for an empty part: an instrument's page (it has documents_total next to its observations, documents and sources) and a game item (it has market next to its price points). Quotes and price history whose source's terms keep them from programs answer an empty list with empty_reason withheld.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../common/empty-reason.v1.json"
+    },
+    {
+      "if": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "empty_reason",
+          "empty_note"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "empty_reason": false,
+          "empty_note": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "instruments"
+        ],
+        "properties": {
+          "instruments": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "empty_reason",
+          "empty_note"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "instruments"
+        ],
+        "properties": {
+          "instruments": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "empty_reason": false,
+          "empty_note": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "points"
+        ],
+        "properties": {
+          "points": {
+            "type": "array",
+            "maxItems": 0
+          }
+        },
+        "not": {
+          "required": [
+            "market"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "empty_reason",
+          "empty_note"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "points"
+        ],
+        "properties": {
+          "points": {
+            "type": "array",
+            "minItems": 1
+          }
+        },
+        "not": {
+          "required": [
+            "market"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "empty_reason": false,
+          "empty_note": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "observations"
+        ],
+        "properties": {
+          "observations": {
+            "type": "array",
+            "maxItems": 0
+          }
+        },
+        "not": {
+          "required": [
+            "documents_total"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "empty_reason",
+          "empty_note"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "observations"
+        ],
+        "properties": {
+          "observations": {
+            "type": "array",
+            "minItems": 1
+          }
+        },
+        "not": {
+          "required": [
+            "documents_total"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "empty_reason": false,
+          "empty_note": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "documents"
+        ],
+        "properties": {
+          "documents": {
+            "type": "array",
+            "maxItems": 0
+          }
+        },
+        "not": {
+          "required": [
+            "documents_total"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "empty_reason",
+          "empty_note"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "documents"
+        ],
+        "properties": {
+          "documents": {
+            "type": "array",
+            "minItems": 1
+          }
+        },
+        "not": {
+          "required": [
+            "documents_total"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "empty_reason": false,
+          "empty_note": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "sources"
+        ],
+        "properties": {
+          "sources": {
+            "type": "array",
+            "maxItems": 0
+          }
+        },
+        "not": {
+          "required": [
+            "documents_total"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "empty_reason",
+          "empty_note"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "sources"
+        ],
+        "properties": {
+          "sources": {
+            "type": "array",
+            "minItems": 1
+          }
+        },
+        "not": {
+          "required": [
+            "documents_total"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "empty_reason": false,
+          "empty_note": false
+        }
+      }
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "instruments": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "withheld": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "mat_01KA0000000000000000000004",
+  "source": "codes",
+  "task": {
+    "kind": "code",
+    "category": "code.bugfix",
+    "repo": "https://github.com/OpenVibers/OpenVibe.Compare"
+  },
+  "slots": [
+    {
+      "slot": "a",
+      "entrant": "agent:api+deepseek-chat#3f9a1c22aa00bb11",
+      "run_id": "tsk_01KA0000000000000000000001",
+      "requested_model": "deepseek-chat",
+      "received_model": "deepseek/deepseek-chat@v3",
+      "model_matched": true,
+      "receipt_id": "rcpt_01KA0000000000000000000001",
+      "receipts": { "outcome": "succeeded", "cost_usd": 0.02, "wall_ms": 91000, "tool_calls": 12 }
+    },
+    {
+      "slot": "b",
+      "entrant": "agent:api+deepseek-reasoner#9b7e2d10cc22dd33",
+      "run_id": "tsk_01KA0000000000000000000002",
+      "requested_model": "deepseek-reasoner",
+      "received_model": "deepseek/deepseek-chat@v3",
+      "model_matched": false,
+      "receipt_id": "rcpt_01KA0000000000000000000002",
+      "receipts": { "outcome": "succeeded", "cost_usd": 0.02, "wall_ms": 88000, "tool_calls": 10 }
+    }
+  ],
+  "shown": ["a", "b"],
+  "blind": false,
+  "judgements": [
+    { "judge": "test_suite", "winner": "a", "scores": { "a": 1, "b": 0.5 }, "by": { "type": "suite" }, "at": "2026-12-24T02:10:00Z" }
+  ],
+  "at": "2026-12-24T02:00:00Z"
+}

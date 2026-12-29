@@ -1,34 +1,1634 @@
 {
   "map": "ai.run-error@1",
   "codes": {
-    "route.unavailable": {
-      "words": "No model could take this task.",
-      "next": "Pick a model or add an AI key, then retry.",
+    "abuse.review_conflict": {
+      "words": "The usage check changed while the request was being handled.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "abuse.review_id": {
+      "words": "The usage review could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "abuse.review_not_found": {
+      "words": "The usage check could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "abuse.review_status": {
+      "words": "That usage review cannot be changed to this state.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "abuse.unavailable": {
+      "words": "The usage check is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "advisor.empty": {
+      "words": "The helper model was empty.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "advisor.exhausted": {
+      "words": "The helper model used its available attempts.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "advisor.failed": {
+      "words": "The helper model could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "advisor.model_unavailable": {
+      "words": "The model is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "advisor.not_enabled": {
+      "words": "The helper model is not enabled.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.abuse_throttled": {
+      "words": "AI paused this work after too many requests.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.abuse_unavailable": {
+      "words": "AI is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "ai.allowance_spent": {
+      "words": "Your free AI allowance is used up.",
+      "next": "Wait for it to reset; device voices still work.",
+      "action": "retry_later"
+    },
+    "ai.conflict": {
+      "words": "AI changed while the request was being handled.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.credential_not_allowed": {
+      "words": "This provider key cannot be used for this work.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.day_cap_reached": {
+      "words": "Your daily AI spending limit was reached.",
+      "next": "Wait until tomorrow or review your spending limit.",
+      "action": "open"
+    },
+    "ai.denied": {
+      "words": "AI is not permitted.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.free_unavailable": {
+      "words": "No free model can do this work right now.",
+      "next": "Choose another model or use your own key.",
       "action": "pick_model"
     },
-    "provider.unavailable": {
-      "words": "The model provider is unavailable.",
-      "next": "Retry when the provider is back.",
-      "action": "retry"
-    },
-    "provider.rate_limited": {
-      "words": "The model provider reached its limit.",
-      "next": "Retry after the limit resets.",
+    "ai.internal": {
+      "words": "AI stopped because of a service error.",
+      "next": "Try again later.",
       "action": "retry_later"
+    },
+    "ai.invalid": {
+      "words": "AI has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.max_price_exceeded": {
+      "words": "The model costs more than the allowed price.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.model_gone": {
+      "words": "That model is no longer available.",
+      "next": "Choose another model.",
+      "action": "pick_model"
+    },
+    "ai.model_not_found": {
+      "words": "That model could not be found.",
+      "next": "Choose an available model.",
+      "action": "pick_model"
+    },
+    "ai.model_unavailable": {
+      "words": "That model cannot answer right now.",
+      "next": "Choose another model or try later.",
+      "action": "pick_model"
+    },
+    "ai.needs_key": {
+      "words": "This model needs your own provider key.",
+      "next": "Add a key or choose another model.",
+      "action": "add_key"
+    },
+    "ai.not_found": {
+      "words": "AI could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.over_budget": {
+      "words": "This work reached its spending limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.pow_invalid": {
+      "words": "AI has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.pow_required": {
+      "words": "AI needs an additional check before this request can continue.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.preset_builtin": {
+      "words": "This built-in model choice cannot be changed.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.preset_not_found": {
+      "words": "AI could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.preset_unavailable": {
+      "words": "AI is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "ai.price_book": {
+      "words": "AI could not check the model's price.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.rate_limited": {
+      "words": "AI has received too many requests.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "ai.receipt_not_found": {
+      "words": "AI could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.resting": {
+      "words": "AI was resting.",
+      "next": "It will be tried again later.",
+      "action": "retry_later"
+    },
+    "ai.routing_unavailable": {
+      "words": "AI could not find an available model.",
+      "next": "Choose another model or try later.",
+      "action": "pick_model"
+    },
+    "ai.run_budget.exists": {
+      "words": "This run already has a spending limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.run_budget_reached": {
+      "words": "This run reached its spending limit.",
+      "next": "Review the task and its budget.",
+      "action": "open"
+    },
+    "ai.spend_not_allowed": {
+      "words": "Spending is not allowed for this work.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ai.task_cap_reached": {
+      "words": "This task reached its spending limit.",
+      "next": "Review the task and its budget.",
+      "action": "open"
+    },
+    "ai.unavailable": {
+      "words": "AI is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "ai.work_day_unavailable": {
+      "words": "AI is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "allowance.not_found": {
+      "words": "The free allowance could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "audio.bad_segment": {
+      "words": "Part of the audio could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "audio.budget_unavailable": {
+      "words": "The audio could not check the spending limit.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "audio.empty": {
+      "words": "The audio was empty.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "audio.engine_unavailable": {
+      "words": "The audio is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "auth.required": {
+      "words": "Sign in to continue this work.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.ack_lost": {
+      "words": "The provider did not confirm receipt of the batch.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.cancelled": {
+      "words": "The batch was cancelled.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.cost_exceeded": {
+      "words": "The batch would exceed the spending limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.disabled": {
+      "words": "The batch is turned off.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.dispatch_lost": {
+      "words": "The batch stopped before its delivery was recorded.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.file_too_large": {
+      "words": "The file is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.item_failed": {
+      "words": "The provider could not finish this part of the batch.",
+      "next": "Open the batch to try it again.",
+      "action": "open"
+    },
+    "batch.item_unreadable": {
+      "words": "The batch could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.mixed_models": {
+      "words": "These batch items need different models.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.no_answer": {
+      "words": "The provider returned no answer for this batch item.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.no_grant": {
+      "words": "This batch has no permission to spend.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.no_native_api": {
+      "words": "This provider does not support batches.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.no_payer": {
+      "words": "This batch has no payment source.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.no_price_card": {
+      "words": "The batch model has no available price.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.no_run": {
+      "words": "The batch's original run could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.not_found": {
+      "words": "The batch could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.nothing_to_send": {
+      "words": "There are no batch items ready to send.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.provider_error": {
+      "words": "The provider could not finish the batch.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.provider_failed": {
+      "words": "The AI provider could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.provider_inactive": {
+      "words": "The batch provider is turned off.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.provider_refused": {
+      "words": "The AI provider was refused.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.provider_rejected": {
+      "words": "The provider refused the batch.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.provider_unreachable": {
+      "words": "The AI provider could not be reached.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "batch.rerouted": {
+      "words": "The batch's model choice changed before it was sent.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.too_large": {
+      "words": "The batch is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "batch.too_many_items": {
+      "words": "The batch contains too many items.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "billing.conflict": {
+      "words": "The payment changed while the request was being handled.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "billing.insufficient_funds": {
+      "words": "There are not enough Vibes for this work.",
+      "next": "Check your Balance or choose a free model.",
+      "action": "open"
+    },
+    "billing.invalid_request": {
+      "words": "The payment request could not be accepted.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "billing.payer_required": {
+      "words": "No payment source is set for this work.",
+      "next": "Choose a free model or add your own key.",
+      "action": "pick_model"
+    },
+    "billing.rate_unavailable": {
+      "words": "The payment is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "billing.unavailable": {
+      "words": "The payment is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "body.too_large": {
+      "words": "The request is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "cap.reached": {
+      "words": "The allowance for this work is used up.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "capability.denied": {
+      "words": "Permission is not permitted.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "capability.namespace_denied": {
+      "words": "Permission is not permitted.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "capture.drill": {
+      "words": "The capture stopped during a recovery check.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "capture.failed": {
+      "words": "The screenshot could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "capture.internal": {
+      "words": "The screenshot stopped because of a service error.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "capture.no_chrome": {
+      "words": "The browser needed for this capture is unavailable.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "capture.not_found": {
+      "words": "The screenshot could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "capture.timeout": {
+      "words": "The screenshot took too long to answer.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "capture.too_large": {
+      "words": "The screenshot is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "capture.unauthorized": {
+      "words": "This request cannot use the capture service.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "capture.unavailable": {
+      "words": "The screenshot is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "choice.cost_ceiling": {
+      "words": "The model costs more than this task allows.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "choice.invalid": {
+      "words": "The model choice has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "choice.sign_in": {
+      "words": "The model choice needs you to sign in.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "choice.unavailable": {
+      "words": "The model choice is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "choice.unsupported": {
+      "words": "The model choice is not supported.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "clip.busy": {
+      "words": "The picture reader is busy.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "clip.private_model": {
+      "words": "This clip's model is private.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "clip.unavailable": {
+      "words": "The picture reader is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "community.busy": {
+      "words": "The shared computer is busy.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "community.endpoint_invalid": {
+      "words": "The model server has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "community.endpoint_limit": {
+      "words": "The model server has reached its limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "community.endpoint_not_found": {
+      "words": "The model server could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "community.endpoint_owner": {
+      "words": "The model server belongs to someone else.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "community.endpoint_redirect": {
+      "words": "The Community address redirected unexpectedly.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "community.endpoint_response": {
+      "words": "Community returned an answer AI could not read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "community.endpoint_timeout": {
+      "words": "The model server took too long to answer.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "community.endpoint_too_large": {
+      "words": "The model server is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "community.endpoint_unavailable": {
+      "words": "The model server is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "community.endpoint_url": {
+      "words": "The Community address cannot be used.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "community.not_open": {
+      "words": "The shared computer is not accepting work.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "community.unavailable": {
+      "words": "The shared computer is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "community.verification_failed": {
+      "words": "The shared computer could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "config.not_set": {
+      "words": "A required service setting is missing.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "config.test_not_found": {
+      "words": "The settings could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "config.unavailable": {
+      "words": "The settings is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "credential.endpoint_refused": {
+      "words": "The model server was refused.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "credential.endpoint_required": {
+      "words": "This provider key needs a model server address.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "credential.invalid": {
+      "words": "The provider key has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "credential.key_required": {
+      "words": "The provider key needs a provider key.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "credential.limit_unavailable": {
+      "words": "The provider key could not check its limit.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "credential.no_model": {
+      "words": "This provider key has no available model.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "credential.not_found": {
+      "words": "The provider key could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "credential.provider_failed": {
+      "words": "The AI provider could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "credential.unsupported": {
+      "words": "The provider key is not supported.",
+      "next": "Open the task to check its details.",
+      "action": "open"
     },
     "credentials.unavailable": {
       "words": "Your AI key is unavailable.",
       "next": "Add or check your AI key.",
       "action": "add_key"
     },
-    "quota.refused": {
-      "words": "Your AI allowance is used up.",
-      "next": "Pick another model or retry when the allowance resets.",
-      "action": "pick_model"
+    "decisions.kind_unknown": {
+      "words": "That type of model decision is not supported.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "decisions.ladder_invalid": {
+      "words": "The model selection has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "decisions.model_invalid": {
+      "words": "The model has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "decisions.model_unavailable": {
+      "words": "The model is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "decisions.model_unknown": {
+      "words": "The model for this decision could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "decisions.threshold_invalid": {
+      "words": "The model selection has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "decisions.unavailable": {
+      "words": "The model selection is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "deep_dive.not_choosing": {
+      "words": "This research task is not waiting for a choice.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "deep_dive.not_found": {
+      "words": "The research could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "deep_dive.not_stored": {
+      "words": "The research was not saved.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "deep_dive.shot_not_found": {
+      "words": "The research could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "deep_dive.unavailable": {
+      "words": "The research is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "defaults.invalid": {
+      "words": "The defaults has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "devblog.check_failed": {
+      "words": "The blog draft could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exa.invalid": {
+      "words": "The search request has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.error": {
+      "words": "The AI service could not finish this request.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.key_cap": {
+      "words": "This provider key reached its spending limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.key_scope": {
+      "words": "This provider key does not allow this work.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.model_denied": {
+      "words": "The model is not permitted.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.page_invalid": {
+      "words": "The AI request has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.unavailable": {
+      "words": "The AI request is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "exchange.webhook_invalid": {
+      "words": "The delivery address has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.webhook_limit": {
+      "words": "The delivery address has reached its limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.webhook_not_found": {
+      "words": "The delivery address could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.webhook_owner": {
+      "words": "The delivery address belongs to someone else.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.webhook_timeout": {
+      "words": "The delivery address took too long to answer.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "exchange.webhook_too_large": {
+      "words": "The delivery address is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "exchange.webhook_url": {
+      "words": "The result delivery address cannot be used.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "fetch.refused": {
+      "words": "The download was refused.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "files.audio_unavailable": {
+      "words": "The files is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "files.invalid": {
+      "words": "The files has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "files.name_invalid": {
+      "words": "The files has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "files.store_invalid": {
+      "words": "The files has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "files.store_unavailable": {
+      "words": "The files is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "files.subject_required": {
+      "words": "The files needs a signed-in person.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "files.text_missing": {
+      "words": "The file contains no readable text.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "files.too_large": {
+      "words": "The files is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "files.too_many": {
+      "words": "Too many files were supplied.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "files.type_invalid": {
+      "words": "The files has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "files.unreadable": {
+      "words": "The files could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "find.feed_not_found": {
+      "words": "The search could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "find.feeds_off": {
+      "words": "The search is turned off.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "find.thing_not_found": {
+      "words": "The search could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "generation.not_found": {
+      "words": "The generated result could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "govern.exceeded": {
+      "words": "This work reached the service's usage limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "govern.unavailable": {
+      "words": "The spending limit is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "gpu.bad_price": {
+      "words": "The rented machine's price could not be accepted.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.cap": {
+      "words": "The machine rental reached its spending limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.class_cap": {
+      "words": "This type of machine reached its spending limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.dry_run": {
+      "words": "This machine rental was a preview only.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.invalid_checkpoint": {
+      "words": "The saved model cannot be loaded on this machine.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.invalid_class": {
+      "words": "That type of machine is not available.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.ledger_corrupt": {
+      "words": "The machine rental's spending record could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.market_unavailable": {
+      "words": "The rented computer is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "gpu.marketplace_error": {
+      "words": "The machine marketplace could not finish this request.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.marketplace_key": {
+      "words": "The machine marketplace key is missing or refused.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.marketplace_unreachable": {
+      "words": "The rented computer could not be reached.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "gpu.no_endpoint": {
+      "words": "The rented machine has no working model address.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.no_key": {
+      "words": "The rented computer needs a provider key.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.no_offer": {
+      "words": "No suitable machine is available to rent.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.off": {
+      "words": "The rented computer is turned off.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.owner_gate": {
+      "words": "The owner must allow this machine rental.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.owner_only": {
+      "words": "The rented computer is only available to its owner.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.policy_invalid": {
+      "words": "The policy has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.provider_cap": {
+      "words": "This machine provider reached its spending limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "gpu.unavailable": {
+      "words": "The rented computer is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "gpu.uncertain": {
+      "words": "The machine rental's status could not be confirmed.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "idempotency.conflict": {
+      "words": "This request changed while the request was being handled.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "idempotency.in_progress": {
+      "words": "The same request is already being processed.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "image.daily_cap": {
+      "words": "The picture has reached today’s limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "image.guest_forbidden": {
+      "words": "Sign in to make an image.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "image.key_unsupported": {
+      "words": "The provider key is not supported.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "image.machine_unavailable": {
+      "words": "The picture is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "image.make_unconfigured": {
+      "words": "Image creation is not set up yet.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "image.price_required": {
+      "words": "Image creation needs a confirmed price first.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "image.sign_in": {
+      "words": "The picture needs you to sign in.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "import.bad_zip": {
+      "words": "The uploaded archive could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "import.expired": {
+      "words": "The import has expired.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "import.invalid": {
+      "words": "The import has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "import.not_found": {
+      "words": "The import could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "import.too_many": {
+      "words": "The import contains too many files.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "input.insufficient": {
+      "words": "This work needs more information to continue.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "input.invalid": {
+      "words": "The input has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "input.too_large": {
+      "words": "The input is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "ladder.not_found": {
+      "words": "The model list could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "layout.rate_limited": {
+      "words": "The layout suggestion has received too many requests.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "layout.suggest_invalid": {
+      "words": "The layout suggestion has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "layout.suggest_unavailable": {
+      "words": "The layout suggestion is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "local_model.ledger_unwritten": {
+      "words": "The local model's usage could not be recorded.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "local_model.owner_only": {
+      "words": "The local model is only available to its owner.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "machine.failed": {
+      "words": "Your computer could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "machine.no_tools": {
+      "words": "This machine has no tools available for the task.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "machine.none": {
+      "words": "No machine is available for this work.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "machine.not_json": {
+      "words": "The machine returned an answer AI could not read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "machine.unavailable": {
+      "words": "Your computer is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "machine.unreachable": {
+      "words": "Your computer could not be reached.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "media.empty": {
+      "words": "The media was empty.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.forbidden": {
+      "words": "This work cannot access that media file.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.hash_mismatch": {
+      "words": "The media file changed during delivery.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.invalid": {
+      "words": "The media has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.no_space": {
+      "words": "There is not enough space to store the media file.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.not_readable": {
+      "words": "The media file could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.too_large": {
+      "words": "The media is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.tool_unavailable": {
+      "words": "The media is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "media.unavailable": {
+      "words": "The media is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "media.unreadable": {
+      "words": "The media could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.unresolvable": {
+      "words": "The media file could not be located.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.upload_refused": {
+      "words": "The media was refused.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "media.write_failed": {
+      "words": "The media could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.file_changed": {
+      "words": "The memory file changed while this work was running.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.not_conflict": {
+      "words": "The saved memory changed while the request was being handled.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.not_found": {
+      "words": "The saved memory could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.not_split": {
+      "words": "The memory file could not be divided for this task.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.profile_busy": {
+      "words": "The saved memory is busy.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "memory.profile_failed": {
+      "words": "The saved memory could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.scope_denied": {
+      "words": "The permission is not permitted.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.secret_only": {
+      "words": "The supplied memory contains only private credentials.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.service_failed": {
+      "words": "The service could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.service_key_required": {
+      "words": "The service needs a provider key.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.service_not_found": {
+      "words": "The service could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.service_redirect": {
+      "words": "The memory service redirected unexpectedly.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.service_unreadable": {
+      "words": "The service could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.service_url": {
+      "words": "The memory service address cannot be used.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.services_unavailable": {
+      "words": "The saved memory is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "memory.sources_required": {
+      "words": "This memory task needs source material.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.store_changed": {
+      "words": "The stored memory changed while this work was running.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "memory.unavailable": {
+      "words": "The saved memory is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "memory.unreadable": {
+      "words": "The saved memory could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "metrics.invalid": {
+      "words": "The measurements has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "offer.access_restricted": {
+      "words": "This model is not available to this account.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "offer.model_gone": {
+      "words": "This model is no longer offered.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "offer.no_key": {
+      "words": "The model offer needs a provider key.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "offer.no_price": {
+      "words": "This model has no available price.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "offer.price_approval_failed": {
+      "words": "The model offer could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "orientation.daily_budget": {
+      "words": "The picture orientation check has used today’s budget.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "orientation.daily_cap": {
+      "words": "The picture orientation check has reached today’s limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "orientation.failed": {
+      "words": "The picture orientation check could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "orientation.slow": {
+      "words": "The model took too long to prepare the task.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "orientation.unreadable": {
+      "words": "The picture orientation check could not be read.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "output.empty": {
+      "words": "The model returned an empty answer.",
+      "next": "Try again once.",
+      "action": "retry"
+    },
+    "output.invalid": {
+      "words": "The model returned an answer this task could not use.",
+      "next": "Try again once or choose another model.",
+      "action": "retry"
+    },
+    "own_endpoint.billing_off": {
+      "words": "Your model server is turned off.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "own_endpoint.limit": {
+      "words": "Your model server has reached its limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "own_endpoint.method": {
+      "words": "This model server does not accept this type of request.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "own_endpoint.not_found": {
+      "words": "Your model server could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "own_endpoint.not_running": {
+      "words": "Your model server is not running.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "own_endpoint.off": {
+      "words": "Your model server is turned off.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "own_endpoint.path": {
+      "words": "This model server does not have the requested route.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "own_endpoint.stopped": {
+      "words": "This model server is stopped.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "own_endpoint.unreachable": {
+      "words": "Your model server could not be reached.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "playlist.too_large": {
+      "words": "This request is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "policy.adult_required": {
+      "words": "This model is available only to adults.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "policy.adult_unavailable": {
+      "words": "The content or privacy check is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "policy.floor_refused": {
+      "words": "The content or privacy check was refused.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "policy.preset_excluded": {
+      "words": "The selected model is excluded by this policy.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "policy.privacy_unavailable": {
+      "words": "The content or privacy check is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "policy.uncensored_needs_person": {
+      "words": "A person must choose this model directly.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "policy.uncensored_refused": {
+      "words": "The content or privacy check was refused.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "policy.uncensored_unavailable": {
+      "words": "The content or privacy check is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "prices.unavailable": {
+      "words": "The prices is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "project_secret.unavailable": {
+      "words": "The project key is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "provider.auth": {
+      "words": "The model provider refused the sign-in credentials.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.cancelled": {
+      "words": "The AI provider was cancelled.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.catalog_invalid": {
+      "words": "The AI provider has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.catalog_unsupported": {
+      "words": "The AI provider is not supported.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.config": {
+      "words": "The model provider needs a setting corrected.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.empty": {
+      "words": "The AI provider was empty.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.error": {
+      "words": "The model provider could not finish this request.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.http": {
+      "words": "The model provider returned an error.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.input": {
+      "words": "The model provider refused the supplied input.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.model": {
+      "words": "The model provider could not use this model.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.no_credentials": {
+      "words": "The AI provider needs a provider key.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.no_other_offer": {
+      "words": "No other provider offers a suitable model.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.output": {
+      "words": "The model provider returned an unusable answer.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.rate_limited": {
+      "words": "The AI provider is busy.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "provider.stream_broken": {
+      "words": "The model's answer stopped before it finished.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.sync_failed": {
+      "words": "The AI provider could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.sync_running": {
+      "words": "The model list is already being refreshed.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "provider.timeout": {
+      "words": "The AI provider took too long to answer.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "provider.unavailable": {
+      "words": "The model provider is unavailable.",
+      "next": "Retry when the provider is back.",
+      "action": "retry"
+    },
+    "provider.unreachable": {
+      "words": "The AI provider could not be reached.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "provider.unsupported": {
+      "words": "The AI provider is not supported.",
+      "next": "Open the task to check its details.",
+      "action": "open"
     },
     "queue.full": {
       "words": "AI is busy right now.",
       "next": "Retry in a moment.",
+      "action": "retry_later"
+    },
+    "quota.exceeded": {
+      "words": "The allowance for this work is used up.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "quota.refused": {
+      "words": "The AI allowance for this work is used up.",
+      "next": "Wait for the allowance to reset.",
+      "action": "retry_later"
+    },
+    "resources.bad_query": {
+      "words": "The resource search could not be understood.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "resources.unknown_resource": {
+      "words": "That resource could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "role.admin_required": {
+      "words": "Only an administrator can do this work.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "role.model_unavailable": {
+      "words": "The model is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "route.not_offered": {
+      "words": "No provider offers the model for this task.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "route.unavailable": {
+      "words": "No model could take this task.",
+      "next": "Pick a model or add an AI key, then retry.",
+      "action": "pick_model"
+    },
+    "route_decision.not_found": {
+      "words": "The routing decision could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "run.cancel_unavailable": {
+      "words": "This run is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "run.cancelled": {
+      "words": "This run was stopped.",
+      "next": "Open it if you want to start again.",
+      "action": "open"
+    },
+    "run.input_mismatch": {
+      "words": "This request reused a run key with different input.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "run.input_not_retained": {
+      "words": "This run did not keep its input.",
+      "next": "Open the original task and submit it again.",
+      "action": "open"
+    },
+    "run.internal": {
+      "words": "The AI service stopped before finishing.",
+      "next": "Try again later.",
       "action": "retry_later"
     },
     "run.interrupted": {
@@ -36,14 +1636,354 @@
       "next": "Retry the task.",
       "action": "retry"
     },
+    "run.not_found": {
+      "words": "This run could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "run.not_retryable": {
+      "words": "This run cannot be tried again from its saved input.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "run.provider_error": {
+      "words": "The AI provider could not finish.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "run.recovery_orphaned": {
+      "words": "The service restarted before this run could finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "run.retry_limit": {
+      "words": "This run has reached its limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "run.terminal": {
+      "words": "This run has already finished.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "run.timeout": {
+      "words": "This run took too long to answer.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "search.bad_answer": {
+      "words": "The search service returned an unusable answer.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.batch_limit": {
+      "words": "The search has reached its limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.batch_not_found": {
+      "words": "The search could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.cancelled": {
+      "words": "The search was cancelled.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.id_in_use": {
+      "words": "This search identifier is already in use.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.image_expired": {
+      "words": "The search has expired.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.image_too_large": {
+      "words": "The search is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.image_unavailable": {
+      "words": "The search is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "search.invalid": {
+      "words": "The search has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.list_limit": {
+      "words": "The search has reached its limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.list_not_found": {
+      "words": "The search could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.monitor_limit": {
+      "words": "The search has reached its limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.monitor_not_found": {
+      "words": "The search could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.monitor_owner": {
+      "words": "The search belongs to someone else.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.not_running": {
+      "words": "The search is not running.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.owner_only": {
+      "words": "The search is only available to its owner.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.refused": {
+      "words": "The search was refused.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.research_limit": {
+      "words": "The search has reached its limit.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.research_not_found": {
+      "words": "The search could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.terms": {
+      "words": "The search needs words to look for.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "search.unavailable": {
+      "words": "The search is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "search.unsupported": {
+      "words": "The search is not supported.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.cap_invalid": {
+      "words": "The setup has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.invalid": {
+      "words": "The setup has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.key_changed": {
+      "words": "The provider key changed during setup.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.key_invalid": {
+      "words": "The provider key has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.key_locked": {
+      "words": "This provider key cannot be changed here.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.key_missing": {
+      "words": "The setup needs a provider key.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.key_rejected": {
+      "words": "The provider did not accept this key.",
+      "next": "Check the provider key in setup.",
+      "action": "open"
+    },
+    "setup.key_unknown": {
+      "words": "The provider key could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.key_unneeded": {
+      "words": "This model does not need a provider key.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.model_unknown": {
+      "words": "The model selected during setup could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.no_key": {
+      "words": "The setup needs a provider key.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.not_a_route_model": {
+      "words": "This model is not offered for the selected task.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.route_absent": {
+      "words": "No model has been chosen for this task.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.step_unknown": {
+      "words": "This setup step could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.test_failed": {
+      "words": "The setup could not finish.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "setup.test_unavailable": {
+      "words": "The setup is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "source.invalid": {
+      "words": "The source has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "source.too_large": {
+      "words": "The source is too large.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "source.unavailable": {
+      "words": "The source is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "speech_stream.disabled": {
+      "words": "The live voice is turned off.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "spend.unknown_service": {
+      "words": "This service is not registered to spend on AI.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
     "task.failed": {
       "words": "This task could not finish.",
       "next": "Open the task to review it, then retry.",
       "action": "open"
     },
+    "task.invalid": {
+      "words": "The task has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "task.not_found": {
+      "words": "The task could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "token.invalid": {
+      "words": "The sign-in token has invalid details.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "token.missing": {
+      "words": "The request did not include sign-in credentials.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "token.unavailable": {
+      "words": "The sign-in token is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "tool.unavailable": {
+      "words": "The tool is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "transcript.unavailable": {
+      "words": "The transcript is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
     "unknown": {
       "words": "This run could not finish.",
       "next": "Open its details or retry.",
+      "action": "open"
+    },
+    "upgrade.required": {
+      "words": "This service needs an update before it can continue.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "vault.unavailable": {
+      "words": "The key store is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "video_analysis.frame_not_found": {
+      "words": "The video frame could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "video_analysis.frame_not_kept": {
+      "words": "The video frame was not kept.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "video_analysis.not_found": {
+      "words": "The video analysis could not be found.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "video_analysis.not_stored": {
+      "words": "The video analysis was not saved.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "video_analysis.tool_unavailable": {
+      "words": "The video analysis is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "video_analysis.unavailable": {
+      "words": "The video analysis is unavailable right now.",
+      "next": "Try again later.",
+      "action": "retry_later"
+    },
+    "workflow.broken": {
+      "words": "This task's definition could not be loaded.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "workflow.inactive": {
+      "words": "This task is turned off.",
+      "next": "Open the task to check its details.",
+      "action": "open"
+    },
+    "workflow.not_found": {
+      "words": "The workflow could not be found.",
+      "next": "Open the task to check its details.",
       "action": "open"
     }
   }

@@ -909,6 +909,24 @@
       "status": "active"
     },
     {
+      "id": "sources.watchlist-write-request",
+      "version": "1.0.0",
+      "owner": "sources",
+      "schema": "sources/watchlist-write-request.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "sources.watchlist-write-result",
+      "version": "1.0.0",
+      "owner": "sources",
+      "schema": "sources/watchlist-write-result.v1.json",
+      "visibility": "internal",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "sources.source-read-result",
       "version": "1.0.0",
       "owner": "sources",
@@ -3601,6 +3619,15 @@
       "adr": "ADR-021"
     },
     {
+      "id": "network.analytics-query-request",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/analytics-query-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "network.account-merge-result",
       "version": "1.0.0",
       "owner": "network",
@@ -5151,6 +5178,15 @@
       "owner": "trade",
       "schema": "trade/watchlist.v1.json",
       "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "trade.public-read-result",
+      "version": "1.0.0",
+      "owner": "trade",
+      "schema": "trade/public-read-result.v1.json",
+      "visibility": "public",
       "compatibility": "backward",
       "status": "active"
     },
@@ -7614,7 +7650,7 @@
     },
     {
       "id": "bot.command",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "owner": "bot",
       "schema": "bot/command.v1.json",
       "visibility": "first-party",
@@ -7814,7 +7850,7 @@
     },
     {
       "id": "run.job-create-request",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "run",
       "schema": "run/job-create-request.v1.json",
       "visibility": "public",
@@ -7834,7 +7870,7 @@
     },
     {
       "id": "run.job-read-result",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "run",
       "schema": "run/job-read-result.v1.json",
       "visibility": "public",
@@ -9255,7 +9291,7 @@
     },
     {
       "id": "run.workspace-binding",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "run",
       "schema": "run/workspace-binding.v1.json",
       "visibility": "internal",
@@ -9374,7 +9410,7 @@
     },
     {
       "id": "common.action-item",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "contracts",
       "schema": "common/action-item.v1.json",
       "visibility": "public",
@@ -9383,7 +9419,7 @@
     },
     {
       "id": "common.action-list-result",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "contracts",
       "schema": "common/action-list-result.v1.json",
       "visibility": "public",
@@ -10049,7 +10085,7 @@
     },
     {
       "id": "bench.match",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "bench",
       "schema": "bench/match.v1.json",
       "visibility": "public",
@@ -11305,6 +11341,15 @@
       "status": "active"
     },
     {
+      "id": "common.empty-reason",
+      "version": "1.0.0",
+      "owner": "contracts",
+      "schema": "common/empty-reason.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "mail.agent_inbox.received",
       "version": "1.0.0",
       "owner": "mail",
@@ -12407,7 +12452,7 @@
     },
     {
       "id": "ai.video-analysis",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "schema": "ai/video-analysis.v1.json",
       "visibility": "public",
@@ -12416,7 +12461,7 @@
     },
     {
       "id": "ai.video_analysis.updated",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "schema": "events/payloads/ai.video_analysis.updated.v1.json",
       "visibility": "first-party",
@@ -13096,6 +13141,15 @@
       "status": "active"
     },
     {
+      "id": "chat.archive-removal-request",
+      "version": "1.0.0",
+      "owner": "chat",
+      "schema": "chat/archive-removal-request.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "ai.activity",
       "version": "1.0.0",
       "owner": "ai",
@@ -13229,6 +13283,60 @@
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "planned"
+    },
+    {
+      "id": "network.profile-picture",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/profile-picture.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.profile-picture-list",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/profile-picture-list.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "network.profile-picture-sharing",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "network/profile-picture-sharing.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "feed.achievement",
+      "version": "1.0.0",
+      "owner": "network",
+      "schema": "feed/achievement.v1.json",
+      "visibility": "public",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "quest.completed",
+      "version": "1.0.0",
+      "owner": "quest",
+      "schema": "events/payloads/quest.completed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "community.achievement.changed",
+      "version": "1.0.0",
+      "owner": "community",
+      "schema": "events/payloads/community.achievement.changed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
     }
   ]
 }
