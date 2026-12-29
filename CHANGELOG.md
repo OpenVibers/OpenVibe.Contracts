@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.519.0 — 2026-12-28
+
+- Contracts: items free for everybody (origin free, equip by definition) (#649)
+
 ## 0.518.0 — 2026-12-28
 
 - Contracts: sources.watchlist.write, a capability for only the SEC watchlist PUT (#647)
