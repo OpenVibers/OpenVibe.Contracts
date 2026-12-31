@@ -309473,9 +309473,9 @@ export interface AiKnowCard {
   updated_at: string;
 }
 
-/** ai.me-credential@1.0.0 (owner: ai) */
+/** ai.me-credential@1.1.0 (owner: ai) */
 /**
- * ai.me-credential@1 (OpenVibe.AI; L36 Y1): one of the person's own provider keys as the person reads it from GET /api/v1/me/credentials. It is never the key: `hint` is the last four characters, and `last_error` is a redacted line that never carries the key. `status` is what the last save-time or run-time check found: ok, failing or untested. `models_count` is how many models the provider listed when it was last tested. Own keys are free to their owner: no fee, no cap and no network budget.
+ * ai.me-credential@1 (OpenVibe.AI; L36 Y1): one of the person's own provider keys as the person reads it from GET /api/v1/me/credentials. It is never the key: `hint` is the last four characters, and `last_error` is a redacted line that never carries the key. `status` is what the last save-time or run-time check found: ok, failing or untested. `models_count` is how many models the provider listed when it was last tested. Own keys are free to their owner: no fee, no cap and no network budget. Since 1.1.0 the key list (GET /api/v1/me/credentials) also gives each key `limit`: the person's own "Stop at $X a day", what the key used today and the day's 80 percent notice. A key read without it (a save, a test, an older release) simply has no `limit`.
  */
 export interface AiMeCredentialV1 {
   provider:
@@ -309513,6 +309513,43 @@ export interface AiMeCredentialV1 {
   models_count: number;
   created_at: string;
   updated_at?: string;
+  /**
+   * The person's daily limit on this key and today's use of it, counted in the person's own day (time_zone). Only the person reads it.
+   */
+  limit?: {
+    /**
+     * The daily limit in US dollars; null means no limit.
+     */
+    usd_per_day: number | null;
+    /**
+     * What the key used so far today, in US dollars.
+     */
+    used_usd_today: number;
+    /**
+     * The IANA time zone the day is counted in; UTC for a limit saved without one.
+     */
+    time_zone: string;
+    /**
+     * Today in time_zone (YYYY-MM-DD).
+     */
+    day: string;
+    /**
+     * The next midnight in time_zone.
+     */
+    resets_at: string;
+    /**
+     * True when today's use is at or over the limit: the next request on the key is refused.
+     */
+    reached: boolean;
+    /**
+     * The day's 80 percent notice in plain words, or null. AI marks it once a day, when it publishes ai.credential.limit_near@1.
+     */
+    notice: string | null;
+    /**
+     * Today's answers from a model with no price, counted at the standard rates.
+     */
+    unpriced_today: number;
+  };
 }
 
 /** ai.me-credential-put@1.0.0 (owner: ai) */
@@ -309590,7 +309627,7 @@ export interface AiMeCredentialTestV1 {
   };
 }
 
-/** ai.me-credential-list@1.0.0 (owner: ai) */
+/** ai.me-credential-list@1.1.0 (owner: ai) */
 /**
  * ai.me-credential-list@1 (OpenVibe.AI; L36 Y1): GET /api/v1/me/credentials — every provider key the person holds themselves, without any key. Ordered by provider so a page can render it steadily.
  */
@@ -309660,6 +309697,52 @@ export interface AiCredentialFailedPayload {
    * The redacted reason. Never the key.
    */
   error: string;
+}
+
+/** ai.credential.limit_near@1.0.0 (owner: ai) */
+/**
+ * ai.credential.limit_near v1 (OpenVibe.AI; change list 14, "Stop at $X a day"): one of a person's own provider keys has used 80 percent of the daily limit the person set on it. AI publishes it once per key and day, when it marks the day's notice (the `limit.notice` the key list shows); a changed limit may publish it again the same day. The amounts are the person's own and go only to them: never the key, never another person's use. Envelope: on_behalf_of the person, subject { type: credential, id: <subject>:<provider> }, visibility internal, priority important, actor service:ai.
+ */
+export interface AiCredentialLimitNearPayload {
+  subject: string;
+  provider:
+    | "anthropic"
+    | "openai"
+    | "gemini"
+    | "deepseek"
+    | "mistral"
+    | "xai"
+    | "groq"
+    | "cerebras"
+    | "together"
+    | "fireworks"
+    | "openrouter"
+    | "minimax"
+    | "custom";
+  /**
+   * The person's day the notice is for (YYYY-MM-DD in time_zone).
+   */
+  day: string;
+  /**
+   * The IANA time zone the person saved with the limit; UTC for a limit saved without one.
+   */
+  time_zone: string;
+  /**
+   * The daily limit on the key, in US dollars.
+   */
+  usd_per_day: number;
+  /**
+   * What the key used so far that day, in US dollars.
+   */
+  used_usd_today: number;
+  /**
+   * used_usd_today as a share of usd_per_day, rounded, at most 100.
+   */
+  percent: number;
+  /**
+   * Midnight in time_zone, when the day's use starts again from 0.
+   */
+  resets_at: string;
 }
 
 /** today.reminder-request@1.0.0 (owner: today) */
