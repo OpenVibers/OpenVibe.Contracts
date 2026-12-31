@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.522.0 — 2026-12-31
+
+- ai.credential.limit_near@1 and the daily limit on the key list (ai.me-credential 1.1.0) (#653)
+
 ## 0.521.0 — 2026-12-29
 
 - Contracts: common.thread-reference@1, the shared thread reference (#545)
