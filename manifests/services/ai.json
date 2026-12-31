@@ -51,6 +51,7 @@
     "ai.run.failed",
     "ai.run.cached",
     "ai.credential.failed",
+    "ai.credential.limit_near",
     "ai.deep_dive.updated",
     "ai.video_analysis.updated"
   ],

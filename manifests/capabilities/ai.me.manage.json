@@ -13,7 +13,8 @@
   ],
   "quotaClass": "ai-credentials",
   "events": [
-    "ai.credential.failed"
+    "ai.credential.failed",
+    "ai.credential.limit_near"
   ],
   "implementedBy": [
     "PUT /api/v1/me/credentials/:provider",

@@ -10283,7 +10283,7 @@
     },
     {
       "id": "ai.me-credential",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "schema": "ai/me-credential.v1.json",
       "visibility": "first-party",
@@ -10310,7 +10310,7 @@
     },
     {
       "id": "ai.me-credential-list",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "ai",
       "schema": "ai/me-credential-list.v1.json",
       "visibility": "first-party",
@@ -10331,6 +10331,15 @@
       "version": "1.0.0",
       "owner": "ai",
       "schema": "events/payloads/ai.credential.failed.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "ai.credential.limit_near",
+      "version": "1.0.0",
+      "owner": "ai",
+      "schema": "events/payloads/ai.credential.limit_near.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"
