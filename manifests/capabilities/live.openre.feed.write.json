@@ -1,0 +1,27 @@
+{
+  "id": "live.openre.feed.write",
+  "version": "1.0",
+  "owner": "live",
+  "status": "active",
+  "visibility": "internal",
+  "description": "OpenRestream asks Live to send the one feed of a live stream to a new OpenRestream worker generation (the old one drains): Live closes the feed's plain RTP consumers and announces it again on new ones, so the platforms keep the stream. Only OpenRestream itself (svc:openre, acting for nobody); the answer is 202 while the feed moves, 404 live.feed_not_found when Live sends no feed for that stream.",
+  "permissions": [
+    "streams:feed"
+  ],
+  "resourceConstraints": [
+    "none"
+  ],
+  "quotaClass": "standard",
+  "events": [],
+  "implementedBy": [
+    "PUT /internal/openre/feeds/:id"
+  ],
+  "routeSchemas": {
+    "PUT /internal/openre/feeds/:id": {
+      "requestBodyRequired": true,
+      "successStatus": 202
+    }
+  },
+  "inputSchema": "live.openre-feed-move-request@1",
+  "outputSchema": "live.openre-feed-move-result@1"
+}

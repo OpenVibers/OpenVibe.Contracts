@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/openre/chat-moderate-request.v1.json",
+  "title": "OpenreChatModerateRequest",
+  "description": "openre.chat-moderate-request@1: the body of POST /api/v1/streams/:id/moderation on OpenRestream (openre.chat.moderate), ban once: act is ban, timeout (minutes 1 to 20160) or lift, for one person given as 1 to 10 of their accounts (a platform and its id or login) that the caller knows are theirs. The caller is the streamer, or a service naming the streamer (X-OV-Subject); staff by themselves never. reason is at most 500 characters.",
+  "type": "object",
+  "required": [
+    "act",
+    "person"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "act": {
+        "const": "timeout"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "minutes"
+    ]
+  },
+  "properties": {
+    "act": {
+      "enum": [
+        "ban",
+        "timeout",
+        "lift"
+      ]
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20160
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "person": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": [
+          "platform"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "required": [
+              "login"
+            ],
+            "properties": {
+              "login": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "enum": [
+              "twitch",
+              "kick",
+              "youtube",
+              "discord"
+            ]
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{1,20}$"
+          },
+          "login": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$"
+          }
+        }
+      }
+    }
+  }
+}

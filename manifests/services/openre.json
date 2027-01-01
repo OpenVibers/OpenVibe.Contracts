@@ -126,7 +126,10 @@
     "openre.output.read",
     "openre.output.write",
     "openre.resource.read",
-    "openre.resource.control"
+    "openre.resource.control",
+    "openre.chat.read",
+    "openre.chat.write",
+    "openre.chat.moderate"
   ],
   "eventsProduced": [
     "openre.session.started",
@@ -135,7 +138,12 @@
     "openre.output.healthy",
     "openre.output.failed",
     "openre.recording.requested",
-    "openre.key.rotated"
+    "openre.key.rotated",
+    "openre.chat.message",
+    "openre.chat.deleted",
+    "openre.chat.status",
+    "openre.poll.started",
+    "openre.poll.result"
   ],
   "eventsConsumed": [],
   "namespacesOwned": [

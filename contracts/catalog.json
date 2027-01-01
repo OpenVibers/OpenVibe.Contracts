@@ -6256,6 +6256,24 @@
       "status": "active"
     },
     {
+      "id": "live.openre-feed-move-request",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/openre-feed-move-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "live.openre-feed-move-result",
+      "version": "1.0.0",
+      "owner": "live",
+      "schema": "live/openre-feed-move-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "live.url-registry-refresh-result",
       "version": "1.0.0",
       "owner": "live",
@@ -6738,6 +6756,114 @@
       "version": "1.0.0",
       "owner": "openre",
       "schema": "openre/stream.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat-feed-event",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "openre/chat-feed-event.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat-lines-request",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "openre/chat-lines-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat-lines-result",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "openre/chat-lines-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat-say-request",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "openre/chat-say-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat-say-result",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "openre/chat-say-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat-moderate-request",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "openre/chat-moderate-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat-moderate-result",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "openre/chat-moderate-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat.message",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "events/payloads/openre.chat.message.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat.deleted",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "events/payloads/openre.chat.deleted.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.chat.status",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "events/payloads/openre.chat.status.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.poll.started",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "events/payloads/openre.poll.started.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.poll.result",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "events/payloads/openre.poll.result.v1.json",
       "visibility": "first-party",
       "compatibility": "backward",
       "status": "active"

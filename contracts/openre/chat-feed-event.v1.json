@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/openre/chat-feed-event.v1.json",
+  "title": "OpenreChatFeedEvent",
+  "description": "openre.chat-feed-event@1: the data of one event of GET /api/v1/streams/:id/chat on OpenRestream (openre.chat.read), text/event-stream. The SSE id is the resume point (send it back as Last-Event-ID); the SSE event name says which payload the data is: line (openre.chat.message@1 without echo), deleted (openre.chat.deleted@1) or status (openre.chat.status@1). OpenRestream's own relayed copies are left out. Refusals are problem bodies: 404 (no such stream of the caller), 429 rate_limited (too many chat streams open at once), 503 openre.chat_off (the server reads no chats).",
+  "anyOf": [
+    {
+      "description": "line: openre.chat.message@1 without echo.",
+      "type": "object",
+      "required": [
+        "session_id",
+        "stream_id",
+        "destination_id",
+        "platform",
+        "room",
+        "id",
+        "text",
+        "writer",
+        "emotes",
+        "reply_to",
+        "born_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "stream_id": {
+          "type": "string",
+          "pattern": "^std_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "destination_id": {
+          "type": "string",
+          "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "platform": {
+          "enum": [
+            "twitch",
+            "kick",
+            "youtube"
+          ],
+          "description": "The platform the line was born on."
+        },
+        "room": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "The id the platform gave the line."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "writer": {
+          "type": "object",
+          "required": [
+            "id",
+            "login",
+            "name",
+            "color",
+            "picture",
+            "owner",
+            "badges"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 100
+            },
+            "login": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 100
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20
+            },
+            "picture": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 500
+            },
+            "owner": {
+              "type": "boolean",
+              "description": "The platform says the writer owns the room (Twitch broadcaster badge, YouTube chat owner)."
+            },
+            "badges": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "version"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  }
+                }
+              }
+            }
+          }
+        },
+        "emotes": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "start",
+              "end"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 100
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "description": "Places in text, counted in code points, end inclusive."
+        },
+        "reply_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100,
+          "description": "The platform id of the line this one answers."
+        },
+        "born_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    {
+      "$ref": "../events/payloads/openre.chat.deleted.v1.json"
+    },
+    {
+      "$ref": "../events/payloads/openre.chat.status.v1.json"
+    }
+  ]
+}

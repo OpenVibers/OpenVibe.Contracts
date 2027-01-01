@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/openre/chat-lines-request.v1.json",
+  "title": "OpenreChatLinesRequest",
+  "description": "openre.chat-lines-request@1: the body of POST /api/v1/chat/lines on OpenRestream (openre.chat.write), services only (OpenVibe.Chat). lines are what Chat cleared to go out to the other chats of the same stream: a line goes out only with may_go_out true and never as an echo, and never back to the chat it was born on (born_on); a service acting for one person (X-OV-Subject) passes lines of that person's streams only. deleted are the ids of lines OpenVibe deleted, taken away where they were written. At most 100 of each a request; a line that is not whole is ignored and counted.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "lines": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "stream_id",
+          "born_on",
+          "text",
+          "may_go_out"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "stream_id": {
+            "type": "string",
+            "pattern": "^std_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "born_on": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,19}$",
+            "description": "openvibe, or the id of the platform in OpenRestream's catalogue the line was born on."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "may_go_out": {
+            "type": "boolean",
+            "description": "Chat's answer: only true goes out (held, hidden, deleted and slurs never do)."
+          },
+          "echo": {
+            "type": "boolean",
+            "description": "true for a copy OpenRestream wrote itself: never sent out again."
+          },
+          "writer": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "integer",
+                  "null"
+                ],
+                "maxLength": 100
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 100
+              },
+              "bot": {
+                "type": "boolean"
+              }
+            }
+          },
+          "emotes": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "start",
+                "end"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "start": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "reply_to_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "picture_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "deleted": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    }
+  }
+}

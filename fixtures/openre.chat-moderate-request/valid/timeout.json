@@ -1,0 +1,1 @@
+{"act":"timeout","minutes":10,"reason":"spam","person":[{"platform":"twitch","id":"12345"},{"platform":"kick","login":"viewer1"}]}
