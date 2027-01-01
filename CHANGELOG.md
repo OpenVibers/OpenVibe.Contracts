@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.524.0 — 2027-01-01
+
+- The words OpenRestream, Live and Chat share for outside platforms (#657)
+
 ## 0.523.0 — 2026-12-31
 
 - platform.resource-offer@1 1.2.0: network_for, whose jobs may use a machine's connection (#655)
