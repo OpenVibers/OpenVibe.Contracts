@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.526.0 — 2027-01-01
+
+- Chat events take every platform of the one list, a chat place, and how many anons voted (#662)
+
 ## 0.525.0 — 2027-01-01
 
 - RobotStreamer support is removed (#658)
