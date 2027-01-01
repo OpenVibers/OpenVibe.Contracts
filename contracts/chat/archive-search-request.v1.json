@@ -39,7 +39,7 @@
     },
     "platform": {
       "type": "string",
-      "description": "Platform filter for the rows, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing. It travels with every scope: the global chat rows are filtered by their source platform and the relay-log rows by theirs, a platform turns the room rows off (a room scope then answers no rows at all), and with the relay scope it names the platform a relay channel belongs to."
+      "description": "Platform filter for the rows, canonicalized like moderation (yt is youtube); unknown matches nothing. It travels with every scope: the global chat rows are filtered by their source platform and the relay-log rows by theirs, a platform turns the room rows off (a room scope then answers no rows at all), and with the relay scope it names the platform a relay channel belongs to."
     },
     "after": {
       "type": "string",
@@ -70,7 +70,7 @@
     "relayChannel": {
       "type": "string",
       "maxLength": 120,
-      "description": "With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel)."
+      "description": "With scope relay (and a platform): one platform channel's log (Twitch, Kick or YouTube channel)."
     }
   },
   "required": [

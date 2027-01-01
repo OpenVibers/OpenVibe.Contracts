@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "properties": {
     "subject_id": { "type": "string", "pattern": "^(usr|gst|app|mod)_[0-9A-HJKMNP-TV-Z]{26}$" },
-    "source_system": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$", "description": "live, media, games, network, rs-companion, hobo, ..." },
+    "source_system": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$", "description": "live, media, games, network, hobo, ..." },
     "source_type": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$", "description": "user, anon_user, player, steam, ..." },
     "source_id": { "type": "string", "minLength": 1, "maxLength": 128 },
     "first_seen_at": { "type": "string", "format": "date-time" },

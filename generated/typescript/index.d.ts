@@ -118,7 +118,7 @@ export type SubjectRef =
 export interface LegacyIdentityMapEntry {
   subject_id: string;
   /**
-   * live, media, games, network, rs-companion, hobo, ...
+   * live, media, games, network, hobo, ...
    */
   source_system: string;
   /**
@@ -224538,11 +224538,11 @@ export interface NetworkMachineRolesPut {
 
 /** network.route@1.0.0 (owner: network) */
 /**
- * network.route@1 (plan routes 12-22, R1; planned, nothing serves it yet): what one kind of outgoing connection is for (relay.robotstreamer, chat.twitch), the hosts and ports it may reach, and an ordered list of locations it may leave from. A route belongs to a developer project (prj_…) or, when project is null, to OpenVibe's own services. A refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route: paused is set, says why, and no location is tried to get around it until an admin resumes it. Failover is only for locations that broke. Each change raises revision and sends network.route.changed.
+ * network.route@1 (plan routes 12-22, R1; planned, nothing serves it yet): what one kind of outgoing connection is for (chat.twitch, chat.kick), the hosts and ports it may reach, and an ordered list of locations it may leave from. A route belongs to a developer project (prj_…) or, when project is null, to OpenVibe's own services. A refusal from the other side (401, 403, 429, a ban or a stop) pauses the whole route: paused is set, says why, and no location is tried to get around it until an admin resumes it. Failover is only for locations that broke. Each change raises revision and sends network.route.changed.
  */
 export interface NetworkRoute {
   /**
-   * The route's name, for example relay.robotstreamer.
+   * The route's name, for example chat.kick.
    */
   name: string;
   /**
@@ -421356,7 +421356,7 @@ export interface StreamingCapabilities {
 
 /** chat.archive-request@1.0.0 (owner: chat) */
 /**
- * chat.archive-request@1: the query and path inputs of the GET routes under capability chat.archive.read (OpenVibe.Chat's public message archive, plan-public-chat-1218 piece 3). Every field is optional at the schema level; each route uses its subset: listings take scope/roomSlug/serverSlug/channelSlug/channel/person/platform/after/before/cursor/order/limit, search additionally q (required by that route), the single-message route takes id, the person route takes name (plus platform/cursor/limit/order). Platform values canonicalize like moderation's (trim/case-fold, yt is youtube, robotstreamer is rs); an unknown platform matches nothing. after/before are ISO instants or dates read inclusively by the archive layer. limit is clamped server-side to 200.
+ * chat.archive-request@1: the query and path inputs of the GET routes under capability chat.archive.read (OpenVibe.Chat's public message archive, plan-public-chat-1218 piece 3). Every field is optional at the schema level; each route uses its subset: listings take scope/roomSlug/serverSlug/channelSlug/channel/person/platform/after/before/cursor/order/limit, search additionally q (required by that route), the single-message route takes id, the person route takes name (plus platform/cursor/limit/order). Platform values canonicalize like moderation's (trim/case-fold, yt is youtube); an unknown platform matches nothing. after/before are ISO instants or dates read inclusively by the archive layer. limit is clamped server-side to 200.
  */
 export interface ChatArchiveRequest {
   /**
@@ -421396,7 +421396,7 @@ export interface ChatArchiveRequest {
    */
   person?: string;
   /**
-   * Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing.
+   * Relay platform filter, canonicalized like moderation (yt is youtube); unknown matches nothing.
    */
   platform?: string;
   /**
@@ -421420,7 +421420,7 @@ export interface ChatArchiveRequest {
    */
   limit?: number;
   /**
-   * With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel).
+   * With scope relay (and a platform): one platform channel's log (Twitch, Kick or YouTube channel).
    */
   relayChannel?: string;
 }
@@ -421448,7 +421448,7 @@ export interface ChatArchiveMessage {
     kind: "account" | "relay" | "anon" | "deleted";
     name: string;
     /**
-     * Relay only: the raw stored platform string as posted (callers canonicalize like moderation: yt is youtube, robotstreamer is rs).
+     * Relay only: the raw stored platform string as posted (callers canonicalize like moderation: yt is youtube).
      */
     platform?: string;
     /**
@@ -421471,11 +421471,11 @@ export interface ChatArchiveMessage {
    */
   relayChannel?: {
     /**
-     * rs, twitch, kick or youtube.
+     * twitch, kick or youtube.
      */
     platform: string;
     /**
-     * The platform's channel id (RobotStreamer robot id, Twitch channel), null for rows from before channels were known.
+     * The platform's channel id (Twitch, Kick or YouTube channel), null for rows from before channels were known.
      */
     id?: string | null;
     /**
@@ -421621,7 +421621,7 @@ export interface ChatArchiveSearchRequest {
    */
   person?: string;
   /**
-   * Platform filter for the rows, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing. It travels with every scope: the global chat rows are filtered by their source platform and the relay-log rows by theirs, a platform turns the room rows off (a room scope then answers no rows at all), and with the relay scope it names the platform a relay channel belongs to.
+   * Platform filter for the rows, canonicalized like moderation (yt is youtube); unknown matches nothing. It travels with every scope: the global chat rows are filtered by their source platform and the relay-log rows by theirs, a platform turns the room rows off (a room scope then answers no rows at all), and with the relay scope it names the platform a relay channel belongs to.
    */
   platform?: string;
   /**
@@ -421645,7 +421645,7 @@ export interface ChatArchiveSearchRequest {
    */
   limit?: number;
   /**
-   * With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel).
+   * With scope relay (and a platform): one platform channel's log (Twitch, Kick or YouTube channel).
    */
   relayChannel?: string;
 }
@@ -421672,7 +421672,7 @@ export type ChatArchiveRemovalRequest = {
    */
   note?: string;
   /**
-   * The platform a relayed name comes from (twitch, kick, youtube, robotstreamer), when the name is a relayed one.
+   * The platform a relayed name comes from (twitch, kick, youtube), when the name is a relayed one.
    */
   platform?: string;
   /**

@@ -1151,6 +1151,8 @@ sub(path.join(__dirname, 'docs-currency.test.js'));
 // The public chat archive request: the relay scope and the relay reference.
 sub(path.join(__dirname, 'chat-archive-contracts.test.js'));
 sub(path.join(__dirname, 'chat-archive-types.test.js'));
+// The outside platforms are Twitch, Kick and YouTube; an unknown one is handled as before.
+sub(path.join(__dirname, 'outside-platforms.test.js'));
 sub(path.join(__dirname, 'test-runner-selection.test.js'));
 
 // ── Estate (plan T1 step 3): docs/ESTATE.md and manifests/repositories are generated ──

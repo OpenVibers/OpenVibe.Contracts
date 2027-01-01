@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openvibe.network/contracts/chat/archive-request.v1.json",
   "title": "ChatArchiveRequest",
-  "description": "chat.archive-request@1: the query and path inputs of the GET routes under capability chat.archive.read (OpenVibe.Chat's public message archive, plan-public-chat-1218 piece 3). Every field is optional at the schema level; each route uses its subset: listings take scope/roomSlug/serverSlug/channelSlug/channel/person/platform/after/before/cursor/order/limit, search additionally q (required by that route), the single-message route takes id, the person route takes name (plus platform/cursor/limit/order). Platform values canonicalize like moderation's (trim/case-fold, yt is youtube, robotstreamer is rs); an unknown platform matches nothing. after/before are ISO instants or dates read inclusively by the archive layer. limit is clamped server-side to 200.",
+  "description": "chat.archive-request@1: the query and path inputs of the GET routes under capability chat.archive.read (OpenVibe.Chat's public message archive, plan-public-chat-1218 piece 3). Every field is optional at the schema level; each route uses its subset: listings take scope/roomSlug/serverSlug/channelSlug/channel/person/platform/after/before/cursor/order/limit, search additionally q (required by that route), the single-message route takes id, the person route takes name (plus platform/cursor/limit/order). Platform values canonicalize like moderation's (trim/case-fold, yt is youtube); an unknown platform matches nothing. after/before are ISO instants or dates read inclusively by the archive layer. limit is clamped server-side to 200.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -52,7 +52,7 @@
     },
     "platform": {
       "type": "string",
-      "description": "Relay platform filter, canonicalized like moderation (yt is youtube, robotstreamer is rs); unknown matches nothing."
+      "description": "Relay platform filter, canonicalized like moderation (yt is youtube); unknown matches nothing."
     },
     "after": {
       "type": "string",
@@ -83,7 +83,7 @@
     "relayChannel": {
       "type": "string",
       "maxLength": 120,
-      "description": "With scope relay (and a platform): one platform channel's log (RobotStreamer robot id, Twitch channel)."
+      "description": "With scope relay (and a platform): one platform channel's log (Twitch, Kick or YouTube channel)."
     }
   }
 }
