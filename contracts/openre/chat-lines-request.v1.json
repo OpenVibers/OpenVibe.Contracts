@@ -31,8 +31,8 @@
           },
           "born_on": {
             "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9_-]{0,19}$",
-            "description": "openvibe, or the id of the platform in OpenRestream's catalogue the line was born on."
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
+            "description": "openvibe, or the platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
           },
           "text": {
             "type": "string",

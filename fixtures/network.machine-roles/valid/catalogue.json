@@ -23,6 +23,12 @@
       "name": "Robot",
       "installs": "Robot on the machine",
       "shows": "Runs robot for you"
+    },
+    {
+      "id": "openre.restream",
+      "name": "Restream",
+      "installs": "OpenVibe Link's restream sender",
+      "shows": "Sends your streams to your other platforms."
     }
   ]
 }

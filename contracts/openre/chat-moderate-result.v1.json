@@ -43,12 +43,9 @@
         "additionalProperties": false,
         "properties": {
           "platform": {
-            "enum": [
-              "twitch",
-              "kick",
-              "youtube",
-              "discord"
-            ]
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,39}$",
+            "description": "The platform: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
           },
           "name": {
             "type": "string",
@@ -88,12 +85,9 @@
         "additionalProperties": false,
         "properties": {
           "platform": {
-            "enum": [
-              "twitch",
-              "kick",
-              "youtube",
-              "discord"
-            ]
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,39}$",
+            "description": "The platform: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
           },
           "login": {
             "type": "string",
@@ -153,12 +147,9 @@
                 "additionalProperties": false,
                 "properties": {
                   "platform": {
-                    "enum": [
-                      "twitch",
-                      "kick",
-                      "youtube",
-                      "discord"
-                    ]
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                    "description": "The platform of the account: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
                   },
                   "id": {
                     "type": [

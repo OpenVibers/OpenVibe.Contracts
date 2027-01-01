@@ -10,7 +10,7 @@
     "id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$",
-      "description": "The role's id: the product that owns it, then what it is (codes.worker, desks.host, ai.host, bot.robot)."
+      "description": "The role's id: the product that owns it, then what it is (codes.worker, desks.host, ai.host, bot.robot, openre.restream)."
     },
     "name": { "type": "string", "maxLength": 60, "description": "The role's name, in the owner's words." },
     "installs": { "type": "string", "maxLength": 200, "description": "What the role puts on the machine (the job runner, the desk sandbox, the local model server)." },

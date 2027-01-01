@@ -24,7 +24,15 @@ function compare(id, a, b, at) {
     if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return;
     const ta = JSON.stringify(a.type), tb = JSON.stringify(b.type);
     if (a.type !== undefined && ta !== tb) problems.push(`${id} ${at}: type ${ta} -> ${tb}`);
-    for (const k of ['enum']) if (Array.isArray(a[k])) for (const v of a[k]) if (!(b[k] || []).includes(v)) problems.push(`${id} ${at}: enum value ${JSON.stringify(v)} removed`);
+    // An enum that gives way to a pattern (a fixed list of platforms becomes "any platform id") only widens when the
+    // pattern still takes every value the list had; a value it no longer takes is removed.
+    if (Array.isArray(a.enum)) {
+        const still = Array.isArray(b.enum) ? (v) => b.enum.includes(v)
+            : 'const' in b ? (v) => JSON.stringify(v) === JSON.stringify(b.const)
+                : typeof b.pattern === 'string' ? (v) => typeof v === 'string' && new RegExp(b.pattern, 'u').test(v)
+                    : () => true;
+        for (const v of a.enum) if (!still(v)) problems.push(`${id} ${at}: enum value ${JSON.stringify(v)} removed`);
+    }
     // Dropping a const only widens what is accepted; changing it to another value breaks.
     if ('const' in a && 'const' in b && JSON.stringify(a.const) !== JSON.stringify(b.const)) problems.push(`${id} ${at}: const changed`);
     if (a.additionalProperties !== false && b.additionalProperties === false) problems.push(`${id} ${at}: additionalProperties tightened`);

@@ -2165,6 +2165,27 @@
      {
       "description": "line: openre.chat.message@1 without echo.",
       "type": "object",
+      "if": {
+       "properties": {
+        "platform": {
+         "enum": [
+          "owncast",
+          "peertube"
+         ]
+        }
+       },
+       "required": [
+        "platform"
+       ]
+      },
+      "else": {
+       "properties": {
+        "room": {
+         "type": "string",
+         "maxLength": 64
+        }
+       }
+      },
       "required": [
        "session_id",
        "stream_id",
@@ -2190,20 +2211,18 @@
        },
        "destination_id": {
         "type": "string",
-        "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+        "pattern": "^(dst|chp)_[0-9A-HJKMNP-TV-Z]{26}$",
+        "description": "The destination whose chat it is, or the chat place (chp_…, a Telegram group: server/chat/places.js)."
        },
        "platform": {
-        "enum": [
-         "twitch",
-         "kick",
-         "youtube"
-        ],
-        "description": "The platform the line was born on."
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,39}$",
+        "description": "The platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
        },
        "room": {
         "type": "string",
-        "maxLength": 64,
-        "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+        "maxLength": 200,
+        "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret)."
        },
        "id": {
         "type": "string",
@@ -2382,8 +2401,8 @@
         },
         "born_on": {
          "type": "string",
-         "pattern": "^[a-z0-9][a-z0-9_-]{0,19}$",
-         "description": "openvibe, or the id of the platform in OpenRestream's catalogue the line was born on."
+         "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
+         "description": "openvibe, or the platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
         },
         "text": {
          "type": "string",
@@ -2579,12 +2598,9 @@
        "additionalProperties": false,
        "properties": {
         "platform": {
-         "enum": [
-          "twitch",
-          "kick",
-          "youtube",
-          "discord"
-         ]
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]{1,39}$",
+         "description": "The platform of the account: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
         },
         "id": {
          "type": [
@@ -2648,12 +2664,9 @@
        "additionalProperties": false,
        "properties": {
         "platform": {
-         "enum": [
-          "twitch",
-          "kick",
-          "youtube",
-          "discord"
-         ]
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]{1,39}$",
+         "description": "The platform: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
         },
         "name": {
          "type": "string",
@@ -2693,12 +2706,9 @@
        "additionalProperties": false,
        "properties": {
         "platform": {
-         "enum": [
-          "twitch",
-          "kick",
-          "youtube",
-          "discord"
-         ]
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]{1,39}$",
+         "description": "The platform: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
         },
         "login": {
          "type": "string",
@@ -2758,12 +2768,9 @@
            "additionalProperties": false,
            "properties": {
             "platform": {
-             "enum": [
-              "twitch",
-              "kick",
-              "youtube",
-              "discord"
-             ]
+             "type": "string",
+             "pattern": "^[a-z][a-z0-9-]{1,39}$",
+             "description": "The platform of the account: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
             },
             "id": {
              "type": [
@@ -2885,6 +2892,27 @@
     "title": "OpenreChatDeletedPayload",
     "description": "openre.chat.deleted v1 (OpenRestream server/chat/relay.js). The platform took lines away: some lines (ids), everything one writer said (writer), or the whole chat (all). Envelope: subject { type: destination, id }, visibility internal, priority important. Carries no text.",
     "type": "object",
+    "if": {
+     "properties": {
+      "platform": {
+       "enum": [
+        "owncast",
+        "peertube"
+       ]
+      }
+     },
+     "required": [
+      "platform"
+     ]
+    },
+    "else": {
+     "properties": {
+      "room": {
+       "type": "string",
+       "maxLength": 64
+      }
+     }
+    },
     "required": [
      "session_id",
      "stream_id",
@@ -2907,20 +2935,18 @@
      },
      "destination_id": {
       "type": "string",
-      "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+      "pattern": "^(dst|chp)_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "The destination whose chat it is, or the chat place (chp_…, a Telegram group: server/chat/places.js)."
      },
      "platform": {
-      "enum": [
-       "twitch",
-       "kick",
-       "youtube"
-      ],
-      "description": "The platform the line was born on."
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,39}$",
+      "description": "The platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
      },
      "room": {
       "type": "string",
-      "maxLength": 64,
-      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+      "maxLength": 200,
+      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret)."
      },
      "ids": {
       "type": "array",
@@ -2964,8 +2990,29 @@
    },
    "openre.chat.status.v1": {
     "title": "OpenreChatStatusPayload",
-    "description": "openre.chat.status v1 (OpenRestream server/chat/relay.js). A destination's chat connected, is reconnecting (with the reason in plain words) or stopped (the session ended, chat_read was switched off or the relay moved). Envelope: subject { type: destination, id }, visibility internal, priority important when reconnecting, else low.",
+    "description": "openre.chat.status v1 (OpenRestream server/chat/relay.js). A destination's or chat place's chat connected, is reconnecting (with the reason in plain words) or stopped (the session ended, chat_read was switched off or the relay moved). Envelope: subject { type: destination, id }, visibility internal, priority important when reconnecting, else low.",
     "type": "object",
+    "if": {
+     "properties": {
+      "platform": {
+       "enum": [
+        "owncast",
+        "peertube"
+       ]
+      }
+     },
+     "required": [
+      "platform"
+     ]
+    },
+    "else": {
+     "properties": {
+      "room": {
+       "type": "string",
+       "maxLength": 64
+      }
+     }
+    },
     "required": [
      "session_id",
      "stream_id",
@@ -2987,20 +3034,18 @@
      },
      "destination_id": {
       "type": "string",
-      "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+      "pattern": "^(dst|chp)_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "The destination whose chat it is, or the chat place (chp_…, a Telegram group: server/chat/places.js)."
      },
      "platform": {
-      "enum": [
-       "twitch",
-       "kick",
-       "youtube"
-      ],
-      "description": "The platform the line was born on."
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,39}$",
+      "description": "The platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
      },
      "room": {
       "type": "string",
-      "maxLength": 64,
-      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+      "maxLength": 200,
+      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret)."
      },
      "state": {
       "enum": [

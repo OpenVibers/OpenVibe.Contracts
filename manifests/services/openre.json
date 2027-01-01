@@ -216,5 +216,13 @@
       ]
     }
   },
-  "notes": "Ingest and restream authority (ADR-009). Alpha: RTMP ingest and RTMP/SRT restream run in transport workers with generations and leases, separate from the API; WHIP, WebRTC/SFU and JSMPEG are still ingested by Live. Runs in parallel with Live; slots move one at a time behind Live's per-slot ingest_authority switch."
+  "notes": "Ingest and restream authority (ADR-009). Alpha: RTMP ingest and RTMP/SRT restream run in transport workers with generations and leases, separate from the API; WHIP, WebRTC/SFU and JSMPEG are still ingested by Live. Runs in parallel with Live; slots move one at a time behind Live's per-slot ingest_authority switch.",
+  "machineRoles": [
+    {
+      "id": "openre.restream",
+      "name": "Restream",
+      "installs": "OpenVibe Link's restream sender (ffmpeg: one read of your stream, one send for each place)",
+      "shows": "Sends your streams to your other platforms."
+    }
+  ]
 }

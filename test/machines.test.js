@@ -18,6 +18,7 @@ const ROLES = {
     'desks.host': 'run',
     'ai.host': 'ai',
     'bot.robot': 'bot',
+    'openre.restream': 'openre',
 };
 
 // One catalogue: every product that declares a role declares it once, and nobody declares another's.
@@ -29,8 +30,12 @@ for (const m of c.services.manifests) {
         assert.ok(role.name && role.installs && role.shows, `${role.id} says what it is, what it installs and what it shows`);
     }
 }
-assert.deepStrictEqual(Object.keys(ROLES).sort(), [...declared.keys()].sort(), 'the catalogue holds the four first roles');
+assert.deepStrictEqual(Object.keys(ROLES).sort(), [...declared.keys()].sort(), 'the catalogue holds the four first roles and OpenRestream\'s restream');
 for (const [id, owner] of Object.entries(ROLES)) assert.strictEqual(declared.get(id), owner, `${id} is ${owner}'s role`);
+
+// OpenRestream's restream on a person's own machine (OpenVibe.Link's restream sender), in the owner's words.
+const restream = c.services.get('openre').machineRoles.find((r) => r.id === 'openre.restream');
+assert.deepStrictEqual([restream.name, restream.shows], ['Restream', 'Sends your streams to your other platforms.'], 'the restream role says what it does');
 
 // One id shape everywhere: a machine, the catalogue and a request all name a role the same way.
 const machine = schema('network/machine.v1.json');
@@ -90,4 +95,4 @@ for (const id of ['network.machine', 'network.machine-role', 'network.machine-ro
     }
 }
 
-console.log('network.machine@1: one catalogue, one role id shape, four roles, public hub capabilities, fixtures');
+console.log('network.machine@1: one catalogue, one role id shape, five roles, public hub capabilities, fixtures');
