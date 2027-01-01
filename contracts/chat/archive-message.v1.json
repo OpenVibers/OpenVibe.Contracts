@@ -72,7 +72,7 @@
         },
         "platform": {
           "type": "string",
-          "description": "Relay only: the raw stored platform string as posted (callers canonicalize like moderation: yt is youtube, robotstreamer is rs)."
+          "description": "Relay only: the raw stored platform string as posted (callers canonicalize like moderation: yt is youtube)."
         },
         "subjectId": {
           "type": [
@@ -116,14 +116,14 @@
       "properties": {
         "platform": {
           "type": "string",
-          "description": "rs, twitch, kick or youtube."
+          "description": "twitch, kick or youtube."
         },
         "id": {
           "type": [
             "string",
             "null"
           ],
-          "description": "The platform's channel id (RobotStreamer robot id, Twitch channel), null for rows from before channels were known."
+          "description": "The platform's channel id (Twitch, Kick or YouTube channel), null for rows from before channels were known."
         },
         "name": {
           "type": [

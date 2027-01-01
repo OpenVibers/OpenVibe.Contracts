@@ -30,8 +30,8 @@ assert.equal(contracts.validate(id + '@1', require(path.join(dir, 'invalid', 'no
 
 const relay = require(path.join(dir, 'valid', 'relay.json'));
 assert.equal(relay.scope, 'relay', 'the relay scope is the external log only');
-assert.equal(relay.platform, 'rs', 'the relay platform says which one');
-assert.equal(relay.relayChannel, 'robot-1', 'one platform channel of that log');
+assert.equal(relay.platform, 'kick', 'the relay platform says which one');
+assert.equal(relay.relayChannel, 'somestreamer', 'one platform channel of that log');
 
 // The direct lookup routes keep their own refs; the search does not carry them.
 assert.equal(contracts.validate('chat.archive-request@1', { id: 'l1234' }).valid, true, 'a relay message ref opens a message');
@@ -39,17 +39,17 @@ assert.equal(contracts.validate('chat.archive-request@1', { id: 'x1234' }).valid
 
 // The combinations Chat's archive route refuses, recorded from that revision and refused here too.
 const refused = [
-    ['a relay channel without the relay scope', { q: 'hello', relayChannel: 'robot-1' }],
-    ['a relay channel without a platform', { q: 'hello', scope: 'relay', relayChannel: 'robot-1' }],
-    ['a relay channel with a blank platform', { q: 'hello', scope: 'relay', platform: '  ', relayChannel: 'robot-1' }],
-    ['a blank relay channel', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: '  ' }],
-    ['a relay channel over 120 characters', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: 'r'.repeat(121) }],
-    ['the relay scope with a room filter', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: 'robot-1', roomSlug: 'room' }],
+    ['a relay channel without the relay scope', { q: 'hello', relayChannel: 'somestreamer' }],
+    ['a relay channel without a platform', { q: 'hello', scope: 'relay', relayChannel: 'somestreamer' }],
+    ['a relay channel with a blank platform', { q: 'hello', scope: 'relay', platform: '  ', relayChannel: 'somestreamer' }],
+    ['a blank relay channel', { q: 'hello', scope: 'relay', platform: 'kick', relayChannel: '  ' }],
+    ['a relay channel over 120 characters', { q: 'hello', scope: 'relay', platform: 'kick', relayChannel: 'r'.repeat(121) }],
+    ['the relay scope with a room filter', { q: 'hello', scope: 'relay', platform: 'kick', relayChannel: 'somestreamer', roomSlug: 'room' }],
     ['the relay scope with a server slug', { q: 'hello', scope: 'relay', serverSlug: 'server' }],
     ['the global scope with a room filter', { q: 'hello', scope: 'global', roomSlug: 'room' }],
     ['the global scope with a channel slug', { q: 'hello', scope: 'global', serverSlug: 'server', channelSlug: 'chan' }],
     ['the channel scope with a room filter', { q: 'hello', scope: 'channel', roomSlug: 'room' }],
-    ['the channel scope with a relay channel', { q: 'hello', scope: 'channel', relayChannel: 'robot-1' }],
+    ['the channel scope with a relay channel', { q: 'hello', scope: 'channel', relayChannel: 'somestreamer' }],
     ['a room slug with a server slug', { q: 'hello', roomSlug: 'room', serverSlug: 'server' }],
     ['a channel slug without a server slug', { q: 'hello', channelSlug: 'chan' }],
     ['a Live channel without the channel scope', { q: 'hello', channel: 'live-user' }],
@@ -65,13 +65,13 @@ for (const [what, doc] of refused) {
 
 // The combinations Chat's archive route accepts, recorded from that revision and accepted here too.
 const allowed = [
-    ['the relay scope with a platform and a channel', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: 'robot-1' }],
+    ['the relay scope with a platform and a channel', { q: 'hello', scope: 'relay', platform: 'kick', relayChannel: 'somestreamer' }],
     ['the room scope with a room slug', { q: 'hello', scope: 'room', roomSlug: 'room' }],
     ['a server slug with a channel slug', { q: 'hello', scope: 'room', serverSlug: 'server', channelSlug: 'chan' }],
     ['the global scope alone', { q: 'hello', scope: 'global' }],
-    ['a platform without the relay scope', { q: 'hello', platform: 'rs' }],
+    ['a platform without the relay scope', { q: 'hello', platform: 'kick' }],
     ['a blank channel slug names no channel', { q: 'hello', channelSlug: '' }],
-    ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'rs' }],
+    ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'kick' }],
 ];
 for (const [what, doc] of allowed) {
     const v = contracts.validate(id + '@1', doc);
@@ -82,18 +82,18 @@ for (const [what, doc] of allowed) {
 // server/archive/api.js:151-174) and this schema must answer the same way. The route's verdict is the one written
 // down here, taken from that revision; the schema's verdict is computed.
 const parity = [
-    ['the relay scope with a platform and a channel', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: 'robot-1' }, true],
-    ['a platform without a scope', { q: 'hello', platform: 'rs' }, true],
-    ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'rs' }, true],
+    ['the relay scope with a platform and a channel', { q: 'hello', scope: 'relay', platform: 'kick', relayChannel: 'somestreamer' }, true],
+    ['a platform without a scope', { q: 'hello', platform: 'kick' }, true],
+    ['the global scope with a platform', { q: 'hello', scope: 'global', platform: 'kick' }, true],
     ['the room scope with a room slug', { q: 'hello', scope: 'room', roomSlug: 'room' }, true],
-    ['the room scope with a platform - Chat accepts it and answers no rows, because a platform turns the room rows off', { q: 'hello', scope: 'room', roomSlug: 'room', platform: 'rs' }, true],
+    ['the room scope with a platform - Chat accepts it and answers no rows, because a platform turns the room rows off', { q: 'hello', scope: 'room', roomSlug: 'room', platform: 'kick' }, true],
     ['a server slug with a channel slug', { q: 'hello', scope: 'room', serverSlug: 'server', channelSlug: 'chan' }, true],
     ['the global scope alone', { q: 'hello', scope: 'global' }, true],
     ['a room slug with a server slug', { q: 'hello', roomSlug: 'room', serverSlug: 'server' }, false],
     ['a channel slug without a server slug', { q: 'hello', channelSlug: 'chan' }, false],
-    ['a relay channel without the relay scope', { q: 'hello', relayChannel: 'robot-1' }, false],
-    ['a relay channel without a platform', { q: 'hello', scope: 'relay', relayChannel: 'robot-1' }, false],
-    ['the relay scope with a room filter', { q: 'hello', scope: 'relay', platform: 'rs', relayChannel: 'robot-1', roomSlug: 'room' }, false],
+    ['a relay channel without the relay scope', { q: 'hello', relayChannel: 'somestreamer' }, false],
+    ['a relay channel without a platform', { q: 'hello', scope: 'relay', relayChannel: 'somestreamer' }, false],
+    ['the relay scope with a room filter', { q: 'hello', scope: 'relay', platform: 'kick', relayChannel: 'somestreamer', roomSlug: 'room' }, false],
     ['the global scope with a room filter', { q: 'hello', scope: 'global', roomSlug: 'room' }, false],
     ['the channel scope', { q: 'hello', scope: 'channel' }, false],
     ['a Live channel name', { q: 'hello', channel: 'live-user' }, false],

@@ -108,7 +108,7 @@
       "deadlineSeconds": 5.3,
       "drains": [
         "server_restart notice to chat sockets",
-        "transcription, timeline-capture and media-analysis children killed; RobotStreamer passthroughs ended",
+        "transcription, timeline-capture and media-analysis children killed",
         "readiness flips to not ready; job loops stopped; SSE streams closed",
         "after 300 ms: restreams, recorder, call/chat/control/broadcast WebSockets, JSMPEG, SFU and RTMP stopped; analytics and the database closed",
         "HTTP server closed"
@@ -119,7 +119,7 @@
       "resumes": [
         {
           "kind": "sessions",
-          "what": "streams still marked live get a fresh heartbeat (broadcasters have 5 minutes to reconnect); their restreams, chat relays, RobotStreamer and AI bots start again"
+          "what": "streams still marked live get a fresh heartbeat (broadcasters have 5 minutes to reconnect); their restreams, chat relays and AI bots start again"
         },
         {
           "kind": "jobs",

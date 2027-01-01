@@ -35,7 +35,7 @@ assert.equal(V(fixture('invalid', 'two-contact-ways.json')), false, 'one way to 
 assert.equal(V({ ref: 'c12345', reason: 'mine' }), true, 'the smallest request: what and why');
 assert.equal(V({ ref: 'c12345' }), false, 'a request says why');
 assert.equal(V({ reason: 'mine' }), false, 'a request says what it is about');
-assert.equal(V({ ref: 'c12345', person: 'RobotStreamer', reason: 'mine' }), false, 'one target, never two');
+assert.equal(V({ ref: 'c12345', person: 'SomeViewer', reason: 'mine' }), false, 'one target, never two');
 assert.equal(V({ ref: '', reason: 'mine' }), false, 'a ref is never empty');
 assert.equal(V({ person: '', reason: 'mine' }), false, 'a name is never empty');
 
@@ -45,12 +45,12 @@ assert.equal(V({ ref: 'l9', reason: 'mine' }), true, 'a relay log ref');
 assert.equal(V({ ref: 'C12345', reason: 'mine' }), true, 'Chat accepts the ref in either case');
 assert.equal(V({ ref: 'x12', reason: 'mine' }), false, 'not an archive ref');
 assert.equal(V({ ref: 'c12345678901234567', reason: 'mine' }), false, 'a ref is not endless');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine' }), true, 'a name is a name');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine' }), true, 'a name is a name');
 
 // the name the archive shows has to say something
 assert.equal(V({ person: '   ', reason: 'mine' }), false, 'a name of spaces is not a name');
 assert.equal(V({ person: '\t', reason: 'mine' }), false, 'a name of tabs is not a name');
-assert.equal(V({ person: '  RobotStreamer  ', reason: 'mine' }), true, 'a name with spaces around it is the name it carries');
+assert.equal(V({ person: '  SomeViewer  ', reason: 'mine' }), true, 'a name with spaces around it is the name it carries');
 
 // the id a ref names is a message that can exist
 assert.equal(V({ ref: 'c0', reason: 'mine' }), false, 'no message has the id zero');
@@ -89,26 +89,26 @@ assert.equal(V({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(100) + ' '.repe
 assert.equal(V({ ref: 'c12345', reason: 'mine', note: 'x'.repeat(100) + ' '.repeat(1000) + 'y'.repeat(100) }), false, 'the gaps inside a note are characters too, and this one does not fit');
 
 // how staff reach the person, when staff have to
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: {} }), false, 'a contact says something');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { proof: 'a code in my bio' } }), true, 'proof is enough');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'https://twitch.tv/x' } }), true, 'a profile link is enough');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: 'person@example.org' } }), true, 'an address is enough');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: 'not-an-address' } }), false, 'an address that is not one is refused');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'twitch.tv/x' } }), false, 'a profile link without a scheme is refused');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: 'person@example.org', proof: '' } }), false, 'an empty proof is refused even beside a good address');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { proof: '   ' } }), false, 'a proof of spaces is not a proof');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: '   ' } }), false, 'an address of spaces is not an address');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { email: 'person@example.org', proof: 'a code in my bio' } }), false, 'one way to reach the person is what the request asks for');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', platform: 'twitch' }), true, 'the platform a relayed name comes from');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: {} }), false, 'a contact says something');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { proof: 'a code in my bio' } }), true, 'proof is enough');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: 'https://twitch.tv/x' } }), true, 'a profile link is enough');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { email: 'person@example.org' } }), true, 'an address is enough');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { email: 'not-an-address' } }), false, 'an address that is not one is refused');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: 'twitch.tv/x' } }), false, 'a profile link without a scheme is refused');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { email: 'person@example.org', proof: '' } }), false, 'an empty proof is refused even beside a good address');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { proof: '   ' } }), false, 'a proof of spaces is not a proof');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { email: '   ' } }), false, 'an address of spaces is not an address');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { email: 'person@example.org', proof: 'a code in my bio' } }), false, 'one way to reach the person is what the request asks for');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', platform: 'twitch' }), true, 'the platform a relayed name comes from');
 
 // a profile link is a link with a host, in either case of the scheme
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'HTTPS://example.com/x' } }), true, 'a scheme in capitals is still http');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'HtTp://Example.com' } }), true, 'a scheme in mixed case is still http');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'http://example.com:8443/x' } }), true, 'a host with a port is a host');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'http://' } }), false, 'a link without a host is not a link');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'http://?x' } }), false, 'a link without a host is not a link');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'http://exa mple.com' } }), false, 'a host with a space in it is not a host');
-assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: 'ftp://example.com' } }), false, 'a link on another scheme is not a link to a profile');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: 'HTTPS://example.com/x' } }), true, 'a scheme in capitals is still http');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: 'HtTp://Example.com' } }), true, 'a scheme in mixed case is still http');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: 'http://example.com:8443/x' } }), true, 'a host with a port is a host');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: 'http://' } }), false, 'a link without a host is not a link');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: 'http://?x' } }), false, 'a link without a host is not a link');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: 'http://exa mple.com' } }), false, 'a host with a space in it is not a host');
+assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: 'ftp://example.com' } }), false, 'a link on another scheme is not a link to a profile');
 
 // nothing else about the person
 assert.equal(V({ ref: 'c12345', reason: 'mine', account_id: 'usr_1' }), false, 'no account id');
@@ -247,11 +247,11 @@ for (const bad of [
     'https://example.com:65536',
     'https://[::1]:0/x',
 ]) {
-    assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: bad } }), false, `bad profile URL refused: ${bad}`);
-    assert.equal(raw({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: bad } }), false, `published schema refuses bad profile URL: ${bad}`);
+    assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: bad } }), false, `bad profile URL refused: ${bad}`);
+    assert.equal(raw({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: bad } }), false, `published schema refuses bad profile URL: ${bad}`);
 }
 for (const good of ['https://example.com/x', 'http://example.com:8443/x', 'https://twitch.tv/someone', 'https://[::1]:8080/x', 'https://[2001:db8::1]:443/x', 'http://127.0.0.1:8080/x']) {
-    assert.equal(V({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: good } }), true, `good profile URL accepted: ${good}`);
-    assert.equal(raw({ person: 'RobotStreamer', reason: 'mine', contact: { profile_url: good } }), true, `published schema accepts good profile URL: ${good}`);
+    assert.equal(V({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: good } }), true, `good profile URL accepted: ${good}`);
+    assert.equal(raw({ person: 'SomeViewer', reason: 'mine', contact: { profile_url: good } }), true, `published schema accepts good profile URL: ${good}`);
 }
 console.log('chat archive removal request: all checks passed');

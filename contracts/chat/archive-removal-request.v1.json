@@ -39,7 +39,7 @@
     "platform": {
       "type": "string",
       "maxLength": 40,
-      "description": "The platform a relayed name comes from (twitch, kick, youtube, robotstreamer), when the name is a relayed one."
+      "description": "The platform a relayed name comes from (twitch, kick, youtube), when the name is a relayed one."
     },
     "contact": {
       "type": "object",

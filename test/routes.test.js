@@ -96,7 +96,7 @@ assert.ok('node_id' in c.schema('network.route-location@1').properties, 'the adm
 
 // The credential: 256 random bits, only with a location, and never with direct or wait.
 const loc = { id: 'ov-node-01', kind: 'node', label: 'official', region: 'eu-central' };
-const sdkRouteBase = () => ({ name: 'relay.robotstreamer', title: 'RobotStreamer relay', project: null, allow: [{ host: 'robotstreamer.com', ports: [443] }],
+const sdkRouteBase = () => ({ name: 'chat.youtube', title: 'YouTube chat', project: null, allow: [{ host: 'youtube.com', ports: [443] }],
     kind: 'tunnel', strategy: 'failover', when_none: 'direct', enabled: true, revision: 3, locations: [] });
 const cred = 'A'.repeat(43);
 const ses = 'ses_01JFZ8Q7S9W2XK3M4N5P6R7T8V';
@@ -131,7 +131,7 @@ no('network.route-open-result@1', { route: 'chat.twitch', mode: 'location', loca
 no('network.route-open-result@1', { route: 'chat.twitch', mode: 'direct', location: { ...community, kind: 'direct' } }, 'a direct answer names only direct');
 ok('network.route-location@1', asDirect, 'the direct location');
 no('network.route-location@1', { ...asDirect, kind: 'node', node_id: node1, label: 'community' }, 'a node is never named direct');
-no('network.route-location@1', { ...asDirect, id: 'rs-1' }, 'direct has no other name');
+no('network.route-location@1', { ...asDirect, id: 'eu-1' }, 'direct has no other name');
 no('network.route-location@1', { ...asDirect, label: 'community' }, 'direct is official');
 no('network.route-location@1', { ...asDirect, node_id: node1 }, 'no node carries direct');
 no('network.route@1', { ...sdkRouteBase(), locations: [{ ...asDirect, kind: 'node', label: 'community', state: 'ok' }] }, 'a route never lists a node as direct');
@@ -140,8 +140,8 @@ ok('network.route@1', { ...sdkRouteBase(), locations: [{ ...asDirect, state: 'ok
 // The admin pauses in their own words, and a resume clears only the pause the admin looked at. Without a revision a
 // resume sent from a page opened before a second refusal would clear that refusal unseen, and a whole-route or
 // whole-location PUT from an older view would undo a pause, a drain or a switch made meanwhile.
-const adminRoute = { title: 'RobotStreamer relay', allow: [{ host: 'robotstreamer.com', ports: [443] }], kind: 'tunnel', locations: [{ id: 'direct' }] };
-ok('network.route-manage-request@1', { ...adminRoute, pause: 'RobotStreamer asked us to stop', expected_revision: 8 }, 'an admin pause with why');
+const adminRoute = { title: 'YouTube chat', allow: [{ host: 'youtube.com', ports: [443] }], kind: 'tunnel', locations: [{ id: 'direct' }] };
+ok('network.route-manage-request@1', { ...adminRoute, pause: 'YouTube asked us to stop', expected_revision: 8 }, 'an admin pause with why');
 no('network.route-manage-request@1', { ...adminRoute, pause: '' }, 'an admin pause says why');
 ok('network.route-manage-request@1', { ...adminRoute, resume: true, expected_revision: 8 }, 'a resume names the revision it read');
 no('network.route-manage-request@1', { ...adminRoute, resume: true }, 'a resume never clears a pause unseen');
@@ -166,7 +166,7 @@ for (const status of [401, 403, 429]) {
 }
 ok('network.route-health-request@1', { location: 'ov-node-01', state: 'down', connect_ms: null, detail: 'service unavailable', status: 503 }, 'a 503 is down');
 // The answer: a refused location means the route is paused, so a consumer never takes it for a failed location.
-const healthResult = { route: 'relay.robotstreamer', location: 'ov-node-01', breaker_until: null };
+const healthResult = { route: 'chat.youtube', location: 'ov-node-01', breaker_until: null };
 ok('network.route-health-result@1', { ...healthResult, state: 'refused', paused: true }, 'a refusal pauses the route');
 no('network.route-health-result@1', { ...healthResult, state: 'refused', paused: false }, 'a refusal is never an unpaused route');
 ok('network.route-health-result@1', { ...healthResult, state: 'down', paused: false }, 'a down location leaves the route running');
@@ -180,7 +180,7 @@ assert.deepEqual(route.properties.locations.items.properties.state.enum, ['ok', 
 // It reads GET /api/v1/routes/:name as { route } and uses route.enabled, paused, allow, strategy, roll_minutes,
 // when_none and locations[] { id, label, region, drain, weight }.
 assert.equal(cap('network.routes.read').routeSchemas['GET /api/v1/routes/:name'].outputSchema, 'network.route-result@1', 'one route answers { route }');
-const sdkRoute = { name: 'relay.robotstreamer', title: 'RobotStreamer relay', project: null, allow: [{ host: '*.robotstreamer.com', ports: [443] }],
+const sdkRoute = { name: 'chat.youtube', title: 'YouTube chat', project: null, allow: [{ host: '*.youtube.com', ports: [443] }],
     kind: 'tunnel', strategy: 'rolling', roll_minutes: 30, when_none: 'direct', official_only: false, enabled: true, paused: null, revision: 7,
     locations: [{ id: 'direct', kind: 'direct', label: 'official', region: 'eu-central', state: 'ok' },
         { id: 'ov-node-01', kind: 'node', label: 'official', region: 'eu-central', weight: 2, drain: true, state: 'down', breaker_until: '2026-12-22T18:02:00Z', connect_ms: null }] };
@@ -189,15 +189,15 @@ for (const k of ['id', 'label', 'region', 'drain', 'weight']) assert.ok(k in rou
 no('network.route@1', { ...sdkRoute, strategy: 'failover' }, 'roll_minutes only with rolling');
 no('network.route@1', (({ revision, ...x }) => x)(sdkRoute), 'every route has its revision');
 // POST /open: { location, host, port } for a location the SDK chose (never direct, which needs no credential).
-ok('network.route-open-request@1', { location: 'ov-node-01', host: 'chat.robotstreamer.com', port: 443 }, 'the SDK\'s open');
-no('network.route-open-request@1', { location: 'direct', host: 'chat.robotstreamer.com', port: 443 }, 'no credential for direct');
+ok('network.route-open-request@1', { location: 'ov-node-01', host: 'www.youtube.com', port: 443 }, 'the SDK\'s open');
+no('network.route-open-request@1', { location: 'direct', host: 'www.youtube.com', port: 443 }, 'no credential for direct');
 // POST /health: { location, state, connect_ms, detail } as report() builds it.
 for (const [state, connect_ms, detail] of [['ok', 84, null], ['slow', 2500, null], ['down', null, 'connect ETIMEDOUT'], ['refused', 84, 'the other side answered 429']]) {
     ok('network.route-health-request@1', { location: 'ov-node-01', state, connect_ms, detail }, `the SDK's ${state} report`);
 }
 // The events it handles: route.changed by name (with the revision), route.refused by name with a reason.
-ok('network.route.changed@1', { name: 'relay.robotstreamer', change: 'paused', revision: 8, at: '2026-12-22T18:00:00Z' }, 'changed');
-ok('network.route.refused@1', { name: 'relay.robotstreamer', location: 'ov-node-01', code: 'banned', reason: 'banned from chat', at: '2026-12-22T18:00:00Z' }, 'refused');
+ok('network.route.changed@1', { name: 'chat.youtube', change: 'paused', revision: 8, at: '2026-12-22T18:00:00Z' }, 'changed');
+ok('network.route.refused@1', { name: 'chat.youtube', location: 'ov-node-01', code: 'banned', reason: 'banned from chat', at: '2026-12-22T18:00:00Z' }, 'refused');
 
 // Only hosts, never addresses; ports 1 to 65535; a new route starts off.
 no('network.route-open-request@1', { host: '192.168.1.1', port: 443 }, 'an address is not a host');
