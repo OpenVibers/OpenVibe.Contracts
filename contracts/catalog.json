@@ -7217,7 +7217,7 @@
     },
     {
       "id": "platform.resource-offer",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "network",
       "schema": "platform/resource-offer.v1.json",
       "visibility": "first-party",
