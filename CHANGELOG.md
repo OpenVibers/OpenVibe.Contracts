@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.525.0 — 2027-01-01
+
+- RobotStreamer support is removed (#658)
+
 ## 0.524.0 — 2027-01-01
 
 - The words OpenRestream, Live and Chat share for outside platforms (#657)
