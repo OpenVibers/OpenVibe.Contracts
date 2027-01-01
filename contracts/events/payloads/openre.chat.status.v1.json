@@ -4,27 +4,6 @@
   "title": "OpenreChatStatusPayload",
   "description": "openre.chat.status v1 (OpenRestream server/chat/relay.js). A destination's or chat place's chat connected, is reconnecting (with the reason in plain words) or stopped (the session ended, chat_read was switched off or the relay moved). Envelope: subject { type: destination, id }, visibility internal, priority important when reconnecting, else low.",
   "type": "object",
-  "if": {
-    "properties": {
-      "platform": {
-        "enum": [
-          "owncast",
-          "peertube"
-        ]
-      }
-    },
-    "required": [
-      "platform"
-    ]
-  },
-  "else": {
-    "properties": {
-      "room": {
-        "type": "string",
-        "maxLength": 64
-      }
-    }
-  },
   "required": [
     "session_id",
     "stream_id",
@@ -57,7 +36,7 @@
     "room": {
       "type": "string",
       "maxLength": 200,
-      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret)."
+      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform."
     },
     "state": {
       "enum": [

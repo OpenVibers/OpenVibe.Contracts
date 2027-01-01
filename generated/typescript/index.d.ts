@@ -220122,7 +220122,7 @@ export type OpenreChatFeedEvent =
        */
       platform: string;
       /**
-       * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret).
+       * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform.
        */
       room: string;
       /**
@@ -222125,7 +222125,7 @@ export interface OpenreChatMessagePayload {
    */
   platform: string;
   /**
-   * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret).
+   * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform.
    */
   room: string;
   /**
@@ -223067,7 +223067,7 @@ export interface OpenreChatDeletedPayload {
    */
   platform: string;
   /**
-   * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret).
+   * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform.
    */
   room: string;
   /**
@@ -223097,7 +223097,7 @@ export interface OpenreChatStatusPayload {
    */
   platform: string;
   /**
-   * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret).
+   * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform.
    */
   room: string;
   state: "connected" | "reconnecting" | "stopped";

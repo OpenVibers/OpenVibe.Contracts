@@ -4,27 +4,6 @@
   "title": "OpenreChatDeletedPayload",
   "description": "openre.chat.deleted v1 (OpenRestream server/chat/relay.js). The platform took lines away: some lines (ids), everything one writer said (writer), or the whole chat (all). Envelope: subject { type: destination, id }, visibility internal, priority important. Carries no text.",
   "type": "object",
-  "if": {
-    "properties": {
-      "platform": {
-        "enum": [
-          "owncast",
-          "peertube"
-        ]
-      }
-    },
-    "required": [
-      "platform"
-    ]
-  },
-  "else": {
-    "properties": {
-      "room": {
-        "type": "string",
-        "maxLength": 64
-      }
-    }
-  },
   "required": [
     "session_id",
     "stream_id",
@@ -58,7 +37,7 @@
     "room": {
       "type": "string",
       "maxLength": 200,
-      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret)."
+      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform."
     },
     "ids": {
       "type": "array",

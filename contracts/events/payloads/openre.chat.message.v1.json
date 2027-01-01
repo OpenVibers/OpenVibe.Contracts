@@ -4,27 +4,6 @@
   "title": "OpenreChatMessagePayload",
   "description": "openre.chat.message v1 (OpenRestream server/chat/relay.js). One line of an outside platform's chat (Twitch, Kick, YouTube, Owncast, PeerTube, GoodGame, Rumble, a Telegram group; any platform of OpenRestream's catalogue whose chat it reads), read for a destination whose owner switched chat_read on, or a chat place (a Telegram group). Envelope: subject { type: chat_line, id: '<platform>:<platform line id>' }, visibility internal, priority low, actor service:openre. OpenVibe.Chat shows, logs and moderates it and answers what may go out; a line is never written back to the platform it was born on.",
   "type": "object",
-  "if": {
-    "properties": {
-      "platform": {
-        "enum": [
-          "owncast",
-          "peertube"
-        ]
-      }
-    },
-    "required": [
-      "platform"
-    ]
-  },
-  "else": {
-    "properties": {
-      "room": {
-        "type": "string",
-        "maxLength": 64
-      }
-    }
-  },
   "required": [
     "session_id",
     "stream_id",
@@ -62,7 +41,7 @@
     "room": {
       "type": "string",
       "maxLength": 200,
-      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id (64 at most), an Owncast server's web address or a PeerTube live's watch address (https://…, 200 at most, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret)."
+      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform."
     },
     "id": {
       "type": "string",
