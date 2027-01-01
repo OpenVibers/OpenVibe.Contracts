@@ -39,7 +39,7 @@ for (const id of [...EVENTS, ...SHAPES, ...LIVE]) {
     }
 }
 
-// The payloads as OpenRestream proposed them: three chats, RobotStreamer nowhere, a line knows if it is our echo.
+// The payloads as OpenRestream proposed them: three chats and no other, a line knows if it is our echo.
 const where = { session_id: `ses_${U}`, stream_id: `std_${U}`, destination_id: `dst_${U}`, platform: 'kick', room: 'somestreamer' };
 for (const id of ['openre.chat.message', 'openre.chat.deleted', 'openre.chat.status']) {
     eq(contracts.schema(`${id}@1`).properties.platform.enum, ['twitch', 'kick', 'youtube'], `${id}: the platforms with a chat driver`);
@@ -73,7 +73,7 @@ valid('openre.chat-lines-request@1', {}, 'nothing (both lists default to empty)'
 invalid('openre.chat-lines-request@1', { lines: Array.from({ length: 101 }, () => cleared) }, 'at most 100 lines a request');
 invalid('openre.chat-lines-request@1', { lines: [{ ...cleared, may_go_out: undefined }] }, 'a line says Chat\'s answer');
 invalid('openre.chat-say-request@1', { text: 'hi', as: 'x'.repeat(26) }, 'a name is at most 25 characters');
-invalid('openre.chat-say-request@1', { text: 'hi', to: ['robotstreamer'] }, 'only the chats OpenRestream drives');
+invalid('openre.chat-say-request@1', { text: 'hi', to: ['someplace'] }, 'only the chats OpenRestream drives');
 invalid('openre.chat-say-request@1', { text: 'hi', to: [] }, 'to names at least one platform');
 invalid('openre.chat-say-result@1', { stream_id: `std_${U}`, platforms: [{ platform: 'kick', destination_id: `dst_${U}`, sent: false, why: '' }] }, 'a held line says why');
 
