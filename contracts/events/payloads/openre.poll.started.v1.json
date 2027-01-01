@@ -71,6 +71,11 @@
       "minimum": 0,
       "description": "People who voted: each person once, somebody known on two platforms once."
     },
+    "anons": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many of total voted without an account (anons on OpenVibe). Never which. Absent: none, or an older OpenRestream."
+    },
     "by_platform": {
       "type": "object",
       "additionalProperties": {

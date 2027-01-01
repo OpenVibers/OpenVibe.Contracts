@@ -77473,7 +77473,7 @@
       }
     },
     "openre.chat-feed-event": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "status": "active",
       "schema": {
@@ -77510,20 +77510,18 @@
               },
               "destination_id": {
                 "type": "string",
-                "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+                "pattern": "^(dst|chp)_[0-9A-HJKMNP-TV-Z]{26}$",
+                "description": "The destination whose chat it is, or the chat place (chp_…, a Telegram group: server/chat/places.js)."
               },
               "platform": {
-                "enum": [
-                  "twitch",
-                  "kick",
-                  "youtube"
-                ],
-                "description": "The platform the line was born on."
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                "description": "The platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
               },
               "room": {
                 "type": "string",
-                "maxLength": 64,
-                "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+                "maxLength": 200,
+                "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform."
               },
               "id": {
                 "type": "string",
@@ -77673,7 +77671,7 @@
       }
     },
     "openre.chat-lines-request": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "status": "active",
       "schema": {
@@ -77709,8 +77707,8 @@
                 },
                 "born_on": {
                   "type": "string",
-                  "pattern": "^[a-z0-9][a-z0-9_-]{0,19}$",
-                  "description": "openvibe, or the id of the platform in OpenRestream's catalogue the line was born on."
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
+                  "description": "openvibe, or the platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
                 },
                 "text": {
                   "type": "string",
@@ -77950,7 +77948,7 @@
       }
     },
     "openre.chat-moderate-request": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "status": "active",
       "schema": {
@@ -78027,12 +78025,9 @@
               "additionalProperties": false,
               "properties": {
                 "platform": {
-                  "enum": [
-                    "twitch",
-                    "kick",
-                    "youtube",
-                    "discord"
-                  ]
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                  "description": "The platform of the account: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
                 },
                 "id": {
                   "type": [
@@ -78055,7 +78050,7 @@
       }
     },
     "openre.chat-moderate-result": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "status": "active",
       "schema": {
@@ -78103,12 +78098,9 @@
               "additionalProperties": false,
               "properties": {
                 "platform": {
-                  "enum": [
-                    "twitch",
-                    "kick",
-                    "youtube",
-                    "discord"
-                  ]
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                  "description": "The platform: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
                 },
                 "name": {
                   "type": "string",
@@ -78148,12 +78140,9 @@
               "additionalProperties": false,
               "properties": {
                 "platform": {
-                  "enum": [
-                    "twitch",
-                    "kick",
-                    "youtube",
-                    "discord"
-                  ]
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                  "description": "The platform: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
                 },
                 "login": {
                   "type": "string",
@@ -78213,12 +78202,9 @@
                       "additionalProperties": false,
                       "properties": {
                         "platform": {
-                          "enum": [
-                            "twitch",
-                            "kick",
-                            "youtube",
-                            "discord"
-                          ]
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{1,39}$",
+                          "description": "The platform of the account: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
                         },
                         "id": {
                           "type": [
@@ -78245,14 +78231,14 @@
       }
     },
     "openre.chat.message": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/events/payloads/openre.chat.message.v1.json",
         "title": "OpenreChatMessagePayload",
-        "description": "openre.chat.message v1 (OpenRestream server/chat/relay.js). One line of a Twitch, Kick or YouTube chat, read for a destination whose owner switched chat_read on. Envelope: subject { type: chat_line, id: '<platform>:<platform line id>' }, visibility internal, priority low, actor service:openre. OpenVibe.Chat shows, logs and moderates it and answers what may go out; a line is never written back to the platform it was born on.",
+        "description": "openre.chat.message v1 (OpenRestream server/chat/relay.js). One line of an outside platform's chat (Twitch, Kick, YouTube, Owncast, PeerTube, GoodGame, Rumble, a Telegram group; any platform of OpenRestream's catalogue whose chat it reads), read for a destination whose owner switched chat_read on, or a chat place (a Telegram group). Envelope: subject { type: chat_line, id: '<platform>:<platform line id>' }, visibility internal, priority low, actor service:openre. OpenVibe.Chat shows, logs and moderates it and answers what may go out; a line is never written back to the platform it was born on.",
         "type": "object",
         "required": [
           "session_id",
@@ -78280,20 +78266,18 @@
           },
           "destination_id": {
             "type": "string",
-            "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+            "pattern": "^(dst|chp)_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The destination whose chat it is, or the chat place (chp_…, a Telegram group: server/chat/places.js)."
           },
           "platform": {
-            "enum": [
-              "twitch",
-              "kick",
-              "youtube"
-            ],
-            "description": "The platform the line was born on."
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,39}$",
+            "description": "The platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
           },
           "room": {
             "type": "string",
-            "maxLength": 64,
-            "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+            "maxLength": 200,
+            "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform."
           },
           "id": {
             "type": "string",
@@ -78439,7 +78423,7 @@
       }
     },
     "openre.chat.deleted": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "status": "active",
       "schema": {
@@ -78470,20 +78454,18 @@
           },
           "destination_id": {
             "type": "string",
-            "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+            "pattern": "^(dst|chp)_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The destination whose chat it is, or the chat place (chp_…, a Telegram group: server/chat/places.js)."
           },
           "platform": {
-            "enum": [
-              "twitch",
-              "kick",
-              "youtube"
-            ],
-            "description": "The platform the line was born on."
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,39}$",
+            "description": "The platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
           },
           "room": {
             "type": "string",
-            "maxLength": 64,
-            "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+            "maxLength": 200,
+            "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform."
           },
           "ids": {
             "type": "array",
@@ -78527,14 +78509,14 @@
       }
     },
     "openre.chat.status": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/events/payloads/openre.chat.status.v1.json",
         "title": "OpenreChatStatusPayload",
-        "description": "openre.chat.status v1 (OpenRestream server/chat/relay.js). A destination's chat connected, is reconnecting (with the reason in plain words) or stopped (the session ended, chat_read was switched off or the relay moved). Envelope: subject { type: destination, id }, visibility internal, priority important when reconnecting, else low.",
+        "description": "openre.chat.status v1 (OpenRestream server/chat/relay.js). A destination's or chat place's chat connected, is reconnecting (with the reason in plain words) or stopped (the session ended, chat_read was switched off or the relay moved). Envelope: subject { type: destination, id }, visibility internal, priority important when reconnecting, else low.",
         "type": "object",
         "required": [
           "session_id",
@@ -78557,20 +78539,18 @@
           },
           "destination_id": {
             "type": "string",
-            "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+            "pattern": "^(dst|chp)_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The destination whose chat it is, or the chat place (chp_…, a Telegram group: server/chat/places.js)."
           },
           "platform": {
-            "enum": [
-              "twitch",
-              "kick",
-              "youtube"
-            ],
-            "description": "The platform the line was born on."
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,39}$",
+            "description": "The platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
           },
           "room": {
             "type": "string",
-            "maxLength": 64,
-            "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+            "maxLength": 200,
+            "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform."
           },
           "state": {
             "enum": [
@@ -78590,7 +78570,7 @@
       }
     },
     "openre.poll.started": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "status": "active",
       "schema": {
@@ -78666,6 +78646,11 @@
             "minimum": 0,
             "description": "People who voted: each person once, somebody known on two platforms once."
           },
+          "anons": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many of total voted without an account (anons on OpenVibe). Never which. Absent: none, or an older OpenRestream."
+          },
           "by_platform": {
             "type": "object",
             "additionalProperties": {
@@ -78689,7 +78674,7 @@
       }
     },
     "openre.poll.result": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "status": "active",
       "schema": {
@@ -78764,6 +78749,11 @@
             "type": "integer",
             "minimum": 0,
             "description": "People who voted: each person once, somebody known on two platforms once."
+          },
+          "anons": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many of total voted without an account (anons on OpenVibe). Never which. Absent: none, or an older OpenRestream."
           },
           "by_platform": {
             "type": "object",
@@ -81086,7 +81076,7 @@
       }
     },
     "network.machine-role": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "status": "active",
       "schema": {
@@ -81106,7 +81096,7 @@
           "id": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*$",
-            "description": "The role's id: the product that owns it, then what it is (codes.worker, desks.host, ai.host, bot.robot)."
+            "description": "The role's id: the product that owns it, then what it is (codes.worker, desks.host, ai.host, bot.robot, openre.restream)."
           },
           "name": {
             "type": "string",
@@ -81127,14 +81117,14 @@
       }
     },
     "network.machine-roles": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "status": "active",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://openvibe.network/contracts/network/machine-roles.v1.json",
         "title": "NetworkMachineRoles",
-        "description": "network.machine-roles@1: the catalogue of machine roles (plan L34, step M4). A product declares a role — a name, what it installs on the machine and what the hub shows — and the Link turns it on at its next check-in. The first roles are Codes' worker, Desks' host, AI's local models and Bot's robot. A role outside this catalogue is refused (network.machine-roles-put@1).",
+        "description": "network.machine-roles@1: the catalogue of machine roles (plan L34, step M4). A product declares a role — a name, what it installs on the machine and what the hub shows — and the Link turns it on at its next check-in. The first roles are Codes' worker, Desks' host, AI's local models and Bot's robot; OpenRestream's restream sends a person's streams to their other platforms from their own machine. A role outside this catalogue is refused (network.machine-roles-put@1).",
         "type": "object",
         "required": [
           "roles"

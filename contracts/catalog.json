@@ -6762,7 +6762,7 @@
     },
     {
       "id": "openre.chat-feed-event",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "schema": "openre/chat-feed-event.v1.json",
       "visibility": "first-party",
@@ -6771,7 +6771,7 @@
     },
     {
       "id": "openre.chat-lines-request",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "schema": "openre/chat-lines-request.v1.json",
       "visibility": "first-party",
@@ -6807,7 +6807,7 @@
     },
     {
       "id": "openre.chat-moderate-request",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "schema": "openre/chat-moderate-request.v1.json",
       "visibility": "first-party",
@@ -6816,7 +6816,7 @@
     },
     {
       "id": "openre.chat-moderate-result",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "schema": "openre/chat-moderate-result.v1.json",
       "visibility": "first-party",
@@ -6825,7 +6825,7 @@
     },
     {
       "id": "openre.chat.message",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "schema": "events/payloads/openre.chat.message.v1.json",
       "visibility": "first-party",
@@ -6834,7 +6834,7 @@
     },
     {
       "id": "openre.chat.deleted",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "schema": "events/payloads/openre.chat.deleted.v1.json",
       "visibility": "first-party",
@@ -6843,7 +6843,7 @@
     },
     {
       "id": "openre.chat.status",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "schema": "events/payloads/openre.chat.status.v1.json",
       "visibility": "first-party",
@@ -6852,7 +6852,7 @@
     },
     {
       "id": "openre.poll.started",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "schema": "events/payloads/openre.poll.started.v1.json",
       "visibility": "first-party",
@@ -6861,7 +6861,7 @@
     },
     {
       "id": "openre.poll.result",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "openre",
       "schema": "events/payloads/openre.poll.result.v1.json",
       "visibility": "first-party",
@@ -7100,7 +7100,7 @@
     },
     {
       "id": "network.machine-role",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "schema": "network/machine-role.v1.json",
       "visibility": "public",
@@ -7109,7 +7109,7 @@
     },
     {
       "id": "network.machine-roles",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "network",
       "schema": "network/machine-roles.v1.json",
       "visibility": "public",

@@ -35,6 +35,14 @@ assert.deepStrictEqual(
     'a oneOf branch that forbids an allowed property breaks');
 assert.deepStrictEqual(breaks(object({ n: { type: 'string' } }), object({ n: { type: 'number' } })), ['x.test .n: type "string" -> "number"'], 'a changed type still breaks');
 
+// A fixed list that gives way to a pattern (openre's platforms: "any platform id") widens while the pattern takes
+// every value the list had; a value the pattern refuses is removed, and so is one left out of a shorter list.
+const list = { enum: ['twitch', 'kick', 'youtube'] };
+assert.deepStrictEqual(breaks(list, { type: 'string', pattern: '^[a-z][a-z0-9-]{1,39}$' }), [], 'an enum that becomes a pattern taking all of it widens');
+assert.deepStrictEqual(breaks(list, { type: 'string', pattern: '^(twitch|kick)$' }), ['x.test : enum value "youtube" removed'], 'a pattern that refuses an old value breaks');
+assert.deepStrictEqual(breaks(list, { enum: ['twitch', 'kick'] }), ['x.test : enum value "youtube" removed'], 'a value left out of the list still breaks');
+assert.deepStrictEqual(breaks(list, { const: 'kick' }), ['x.test : enum value "twitch" removed', 'x.test : enum value "youtube" removed'], 'a const keeps only itself');
+
 // End to end: the committed tree compared with its own commit has no breaking change (red before the fix).
 const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/compat.js'), 'HEAD'], { encoding: 'utf8' });
 assert.equal(run.status, 0, `compat.js against HEAD: ${run.stdout}${run.stderr}`);

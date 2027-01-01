@@ -32,20 +32,18 @@
         },
         "destination_id": {
           "type": "string",
-          "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+          "pattern": "^(dst|chp)_[0-9A-HJKMNP-TV-Z]{26}$",
+          "description": "The destination whose chat it is, or the chat place (chp_…, a Telegram group: server/chat/places.js)."
         },
         "platform": {
-          "enum": [
-            "twitch",
-            "kick",
-            "youtube"
-          ],
-          "description": "The platform the line was born on."
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,39}$",
+          "description": "The platform the line was born on: a platform id as OpenRestream's catalogue writes it (lower case letters, digits and hyphens, 2 to 40, starting with a letter; the list: GET https://openre.stream/api/v1/platforms). No fixed list: a new platform needs no release of these contracts."
         },
         "room": {
           "type": "string",
-          "maxLength": 64,
-          "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+          "maxLength": 200,
+          "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id, an Owncast server's web address or a PeerTube live's watch address (https://…, never cut); a Telegram chat place's chat id or @name; for Rumble always live-stream-api (its address is a secret). At most 200 characters on every platform."
         },
         "id": {
           "type": "string",
