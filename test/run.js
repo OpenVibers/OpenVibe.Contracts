@@ -1188,6 +1188,7 @@ sub(path.join(__dirname, 'test-runner-selection.test.js'));
 // ── Generated output and compatibility gate ──────────────────────────────
 sub(path.join(__dirname, 'platform-fabric.test.js'));
 sub(path.join(__dirname, 'platform-run.test.js'));
+sub(path.join(__dirname, 'platform-network-for.test.js'));
 sub(path.join(__dirname, 'site-neighbourhoods.test.js'));
 sub(path.join(ROOT, 'scripts/generate.js'), '--check');
 sub(path.join(__dirname, 'compat-false-property.test.js'));

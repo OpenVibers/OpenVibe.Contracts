@@ -1,0 +1,22 @@
+{
+  "offer_id": "desk:dev_01J8Z4M2Q0R7T9YV3K6N8P1W2Y",
+  "kind": "node",
+  "node_id": "dev_01J8Z4M2Q0R7T9YV3K6N8P1W2Y",
+  "provider": "self",
+  "region": "home",
+  "trust": "first-party",
+  "network_for": "everyone",
+  "capabilities": [
+    "worker:browser"
+  ],
+  "health": {
+    "status": "up",
+    "checked_at": "2026-12-31T00:00:00Z"
+  },
+  "pricing": {
+    "model": "per-second",
+    "marginal_usd_per_unit": 0,
+    "unit": "desk-second"
+  },
+  "updated_at": "2026-12-31T00:00:00Z"
+}

@@ -81518,7 +81518,7 @@
       }
     },
     "platform.resource-offer": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "network",
       "status": "active",
       "schema": {
@@ -81587,6 +81587,14 @@
             "type": "string",
             "pattern": "^usr_[0-9A-HJKMNP-TV-Z]{26}$",
             "description": "For a user-owned offer: the person whose node it is (ADR-046). Such an offer is eligible only for that person's own workloads (a job whose requester is this subject and whose requirements name user-owned); a placer must never put a user-owned offer without an owner, or with another owner, on anyone's work. First-party only: a public projection leaves user-owned offers out."
+          },
+          "network_for": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "everyone"
+            ],
+            "description": "For kind node (1.2.0): whose jobs may use this machine's internet connection, as the machine's owner chose it (OpenVibe.Bot's network_for on GET /api/v1/machines). owner: only the owner's own work gets a network there; a placer must not put a job for anyone but the machine's owner (the owner its user-owned offer names) whose net is public or openvibe-only, nor anyone else's desk, on this offer, and the dispatcher refuses one that still comes with bot.network_owner_only. A job with no network (net absent, none or deny) may still go there. everyone: the connection is for any work the offer is otherwise eligible for. Absent: the offer does not say, and the dispatcher's answer decides."
           },
           "capabilities": {
             "type": "array",

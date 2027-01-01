@@ -1,0 +1,28 @@
+{
+  "offer_id": "jobs:dev_01J8Z4M2Q0R7T9YV3K6N8P1W2X",
+  "kind": "node",
+  "node_id": "dev_01J8Z4M2Q0R7T9YV3K6N8P1W2X",
+  "provider": "self",
+  "region": "home",
+  "trust": "community",
+  "network_for": "owner",
+  "capabilities": [
+    "worker:function",
+    "worker:code"
+  ],
+  "capacity": {
+    "workers": {
+      "function": 1,
+      "code": 1
+    }
+  },
+  "health": {
+    "status": "up",
+    "checked_at": "2026-12-31T00:00:00Z"
+  },
+  "pricing": {
+    "model": "free-allowance",
+    "marginal_usd_per_unit": 0
+  },
+  "updated_at": "2026-12-31T00:00:00Z"
+}

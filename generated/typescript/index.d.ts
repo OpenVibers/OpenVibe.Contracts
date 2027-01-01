@@ -221543,7 +221543,7 @@ export interface NetworkCoinsReadResult {
   };
 }
 
-/** platform.resource-offer@1.1.0 (owner: network) */
+/** platform.resource-offer@1.2.0 (owner: network) */
 /**
  * What one node or external provider can run right now (roadmap WS-Z9, decision 43): capabilities, multidimensional capacity, measured latencies, health and pricing. First-party only: it carries capacity the public node registry (network.link@1) deliberately leaves out.
  */
@@ -221574,6 +221574,10 @@ export type ResourceOffer = {
    * For a user-owned offer: the person whose node it is (ADR-046). Such an offer is eligible only for that person's own workloads (a job whose requester is this subject and whose requirements name user-owned); a placer must never put a user-owned offer without an owner, or with another owner, on anyone's work. First-party only: a public projection leaves user-owned offers out.
    */
   owner?: string;
+  /**
+   * For kind node (1.2.0): whose jobs may use this machine's internet connection, as the machine's owner chose it (OpenVibe.Bot's network_for on GET /api/v1/machines). owner: only the owner's own work gets a network there; a placer must not put a job for anyone but the machine's owner (the owner its user-owned offer names) whose net is public or openvibe-only, nor anyone else's desk, on this offer, and the dispatcher refuses one that still comes with bot.network_owner_only. A job with no network (net absent, none or deny) may still go there. everyone: the connection is for any work the offer is otherwise eligible for. Absent: the offer does not say, and the dispatcher's answer decides.
+   */
+  network_for?: "owner" | "everyone";
   /**
    * e.g. node:http, worker:browser, worker:ffmpeg, worker:ai-gpu, events:gateway, events:durable, object:r2. Kind harness: task:edit, task:review, task:browse, task:run, task:test and task:plan for the task kinds it takes (its detail's task_capabilities), and harness:mcp, harness:resume, harness:host-access and harness:long-autonomy for its detail's capabilities that are true. The `worker:<class>` names that map to platform.runtime-class@1 values are reserved for OpenVibe Link's job worker, one per class: worker:function, worker:code, worker:browser, worker:linux, worker:desktop and worker:gpu ($defs.reservedWorkerCapabilities). A Link advertises the name of each class it runs (Link's status.capabilities.worker); every other `worker:` name (worker:ffmpeg, worker:ai-gpu) is an ordinary capability name. Beside them, a kind harness names `runtime:<class>` for each platform.runtime-class@1 class it can run (runtime:function, runtime:code, runtime:browser, runtime:linux, runtime:desktop, runtime:gpu); these are ordinary capability names, not reserved, and OpenVibe.Codes already advertises the classes it offers.
    */
