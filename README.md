@@ -147,6 +147,21 @@ const r = contracts.validate(`${env.event_type}@${env.version}`, env.payload);
 
 **Redaction (ADR-026).** Any event may carry `payload.redacts` (`events.redaction-directive@1`), shaped `{ event_ids?, subject_type?, subject_ids? }` with up to 1000 ids each, to take back the producer's own earlier events. OpenVibe.Events rewrites each target into a tombstone at its original seq: `{ redacted: true, redacted_at, redacted_by }`, with the producer itself as actor. Naming another source's event refuses the whole batch with 403 `events.redaction_not_allowed`. A malformed directive gets 422 `events.invalid_redaction`. `chat.message.deleted` always carries one. Browsers are replayed only the `public` events of the last `REALTIME_PUBLIC_REPLAY_SECONDS` (default 300); an older cursor gets `event: gap` with reason `public_window`.
 
+## Outside platforms: OpenRestream, Live and Chat
+
+OpenRestream connects the outside platforms (Twitch, Kick, YouTube) and carries their video and chat; Live sends it one feed, Chat shows, logs and moderates the lines. The words they share:
+
+| Id | What it is |
+|---|---|
+| `openre.chat.message`, `openre.chat.deleted`, `openre.chat.status` | events: a line of an outside chat (with `echo` when OpenRestream wrote it), lines the platform took away (no text), a chat's connection state |
+| `openre.poll.started`, `openre.poll.result` | events: a poll counted from every chat and OpenVibe's button; counts by platform, never who voted |
+| `openre.chat.read` | `GET /api/v1/streams/:id/chat`, SSE of the three chat events (`openre.chat-feed-event@1`, a line without `echo`), resume with `Last-Event-ID` |
+| `openre.chat.write` | `POST /api/v1/chat/lines` (services: what Chat cleared to go out, `openre.chat-lines-request@1`, 202) and `POST /api/v1/streams/:id/chat` (an app's own line, `openre.chat-say-request@1`, sent or held and why per platform) |
+| `openre.chat.moderate` | `POST /api/v1/streams/:id/moderation`, ban once: a ban, time-out or lift carried to every platform where the streamer's account may moderate |
+| `live.openre.feed.write` | `PUT /internal/openre/feeds/:id` on Live, internal, `svc:openre` only: send the one feed to a new OpenRestream worker generation (202) |
+
+`openre.output.write` is also held by a person's own OpenVibe.Link machine, with its node token naming its owner.
+
 ## Project usage rollups (v0.63)
 
 The services that own a developer capability count each project's use of it and report one rollup per closed hour, never one event per request (roadmap WS-N task 4). Every `<service>.usage.recorded` event carries `common.usage-recorded@1`: project, environment, capability, optional dimension (job type, tool), unit, window, quantity, errors, errors by code and up to ten sampled failures with their trace ids. Emitted today: `tools.usage.recorded` (jobs) and `events.usage.recorded` (published events, webhook deliveries). OpenVibe.Network adds them up per project and day and answers `GET /api/v1/projects/:project/usage` (`network.project-usage-result@1`) to the project's owner and admins; OpenVibe.Codes shows it as the project's usage page. A rollup is totals, not a delta: the latest one for a key replaces the earlier, so a producer may re-send a window safely.

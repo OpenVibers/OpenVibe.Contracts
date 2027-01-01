@@ -16,11 +16,67 @@
   }
  ],
  "paths": {
+  "/api/v1/chat/lines": {
+   "post": {
+    "operationId": "post_api_v1_chat_lines",
+    "summary": "Write in the outside chats of a person's live stream as their connected accounts: OpenVibe.Chat passes the lines it cleared to go out and the lines OpenVibe deleted; an app writes its own line in each",
+    "description": "**openre.chat.write** (first-party): Write in the outside chats of a person's live stream as their connected accounts: OpenVibe.Chat passes the lines it cleared to go out and the lines OpenVibe deleted; an app writes its own line in each platform's chat and learns per platform whether it was sent (with the platform's id) or held and why.",
+    "tags": [
+     "openre.chat"
+    ],
+    "x-openvibe-capabilities": [
+     "openre.chat.write"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "openre-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "openre.chat.write"
+      ]
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/openre.chat-lines-request.v1"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/openre.chat-lines-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/destinations/{id}": {
    "delete": {
     "operationId": "delete_api_v1_destinations_id",
-    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
-    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
+    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; ",
+    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; and, held by a person's own OpenVibe.Link machine (a node token naming its owner), register that machine, take that person's outputs with their keys sealed to it, and report their state.",
     "tags": [
      "openre.output"
     ],
@@ -76,8 +132,8 @@
    },
    "patch": {
     "operationId": "patch_api_v1_destinations_id",
-    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
-    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
+    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; ",
+    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; and, held by a person's own OpenVibe.Link machine (a node token naming its owner), register that machine, take that person's outputs with their keys sealed to it, and report their state.",
     "tags": [
      "openre.output"
     ],
@@ -198,8 +254,8 @@
   "/api/v1/destinations/{id}/start": {
    "post": {
     "operationId": "post_api_v1_destinations_id_start",
-    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
-    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
+    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; ",
+    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; and, held by a person's own OpenVibe.Link machine (a node token naming its owner), register that machine, take that person's outputs with their keys sealed to it, and report their state.",
     "tags": [
      "openre.output"
     ],
@@ -264,8 +320,8 @@
   "/api/v1/destinations/{id}/stop": {
    "post": {
     "operationId": "post_api_v1_destinations_id_stop",
-    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
-    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
+    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; ",
+    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; and, held by a person's own OpenVibe.Link machine (a node token naming its owner), register that machine, take that person's outputs with their keys sealed to it, and report their state.",
     "tags": [
      "openre.output"
     ],
@@ -330,8 +386,8 @@
   "/api/v1/destinations/{id}/test": {
    "post": {
     "operationId": "post_api_v1_destinations_id_test",
-    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
-    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
+    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; ",
+    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; and, held by a person's own OpenVibe.Link machine (a node token naming its owner), register that machine, take that person's outputs with their keys sealed to it, and report their state.",
     "tags": [
      "openre.output"
     ],
@@ -1154,6 +1210,126 @@
     }
    }
   },
+  "/api/v1/streams/{id}/chat": {
+   "get": {
+    "operationId": "get_api_v1_streams_id_chat",
+    "summary": "Read the outside chats of a person's stream live (Server-Sent Events): each line with its writer, deletions by the platform, and each chat's connection state; OpenRestream's own relayed copies are lef",
+    "description": "**openre.chat.read** (first-party): Read the outside chats of a person's stream live (Server-Sent Events): each line with its writer, deletions by the platform, and each chat's connection state; OpenRestream's own relayed copies are left out.",
+    "tags": [
+     "openre.chat"
+    ],
+    "x-openvibe-capabilities": [
+     "openre.chat.read"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "openre-read",
+    "security": [
+     {
+      "openvibeToken": [
+       "openre.chat.read"
+      ]
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/openre.chat-feed-event.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_streams_id_chat",
+    "summary": "Write in the outside chats of a person's live stream as their connected accounts: OpenVibe.Chat passes the lines it cleared to go out and the lines OpenVibe deleted; an app writes its own line in each",
+    "description": "**openre.chat.write** (first-party): Write in the outside chats of a person's live stream as their connected accounts: OpenVibe.Chat passes the lines it cleared to go out and the lines OpenVibe deleted; an app writes its own line in each platform's chat and learns per platform whether it was sent (with the platform's id) or held and why.",
+    "tags": [
+     "openre.chat"
+    ],
+    "x-openvibe-capabilities": [
+     "openre.chat.write"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "openre-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "openre.chat.write"
+      ]
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/openre.chat-say-request.v1"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/openre.chat-say-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/streams/{id}/destinations": {
    "get": {
     "operationId": "get_api_v1_streams_id_destinations",
@@ -1211,8 +1387,8 @@
    },
    "post": {
     "operationId": "post_api_v1_streams_id_destinations",
-    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
-    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session.",
+    "summary": "Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; ",
+    "description": "**openre.output.write** (first-party): Create, update, delete and test restream destinations (stream keys are write-only and sealed at rest; URLs must be rtmp/rtmps/srt with public hosts), and start or stop an output for the live session; and, held by a person's own OpenVibe.Link machine (a node token naming its owner), register that machine, take that person's outputs with their keys sealed to it, and report their state.",
     "tags": [
      "openre.output"
     ],
@@ -1379,6 +1555,72 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/openre.key-rotate-result.v1"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "An error (RFC 9457 problem details)",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/errors.problem.v1"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/streams/{id}/moderation": {
+   "post": {
+    "operationId": "post_api_v1_streams_id_moderation",
+    "summary": "Ban once: carry a ban, a time-out or its lift for one person to every platform where the streamer's connected account may moderate (Twitch, Kick), in the streamer's own channels only.",
+    "description": "**openre.chat.moderate** (first-party): Ban once: carry a ban, a time-out or its lift for one person to every platform where the streamer's connected account may moderate (Twitch, Kick), in the streamer's own channels only. Held by OpenVibe.Chat for the moderators a streamer chose, always naming the streamer (X-OV-Subject); it answers what was done on each platform and why not.",
+    "tags": [
+     "openre.chat"
+    ],
+    "x-openvibe-capabilities": [
+     "openre.chat.moderate"
+    ],
+    "x-openvibe-visibility": [
+     "first-party"
+    ],
+    "x-openvibe-quota-class": "openre-write",
+    "security": [
+     {
+      "openvibeToken": [
+       "openre.chat.moderate"
+      ]
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/openre.chat-moderate-request.v1"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "2XX": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/openre.chat-moderate-result.v1"
         }
        }
       }
@@ -1915,6 +2157,866 @@
       "description": "AgentSubject: an agent (OpenVibe.Actor, or a developer app's agent) acting under grants its owner delegated (roadmap WS-Z2). In an event envelope, on_behalf_of names the owner."
      }
     ]
+   },
+   "openre.chat-feed-event.v1": {
+    "title": "OpenreChatFeedEvent",
+    "description": "openre.chat-feed-event@1: the data of one event of GET /api/v1/streams/:id/chat on OpenRestream (openre.chat.read), text/event-stream. The SSE id is the resume point (send it back as Last-Event-ID); the SSE event name says which payload the data is: line (openre.chat.message@1 without echo), deleted (openre.chat.deleted@1) or status (openre.chat.status@1). OpenRestream's own relayed copies are left out. Refusals are problem bodies: 404 (no such stream of the caller), 429 rate_limited (too many chat streams open at once), 503 openre.chat_off (the server reads no chats).",
+    "anyOf": [
+     {
+      "description": "line: openre.chat.message@1 without echo.",
+      "type": "object",
+      "required": [
+       "session_id",
+       "stream_id",
+       "destination_id",
+       "platform",
+       "room",
+       "id",
+       "text",
+       "writer",
+       "emotes",
+       "reply_to",
+       "born_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "session_id": {
+        "type": "string",
+        "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+       },
+       "stream_id": {
+        "type": "string",
+        "pattern": "^std_[0-9A-HJKMNP-TV-Z]{26}$"
+       },
+       "destination_id": {
+        "type": "string",
+        "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+       },
+       "platform": {
+        "enum": [
+         "twitch",
+         "kick",
+         "youtube"
+        ],
+        "description": "The platform the line was born on."
+       },
+       "room": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+       },
+       "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "The id the platform gave the line."
+       },
+       "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+       },
+       "writer": {
+        "type": "object",
+        "required": [
+         "id",
+         "login",
+         "name",
+         "color",
+         "picture",
+         "owner",
+         "badges"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "id": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "maxLength": 100
+         },
+         "login": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "maxLength": 100
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "color": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "maxLength": 20
+         },
+         "picture": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "maxLength": 500
+         },
+         "owner": {
+          "type": "boolean",
+          "description": "The platform says the writer owns the room (Twitch broadcaster badge, YouTube chat owner)."
+         },
+         "badges": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+           "type": "object",
+           "required": [
+            "id",
+            "version"
+           ],
+           "additionalProperties": false,
+           "properties": {
+            "id": {
+             "type": "string",
+             "maxLength": 40
+            },
+            "version": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "maxLength": 40
+            }
+           }
+          }
+         }
+        }
+       },
+       "emotes": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "name",
+          "start",
+          "end"
+         ],
+         "additionalProperties": false,
+         "properties": {
+          "id": {
+           "type": "string",
+           "maxLength": 100
+          },
+          "name": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 100
+          },
+          "start": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "end": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "description": "Places in text, counted in code points, end inclusive."
+       },
+       "reply_to": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 100,
+        "description": "The platform id of the line this one answers."
+       },
+       "born_at": {
+        "type": "string",
+        "format": "date-time"
+       }
+      }
+     },
+     {
+      "$ref": "#/components/schemas/openre.chat.deleted.v1"
+     },
+     {
+      "$ref": "#/components/schemas/openre.chat.status.v1"
+     }
+    ]
+   },
+   "openre.chat-lines-request.v1": {
+    "title": "OpenreChatLinesRequest",
+    "description": "openre.chat-lines-request@1: the body of POST /api/v1/chat/lines on OpenRestream (openre.chat.write), services only (OpenVibe.Chat). lines are what Chat cleared to go out to the other chats of the same stream: a line goes out only with may_go_out true and never as an echo, and never back to the chat it was born on (born_on); a service acting for one person (X-OV-Subject) passes lines of that person's streams only. deleted are the ids of lines OpenVibe deleted, taken away where they were written. At most 100 of each a request; a line that is not whole is ignored and counted.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "lines": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "stream_id",
+        "born_on",
+        "text",
+        "may_go_out"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "stream_id": {
+         "type": "string",
+         "pattern": "^std_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "born_on": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_-]{0,19}$",
+         "description": "openvibe, or the id of the platform in OpenRestream's catalogue the line was born on."
+        },
+        "text": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 500
+        },
+        "may_go_out": {
+         "type": "boolean",
+         "description": "Chat's answer: only true goes out (held, hidden, deleted and slurs never do)."
+        },
+        "echo": {
+         "type": "boolean",
+         "description": "true for a copy OpenRestream wrote itself: never sent out again."
+        },
+        "writer": {
+         "type": "object",
+         "additionalProperties": false,
+         "properties": {
+          "id": {
+           "type": [
+            "string",
+            "integer",
+            "null"
+           ],
+           "maxLength": 100
+          },
+          "name": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 100
+          },
+          "bot": {
+           "type": "boolean"
+          }
+         }
+        },
+        "emotes": {
+         "type": "array",
+         "maxItems": 100,
+         "items": {
+          "type": "object",
+          "required": [
+           "name",
+           "start",
+           "end"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "id": {
+            "type": "string",
+            "maxLength": 100
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+           },
+           "start": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "end": {
+            "type": "integer",
+            "minimum": 0
+           }
+          }
+         }
+        },
+        "reply_to_name": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 100
+        },
+        "picture_url": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 500
+        }
+       }
+      }
+     },
+     "deleted": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      }
+     }
+    }
+   },
+   "openre.chat-lines-result.v1": {
+    "title": "OpenreChatLinesResult",
+    "description": "openre.chat-lines-result@1: the 202 answer of POST /api/v1/chat/lines: accepted lines (queued to go out), ignored lines (not whole, not cleared, an echo, or of a stream not the caller's) and deleted (distinct ids to take away). Refusals are problem bodies: 400 openre.invalid_request (over 100 lines or deletions), 403 capability.denied (not a service), 503 openre.chat_off (one chat everywhere is off on this server).",
+    "type": "object",
+    "required": [
+     "accepted",
+     "ignored",
+     "deleted"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "accepted": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "ignored": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "deleted": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   },
+   "openre.chat-moderate-request.v1": {
+    "title": "OpenreChatModerateRequest",
+    "description": "openre.chat-moderate-request@1: the body of POST /api/v1/streams/:id/moderation on OpenRestream (openre.chat.moderate), ban once: act is ban, timeout (minutes 1 to 20160) or lift, for one person given as 1 to 10 of their accounts (a platform and its id or login) that the caller knows are theirs. The caller is the streamer, or a service naming the streamer (X-OV-Subject); staff by themselves never. reason is at most 500 characters.",
+    "type": "object",
+    "required": [
+     "act",
+     "person"
+    ],
+    "additionalProperties": false,
+    "if": {
+     "properties": {
+      "act": {
+       "const": "timeout"
+      }
+     }
+    },
+    "then": {
+     "required": [
+      "minutes"
+     ]
+    },
+    "properties": {
+     "act": {
+      "enum": [
+       "ban",
+       "timeout",
+       "lift"
+      ]
+     },
+     "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20160
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "person": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+       "type": "object",
+       "required": [
+        "platform"
+       ],
+       "anyOf": [
+        {
+         "required": [
+          "id"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          }
+         }
+        },
+        {
+         "required": [
+          "login"
+         ],
+         "properties": {
+          "login": {
+           "type": "string"
+          }
+         }
+        }
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "platform": {
+         "enum": [
+          "twitch",
+          "kick",
+          "youtube",
+          "discord"
+         ]
+        },
+        "id": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "pattern": "^[0-9]{1,20}$"
+        },
+        "login": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "pattern": "^[A-Za-z0-9_.-]{1,40}$"
+        }
+       }
+      }
+     }
+    }
+   },
+   "openre.chat-moderate-result.v1": {
+    "title": "OpenreChatModerateResult",
+    "description": "openre.chat-moderate-result@1: the answer of POST /api/v1/streams/:id/moderation: for each platform (and each account of the person there) whether it was done and, if not, why in plain words; suggestions are the same name on a platform where no account of the person is known (never acted on until the moderator sends the act again with it); undo is the lift of everything done (null for a lift or when nothing was done). The streamer's own account is never acted on. Refusals are problem bodies: 400 validation.act|minutes|reason|person, 404 openre.stream_not_found, 404 openre.not_found (ban once is off).",
+    "type": "object",
+    "required": [
+     "act",
+     "minutes",
+     "places",
+     "suggestions",
+     "undo"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "act": {
+      "enum": [
+       "ban",
+       "timeout",
+       "lift"
+      ]
+     },
+     "minutes": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 1,
+      "maximum": 20160
+     },
+     "places": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+       "type": "object",
+       "required": [
+        "platform",
+        "name",
+        "done",
+        "login",
+        "why"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "platform": {
+         "enum": [
+          "twitch",
+          "kick",
+          "youtube",
+          "discord"
+         ]
+        },
+        "name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 60
+        },
+        "done": {
+         "type": "boolean"
+        },
+        "login": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 40
+        },
+        "why": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "minLength": 1,
+         "maxLength": 300
+        }
+       }
+      }
+     },
+     "suggestions": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+       "type": "object",
+       "required": [
+        "platform",
+        "login"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "platform": {
+         "enum": [
+          "twitch",
+          "kick",
+          "youtube",
+          "discord"
+         ]
+        },
+        "login": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 40
+        }
+       }
+      }
+     },
+     "undo": {
+      "oneOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "required": [
+         "act",
+         "person"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "act": {
+          "const": "lift"
+         },
+         "person": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+           "type": "object",
+           "required": [
+            "platform"
+           ],
+           "anyOf": [
+            {
+             "required": [
+              "id"
+             ],
+             "properties": {
+              "id": {
+               "type": "string"
+              }
+             }
+            },
+            {
+             "required": [
+              "login"
+             ],
+             "properties": {
+              "login": {
+               "type": "string"
+              }
+             }
+            }
+           ],
+           "additionalProperties": false,
+           "properties": {
+            "platform": {
+             "enum": [
+              "twitch",
+              "kick",
+              "youtube",
+              "discord"
+             ]
+            },
+            "id": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "pattern": "^[0-9]{1,20}$"
+            },
+            "login": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "pattern": "^[A-Za-z0-9_.-]{1,40}$"
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "openre.chat-say-request.v1": {
+    "title": "OpenreChatSayRequest",
+    "description": "openre.chat-say-request@1: the body of POST /api/v1/streams/:id/chat on OpenRestream (openre.chat.write): one line written now in each writable chat of the live stream, as the streamer's connected accounts; only the owner, or a service naming the owner (X-OV-Subject), never staff. text is 1 to 500 characters (spaces folded); as is streamer (the text as it is, the default) or a name of 1 to 25 characters put before it; to limits it to some platforms.",
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+     },
+     "as": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 25
+     },
+     "to": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+       "enum": [
+        "twitch",
+        "kick",
+        "youtube"
+       ]
+      }
+     }
+    }
+   },
+   "openre.chat-say-result.v1": {
+    "title": "OpenreChatSayResult",
+    "description": "openre.chat-say-result@1: the answer of POST /api/v1/streams/:id/chat: for each chat destination of the stream, sent true with the platform's id for the line (null when the platform gave none), sent false with why it was held (not connected, busy, writing off, no channel, the platform refused), or sent null when no answer came in time (the line may be there or not). Refusals are problem bodies: 400 (bad body or no X-OV-Subject), 404 (no such stream of the caller), 409 openre.session_not_live, 503 openre.chat_off.",
+    "type": "object",
+    "required": [
+     "stream_id",
+     "platforms"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "stream_id": {
+      "type": "string",
+      "pattern": "^std_[0-9A-HJKMNP-TV-Z]{26}$"
+     },
+     "platforms": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+       "type": "object",
+       "required": [
+        "platform",
+        "destination_id",
+        "sent"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "platform": {
+         "enum": [
+          "twitch",
+          "kick",
+          "youtube"
+         ]
+        },
+        "destination_id": {
+         "type": "string",
+         "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "sent": {
+         "type": [
+          "boolean",
+          "null"
+         ]
+        },
+        "id": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 100
+        },
+        "why": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 300
+        }
+       }
+      }
+     }
+    }
+   },
+   "openre.chat.deleted.v1": {
+    "title": "OpenreChatDeletedPayload",
+    "description": "openre.chat.deleted v1 (OpenRestream server/chat/relay.js). The platform took lines away: some lines (ids), everything one writer said (writer), or the whole chat (all). Envelope: subject { type: destination, id }, visibility internal, priority important. Carries no text.",
+    "type": "object",
+    "required": [
+     "session_id",
+     "stream_id",
+     "destination_id",
+     "platform",
+     "room",
+     "ids",
+     "writer",
+     "all"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "session_id": {
+      "type": "string",
+      "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+     },
+     "stream_id": {
+      "type": "string",
+      "pattern": "^std_[0-9A-HJKMNP-TV-Z]{26}$"
+     },
+     "destination_id": {
+      "type": "string",
+      "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+     },
+     "platform": {
+      "enum": [
+       "twitch",
+       "kick",
+       "youtube"
+      ],
+      "description": "The platform the line was born on."
+     },
+     "room": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+     },
+     "ids": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     "writer": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "id",
+       "login"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 100
+       },
+       "login": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 100
+       }
+      }
+     },
+     "all": {
+      "type": "boolean"
+     }
+    }
+   },
+   "openre.chat.status.v1": {
+    "title": "OpenreChatStatusPayload",
+    "description": "openre.chat.status v1 (OpenRestream server/chat/relay.js). A destination's chat connected, is reconnecting (with the reason in plain words) or stopped (the session ended, chat_read was switched off or the relay moved). Envelope: subject { type: destination, id }, visibility internal, priority important when reconnecting, else low.",
+    "type": "object",
+    "required": [
+     "session_id",
+     "stream_id",
+     "destination_id",
+     "platform",
+     "room",
+     "state",
+     "error"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "session_id": {
+      "type": "string",
+      "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+     },
+     "stream_id": {
+      "type": "string",
+      "pattern": "^std_[0-9A-HJKMNP-TV-Z]{26}$"
+     },
+     "destination_id": {
+      "type": "string",
+      "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+     },
+     "platform": {
+      "enum": [
+       "twitch",
+       "kick",
+       "youtube"
+      ],
+      "description": "The platform the line was born on."
+     },
+     "room": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id."
+     },
+     "state": {
+      "enum": [
+       "connected",
+       "reconnecting",
+       "stopped"
+      ]
+     },
+     "error": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 300
+     }
+    }
    },
    "openre.destination.v1": {
     "title": "OpenreDestination",

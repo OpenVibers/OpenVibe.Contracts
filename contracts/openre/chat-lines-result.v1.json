@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/openre/chat-lines-result.v1.json",
+  "title": "OpenreChatLinesResult",
+  "description": "openre.chat-lines-result@1: the 202 answer of POST /api/v1/chat/lines: accepted lines (queued to go out), ignored lines (not whole, not cleared, an echo, or of a stream not the caller's) and deleted (distinct ids to take away). Refusals are problem bodies: 400 openre.invalid_request (over 100 lines or deletions), 403 capability.denied (not a service), 503 openre.chat_off (one chat everywhere is off on this server).",
+  "type": "object",
+  "required": [
+    "accepted",
+    "ignored",
+    "deleted"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "accepted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ignored": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "deleted": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

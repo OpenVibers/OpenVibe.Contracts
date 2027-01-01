@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/openre/chat-say-result.v1.json",
+  "title": "OpenreChatSayResult",
+  "description": "openre.chat-say-result@1: the answer of POST /api/v1/streams/:id/chat: for each chat destination of the stream, sent true with the platform's id for the line (null when the platform gave none), sent false with why it was held (not connected, busy, writing off, no channel, the platform refused), or sent null when no answer came in time (the line may be there or not). Refusals are problem bodies: 400 (bad body or no X-OV-Subject), 404 (no such stream of the caller), 409 openre.session_not_live, 503 openre.chat_off.",
+  "type": "object",
+  "required": [
+    "stream_id",
+    "platforms"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "stream_id": {
+      "type": "string",
+      "pattern": "^std_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "platforms": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "platform",
+          "destination_id",
+          "sent"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "enum": [
+              "twitch",
+              "kick",
+              "youtube"
+            ]
+          },
+          "destination_id": {
+            "type": "string",
+            "pattern": "^dst_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "sent": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    }
+  }
+}

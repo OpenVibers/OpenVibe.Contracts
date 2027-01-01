@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/live/openre-feed-move-result.v1.json",
+  "title": "LiveOpenreFeedMoveResult",
+  "description": "live.openre-feed-move-result@1: the 202 answer of PUT /internal/openre/feeds/:id: Live announces the feed again on new consumers (moving true); the same session as now changes nothing. Refusals are problem bodies: 400 request.invalid (no stream id or session_id), 403 (not svc:openre), 404 live.feed_not_found (Live sends no feed for this stream).",
+  "type": "object",
+  "required": [
+    "live_stream_id",
+    "moving"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "live_stream_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,15}$"
+    },
+    "moving": {
+      "const": true
+    }
+  }
+}

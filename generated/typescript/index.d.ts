@@ -217508,6 +217508,23 @@ export interface LiveOpenreSlotBindResult {
   created: boolean;
 }
 
+/** live.openre-feed-move-request@1.0.0 (owner: live) */
+/**
+ * live.openre-feed-move-request@1: the body of PUT /internal/openre/feeds/:id on OpenVibe.Live (capability live.openre.feed.write), :id the Live stream id. A new OpenRestream worker generation took over the one feed Live sends for that stream (its old one drains); session_id is that worker's session. Only OpenRestream itself (svc:openre, acting for nobody) may ask.
+ */
+export interface LiveOpenreFeedMoveRequest {
+  session_id: string;
+}
+
+/** live.openre-feed-move-result@1.0.0 (owner: live) */
+/**
+ * live.openre-feed-move-result@1: the 202 answer of PUT /internal/openre/feeds/:id: Live announces the feed again on new consumers (moving true); the same session as now changes nothing. Refusals are problem bodies: 400 request.invalid (no stream id or session_id), 403 (not svc:openre), 404 live.feed_not_found (Live sends no feed for this stream).
+ */
+export interface LiveOpenreFeedMoveResult {
+  live_stream_id: string;
+  moving: true;
+}
+
 /** live.url-registry-refresh-result@1.0.0 (owner: live) */
 /**
  * live.url-registry-refresh-result@1: the answer of POST /internal/url-registry/refresh on OpenVibe.Live (capability live.url_registry.refresh): { ok: true, message } after Live reloaded Network's URL registry now (an operator changed a site's URL), or { ok: false, error } when the reload failed.
@@ -220086,6 +220103,3619 @@ export interface OpenreStream {
   } | null;
   created_at: string | null;
   updated_at: string | null;
+}
+
+/** openre.chat-feed-event@1.0.0 (owner: openre) */
+/**
+ * openre.chat-feed-event@1: the data of one event of GET /api/v1/streams/:id/chat on OpenRestream (openre.chat.read), text/event-stream. The SSE id is the resume point (send it back as Last-Event-ID); the SSE event name says which payload the data is: line (openre.chat.message@1 without echo), deleted (openre.chat.deleted@1) or status (openre.chat.status@1). OpenRestream's own relayed copies are left out. Refusals are problem bodies: 404 (no such stream of the caller), 429 rate_limited (too many chat streams open at once), 503 openre.chat_off (the server reads no chats).
+ */
+export type OpenreChatFeedEvent =
+  | {
+      session_id: string;
+      stream_id: string;
+      destination_id: string;
+      /**
+       * The platform the line was born on.
+       */
+      platform: "twitch" | "kick" | "youtube";
+      /**
+       * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id.
+       */
+      room: string;
+      /**
+       * The id the platform gave the line.
+       */
+      id: string;
+      text: string;
+      writer: {
+        id: string | null;
+        login: string | null;
+        name: string;
+        color: string | null;
+        picture: string | null;
+        /**
+         * The platform says the writer owns the room (Twitch broadcaster badge, YouTube chat owner).
+         */
+        owner: boolean;
+        /**
+         * @maxItems 20
+         */
+        badges:
+          | []
+          | [
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ]
+          | [
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              },
+              {
+                id: string;
+                version: string | null;
+              }
+            ];
+      };
+      /**
+       * Places in text, counted in code points, end inclusive.
+       *
+       * @maxItems 100
+       */
+      emotes: {
+        id: string;
+        name: string | null;
+        start: number;
+        end: number;
+      }[];
+      /**
+       * The platform id of the line this one answers.
+       */
+      reply_to: string | null;
+      born_at: string;
+    }
+  | OpenreChatDeletedPayload
+  | OpenreChatStatusPayload;
+
+/** openre.chat-lines-request@1.0.0 (owner: openre) */
+/**
+ * openre.chat-lines-request@1: the body of POST /api/v1/chat/lines on OpenRestream (openre.chat.write), services only (OpenVibe.Chat). lines are what Chat cleared to go out to the other chats of the same stream: a line goes out only with may_go_out true and never as an echo, and never back to the chat it was born on (born_on); a service acting for one person (X-OV-Subject) passes lines of that person's streams only. deleted are the ids of lines OpenVibe deleted, taken away where they were written. At most 100 of each a request; a line that is not whole is ignored and counted.
+ */
+export interface OpenreChatLinesRequest {
+  /**
+   * @maxItems 100
+   */
+  lines?: {
+    id: string;
+    stream_id: string;
+    /**
+     * openvibe, or the id of the platform in OpenRestream's catalogue the line was born on.
+     */
+    born_on: string;
+    text: string;
+    /**
+     * Chat's answer: only true goes out (held, hidden, deleted and slurs never do).
+     */
+    may_go_out: boolean;
+    /**
+     * true for a copy OpenRestream wrote itself: never sent out again.
+     */
+    echo?: boolean;
+    writer?: {
+      id?: string | number | null;
+      name?: string | null;
+      bot?: boolean;
+    };
+    /**
+     * @maxItems 100
+     */
+    emotes?: {
+      id?: string;
+      name: string;
+      start: number;
+      end: number;
+    }[];
+    reply_to_name?: string | null;
+    picture_url?: string | null;
+  }[];
+  /**
+   * @maxItems 100
+   */
+  deleted?: string[];
+}
+
+/** openre.chat-lines-result@1.0.0 (owner: openre) */
+/**
+ * openre.chat-lines-result@1: the 202 answer of POST /api/v1/chat/lines: accepted lines (queued to go out), ignored lines (not whole, not cleared, an echo, or of a stream not the caller's) and deleted (distinct ids to take away). Refusals are problem bodies: 400 openre.invalid_request (over 100 lines or deletions), 403 capability.denied (not a service), 503 openre.chat_off (one chat everywhere is off on this server).
+ */
+export interface OpenreChatLinesResult {
+  accepted: number;
+  ignored: number;
+  deleted: number;
+}
+
+/** openre.chat-say-request@1.0.0 (owner: openre) */
+/**
+ * openre.chat-say-request@1: the body of POST /api/v1/streams/:id/chat on OpenRestream (openre.chat.write): one line written now in each writable chat of the live stream, as the streamer's connected accounts; only the owner, or a service naming the owner (X-OV-Subject), never staff. text is 1 to 500 characters (spaces folded); as is streamer (the text as it is, the default) or a name of 1 to 25 characters put before it; to limits it to some platforms.
+ */
+export interface OpenreChatSayRequest {
+  text: string;
+  as?: string;
+  /**
+   * @minItems 1
+   * @maxItems 3
+   */
+  to?:
+    | ["twitch" | "kick" | "youtube"]
+    | ["twitch" | "kick" | "youtube", "twitch" | "kick" | "youtube"]
+    | ["twitch" | "kick" | "youtube", "twitch" | "kick" | "youtube", "twitch" | "kick" | "youtube"];
+}
+
+/** openre.chat-say-result@1.0.0 (owner: openre) */
+/**
+ * openre.chat-say-result@1: the answer of POST /api/v1/streams/:id/chat: for each chat destination of the stream, sent true with the platform's id for the line (null when the platform gave none), sent false with why it was held (not connected, busy, writing off, no channel, the platform refused), or sent null when no answer came in time (the line may be there or not). Refusals are problem bodies: 400 (bad body or no X-OV-Subject), 404 (no such stream of the caller), 409 openre.session_not_live, 503 openre.chat_off.
+ */
+export interface OpenreChatSayResult {
+  stream_id: string;
+  /**
+   * @maxItems 100
+   */
+  platforms: {
+    platform: "twitch" | "kick" | "youtube";
+    destination_id: string;
+    sent: boolean | null;
+    id?: string | null;
+    why?: string;
+  }[];
+}
+
+/** openre.chat-moderate-request@1.0.0 (owner: openre) */
+/**
+ * openre.chat-moderate-request@1: the body of POST /api/v1/streams/:id/moderation on OpenRestream (openre.chat.moderate), ban once: act is ban, timeout (minutes 1 to 20160) or lift, for one person given as 1 to 10 of their accounts (a platform and its id or login) that the caller knows are theirs. The caller is the streamer, or a service naming the streamer (X-OV-Subject); staff by themselves never. reason is at most 500 characters.
+ */
+export interface OpenreChatModerateRequest {
+  act: "ban" | "timeout" | "lift";
+  minutes?: number;
+  reason?: string;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  person:
+    | [
+        | {
+            id: string;
+          }
+        | {
+            login: string;
+          }
+      ]
+    | [
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        )
+      ]
+    | [
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        )
+      ]
+    | [
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        )
+      ]
+    | [
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        )
+      ]
+    | [
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        )
+      ]
+    | [
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        )
+      ]
+    | [
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        )
+      ]
+    | [
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        )
+      ]
+    | [
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ),
+        (
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        )
+      ];
+}
+
+/** openre.chat-moderate-result@1.0.0 (owner: openre) */
+/**
+ * openre.chat-moderate-result@1: the answer of POST /api/v1/streams/:id/moderation: for each platform (and each account of the person there) whether it was done and, if not, why in plain words; suggestions are the same name on a platform where no account of the person is known (never acted on until the moderator sends the act again with it); undo is the lift of everything done (null for a lift or when nothing was done). The streamer's own account is never acted on. Refusals are problem bodies: 400 validation.act|minutes|reason|person, 404 openre.stream_not_found, 404 openre.not_found (ban once is off).
+ */
+export interface OpenreChatModerateResult {
+  act: "ban" | "timeout" | "lift";
+  minutes: number | null;
+  /**
+   * @maxItems 50
+   */
+  places: {
+    platform: "twitch" | "kick" | "youtube" | "discord";
+    name: string;
+    done: boolean;
+    login: string | null;
+    why: string | null;
+  }[];
+  /**
+   * @maxItems 40
+   */
+  suggestions: {
+    platform: "twitch" | "kick" | "youtube" | "discord";
+    login: string;
+  }[];
+  undo: null | {
+    act: "lift";
+    /**
+     * @minItems 1
+     * @maxItems 10
+     */
+    person:
+      | [
+          | {
+              id: string;
+            }
+          | {
+              login: string;
+            }
+        ]
+      | [
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          )
+        ]
+      | [
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          )
+        ]
+      | [
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          )
+        ]
+      | [
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          )
+        ]
+      | [
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          )
+        ]
+      | [
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          )
+        ]
+      | [
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          )
+        ]
+      | [
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          )
+        ]
+      | [
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          ),
+          (
+            | {
+                id: string;
+              }
+            | {
+                login: string;
+              }
+          )
+        ];
+  };
+}
+
+/** openre.chat.message@1.0.0 (owner: openre) */
+/**
+ * openre.chat.message v1 (OpenRestream server/chat/relay.js). One line of a Twitch, Kick or YouTube chat, read for a destination whose owner switched chat_read on. Envelope: subject { type: chat_line, id: '<platform>:<platform line id>' }, visibility internal, priority low, actor service:openre. OpenVibe.Chat shows, logs and moderates it and answers what may go out; a line is never written back to the platform it was born on.
+ */
+export interface OpenreChatMessagePayload {
+  session_id: string;
+  stream_id: string;
+  destination_id: string;
+  /**
+   * The platform the line was born on.
+   */
+  platform: "twitch" | "kick" | "youtube";
+  /**
+   * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id.
+   */
+  room: string;
+  /**
+   * The id the platform gave the line.
+   */
+  id: string;
+  text: string;
+  writer: {
+    id: string | null;
+    login: string | null;
+    name: string;
+    color: string | null;
+    picture: string | null;
+    /**
+     * The platform says the writer owns the room (Twitch broadcaster badge, YouTube chat owner).
+     */
+    owner: boolean;
+    /**
+     * @maxItems 20
+     */
+    badges:
+      | []
+      | [
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ]
+      | [
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          },
+          {
+            id: string;
+            version: string | null;
+          }
+        ];
+  };
+  /**
+   * Places in text, counted in code points, end inclusive.
+   *
+   * @maxItems 100
+   */
+  emotes: {
+    id: string;
+    name: string | null;
+    start: number;
+    end: number;
+  }[];
+  /**
+   * The platform id of the line this one answers.
+   */
+  reply_to: string | null;
+  born_at: string;
+  /**
+   * true when OpenRestream wrote this line itself (it is never sent out again).
+   */
+  echo: boolean;
+}
+
+/** openre.chat.deleted@1.0.0 (owner: openre) */
+/**
+ * openre.chat.deleted v1 (OpenRestream server/chat/relay.js). The platform took lines away: some lines (ids), everything one writer said (writer), or the whole chat (all). Envelope: subject { type: destination, id }, visibility internal, priority important. Carries no text.
+ */
+export interface OpenreChatDeletedPayload {
+  session_id: string;
+  stream_id: string;
+  destination_id: string;
+  /**
+   * The platform the line was born on.
+   */
+  platform: "twitch" | "kick" | "youtube";
+  /**
+   * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id.
+   */
+  room: string;
+  /**
+   * @maxItems 100
+   */
+  ids: string[];
+  writer: {
+    id: string | null;
+    login: string | null;
+  } | null;
+  all: boolean;
+}
+
+/** openre.chat.status@1.0.0 (owner: openre) */
+/**
+ * openre.chat.status v1 (OpenRestream server/chat/relay.js). A destination's chat connected, is reconnecting (with the reason in plain words) or stopped (the session ended, chat_read was switched off or the relay moved). Envelope: subject { type: destination, id }, visibility internal, priority important when reconnecting, else low.
+ */
+export interface OpenreChatStatusPayload {
+  session_id: string;
+  stream_id: string;
+  destination_id: string;
+  /**
+   * The platform the line was born on.
+   */
+  platform: "twitch" | "kick" | "youtube";
+  /**
+   * The platform channel (destinations.channel_ref): a Twitch login, a Kick slug, a YouTube channel id.
+   */
+  room: string;
+  state: "connected" | "reconnecting" | "stopped";
+  error: string | null;
+}
+
+/** openre.poll.started@1.0.0 (owner: openre) */
+/**
+ * openre.poll.started v1 (OpenRestream server/polls.js). A stream's owner opened a poll counted from every chat and OpenVibe's button. Envelope: subject { type: poll, id }, visibility internal, priority low.
+ */
+export interface OpenrePollStartedPayload {
+  poll_id: string;
+  stream_id: string;
+  question: string;
+  state: "open" | "ended";
+  /**
+   * @minItems 2
+   * @maxItems 10
+   */
+  options:
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ];
+  /**
+   * People who voted: each person once, somebody known on two platforms once.
+   */
+  total: number;
+  /**
+   * Votes by where they came from: openvibe (the button) or a chat's platform. Never who voted.
+   */
+  by_platform: {
+    [k: string]: number | undefined;
+  };
+  ends_at: string;
+  ended_at: string | null;
+}
+
+/** openre.poll.result@1.0.0 (owner: openre) */
+/**
+ * openre.poll.result v1 (OpenRestream server/polls.js). A poll ended (its time was up or the owner ended it), with the final counts; who voted is deleted. Envelope: subject { type: poll, id }, visibility internal, priority important.
+ */
+export interface OpenrePollResultPayload {
+  poll_id: string;
+  stream_id: string;
+  question: string;
+  state: "open" | "ended";
+  /**
+   * @minItems 2
+   * @maxItems 10
+   */
+  options:
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ]
+    | [
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        },
+        {
+          n: number;
+          label: string;
+          votes: number;
+        }
+      ];
+  /**
+   * People who voted: each person once, somebody known on two platforms once.
+   */
+  total: number;
+  /**
+   * Votes by where they came from: openvibe (the button) or a chat's platform. Never who voted.
+   */
+  by_platform: {
+    [k: string]: number | undefined;
+  };
+  ends_at: string;
+  ended_at: string | null;
 }
 
 /** host.deploy-create-request@1.0.0 (owner: host) */
