@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.523.0 — 2026-12-31
+
+- platform.resource-offer@1 1.2.0: network_for, whose jobs may use a machine's connection (#655)
+
 ## 0.522.0 — 2026-12-31
 
 - ai.credential.limit_near@1 and the daily limit on the key list (ai.me-credential 1.1.0) (#653)
