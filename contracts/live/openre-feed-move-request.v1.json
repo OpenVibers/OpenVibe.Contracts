@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openvibe.network/contracts/live/openre-feed-move-request.v1.json",
+  "title": "LiveOpenreFeedMoveRequest",
+  "description": "live.openre-feed-move-request@1: the body of PUT /internal/openre/feeds/:id on OpenVibe.Live (capability live.openre.feed.write), :id the Live stream id. A new OpenRestream worker generation took over the one feed Live sends for that stream (its old one drains); session_id is that worker's session. Only OpenRestream itself (svc:openre, acting for nobody) may ask.",
+  "type": "object",
+  "required": [
+    "session_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

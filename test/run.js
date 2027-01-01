@@ -78,6 +78,7 @@ sub(path.join(ROOT, 'test/desk-target-types.test.js'));
 sub(path.join(ROOT, 'test/desk-receipt-honesty.test.js'));
 sub(path.join(ROOT, 'test/thread-reference.test.js'));
 sub(path.join(ROOT, 'test/ai-credential-limit-near.test.js'));
+sub(path.join(ROOT, 'test/openre-outside-platforms.test.js'));
 sub(path.join(ROOT, 'test/browser-routine.test.js'));
 sub(path.join(ROOT, 'test/agent-stream-state-v3.test.js'));
 sub(path.join(ROOT, 'test/chat-event-retired-frames.test.js'));

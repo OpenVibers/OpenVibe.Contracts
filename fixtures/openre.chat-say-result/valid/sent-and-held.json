@@ -1,0 +1,1 @@
+{"stream_id":"std_01JAB2C3D4E5F6G7H8J9K0MNPQ","platforms":[{"platform":"twitch","destination_id":"dst_01JAB2C3D4E5F6G7H8J9K0MNPQ","sent":true,"id":"abc-123"},{"platform":"youtube","destination_id":"dst_01JAB2C3D4E5F6G7H8J9K0MNPR","sent":false,"why":"OpenVibe cannot write in YouTube chat yet."}]}

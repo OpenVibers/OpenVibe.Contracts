@@ -60,6 +60,7 @@
     "live.analytics.read",
     "live.avatar.write",
     "live.openre.slot.bind",
+    "live.openre.feed.write",
     "live.channel.read",
     "live.channel_points.read",
     "live.chat_context.read",

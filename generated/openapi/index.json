@@ -152,8 +152,8 @@
       "service": "live",
       "name": "OpenVibe.Live",
       "origin": "https://openvibe.live",
-      "operations": 50,
-      "capabilities": 14
+      "operations": 51,
+      "capabilities": 15
     },
     {
       "service": "mail",
@@ -194,8 +194,8 @@
       "service": "openre",
       "name": "OpenRe.Stream",
       "origin": "https://openre.stream",
-      "operations": 25,
-      "capabilities": 9
+      "operations": 29,
+      "capabilities": 12
     },
     {
       "service": "play",
