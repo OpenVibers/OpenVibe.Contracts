@@ -153,7 +153,7 @@ OpenRestream connects the outside platforms (Twitch, Kick, YouTube) and carries 
 
 | Id | What it is |
 |---|---|
-| `openre.chat.message`, `openre.chat.deleted`, `openre.chat.status` | events: a line of an outside chat (with `echo` when OpenRestream wrote it), lines the platform took away (no text), a chat's connection state |
+| `openre.chat.message`, `openre.chat.deleted`, `openre.chat.status` | events: a line of an outside chat (with `echo` when OpenRestream wrote it; `paid`, `gift` and `member_months` when the platform says it was a rant, Super Chat, Bits, gifted subs or a membership), lines the platform took away (no text), a chat's connection state |
 | `openre.poll.started`, `openre.poll.result` | events: a poll counted from every chat and OpenVibe's button; counts by platform, never who voted |
 | `openre.chat.read` | `GET /api/v1/streams/:id/chat`, SSE of the three chat events (`openre.chat-feed-event@1`, a line without `echo`), resume with `Last-Event-ID` |
 | `openre.chat.write` | `POST /api/v1/chat/lines` (services: what Chat cleared to go out, `openre.chat-lines-request@1`, 202) and `POST /api/v1/streams/:id/chat` (an app's own line, `openre.chat-say-request@1`, sent or held and why per platform) |

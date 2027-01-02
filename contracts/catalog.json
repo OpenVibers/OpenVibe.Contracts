@@ -6762,7 +6762,7 @@
     },
     {
       "id": "openre.chat-feed-event",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "openre",
       "schema": "openre/chat-feed-event.v1.json",
       "visibility": "first-party",
@@ -6843,7 +6843,7 @@
     },
     {
       "id": "openre.chat.message",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "openre",
       "schema": "events/payloads/openre.chat.message.v1.json",
       "visibility": "first-party",
