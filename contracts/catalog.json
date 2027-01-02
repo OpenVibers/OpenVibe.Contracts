@@ -6779,6 +6779,24 @@
       "status": "active"
     },
     {
+      "id": "openre.session-captions-request",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "openre/session-captions-request.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
+      "id": "openre.session-captions-result",
+      "version": "1.0.0",
+      "owner": "openre",
+      "schema": "openre/session-captions-result.v1.json",
+      "visibility": "first-party",
+      "compatibility": "backward",
+      "status": "active"
+    },
+    {
       "id": "openre.chat-lines-result",
       "version": "1.0.0",
       "owner": "openre",

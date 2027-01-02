@@ -221144,6 +221144,57 @@ export interface OpenreChatLinesRequest {
   deleted?: string[];
 }
 
+/** openre.session-captions-request@1.0.0 (owner: openre) */
+/**
+ * openre.session-captions-request@1: the body of PUT /api/v1/sessions/:id/captions on OpenRestream (openre.session.captions): 1 to 50 caption lines of a live session, each { at, text, lang }. at is when the words were said (ms since 1970 or an ISO time); lang is a BCP 47 tag (OpenRestream keeps pt-br as pt-BR); text is at most 500 characters. OpenRestream takes out control characters and folds spaces, and leaves out a line said more than a minute ago, more than 10 s ahead of its clock or over 600 a session a minute, answering why in openre.session-captions-result@1. The same line sent again (session, language, time) is kept once, so a request may be sent twice. The words are kept one minute and never logged. Over 50 lines or no lines is 400 openre.invalid_request.
+ */
+export interface OpenreSessionCaptionsRequest {
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  lines: [
+    {
+      /**
+       * When the words were said: ms since 1970 (UTC), or an ISO time.
+       */
+      at: number | string;
+      text: string;
+      /**
+       * The language of the words, a BCP 47 tag such as en or pt-BR.
+       */
+      lang: string;
+    },
+    ...{
+      /**
+       * When the words were said: ms since 1970 (UTC), or an ISO time.
+       */
+      at: number | string;
+      text: string;
+      /**
+       * The language of the words, a BCP 47 tag such as en or pt-BR.
+       */
+      lang: string;
+    }[]
+  ];
+}
+
+/** openre.session-captions-result@1.0.0 (owner: openre) */
+/**
+ * openre.session-captions-result@1: the 200 answer of PUT /api/v1/sessions/:id/captions: kept (new lines kept for the restream worker), already (lines kept before, the same session, language and time) and left_out, each with the index of its line in the request and why: not_a_line, bad_time, bad_lang, empty (nothing left once control characters are out), too_long (over 500 characters), too_late (said more than a minute ago), ahead (more than 10 s ahead of OpenRestream's clock) or too_many (over 600 a session a minute). It never carries the words. Refusals are problem bodies: 400 openre.invalid_request (no lines or over 50), 404 openre.captions_off (OPENRE_CAPTIONS is off on this server), 404 openre.session_not_found (no such session, or not the caller's person's), 409 openre.session_not_live.
+ */
+export interface OpenreSessionCaptionsResult {
+  kept: number;
+  already: number;
+  /**
+   * @maxItems 50
+   */
+  left_out: {
+    index: number;
+    why: "not_a_line" | "bad_time" | "bad_lang" | "empty" | "too_long" | "too_late" | "ahead" | "too_many";
+  }[];
+}
+
 /** openre.chat-lines-result@1.0.0 (owner: openre) */
 /**
  * openre.chat-lines-result@1: the 202 answer of POST /api/v1/chat/lines: accepted lines (queued to go out), ignored lines (not whole, not cleared, an echo, or of a stream not the caller's) and deleted (distinct ids to take away). Refusals are problem bodies: 400 openre.invalid_request (over 100 lines or deletions), 403 capability.denied (not a service), 503 openre.chat_off (one chat everywhere is off on this server).
