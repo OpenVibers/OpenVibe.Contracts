@@ -2810,7 +2810,7 @@
     },
     {
       "id": "billing.subscription-request",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "billing",
       "schema": "billing/subscription-request.v1.json",
       "visibility": "first-party",

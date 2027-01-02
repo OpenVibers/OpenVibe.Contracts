@@ -176902,9 +176902,9 @@ export interface BillingIntent {
   checkout_ref?: string;
 }
 
-/** billing.subscription-request@1.0.0 (owner: billing) */
+/** billing.subscription-request@1.1.0 (owner: billing) */
 /**
- * billing.subscription-request@1: the body of POST /api/v1/subscriptions on OpenVibe.Billing (billing.subscription.manage): pay one period of subscriber → streamer, from the subscriber's credit (source credit, the default) or from a provider receipt (source receipt, which also needs billing.ledger.admin: claiming money was received is operator grade). POST /api/v1/subscriptions/:id/cancel (cancels at the period end, with the provider too) and the GETs take no body. Every mutating call needs an Idempotency-Key header (a replay with the same key and body returns the first answer) and is refused with 503 billing.frozen while the economy is frozen. Refusals are problem+json (billing.invalid_input, billing.invalid_amount, billing.insufficient_funds, …).
+ * billing.subscription-request@1: the body of POST /api/v1/subscriptions on OpenVibe.Billing (billing.subscription.manage): pay one period of subscriber → streamer, from the subscriber's credit (source credit, the default) or from a provider receipt (source receipt, which also needs billing.ledger.admin: claiming money was received is operator grade). POST /api/v1/subscriptions/:id/cancel (cancels at the period end, with the provider too) and the GETs take no body. Every mutating call needs an Idempotency-Key header (a replay with the same key and body returns the first answer) and is refused with 503 billing.frozen while the economy is frozen. A credit-paid period may name expected_bits, the Vibes (bits) the person was shown and approved: when the debit Billing works out at the moment it debits (the price at its rate then) is another number, the answer is 409 billing.amount_changed with the new number in details and nothing moves; this holds for a replay of a key that never landed too (a key that landed returns its first answer). Refusals are problem+json (billing.invalid_input, billing.invalid_amount, billing.insufficient_funds, billing.amount_changed, …).
  */
 export type BillingSubscriptionRequest =
   | {
@@ -176938,6 +176938,10 @@ export type BillingSubscriptionRequest =
        * The creator's tier (1 by default): a credit-paid period costs the tier's price (billing.tier.manage); a renewal keeps the price the subscription was bought at.
        */
       tier?: number | string;
+      /**
+       * Only with source credit: the Vibes in bits the person approved for this period (what the button showed). Billing debits exactly this many or nothing: another debit at its rate now is 409 billing.amount_changed, details { expected_bits, cost_bits, price_cents } (cost_bits is what it would debit now). Absent: Billing debits at its rate of the moment, as before. A receipt debits no Vibes, so a receipt-paid body naming it is refused (422 billing.invalid_input).
+       */
+      expected_bits?: number;
     }
   | NoBody;
 
