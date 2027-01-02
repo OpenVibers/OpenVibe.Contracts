@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.528.0 — 2027-01-02
+
+- Chat events can say that a message was paid, and how much (#665)
+
 ## 0.527.0 — 2027-01-01
 
 - billing.subscription-request@1 1.1.0: expected_bits, the Vibes the person approved (#659)
