@@ -158,6 +158,7 @@ OpenRestream connects the outside platforms (Twitch, Kick, YouTube) and carries 
 | `openre.chat.read` | `GET /api/v1/streams/:id/chat`, SSE of the three chat events (`openre.chat-feed-event@1`, a line without `echo`), resume with `Last-Event-ID` |
 | `openre.chat.write` | `POST /api/v1/chat/lines` (services: what Chat cleared to go out, `openre.chat-lines-request@1`, 202) and `POST /api/v1/streams/:id/chat` (an app's own line, `openre.chat-say-request@1`, sent or held and why per platform) |
 | `openre.chat.moderate` | `POST /api/v1/streams/:id/moderation`, ban once: a ban, time-out or lift carried to every platform where the streamer's account may moderate |
+| `openre.session.captions` | `PUT /api/v1/sessions/:id/captions` (1 to 50 lines `{ at, text, lang }`, `openre.session-captions-request@1`): a live session's caption lines, kept a minute for the outside platforms that take captions; answers kept, already and which were left out and why. The one grant Live's client needs for it |
 | `live.openre.feed.write` | `PUT /internal/openre/feeds/:id` on Live, internal, `svc:openre` only: send the one feed to a new OpenRestream worker generation (202) |
 
 `openre.output.write` is also held by a person's own OpenVibe.Link machine, with its node token naming its owner.
