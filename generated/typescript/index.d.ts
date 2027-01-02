@@ -220109,7 +220109,7 @@ export interface OpenreStream {
   updated_at: string | null;
 }
 
-/** openre.chat-feed-event@1.1.0 (owner: openre) */
+/** openre.chat-feed-event@1.2.0 (owner: openre) */
 /**
  * openre.chat-feed-event@1: the data of one event of GET /api/v1/streams/:id/chat on OpenRestream (openre.chat.read), text/event-stream. The SSE id is the resume point (send it back as Last-Event-ID); the SSE event name says which payload the data is: line (openre.chat.message@1 without echo), deleted (openre.chat.deleted@1) or status (openre.chat.status@1). OpenRestream's own relayed copies are left out. Refusals are problem bodies: 404 (no such stream of the caller), 429 rate_limited (too many chat streams open at once), 503 openre.chat_off (the server reads no chats).
  */
@@ -221046,6 +221046,53 @@ export type OpenreChatFeedEvent =
        */
       reply_to: string | null;
       born_at: string;
+      /**
+       * What the platform says this line was paid with, as the platform reports it: a Rumble rant, a YouTube Super Chat or Super Sticker, Twitch Bits, a tip. OpenVibe never took, holds or passes on this money: never a balance, a payout, a purchase or a reason to grant anything. Bits are counted in bits, never turned into money (no amount_minor, no currency). Every other kind has an amount and its currency, never a made-up or converted one: when the platform does not say the currency, the line has no paid. Left out for a line nobody paid for.
+       */
+      paid?:
+        | {
+            kind: "rant" | "super_chat" | "super_sticker" | "tip";
+            /**
+             * The amount in the currency's ISO 4217 minor unit (cents for USD, yen for JPY, fils for KWD): 500 is $5.00.
+             */
+            amount_minor: number;
+            /**
+             * ISO 4217, the currency the platform says was paid; never assumed, never converted.
+             */
+            currency: string;
+            /**
+             * A band to show it by, 1 the smallest to 5 the largest: the platform's own band where it has one (YouTube's tier, 6 and above as 5; Twitch's cheer tiers 1, 100, 1000, 5000 and 10000 bits). Left out when the platform has none; the amount is the truth.
+             */
+            tier?: number;
+          }
+        | {
+            kind: "bits";
+            /**
+             * How many Twitch Bits were cheered.
+             */
+            bits: number;
+            /**
+             * A band to show it by, 1 the smallest to 5 the largest: the platform's own band where it has one (YouTube's tier, 6 and above as 5; Twitch's cheer tiers 1, 100, 1000, 5000 and 10000 bits). Left out when the platform has none; the amount is the truth.
+             */
+            tier?: number;
+          };
+      /**
+       * The line says the writer gifted subscriptions or memberships to others (Twitch gift subs, Kick gifted subs, YouTube gifted memberships): how many, never to whom. One gift is one line: a platform's separate line for each one who got one is no gift of its own. No amount is made up for it (no paid).
+       */
+      gift?: {
+        /**
+         * How many subscriptions or memberships were gifted.
+         */
+        count: number;
+        /**
+         * The subscription's tier where the platform numbers them (Twitch: 1000 is 1, 2000 is 2, 3000 is 3). Left out when it has none.
+         */
+        tier?: number;
+      };
+      /**
+       * The line says the writer subscribed or is a member, and for how many months in all (1 for a new one): a Twitch sub or resub, a YouTube new member or milestone, a Kick subscription. Left out on every other line.
+       */
+      member_months?: number;
     }
   | OpenreChatDeletedPayload
   | OpenreChatStatusPayload;
@@ -222113,7 +222160,7 @@ export interface OpenreChatModerateResult {
   };
 }
 
-/** openre.chat.message@1.1.0 (owner: openre) */
+/** openre.chat.message@1.2.0 (owner: openre) */
 /**
  * openre.chat.message v1 (OpenRestream server/chat/relay.js). One line of an outside platform's chat (Twitch, Kick, YouTube, Owncast, PeerTube, GoodGame, Rumble, a Telegram group; any platform of OpenRestream's catalogue whose chat it reads), read for a destination whose owner switched chat_read on, or a chat place (a Telegram group). Envelope: subject { type: chat_line, id: '<platform>:<platform line id>' }, visibility internal, priority low, actor service:openre. OpenVibe.Chat shows, logs and moderates it and answers what may go out; a line is never written back to the platform it was born on.
  */
@@ -223049,6 +223096,53 @@ export interface OpenreChatMessagePayload {
    */
   reply_to: string | null;
   born_at: string;
+  /**
+   * What the platform says this line was paid with, as the platform reports it: a Rumble rant, a YouTube Super Chat or Super Sticker, Twitch Bits, a tip. OpenVibe never took, holds or passes on this money: never a balance, a payout, a purchase or a reason to grant anything. Bits are counted in bits, never turned into money (no amount_minor, no currency). Every other kind has an amount and its currency, never a made-up or converted one: when the platform does not say the currency, the line has no paid. Left out for a line nobody paid for.
+   */
+  paid?:
+    | {
+        kind: "rant" | "super_chat" | "super_sticker" | "tip";
+        /**
+         * The amount in the currency's ISO 4217 minor unit (cents for USD, yen for JPY, fils for KWD): 500 is $5.00.
+         */
+        amount_minor: number;
+        /**
+         * ISO 4217, the currency the platform says was paid; never assumed, never converted.
+         */
+        currency: string;
+        /**
+         * A band to show it by, 1 the smallest to 5 the largest: the platform's own band where it has one (YouTube's tier, 6 and above as 5; Twitch's cheer tiers 1, 100, 1000, 5000 and 10000 bits). Left out when the platform has none; the amount is the truth.
+         */
+        tier?: number;
+      }
+    | {
+        kind: "bits";
+        /**
+         * How many Twitch Bits were cheered.
+         */
+        bits: number;
+        /**
+         * A band to show it by, 1 the smallest to 5 the largest: the platform's own band where it has one (YouTube's tier, 6 and above as 5; Twitch's cheer tiers 1, 100, 1000, 5000 and 10000 bits). Left out when the platform has none; the amount is the truth.
+         */
+        tier?: number;
+      };
+  /**
+   * The line says the writer gifted subscriptions or memberships to others (Twitch gift subs, Kick gifted subs, YouTube gifted memberships): how many, never to whom. One gift is one line: a platform's separate line for each one who got one is no gift of its own. No amount is made up for it (no paid).
+   */
+  gift?: {
+    /**
+     * How many subscriptions or memberships were gifted.
+     */
+    count: number;
+    /**
+     * The subscription's tier where the platform numbers them (Twitch: 1000 is 1, 2000 is 2, 3000 is 3). Left out when it has none.
+     */
+    tier?: number;
+  };
+  /**
+   * The line says the writer subscribed or is a member, and for how many months in all (1 for a new one): a Twitch sub or resub, a YouTube new member or milestone, a Kick subscription. Left out on every other line.
+   */
+  member_months?: number;
   /**
    * true when OpenRestream wrote this line itself (it is never sent out again).
    */
