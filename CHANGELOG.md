@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.527.0 — 2027-01-01
+
+- billing.subscription-request@1 1.1.0: expected_bits, the Vibes the person approved (#659)
+
 ## 0.526.0 — 2027-01-01
 
 - Chat events take every platform of the one list, a chat place, and how many anons voted (#662)
