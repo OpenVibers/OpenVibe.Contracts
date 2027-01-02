@@ -108,7 +108,8 @@ for (const id of ['openre.poll.started', 'openre.poll.result']) {
     invalid(`${id}@1`, { ...poll, anons: ['anon:1'] }, `${id}: never which anons`);
 }
 for (const id of [...CHAT_SHAPES, 'openre.poll.started', 'openre.poll.result', 'openre.chat-feed-event', 'openre.chat-lines-request', 'openre.chat-moderate-request', 'openre.chat-moderate-result']) {
-    eq(entry(id).version, '1.1.0', `${id} only widens: 1.1.0`);
+    // openre.chat.message and its SSE line widened again with paid, gift and member_months (openre-paid-lines.test.js).
+    eq(entry(id).version, ['openre.chat.message', 'openre.chat-feed-event'].includes(id) ? '1.2.0' : '1.1.0', `${id} only widens`);
 }
 
 // The SSE of openre.chat.read: the event's payload, a line without echo (the same fields, so the two never drift).
