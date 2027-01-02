@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.529.0 — 2027-01-02
+
+- Contracts: openre.session.captions, the grant to hand over a live session's caption lines (#666)
+
 ## 0.528.0 — 2027-01-02
 
 - Chat events can say that a message was paid, and how much (#665)
